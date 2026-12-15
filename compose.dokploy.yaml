@@ -1,0 +1,158 @@
+# Public static exports and login-protected synthetic demo. Only Caddy faces Traefik.
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    networks: [dokploy-network, front]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=dokploy-network
+      - traefik.http.services.openhealth-web.loadbalancer.server.port=8080
+      - traefik.http.routers.openhealth-web.rule=Host(`openhealth.whatifthis.works`) || Host(`docs.openhealth.whatifthis.works`) || Host(`demo.openhealth.whatifthis.works`)
+      - traefik.http.routers.openhealth-web.entrypoints=websecure
+      - traefik.http.routers.openhealth-web.tls.certresolver=letsencrypt
+      - traefik.http.routers.openhealth-web.service=openhealth-web
+      - traefik.http.routers.openhealth-http.rule=Host(`openhealth.whatifthis.works`) || Host(`docs.openhealth.whatifthis.works`) || Host(`demo.openhealth.whatifthis.works`)
+      - traefik.http.routers.openhealth-http.entrypoints=web
+      - traefik.http.routers.openhealth-http.middlewares=openhealth-redirect
+      - traefik.http.routers.openhealth-http.service=openhealth-web
+      - traefik.http.middlewares.openhealth-redirect.redirectscheme.scheme=https
+      - traefik.http.middlewares.openhealth-redirect.redirectscheme.permanent=true
+
+  initialize:
+    image: node:24-bookworm-slim
+    network_mode: none
+    command: ["node", "/initialize.mjs"]
+    volumes:
+      - ./deploy/initialize.mjs:/initialize.mjs:ro
+      - state:/state
+      - app-env:/app
+      - keycloak-env:/keycloak
+      - db-env:/db
+      - auth-db-env:/auth-db
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      initialize: { condition: service_completed_successfully }
+    networks: [practice]
+    environment:
+      POSTGRES_DB: openhealth
+    entrypoint: ["/bin/sh", "-ec", "set -a; . /run/config/env; exec docker-entrypoint.sh postgres"]
+    volumes:
+      - db-env:/run/config:ro
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/init-db.sh:/docker-entrypoint-initdb.d/10-openhealth.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "openhealth", "-d", "openhealth"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  auth-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      initialize: { condition: service_completed_successfully }
+    networks: [identity]
+    environment:
+      POSTGRES_DB: keycloak
+    entrypoint: ["/bin/sh", "-ec", "set -a; . /run/config/env; exec docker-entrypoint.sh postgres"]
+    volumes:
+      - auth-db-env:/run/config:ro
+      - authdata:/var/lib/postgresql/data
+      - ./keycloak/init-db.sh:/docker-entrypoint-initdb.d/10-keycloak.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "keycloak", "-d", "keycloak"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    restart: unless-stopped
+    networks: [front, identity]
+    depends_on:
+      auth-db: { condition: service_healthy }
+    entrypoint: ["/bin/bash", "-ec", "set -a; . /run/config/env; exec /bin/bash /opt/keycloak/openhealth.sh"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://auth-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_BOOTSTRAP_ADMIN_USERNAME: bootstrap
+      KC_HOSTNAME: https://demo.openhealth.whatifthis.works
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      APP_ORIGIN: https://demo.openhealth.whatifthis.works
+      SEED_DEMO: "false"
+    volumes:
+      - keycloak-env:/run/config:ro
+      - ./keycloak/start.sh:/opt/keycloak/openhealth.sh:ro
+      - ./keycloak/openhealth-realm.json:/opt/keycloak/openhealth-realm.json:ro
+      - ./keycloak/theme/openhealth:/opt/keycloak/themes/openhealth:ro
+    healthcheck:
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000;
+          printf 'HEAD /health/ready HTTP/1.0\r\n\r\n' >&3;
+          read -r status <&3;
+          [[ $$status == *' 200 '* ]]
+      interval: 5s
+      timeout: 5s
+      retries: 18
+      start_period: 120s
+
+  app:
+    build: .
+    restart: unless-stopped
+    init: true
+    networks: [front, practice]
+    depends_on:
+      db: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+    volumes:
+      - app-env:/run/config:ro
+    command: ["node", "--env-file=/run/config/env", "dist/server/index.js"]
+    environment:
+      PGHOST: db
+      PGUSER: openhealth
+      PGDATABASE: openhealth
+      APP_ORIGIN: https://demo.openhealth.whatifthis.works
+      OIDC_ISSUER: https://demo.openhealth.whatifthis.works/realms/openhealth
+      OIDC_INTERNAL_URL: http://keycloak:8080
+      SEED_DEMO: "true"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/health').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+networks:
+  dokploy-network:
+    external: true
+  front:
+    internal: true
+  practice:
+    internal: true
+  identity:
+    internal: true
+volumes:
+  state:
+  app-env:
+  keycloak-env:
+  db-env:
+  auth-db-env:
+  pgdata:
+  authdata:

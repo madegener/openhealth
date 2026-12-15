@@ -1,0 +1,45 @@
+{
+	admin off
+	auto_https off
+}
+
+(static) {
+	encode zstd gzip
+	file_server
+	handle_errors 404 {
+		rewrite * /404.html
+		file_server
+	}
+}
+
+http://openhealth.whatifthis.works:8080 {
+	root * /srv/site
+	import static
+}
+
+http://docs.openhealth.whatifthis.works:8080 {
+	root * /srv/docs
+	import static
+}
+
+http://demo.openhealth.whatifthis.works:8080 {
+	header X-Robots-Tag "noindex, nofollow"
+	@identity path /realms/openhealth /realms/openhealth/* /resources/*
+	handle @identity {
+		reverse_proxy keycloak:8080 {
+			header_up X-Forwarded-Proto https
+			header_up X-Forwarded-Port 443
+			header_up -Forwarded
+			header_up -X-Forwarded-Prefix
+		}
+	}
+	@private path /admin /admin/* /realms /realms/* /api/v1/auth/backchannel-logout
+	handle @private {
+		respond 404
+	}
+	handle {
+		reverse_proxy app:3000 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+}
