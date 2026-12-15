@@ -1,0 +1,41 @@
+.modal.studio { width:min(910px,96vw); overflow-wrap:anywhere }
+.studio .modal-body,.studio-source,.studio-preview,.reservation-panel,.reservation-actions,.studio-example {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:16px
+}
+.studio .modal-head { margin-bottom:0 }
+.studio-source { margin:0; border:0; padding:0; min-width:0 }
+.studio-source .form-grid { align-items:center; gap:12px 20px }
+.studio-source .form-grid>.btn { align-self:end }
+.studio small,.reservation-panel small { color:#57647a }
+.studio-row,.studio-meter,.studio-result,.reservation-actions .checkbox {
+  display:flex; flex-wrap:wrap; align-items:center; gap:9px
+}
+.studio-row label.grow,.reservation-actions label:not(.checkbox) { display:grid; gap:6px; flex-basis:125px }
+.studio-row label.grow+.btn,.studio-row label.grow+.icon { align-self:flex-end }
+.studio-row code.chip { max-width:100%; overflow-wrap:anywhere }
+.studio-row [aria-pressed=true] { border-color:#a3bff9; color:var(--dark-blue); background:var(--tint) }
+.studio-nav { gap:6px; padding-bottom:14px; border-bottom:1px solid var(--line) }
+.studio-banner { display:grid; gap:3px; border-left:3px solid var(--primary); padding-left:12px }
+.studio-preview { gap:12px }
+.studio-example,.studio-update { padding:18px; border-radius:12px; background:var(--subtle); border:1px solid var(--line) }
+.studio-example dt { margin-top:8px }
+.studio-result { background:#e7f8f1; color:#086448; border-radius:9px; font-size:13px; font-weight:550; padding:12px; flex-wrap:nowrap }
+.studio-source details,.studio-preview details { display:grid; gap:10px; padding:12px 0; border-block:1px solid var(--line) }
+.studio-source details+details { border-top:0; margin-top:-16px }
+.studio-source details[open] summary,.studio-preview details[open] summary { margin-bottom:12px }
+.studio-source summary,.studio-preview summary { font-weight:530; font-size:13px; color:var(--dark-blue); cursor:pointer }
+.studio-preview pre { white-space:pre-wrap; max-height:30dvh; overflow:auto; margin:0; padding:12px; background:var(--subtle) }
+.studio-meter { padding:10px 12px; border:1px solid var(--line); background:white; border-radius:9px; font-size:13px }
+.studio-meter progress { width:130px; max-width:100%; height:9px; accent-color:var(--primary) }
+.reservation-actions { justify-items:start; gap:12px }
+.reservation-actions label:not(.checkbox) { width:min(100%,300px) }
+.reservation-actions .checkbox { flex-wrap:nowrap }
+.reservation-panel input[type=checkbox],.studio-source input[type=checkbox],.studio-update input[type=checkbox] { flex:none }
+.reservation-panel [role=status] { color:#086448; font-size:14px }
+@media(max-width:600px) {
+  .studio .btn,.reservation-panel .btn { max-width:100%; min-height:36px; height:auto; white-space:normal; padding:7px 10px }
+  .studio .form-grid { grid-template-columns:minmax(0,1fr) }
+  .studio-row label.grow { flex-basis:100% }
+  .studio-example,.studio-update { padding:12px }
+  .studio-row code.chip { white-space:normal }
+}

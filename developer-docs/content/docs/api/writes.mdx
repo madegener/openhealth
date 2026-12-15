@@ -1,0 +1,59 @@
+---
+title: Writes and errors
+description: Update a synthetic appointment without overwriting another user's changes.
+icon: GitCompare
+---
+
+Use an isolated demo and an editable appointment. You need `core.patients.read`, `core.calendar.read` and `core.calendar.manage`. Check the [update operation](/api/reference/pilot/updateAppointment/) for accepted fields.
+
+## Prepare a change
+
+Read the appointment from [the calendar](/api/reference/pilot/listAppointments/) and keep its `id` and `revision`. Send at least one changed field alongside the revision. The following example changes only the room. Replace `{id}` and the sample revision with the values you read.
+
+```http
+PATCH /api/v1/appointments/{id} HTTP/1.1
+Content-Type: application/json
+X-OpenHealth-Session: <workspace session ID>
+Idempotency-Key: <fresh UUID>
+
+{"revision":7,"room":"Room B"}
+```
+
+The signed-in browser supplies the session cookie. Use the same application origin. The JSON body limit is 256 KiB. File endpoints have their own media and size rules.
+
+## Handle the response
+
+On **200**, replace your local appointment with the returned object and keep its new revision. For this example the new revision is 8.
+
+To reproduce a conflict, read the same editable test appointment in two workspaces. Save a room change in one, then submit a different change from the original revision in the other. Expect **409**. Here is an abbreviated response.
+
+```json
+{
+  "error": "Der Termin wurde inzwischen geändert.",
+  "current": { "revision": 8, "room": "Room B" }
+}
+```
+
+The message means “The appointment has changed.” Compare the old value, your intended change and `current`. Ask the user to reconcile the differences before submitting a fresh change. If `current` is missing, check for a booking conflict, cancellation or linked documentation before trying again.
+
+## Retry a lost response
+
+For operations that support `Idempotency-Key`, generate a UUID with `crypto.randomUUID()` for each new action. If the connection drops before confirmation, reuse the same key, session, method, URL, content type, filename and bytes. A different payload under the same key can return 409. A revised request after a confirmed conflict is a new action.
+
+See `web/src/retry.ts` for the specific operations the client retries. Pending requests stay in memory and clear when the workspace changes.
+
+## Diagnose an error
+
+| Status | Next step |
+| --- | --- |
+| 400 | Check required fields, types, unknown keys and references. |
+| 401 | Stop pending actions. Reestablish the session and reload the workspace. |
+| 403 | Verify the request origin, role and permissions. |
+| 404 | Check the ID and the account's access scope. |
+| 409 | Inspect current state and reconcile conflicts. |
+| 413 or 415 | Check the endpoint's size limit and media type. |
+| 423 | Check pilot restrictions with the test lead. |
+| 500 | Capture a minimal synthetic reproduction and report the failure privately if sensitive. |
+
+Handle responses by status and structure. Display translated explanations separately from literal server messages. A **204** success has no JSON body.
+

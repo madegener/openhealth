@@ -1,0 +1,21 @@
+[Unit]
+Description=OpenHealth Zweitkopie auf unabhängigem Tresorhost
+RequiresMountsFor=/mnt/openhealth-inbox /srv/openhealth-vault
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=openhealth-vault
+UMask=0077
+WorkingDirectory=/opt/openhealth
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ReadOnlyPaths=/mnt/openhealth-inbox
+ReadWritePaths=/srv/openhealth-vault
+TimeoutStartSec=45min
+ExecStart=/usr/bin/python3 -B /opt/openhealth/scripts/vault.py --project openhealth --profile https --inbox /mnt/openhealth-inbox --vault /srv/openhealth-vault --release-key /etc/openhealth-vault/release.pub --verify-key /etc/openhealth-vault/backup.pub --alarm /usr/local/sbin/openhealth-vault-alarm --incremental

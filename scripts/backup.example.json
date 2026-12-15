@@ -1,0 +1,17 @@
+{
+  "project": "openhealth",
+  "profile": "https",
+  "root": "/opt/openhealth",
+  "env": "/opt/openhealth/.env",
+  "release": "/srv/openhealth-release/1.0.0-rc.1",
+  "releaseKey": "/etc/openhealth/release.pub",
+  "store": "/srv/openhealth-backups",
+  "replica": "/mnt/openhealth-inbox",
+  "state": "/var/lib/openhealth-status",
+  "recipients": "/etc/openhealth/data.recipients",
+  "configRecipients": "/etc/openhealth/config.recipients",
+  "signKey": "/etc/openhealth/backup.key",
+  "verifyKey": "/etc/openhealth/backup.pub",
+  "alarm": "/usr/local/sbin/openhealth-alarm",
+  "lab": false
+}

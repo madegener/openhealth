@@ -1,0 +1,163 @@
+import { test } from 'node:test'
+import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve, sep } from 'node:path'
+
+const site = 'http://127.0.0.1'
+const output = resolve('out')
+const roadmap = JSON.parse(readFileSync('content/roadmap.json', 'utf8'))
+const { version, schema, groups } = roadmap
+const previous = groups.find(group => group.id === '4.0').steps
+const portfolio = groups.find(group => group.id === '6.0').steps
+const steps = groups.find(group => group.id === '7.0').steps
+
+test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und Direktlinks', { timeout: 60000 }, async t => {
+  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL, headless: true })
+  t.after(() => browser.close())
+  const errors = []
+  async function tab(width, javaScriptEnabled = true) {
+    const page = await browser.newPage({ viewport: { width, height: 880 }, javaScriptEnabled, locale: 'de-DE' })
+    page.setDefaultTimeout(7500)
+    page.on('pageerror', issue => errors.push(issue.message))
+    // Serve only the export. This test never contacts a project or practice server.
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url())
+      const file = resolve(output, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''))
+      if (url.origin !== site || !file.startsWith(output + sep)) {
+        errors.push('Unerwarteter externer Zugriff')
+        return route.abort()
+      }
+      return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 })
+    })
+    return page
+  }
+  assert.equal(steps.length, 6)
+  const page = await tab(1280)
+  await page.goto(site + '/')
+  assert.match(await page.locator('.badge').innerText(), /7\.0 Alpha/)
+  await page.goto(site + '/projekt/#stand')
+  const stand = await page.locator('#stand').innerText()
+  assert.ok(stand.includes(version) && stand.includes('Schema ' + schema))
+  await page.goto(site + '/entwickler/#gruppenangebot')
+  const kit = await page.locator('#module a[download][href$=".zip"]').getAttribute('href')
+  assert.equal(kit, '/openhealth-sdk-' + version + '.zip')
+  assert.ok(existsSync(output + kit))
+  assert.equal(await page.locator('#gruppenangebot a[download]').getAttribute('href'), '/beispiele/studio.json')
+  assert.equal(JSON.parse(readFileSync(output + '/beispiele/studio.json', 'utf8')).source.capacity, 6)
+  for (const [id, file, detail] of [
+    ['praxiswechsel', '/openhealth-praxiswechsel-6.0.0-alpha.1.zip', 'portfolio_reader.py preview lieferung.json'],
+    ['home', '/openhealth-home-' + version + '.zip', 'Maja-Testmappe-7'],
+  ]) {
+    const exercise = page.locator('#' + id)
+    assert.ok((await exercise.innerText()).includes(detail))
+    assert.equal(existsSync(output + file), existsSync('public' + file))
+    if (existsSync(output + file)) {
+      assert.equal(await exercise.locator('a[download]').getAttribute('href'), file)
+      const hash = createHash('sha256').update(readFileSync(output + file)).digest('hex')
+      assert.ok((await exercise.innerText()).includes(hash))
+      if (id === 'home') {
+        const files = execFileSync('unzip', ['-Z1', output + file], { encoding: 'utf8' }).trim().split('\n')
+        for (const asset of ['unterlagen.html','testpraxis.html','Maja.ohmappe','Termincodes.txt','Papierprobe.pdf','Einladung-West.json','Einladung-Nord.json']) {
+          assert.ok(files.some(path => path.split('/').at(-1) === asset), 'Übungsdatei fehlt ' + asset)
+        }
+      }
+    } else assert.equal(await exercise.locator('a[download]').count(), 0)
+  }
+  assert.match(await page.locator('#terminfragen').innerText(), /eigene Einladung/)
+  await page.goto(site + '/funktionen/')
+  const targets = await page.locator('.feature-links a[href^="/roadmap/"]').evaluateAll(links => links.map(link => link.hash))
+  const lab = groups.flatMap(group => group.steps.filter(step => step.lab))
+  for (const step of lab) {
+    assert.ok(targets.includes('#v' + step.version.replace('.', '-')), 'Funktionsseite fehlt Verweis auf ' + step.version)
+  }
+  for (const item of await page.locator('.feature-item').all()) {
+    if (!await item.locator('details').evaluate(panel => panel.open)) await item.locator('summary').click()
+    await item.locator('.screen,.feature-example').first().waitFor()
+    await item.locator('.screen img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
+  }
+  for (const [id, prefix, names] of [
+    ['praxiswechsel', 'portfolio', ['timeline', 'preview', 'receipts']],
+    ['home', 'home', ['week', 'preview', 'answer']],
+  ]) {
+    for (const name of names) {
+      const path = '/screens/' + prefix + '-' + name + '.png'
+      assert.equal(await page.locator('#' + id + ' .screen img[src="' + path + '"]').count(), Number(existsSync('public' + path)))
+    }
+    await page.setViewportSize({ width: id === 'home' ? 880 : 1024, height: 768 })
+    await page.locator('.feature-nav a[href="#' + id + '"]').click()
+    await page.locator('#' + id + ' summary').first().click()
+    const heading = await page.locator('#' + id + ' h2').boundingBox()
+    const navigation = await page.locator('.feature-nav').boundingBox()
+    assert.ok(heading?.y >= navigation.y + navigation.height, 'Die Navigation verdeckt die Überschrift von ' + id)
+  }
+  await page.setViewportSize({ width: 1280, height: 880 })
+  await page.goto(site + '/roadmap/')
+  await page.locator('#v7-0[open] #v6-1[open]').waitFor()
+  for (const target of targets) assert.equal(await page.locator(target).count(), 1, target)
+  assert.equal(await page.locator('.rm-version').count(), 121)
+  assert.equal(await page.getByText('In 7.0 Alpha erproben', { exact: true }).count(), 43)
+  const search = page.getByRole('searchbox', { name: 'Roadmap durchsuchen' })
+  for (const step of steps) {
+    await search.fill(step.version)
+    await page.locator('#v7-0[open] #v' + step.version.replace('.', '-') + '[open]').waitFor()
+    await page.getByText('1 passende Etappe', { exact: true }).waitFor()
+    assert.deepEqual(await page.locator('.rm-version').allTextContents(), [step.version])
+    assert.ok((await page.locator('#v7-0').innerText()).includes(step.lab))
+  }
+  for (const term of ['7.0 Alpha', version, 'Schema ' + schema]) {
+    await search.fill(term)
+    await page.locator('#v7-0 #v6-1').waitFor()
+    assert.deepEqual(await page.locator('.rm-version').allTextContents(), steps.map(step => step.version))
+  }
+  await search.fill('7.1')
+  await page.locator('#v7-1[open]').waitFor()
+  assert.doesNotMatch(await page.locator('#v7-1').innerText(), /Alpha erproben/)
+  await search.fill('20.0')
+  await page.locator('#v20-0[open]').waitFor()
+  assert.equal(await page.locator('.rm-card').count(), 1)
+  await search.press('Escape')
+  await page.locator('#stand').waitFor()
+  const mobile = await tab(360)
+  await mobile.goto(site + '/entwickler/#home')
+  assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  assert.match(await mobile.locator('#home').innerText(), /testpraxis\.html/)
+  await mobile.goto(site + '/funktionen/')
+  await mobile.locator('.feature-nav [aria-current]').waitFor()
+  await mobile.locator('a[href="#patientenkontakt"]').click()
+  await mobile.locator('#patientenkontakt .screen').first().click()
+  await mobile.locator('dialog[open] img').evaluate(image => image.decode())
+  await mobile.getByRole('button', { name: 'Schließen', exact: true }).click()
+  assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await mobile.locator('a[href="/roadmap/#v3-5"]').click()
+  await mobile.locator('#v4-0[open] #v3-5[open]').waitFor()
+  assert.ok((await mobile.locator('#v3-5').innerText()).includes(previous[4].lab))
+  assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await mobile.goto(site + '/funktionen/#praxiswechsel')
+  await mobile.locator('#praxiswechsel a[href="/roadmap/#v5-2"]').click()
+  await mobile.locator('#v6-0[open] #v5-2[open]').waitFor()
+  assert.ok((await mobile.locator('#v5-2').innerText()).includes(portfolio[1].lab))
+  assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await mobile.goto(site + '/funktionen/#home')
+  await mobile.locator('#home summary').last().click()
+  await mobile.locator('#home a[href="/roadmap/#v6-5"]').click()
+  await mobile.locator('#v7-0[open] #v6-5[open]').waitFor()
+  assert.ok((await mobile.locator('#v6-5').innerText()).includes(steps[4].lab))
+  assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  const offline = await tab(720, false)
+  await offline.goto(site + '/roadmap/')
+  await offline.locator('#v6-6 > summary').click()
+  assert.ok((await offline.locator('#v6-6').innerText()).includes(steps.at(-1).lab))
+  assert.equal(await offline.getByRole('searchbox').count(), 0)
+  await offline.goto(site + '/funktionen/#praxiswechsel')
+  assert.equal(await offline.locator('#praxiswechsel details').count(), 3)
+  await offline.locator('#praxiswechsel details').nth(1).locator('summary').click()
+  assert.match(await offline.locator('#praxiswechsel details[open]').innerText(), /23\. November/)
+  await offline.goto(site + '/funktionen/#home')
+  assert.equal(await offline.locator('#home details').count(), 3)
+  await offline.locator('#home summary').last().click()
+  assert.match(await offline.locator('#home details[open]').innerText(), /Termincode/)
+  assert.deepEqual(errors, [])
+})

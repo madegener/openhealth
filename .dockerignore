@@ -1,0 +1,22 @@
+# Only send sources and locked dependencies to the build daemon.
+**
+!package.json
+!package-lock.json
+!tsconfig*.json
+!vite.config.ts
+!LICENSE
+!docs/examples/umzug.json
+!docs/examples/modulprobe.ts
+!scripts/build-inputs.mjs
+!web/
+!web/**
+!server/
+!server/**
+!shared/
+!shared/**
+!modules/
+!modules/**
+**/.env*
+**/node_modules
+**/*.dump
+**/.DS_Store

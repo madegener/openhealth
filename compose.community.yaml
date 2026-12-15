@@ -1,0 +1,13 @@
+# Public, separately provisioned materials only. Never mount the publisher's private key.
+services:
+  app:
+    environment:
+      OPENHEALTH_COMMUNITY_DIR: /opt/openhealth-community
+      OPENHEALTH_COMMUNITY_SHA256: "${OPENHEALTH_COMMUNITY_SHA256:?SHA-256 des freigegebenen Spiegels erforderlich}"
+    volumes:
+      - type: bind
+        source: "${OPENHEALTH_COMMUNITY_DIR:?Verzeichnis mit mirror.json und publisher.pub erforderlich}"
+        target: /opt/openhealth-community
+        read_only: true
+        bind:
+          create_host_path: false

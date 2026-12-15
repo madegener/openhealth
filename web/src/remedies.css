@@ -1,0 +1,25 @@
+.remedy { font-variant-numeric:tabular-nums }
+.remedy-grid { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr); align-items:start; gap:18px; margin-top:16px }
+.remedy-grid .card { min-width:0; overflow-wrap:anywhere }
+.remedy-grid h3 { margin:0 }
+.remedy-choice,.remedy-grid label:not(.checkbox) { display:grid; gap:6px; min-width:0; font-size:14px }
+.remedy select,.remedy input:not([type=checkbox]) { max-width:100%; min-width:0 }
+.remedy-grid p,.remedy-grid small { line-height:1.55 }
+.remedy-grid .checkbox { display:flex; align-items:center; gap:10px; font-size:14px }
+.remedy-grid .checkbox input { flex-shrink:0; width:17px }
+.remedy-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:center }
+.remedy-issues { margin:0; border-radius:8px; padding:12px 14px 12px 30px; background:#fff5e3; color:#814514; font-size:14px; line-height:1.6 }
+.remedy-grid details,.remedy-feedback { padding:14px 0; border-top:1px solid var(--line); margin-top:12px }
+.remedy-grid summary { color:var(--primary); cursor:pointer; font-size:14px }
+.remedy-grid summary small { display:block; margin-top:5px }
+.remedy-lines table { border-collapse:collapse; width:100%; margin:12px 0; font-size:13px }
+.remedy-lines td,.remedy-lines th { padding:8px 0; text-align:left }
+.remedy-lines td:nth-child(n+3),.remedy-lines th:nth-child(n+3) { text-align:right }
+.remedy-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:4px 0 12px; background:#f4f7fd; padding:16px; border-radius:10px }
+.remedy-metrics dd { margin:4px 0 0; font-size:18px; font-weight:650 }
+.remedy-metrics dt { font-size:13px }
+.remedy-withdraw form { display:grid; gap:12px; padding-top:14px }
+@media(max-width:1100px) { .remedy-grid { grid-template-columns:minmax(0,1fr) } }
+@media(max-width:580px) { .remedy-metrics { grid-template-columns:1fr } }
+.remedy-grid fieldset { border:1px solid var(--line); padding:12px; border-radius:10px; margin:0; display:grid; gap:9px; font-size:14px }
+.remedy-grid legend { padding:0 6px; font-weight:550 }

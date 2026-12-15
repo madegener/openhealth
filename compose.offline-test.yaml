@@ -1,0 +1,37 @@
+# Release test only. The client on the host enters through two fixed local
+# TCP forwards. All four services have exclusively internal Docker networks.
+services:
+  app:
+    ports: !reset []
+  keycloak:
+    ports: !reset []
+  local-test-client:
+    image: node:24-bookworm-slim
+    user: node
+    init: true
+    networks: [default, entry]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:${OPENHEALTH_PORT:?}:3000"
+      - "127.0.0.1:${KEYCLOAK_PORT:?}:8080"
+    command:
+      - node
+      - -e
+      - |
+        const net = require('node:net')
+        for (const [host,port] of [['app',3000],['keycloak',8080]]) {
+          net.createServer(client=>{
+            const remote=net.connect(port,host)
+            client.on('error',()=>remote.destroy())
+            remote.on('error',()=>client.destroy())
+            client.on('close',()=>remote.destroy())
+            remote.on('close',()=>client.destroy())
+            client.pipe(remote).pipe(client)
+          }).listen(port,'0.0.0.0')
+        }
+networks:
+  default:
+    internal: true
+  entry: {}

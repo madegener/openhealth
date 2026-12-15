@@ -1,0 +1,26 @@
+.audit-page .section-head { flex-wrap:wrap }
+.audit-page .section-head .grow { flex-basis:260px }
+.audit-result, .audit-page .section-head .error { width:100%; overflow-wrap:anywhere }
+.audit-result { padding:12px 14px; color:#127354; background:#ecfaf5; border-radius:9px; font-size:13px }
+.audit-result summary,.audit-item summary { cursor:pointer }
+.audit-result small { display:block; margin-top:8px }
+.audit-filters { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) repeat(2,minmax(150px,.8fr)); gap:12px }
+.audit-filters label { display:grid; gap:5px; font-size:13px; font-weight:520; color:var(--charcoal) }
+.audit-tools,.audit-choices { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:14px 0 }
+.audit-choices { align-items:stretch; flex-direction:column; margin-bottom:0 }
+.audit-tools .btn,.audit-choices .btn { max-width:100%; height:auto; min-height:36px; white-space:normal; overflow-wrap:anywhere }
+.audit-item { border-top:1px solid var(--line) }
+.audit-item summary { position:relative; padding-right:34px }
+.audit-item summary::after { content:''; position:absolute; right:16px; width:6px; height:6px; border-right:1.5px solid var(--muted); border-bottom:1.5px solid var(--muted); transform:rotate(45deg) }
+.audit-item[open] summary::after { transform:rotate(225deg) }
+.audit-item summary:hover, .audit-item[open] { background:#f8faff }
+.audit-item summary:focus-visible { outline:2px solid var(--primary); outline-offset:-2px }
+.audit-item>small { display:block; padding:0 18px 14px; overflow-wrap:anywhere }
+@media (max-width:1080px) {
+  .audit-filters { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media (max-width:650px) {
+  .audit-page .heading { display:none }
+  .audit-item summary.table-row { grid-template-columns:1fr 1fr; font-size:13px }
+  .audit-page .directory-pages { flex-wrap:wrap }
+}

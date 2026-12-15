@@ -1,0 +1,277 @@
+{
+  "id": "billing",
+  "name": "Privatabrechnung",
+  "version": "1.2.0",
+  "author": "OpenHealth",
+  "publication": {
+    "source": "OpenHealth · modules/billing/manifest.json",
+    "license": "AGPL-3.0-only",
+    "changes": [
+      {
+        "version": "1.2.0",
+        "summary": "Leistungen in einen Entwurf übernehmen, Rechnung prüfen und ausstellen, Zahlungen und Stornos nachvollziehen."
+      },
+      {
+        "version": "1.0.0",
+        "summary": "Leistungen und Einzelbeträge erfassen und als CSV ausgeben."
+      }
+    ]
+  },
+  "description": "Private Leistungen erfassen, Rechnungen erstellen und stornieren, Zahlungen und Erstattungen abgleichen. Nur für Testdaten, ohne Versand und Bankzugriff.",
+  "kind": "declarative",
+  "apiVersion": 1,
+  "dependencies": [],
+  "permissions": [
+    "entries:read",
+    "entries:write"
+  ],
+  "invoicing": {
+    "currency": "EUR"
+  },
+  "forms": [
+    {
+      "id": "service",
+      "name": "Leistung",
+      "fields": [
+        {
+          "id": "code",
+          "label": "Leistungsziffer",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "scheme",
+          "label": "Verzeichnis",
+          "type": "select",
+          "required": true,
+          "options": [
+            "GOÄ",
+            "GOP",
+            "EBM",
+            "§ 302 SGB V",
+            "Sonstige"
+          ]
+        },
+        {
+          "id": "quantity",
+          "label": "Anzahl",
+          "type": "number",
+          "required": true,
+          "min": 1,
+          "max": 999
+        },
+        {
+          "id": "amount",
+          "label": "Einzelbetrag in Cent",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 10000000
+        },
+        {
+          "id": "notes",
+          "label": "Notizen",
+          "type": "textarea",
+          "required": false
+        }
+      ],
+      "output": {
+        "kind": "csv",
+        "quantity": "quantity",
+        "price": "amount"
+      }
+    },
+    {
+      "id": "draft",
+      "name": "Rechnungsentwurf",
+      "fields": [
+        {
+          "id": "root",
+          "label": "Entwurfskennung",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "revision",
+          "label": "Version",
+          "type": "number",
+          "required": true
+        },
+        {
+          "id": "status",
+          "label": "Bearbeitungsstand",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Entwurf",
+            "Verworfen"
+          ]
+        },
+        {
+          "id": "data",
+          "label": "Entwurfsdaten",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "total",
+          "label": "Gesamtbetrag in Cent",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "invoice",
+      "name": "Rechnung",
+      "fields": [
+        {
+          "id": "draft",
+          "label": "Entwurf",
+          "type": "reference",
+          "required": true,
+          "formId": "draft"
+        },
+        {
+          "id": "number",
+          "label": "Belegnummer",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "date",
+          "label": "Rechnungsdatum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "due",
+          "label": "Zahlungsziel",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "total",
+          "label": "Gesamtbetrag in Cent",
+          "type": "number",
+          "required": true
+        },
+        {
+          "id": "data",
+          "label": "Rechnungsdaten",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "cancellation",
+      "name": "Storno",
+      "fields": [
+        {
+          "id": "invoice",
+          "label": "Rechnung",
+          "type": "reference",
+          "required": true,
+          "formId": "invoice"
+        },
+        {
+          "id": "number",
+          "label": "Belegnummer",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "date",
+          "label": "Stornodatum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "total",
+          "label": "Gesamtbetrag in Cent",
+          "type": "number",
+          "required": true
+        },
+        {
+          "id": "reason",
+          "label": "Begründung",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "payment",
+      "name": "Zahlung",
+      "fields": [
+        {
+          "id": "invoice",
+          "label": "Rechnung",
+          "type": "reference",
+          "required": true,
+          "formId": "invoice"
+        },
+        {
+          "id": "date",
+          "label": "Buchungsdatum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "kind",
+          "label": "Buchungsart",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Zahlung",
+            "Erstattung",
+            "Korrektur"
+          ]
+        },
+        {
+          "id": "amount",
+          "label": "Betrag in Cent",
+          "type": "number",
+          "required": true
+        },
+        {
+          "id": "method",
+          "label": "Zahlungsart",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Überweisung",
+            "Bar",
+            "Karte",
+            "Sonstige"
+          ]
+        },
+        {
+          "id": "reference",
+          "label": "Zahlungsreferenz",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "reason",
+          "label": "Begründung",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "corrects",
+          "label": "Korrigierte Buchung",
+          "type": "text",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

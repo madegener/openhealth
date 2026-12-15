@@ -1,0 +1,59 @@
+---
+title: Privacy, records and recovery
+description: Prepare the evidence for a German practice to evaluate patient records, support, cloud services and incident response.
+icon: ShieldCheck
+---
+
+Start with a data map for the [physiotherapy pilot](/germany/physiotherapy/). Test on invented data. Real staff accounts and access logs can still contain personal information. The controller must decide and document the legal basis before the relevant processing begins.
+
+## Document each processing operation
+
+For reception, therapy, export, backup, maintenance and deletion, record the controller, data subjects, fields, purpose, recipients, locations, retention, visibility, safeguards and supplier chain. Reconcile this map with the processing register and notices. Use [GDPR Articles 5, 6, 9, 13–22, 25 and 30](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng).
+
+- Determine both the Article 6 basis and the Article 9 condition for health data. Where necessary for care, consider Article 6(1)(b) for the treatment contract or (c) for a specific legal duty, and Article 9(2)(h) with paragraph 3 and [§ 22 BDSG](https://www.gesetze-im-internet.de/bdsg_2018/__22.html). Document the professional secrecy conditions and safeguards. Assess analytics, training, research and each optional disclosure separately.
+- Identify who actually determines purposes and means. For processors, obtain Article 28 terms covering instructions, access, subprocessors, assistance, audits, return and deletion. Check joint control under Article 26 where applicable. Review transfers under Chapter V, including remote access from abroad. Assess professional secrecy and participating personnel under [§ 203 StGB](https://www.gesetze-im-internet.de/stgb/__203.html).
+- Record whether a data protection officer is mandatory. Consider large-scale sensitive processing and monitoring under Article 37 and the German criteria in [§ 38 BDSG](https://www.gesetze-im-internet.de/bdsg_2018/__38.html), including generally at least 20 persons regularly engaged in automated processing or processing requiring an impact assessment regardless of headcount.
+- Screen the combined deployment for likely high risk, including scope, scale, vulnerable people, new technology and linked sources. If triggered, document necessity, proportionality, threats, mitigations and residual risks in a data protection impact assessment **before processing**. Seek the officer's advice where designated. Consult the authority beforehand where high risk remains. Reassess after changes under [Articles 35–36](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng).
+
+## Test the data path
+
+| Boundary | Test with two synthetic identities | Evidence |
+| --- | --- | --- |
+| Browser, proxy and Keycloak | Require trusted HTTPS, separate users and second factors. Switch users with another tab open, lock, resume and revoke access. | Old sessions fail, caches and downloads are controlled, no patient detail in URLs or proxy logs. |
+| API and database | Check role, form permission, team and temporary assignment independently. Try to write after revocation. Check logs, indexes and metadata as well as encrypted fields. | Server denials, no partial write, redacted audit trail, recorded key custody. |
+| Exports and print | Attempt the wrong chart, missing permission and a changed archive after preview. Check third-party details, filenames, removable media and print queues. | Reviewed identity and recipient, fresh approval, protected destination and disposal record. |
+| Support and services | Inventory outbound traffic. Include backups, model hosts, OCR, transcription, diagnostics and remote support. Exercise expiry of a temporary grant. | Named operator, approved duration, minimal access, end-of-session record and no unexpected traffic. |
+| Recovery | Restore both practice and Keycloak data, configuration, certificates and keys on a replacement device. Compare counts, hashes, amendments, grants and queued work. | Independent recovery log, elapsed time, last usable snapshot, rejected old sessions and reconciliation. |
+
+See `docs/pruefplan.md`, `docs/data-protection.md` and `docs/wiederanlauf.md`. Treat the plain dumps from `backup.sh` and downloaded reports as sensitive. Store encrypted backups separately from keys, rehearse a second copy, and verify restoration. A green backup job alone cannot establish recoverability.
+
+## Protect the treatment record
+
+Under [§ 630f BGB](https://www.gesetze-im-internet.de/bgb/__630f.html), capture material findings, treatment, outcomes, information and consent close to treatment. Preserve the original and the time of each amendment. Test an original with two [corrections](/api/reference/pilot/createAmendment/) in the chart, history, archive and restored copy. Retain the treatment record generally for ten years after treatment ends. Identify other periods, holds and legitimate deletion restrictions per record class.
+
+For [§ 630g BGB](https://www.gesetze-im-internet.de/bgb/__630g.html) and GDPR access requests, authenticate the requester and any representative, review third-party rights and significant therapeutic reasons, explain and document restrictions, enable prompt inspection and supply a free first copy. Test the separate GDPR response timetable, secure delivery and proof of receipt. Track deletion through indexes, temporary files, exports and backup rotation. After recovery, reapply restrictions and outstanding deletion decisions.
+
+## Evaluate cloud processing
+
+An on-site installation may still use a cloud backup or hosted processing service. For each covered deployment under [§ 393 SGB V](https://www.gesetze-im-internet.de/sgb_5/__393.html), verify the processing entity's German establishment and locations in Germany, another EU member, an equivalent state under the cited law or an eligible third country with an adequacy decision. Keep other GDPR and social-data checks separate.
+
+Review the C5 report for the exact service, technology, subservices, period, auditor findings and controls the customer must implement. Type 2 is the general requirement since 1 July 2025. Systems first placed on the market after 30 June 2025 may use Type 1 for the first 18 months, then need Type 2 or a qualifying equivalent.
+
+For the [C5 equivalence route](https://www.gesetze-im-internet.de/c5gleichwv/C5GleichwV.pdf), check the listed standard, certificate scope and **additional measures plan**. Map missing C5 baseline controls, responsible actions and milestones. Document closure within 12 months of milestone planning and steps towards Type 1 within 18 and Type 2 within 24 months from that plan. Obtain the plan and evidence on request. An isolated ISO certificate is insufficient.
+
+## Run an incident drill
+
+Simulate a record sent to the wrong recipient. Stop the affected workflow, contain access, preserve minimal evidence, establish the awareness time, affected data, likely consequences, mitigations and decision owner. A processor informs the controller without undue delay. The controller documents every personal data breach and the rationale for each notification decision.
+
+Under [GDPR Articles 33–34](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng), notify the competent authority without undue delay and where feasible within 72 hours of awareness unless risk to individuals is unlikely. Record reasons for delay and supplement incomplete information. Where high risk is likely, inform affected people without undue delay unless an Article 34 exception applies. Separately assess [BSIG and CRA reporting](/germany/distribution/). Reconcile before resumption.
+
+| Check | When | Lead | Evidence to obtain |
+| --- | --- | --- | --- |
+| P1 | Before processing | Practice lead | Field-level processing map, purposes and bases, notices, rights and retention schedule |
+| P2 | Before granting access | Privacy lead | Role analysis, secrecy terms, processor agreements, transfer review and officer decision |
+| P3 | Before processing and after change | Controller | Impact assessment decision, residual risk review, consultation and timed incident exercise |
+| P4 | Before clinical use | Clinical lead | Original and two corrections, reviewed copy, restrictions, retention and restore test |
+| P5 | Before site decision | Site IT | Account matrix, negative tests, key custody, patch and recovery reports |
+| P6 | Before cloud use | Procurement lead | Location and establishment proof, service-specific C5 evidence and customer controls, or documented absence of cloud processing |
+
+For statutory medical and psychotherapy sites, also review the [KBV IT security directive](/germany/kbv/).

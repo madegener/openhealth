@@ -1,0 +1,16 @@
+{
+  "format": "openhealth-measurement/1",
+  "synthetic": true,
+  "model": "OH-Sim-1",
+  "adapter": "1.0.0",
+  "serial": "LAB-01",
+  "reference": "PROBE-17",
+  "version": 2,
+  "person": {
+    "firstName": "Maja",
+    "lastName": "Testfall",
+    "birthDate": "1996-06-05"
+  },
+  "date": "2026-01-02",
+  "count": 14
+}

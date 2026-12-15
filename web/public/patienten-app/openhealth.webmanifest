@@ -1,0 +1,15 @@
+{
+  "id": "/patienten-app/",
+  "start_url": "/patienten-app/",
+  "scope": "/patienten-app/",
+  "name": "OpenHealth · Patienten-App",
+  "short_name": "Meine Praxis",
+  "lang": "de",
+  "display": "standalone",
+  "background_color": "#f6f9fd",
+  "theme_color": "#ffffff",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

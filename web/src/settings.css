@@ -1,0 +1,232 @@
+.settings {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  min-height:0;
+}
+.settings .settings-nav {
+  display:flex;
+  padding:0 var(--gutter);
+  margin:0;
+  gap:24px;
+  border-bottom:1px solid var(--line);
+  overflow-x:auto;
+  flex-shrink:0;
+  scrollbar-width:thin;
+}
+.settings-nav button {
+  flex-shrink:0;
+  gap:8px;
+  height:52px;
+  color:var(--muted);
+  border-radius:0;
+  padding:0 2px;
+  border-bottom:2px solid transparent;
+  white-space:nowrap;
+  font-size:13.5px;
+  font-weight:530;
+}
+.settings-nav button svg { width:17px; height:17px }
+.settings-nav button:hover { color:var(--dark-blue); background:transparent }
+.settings-nav button[aria-current] { color:var(--primary); background:transparent; border-color:currentColor; font-weight:600 }
+.settings-nav button:focus-visible { outline-offset:-3px }
+.settings-page { min-height:0 }
+.settings-inner { width:100%; max-width:1220px; margin:0 auto }
+.settings-title, .settings-tools, .settings-user, .settings-method, .settings-inline, .settings-tags {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.settings-title, .settings-tools { flex-wrap:wrap; justify-content:space-between; margin-bottom:18px }
+.settings-title h2 { font-size:22px; line-height:1.35 }
+.settings-title p { margin-top:5px; font-size:13.5px; color:var(--muted) }
+.settings-tools .field-search { flex:1 1 235px; max-width:380px }
+.settings-tools select, .settings-inline select { width:auto; font-size:13px }
+.settings-inline { gap:8px; flex-wrap:wrap }
+.settings-note {
+  padding:12px 14px;
+  margin-block:16px;
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  color:#805115;
+  background:#fff9ed;
+  border-radius:9px;
+  font-size:13px;
+  font-weight:440;
+}
+.settings-note svg { margin-top:1px }
+.settings-note .link { min-width:max-content; margin-left:auto }
+.settings-note .icon { height:20px; width:20px }
+.settings-inner .error { margin-bottom:16px }
+.settings-inner .table-row { padding-inline:18px }
+.settings-inner .settings-person { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 120px 22px }
+.settings-inner .settings-device { grid-template-columns:1.5fr 1fr 1fr 112px }
+.settings-inner .table-row:not(.heading) { min-height:73px }
+.settings-inner .settings-device time { font-size:13px }
+.settings-tags { gap:5px; flex-wrap:wrap }
+.settings-tags .chip { max-width:100%; background:#f3f5f9; color:#47566d; font-weight:510 }
+.settings-person .settings-pending { background:#fff5e3; color:#85520c }
+.settings-person .settings-self { font-size:12px }
+.settings-person .settings-email, .settings-device small, .settings-user small, .settings-method small {
+  display:block;
+  margin-top:3px;
+  color:var(--muted);
+  font-size:12.5px;
+  font-weight:420;
+}
+.settings-person:hover>svg { color:var(--primary) }
+.settings-person:focus-visible { outline-offset:-2px }
+.settings-user { margin:24px 0 16px; overflow-wrap:anywhere; flex-wrap:wrap }
+.settings-user .grow { flex-basis:190px }
+.settings-symbol {
+  width:38px;
+  height:38px;
+  background:var(--subtle);
+  color:var(--charcoal);
+  display:inline-grid;
+  place-items:center;
+  border-radius:10px;
+  flex-shrink:0;
+}
+.settings-method { min-height:80px; padding:16px 18px; border-top:1px solid var(--line); overflow-wrap:anywhere }
+.settings-method:first-child { border-top:0 }
+.settings-method .btn svg { height:16px; width:16px }
+.settings-method .btn:disabled { opacity:.63 }
+.settings-inner .settings-matrix {
+  max-height:calc(100dvh - 304px);
+  min-height:min(230px,60dvh);
+  overflow:auto;
+  scrollbar-width:thin;
+}
+.settings-matrix:focus-visible { outline:2px solid #639dff; outline-offset:2px }
+.settings-matrix table { border-collapse:separate; border-spacing:0; width:100%; font-size:13px; color:var(--charcoal) }
+.settings-matrix :is(td,th) {
+  padding:9px 14px;
+  border-bottom:1px solid var(--line);
+  text-align:center;
+  vertical-align:middle;
+  overflow-wrap:anywhere;
+  min-width:124px;
+}
+.settings-matrix th { font-weight:450 }
+.settings-matrix th:first-child {
+  text-align:left;
+  min-width:210px;
+  width:29%;
+  border-right:1px solid var(--line);
+  position:sticky;
+  left:0;
+  z-index:1;
+  background:white;
+}
+.settings-matrix thead th {
+  vertical-align:top;
+  font-weight:610;
+  letter-spacing:-.02em;
+  position:sticky;
+  top:0;
+  z-index:2;
+  background:white;
+  padding:13px 10px 11px;
+}
+.settings-matrix thead th:first-child { z-index:3; vertical-align:middle; padding-inline:14px }
+.settings-matrix thead small { display:block; font-size:12px; margin-top:2px; letter-spacing:0 }
+.settings-matrix thead div { display:flex; align-items:center; justify-content:center; gap:4px; margin-top:4px }
+.settings-matrix .settings-lock { display:grid; place-items:center; width:25px; height:25px; color:var(--soft) }
+.settings-matrix .settings-group th:first-child, .settings-matrix .settings-group td {
+  background:var(--subtle);
+  font-size:12.5px;
+  font-weight:600;
+  padding-block:8px;
+}
+.settings-matrix tbody tr:not(.settings-group):hover :is(th,td) { background:#f9fbff }
+.settings-matrix tbody tr:last-child:last-of-type { border:0 }
+.settings-matrix td svg { color:#b6c0cd; vertical-align:middle }
+.settings-matrix td svg.settings-yes { color:#10806a; stroke-width:2.5 }
+.settings-role.modal, .settings-member.modal { width:min(620px,96vw) }
+.settings-dialog .settings-title { margin-bottom:12px }
+.settings-dialog .form-grid>.settings-tools, .settings-dialog .settings-note { margin:0 }
+.settings-dialog .settings-tools .field-search { max-width:none }
+.settings-dialog .settings-confirm { margin-bottom:20px; display:grid; gap:16px; overflow-wrap:anywhere }
+.settings-dialog p { line-height:1.6; overflow-wrap:anywhere }
+.settings-choice { border:none; margin:0; padding:0; min-width:0 }
+.settings-choice legend { margin-bottom:8px; padding:0; font-size:13px; font-weight:560; color:var(--charcoal) }
+.settings-choice label.checkbox { gap:9px; font-weight:490; cursor:pointer; padding-block:7px; overflow-wrap:anywhere }
+.settings-choice label.checkbox input { flex-shrink:0 }
+.settings-choice label.checkbox small { display:block; margin-top:2px; font-size:12px }
+.settings-choice:disabled :is(label,input[type=checkbox]) { cursor:default; color:var(--muted) }
+.settings-choice>small { display:block; margin-top:6px }
+.settings-checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px }
+.settings-role .settings-choices {
+  overflow:auto;
+  max-height:clamp(170px,41dvh,470px);
+  border:1px solid var(--line);
+  border-radius:10px;
+  scrollbar-width:thin;
+}
+.settings-choices .settings-choice { padding:0 12px 8px }
+.settings-choices .settings-choice legend {
+  margin:0 -12px 4px;
+  padding:8px 12px;
+  width:calc(100% + 24px);
+  background:var(--subtle);
+  font-size:12.5px;
+}
+.settings-login { padding:15px; background:var(--subtle); border-radius:10px; font-size:13px; overflow-wrap:anywhere }
+.settings-login>div { display:flex; align-items:center; gap:8px }
+.settings-login small, .settings-login details { display:block; margin-top:8px; color:var(--muted); font-size:12.5px }
+.settings-login summary { cursor:pointer }
+.settings-login .settings-inline:not(:empty) { margin-top:14px }
+.settings-secret { display:flex; gap:6px; align-items:center }
+.settings-secret input[readonly] { font-family:ui-monospace,monospace; color:var(--charcoal); background:white }
+.settings-dialog .checkbox input { flex:none }
+
+@media (max-width:780px) {
+  .settings .settings-nav { gap:18px }
+  .settings-nav button { height:48px; font-size:13px; gap:6px }
+  .settings-title { gap:10px }
+  .settings-title h2 { font-size:20px }
+  .settings-title p { font-size:13px }
+  .settings-inner .settings-person { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 100px 16px }
+  .settings-inner .settings-device { grid-template-columns:1.35fr 1fr 1fr 102px }
+  .settings-inner .table-row { padding-inline:12px }
+  .settings-inner .settings-matrix { max-height:57dvh }
+  .settings-matrix :is(td,th) { min-width:112px; padding:8px 10px }
+  .settings-matrix th:first-child { min-width:168px }
+}
+@media (max-width:600px) {
+  .settings .settings-nav { gap:14px }
+  .settings-nav button svg { display:none }
+  .settings-tools { gap:9px }
+  .settings-tools .field-search { max-width:none; flex-basis:160px }
+  .settings-tools select { max-width:40% }
+  .settings-inner .table-row.heading { display:none }
+  .settings-inner .settings-person { grid-template-columns:1fr auto 16px; gap:7px; padding:14px 10px }
+  .settings-inner .settings-person .name { grid-column:1/3 }
+  .settings-person .settings-tags { grid-area:2/1/3/2; margin-left:43px }
+  .settings-person>span:nth-child(3) { grid-area:2/2/3/4 }
+  .settings-person>svg { grid-area:1/3/2/4 }
+  .settings-inner .settings-device { grid-template-columns:1fr auto; gap:3px 8px; padding:14px 12px }
+  .settings-device time { grid-column:1/-1; margin-left:45px }
+  .settings-device time:nth-child(2)::before { content:"Anmeldung am " }
+  .settings-device time:nth-child(3)::before { content:"Letzte Aktivität am " }
+  .settings-device>:last-child { grid-area:1/2/2/3 }
+  .settings-method { flex-wrap:wrap; padding:14px }
+  .settings-method .btn { margin-left:50px }
+  .settings-method .grow { flex-basis:calc(100% - 50px) }
+  .settings-checks { grid-template-columns:minmax(0,1fr) }
+  .settings-matrix th:first-child { min-width:136px }
+  .settings-note { flex-wrap:wrap }
+}
+
+.coverage-await #root { visibility:hidden }
+.coverage-picker { display:grid; gap:5px; font-size:13px; font-weight:550; max-width:540px }
+.coverage-history { margin-top:22px; color:var(--charcoal) }
+.coverage-history summary { cursor:pointer; padding:8px 0; font-weight:540 }
+.coverage-results { display:grid; margin:4px 0 7px; max-height:185px; overflow:auto }
+.coverage-results button { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+.coverage-results button:hover { color:var(--dark-blue); background:var(--tint) }
+.coverage-results button:focus-visible { outline-offset:-2px }
+.coverage-grant .grow { flex-basis:190px }
+.settings-member .checkbox small { display:block; margin-top:4px }

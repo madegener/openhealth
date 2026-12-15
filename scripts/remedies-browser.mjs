@@ -1,0 +1,107 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdirSync,readFileSync} from 'node:fs'
+import {testServer} from '../server/testing.ts'
+import {testProvider} from '../server/test-provider.ts'
+
+test('Heilmittel · Ausgabe und Rückfrage im Tablet, lokale Formular- und Regelentwürfe',{timeout:90000},async t=>{
+  const {url,login}=await testServer(t,false,testProvider,true)
+  const headers=await login()
+  async function send(path,body) {
+    const res=await fetch(url+path,{method:body?'POST':'GET',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body)})
+    if(!res.ok) assert.fail(await res.text())
+    return res.json()
+  }
+  for(const id of ['physiotherapy','remedies','occupational-therapy','speech-therapy','family-care','naturopathy','ophthalmology','billing']) {
+    await send('/modules/'+id+'/install',{})
+    await send('/modules/'+id+'/activate',{})
+  }
+  const data=JSON.parse(readFileSync('docs/examples/heilmittel.json','utf8'))
+  const check=await send('/imports/preview',{data})
+  assert.deepEqual(check.items.map(i=>i.status),Array(8).fill('ready'),JSON.stringify(check.items))
+  const saved=await send('/imports/commit',{data,token:check.token,confirmed:true})
+  assert.deepEqual(saved.items.map(i=>i.status),Array(8).fill('imported'))
+  const retry=await send('/imports/preview',{data})
+  assert.deepEqual(retry.items.map(i=>i.status),Array(8).fill('existing'))
+  const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
+  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL || undefined,headless:true})
+  t.after(()=>browser.close())
+  const p=await browser.newPage({locale:'de-DE',viewport:{width:1360,height:1010}})
+  const [name,value]=headers.cookie.split('=')
+  const origin=new URL(url).origin
+  await p.context().addCookies([{name,value,url:origin+'/',httpOnly:true,sameSite:'Strict'}])
+  const errors=[]
+  p.setDefaultTimeout(7500)
+  p.on('pageerror',e=>errors.push(e.message))
+  await p.route('**/*',route=>{
+    if(new URL(route.request().url()).origin===origin) return route.continue()
+    errors.push('Externer Abruf')
+    return route.abort()
+  })
+  mkdirSync('output/playwright',{recursive:true})
+  const snap=id=>p.screenshot({path:'output/playwright/heilmittel-'+id+'.png',fullPage:true})
+  const btn=name=>p.getByRole('button',{name,exact:true})
+  const click=name=>btn(name).click()
+  const modal=p.getByRole('dialog').last()
+  const fits=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1))
+  try {
+    await p.goto(origin)
+    await click('Module')
+    await click('Formular entwerfen')
+    await click('Beispiel einsetzen')
+    await click('Entwurf erzeugen')
+    await btn('Zur Manifestprüfung').waitFor()
+    await snap('formular')
+    await click('Zur Manifestprüfung')
+    await modal.getByText('Erstgespräch',{exact:true}).first().waitFor()
+    await click('Abbrechen')
+    await click('Aufgaben')
+    await click('Workflows')
+    await click('Regel entwerfen')
+    await click('Beispiel einsetzen')
+    await click('Entwurf erzeugen')
+    await click('Im Regeleditor prüfen')
+    assert.equal(await modal.locator('input[name=active]').isChecked(),false)
+    await modal.locator('input[name=active]').check()
+    await click('Vorschau prüfen')
+    await modal.getByText(/Eine Aufgabe für/).waitFor()
+    await click('Abbrechen')
+    await p.keyboard.press('Control+k')
+    await modal.locator('input').fill('Robin Übungsfall')
+    await modal.locator('button.chosen').filter({hasText:'Robin Übungsfall'}).waitFor()
+    await p.keyboard.press('Enter')
+    await click('Heilmittel')
+    await p.getByRole('combobox',{name:'Hausbesuch',exact:true}).selectOption('X9950')
+    await p.getByRole('checkbox',{name:'02.02.2026'}).check()
+    await p.getByText(/82,04/).waitFor()
+    await p.getByText(/63,84/).waitFor()
+    await p.getByRole('checkbox',{name:/Verordnung, Termine/}).check()
+    await fits()
+    await snap('freigabe')
+    await click('Prüffassung freigeben')
+    await btn('Testdatei herunterladen').waitFor()
+    await p.setViewportSize({width:820,height:1180})
+    const tabs=p.getByRole('group',{name:'Bereiche der Patientenakte'})
+    assert.ok(await tabs.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+    assert.equal(await tabs.getByRole('group',{name:'Aktive Module'}).getByRole('button').count(),8)
+    const [download]=await Promise.all([p.waitForEvent('download'),click('Testdatei herunterladen')])
+    const file=JSON.parse(readFileSync(await download.path(),'utf8'))
+    assert.equal(file.body.calculation.payer,6384)
+    assert.doesNotMatch(JSON.stringify(file),/Robin|Übungsfall|intern/)
+    const response={format:'openhealth-heilmittel-antwort/1',synthetic:true,decision:'Abgewiesen',message:'Test der Korrektur',
+      checksum:file.checksum,ticket:file.body.ticket}
+    await p.getByLabel('Lokale Testrückmeldung').setInputFiles({name:'antwort.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(response))})
+    await click('Rückmeldung übernehmen')
+    await p.getByLabel('Korrekturgrund').fill('Nachweise abgeglichen')
+    await fits()
+    await snap('rueckfrage')
+    await p.getByRole('checkbox',{name:/Verordnung, Termine/}).check()
+    await click('Prüffassung freigeben')
+    await p.getByText(/Prüffassung 2/).waitFor()
+    assert.deepEqual(errors,[])
+  } catch(e) {
+    await snap('fehler')
+    console.error((await p.locator('body').innerText()).slice(-900),errors)
+    throw e
+  }
+})

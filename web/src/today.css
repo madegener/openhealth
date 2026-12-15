@@ -1,0 +1,28 @@
+.today-page { container-type:inline-size }
+.today-card { max-width:1420px; margin:auto }
+.today-head,.today-tools,.today-tools>div { display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+.today-head>div,.today-tools>div { margin-right:auto }
+.today-card small { display:block; margin-top:4px; color:#52637d }
+.today-tools { margin:22px 0 12px; padding-block:14px; border-block:1px solid var(--line) }
+.today-tools>div { gap:4px }
+.today-tools button { padding:9px 10px; font-size:13px; font-weight:550; border-radius:8px; color:#43536c }
+.today-tools button:hover { background:var(--subtle) }
+.today-tools button[aria-pressed=true],.today-icon { color:var(--dark-blue); background:#edf4ff }
+.today-tools b { margin-left:5px; font-variant-numeric:tabular-nums }
+.today-tools select { width:auto; max-width:100% }
+.today-card ul { list-style:none; margin:0; padding:0 }
+.today-card li { display:grid; grid-template-columns:40px minmax(0,1fr) minmax(0,1.35fr) 100px minmax(172px,auto); gap:12px; align-items:center; padding:16px 3px; font-size:14px }
+.today-card li+li { border-top:1px solid var(--line) }
+.today-card li b { font-weight:600 }
+.today-card li time { font-variant-numeric:tabular-nums; font-size:13px }
+.today-icon { display:grid; place-items:center; width:38px; height:38px; border-radius:11px }
+.today-card li button { justify-self:end; color:var(--dark-blue) }
+.today-card :focus-visible { outline:3px solid #194bb4; outline-offset:2px }
+@container (max-width:780px) {
+  .today-card li { grid-template-columns:1fr 1fr; gap:12px }
+  .today-icon { display:none }
+}
+@container (max-width:480px) {
+  .today-card li { grid-template-columns:1fr }
+  .today-card li button { width:100%; justify-self:start }
+}

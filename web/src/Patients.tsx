@@ -1,0 +1,151 @@
+import type {SearchTarget} from '../../shared/search'
+import {featureEnabled} from '../../shared/features'
+import { TabletTransfer } from './TabletTransfer'
+import { LinkedRecords } from './Identity'
+import { useDirectory } from './directory'
+import { can } from '../../shared/access'
+import type { Practice } from '../../shared/practice'
+import { formPermission } from '../../shared/permissions'
+import { Chart, Documents } from './Clinical'
+import { Exchange } from './Exchange'
+import { lazy, Suspense, useState } from 'react'
+import { canBill } from '../../shared/billing'
+import { CalendarDays, ChevronRight, Pencil, Plus, Search, UsersRound } from 'lucide-react'
+import type { Appointment, Patient, User } from '../../shared/types'
+import type { ModuleInfo } from '../../shared/modules'
+import { Avatar, Empty, fullName, Loading, padDate, statusLabels, useQuery } from './common'
+import { ModuleArchive, ModuleTab } from './ModuleTab'
+import { NextWaiting } from './NextWaiting'
+import { SeriesTab } from './Series'
+import { tone } from './schedule'
+
+const ReportHandover=lazy(()=>import('./ReportHandover').then(m=>({default:m.ReportHandover})))
+const PortfolioIssuer=lazy(()=>import('./PortfolioIssuer').then(m=>({default:m.PortfolioIssuer})))
+const HomeNetwork=lazy(()=>import('./HomeNetwork').then(m=>({default:m.HomeNetwork})))
+const Billing=lazy(()=>import('./Billing').then(m=>({default:m.Billing})))
+
+type Filter = { q:string, offset:number }
+export function Patients({filter,setFilter,revision,open,add}: {
+  filter:Filter, setFilter:(value:Filter)=>void, revision:number, open:(id:string)=>void, add?:()=>void,
+}) {
+  const {q,offset} = filter
+  const size=30
+  const {data,error}=useDirectory(q,offset,size,true,revision)
+  return <div className="page">
+    <div className="section-head">
+      <div className="field-search"><Search/>
+        <input type="search" aria-label="Patienten durchsuchen" autoComplete="off" maxLength={120} value={q}
+          onChange={e=>setFilter({q:e.target.value,offset:0})} placeholder="Name, Geburtsdatum, E-Mail, Telefon …"/>
+      </div>
+      {data && <small aria-live="polite">{data.total} {data.total===1 ? 'Patient' : 'Patienten'}</small>}
+    </div>
+    {!data ? <Loading error={error}/> : data.items.length ? <div className="list">
+      <div className="table-row directory heading"><span>Name</span><span>Geburtsdatum</span></div>
+      {data.items.map(p=><button className="table-row directory" key={p.id} onClick={()=>open(p.id)}>
+        <span className="name"><Avatar name={fullName(p)}/>{fullName(p)}</span><span>{padDate(p.birthDate)}</span>
+        <ChevronRight size={16}/>
+      </button>)}
+    </div> : <Empty icon={UsersRound}>{q ? 'Keine passenden Patienten gefunden.' : 'Noch keine Patienten angelegt.'}
+      {add && <button className="btn" onClick={add}><Plus/>Neuer Patient</button>}</Empty>}
+    {data && (offset>0 || data.total>size) && <nav className="directory-pages" aria-label="Patientenliste">
+      <button className="btn" disabled={!offset} onClick={()=>setFilter({q,offset:Math.max(0,offset-size)})}>Zurück</button>
+      <small>{offset+1}–{offset+data.items.length} von {data.total}</small>
+      <button className="btn" disabled={offset+size>=data.total} onClick={()=>setFilter({q,offset:offset+size})}>Weiter</button>
+    </nav>}
+  </div>
+}
+
+export type RecordTarget = {
+  moduleId:string, seriesId?:string, billId?:string, caseId?:string, goalId?:string,
+  replacementId?:string, initialAction?:'decision'|'session'|'report', fromToday?:boolean, documents?:boolean
+}
+type RecordProps = {
+  patient: Patient, modules: ModuleInfo[], me: User, practice:Practice,
+  revision: number,
+  source?:SearchTarget
+  target?:RecordTarget, users:User[], refresh:()=>void,
+  open:(id:string,moduleId?:string)=>void, editPatient: () => void, edit: (apt: Appointment) => void,
+}
+export function RecordView({patient:p, modules, me, practice, editPatient, edit, revision,open,users,target,source,refresh}: RecordProps) {
+  const owner=me.roles?.includes('admin')
+  const clinical = can(me,'core.records.read')
+  const handover=owner && clinical && !me.coverageOnly && !me.teamOnly && featureEnabled(me,'handover')
+    && can(me,'core.records.write') && can(me,'core.export.run')
+  const appointments = can(me,'core.calendar.read')
+  const network=clinical && appointments && !me.coverageOnly && !me.teamOnly &&
+    featureEnabled(me,'patientApp') && can(me,'core.records.write')
+  const portfolio=owner && network && can(me,'core.export.run')
+  const fallback=clinical ? 'chart' : appointments ? 'appointments' : 'info'
+  const [selected, setTab] = useState(target?.documents || source?.kind==='document' ? 'docs' : target ? 'ext-'+target.moduleId : fallback)
+  const active = modules.filter(m => m.active && ((clinical && m.forms.some(f=>can(me,formPermission(m.id,f.id,'read'))))
+    || (m.reservations && can(me,formPermission(m.id,'booking','read')))
+    || (m.series && can(me,m.id+'.series.schedule'))))
+  const archived = owner && clinical ? modules.filter(m=>m.installed && !m.active && m.permissions.includes('entries:read')
+    && m.forms.every(f=>can(me,formPermission(m.id,f.id,'read')))) : []
+  const current = active.find(m => selected === 'ext-' + m.id)
+  const tab = ((selected.startsWith('ext-') && !current) || (selected==='archive' && !archived.length)) ? fallback : selected
+  const series=current?.series && appointments && (can(me,current.id+'.series.schedule')
+    || current.forms.every(f=>can(me,formPermission(current.id,f.id,'read'))))
+  return <div className="page record">
+    <section className="card">
+      <div className="section-head">
+        <div className="name"><Avatar name={fullName(p)} size={50}/><div><h2>{fullName(p)}</h2><small>Geboren am {padDate(p.birthDate)}</small></div></div>
+        <div className="record-buttons">
+          {can(me,'core.export.run') && <Exchange patient={p}/>}
+          {can(me,'core.patients.write') && <TabletTransfer patient={p} saved={refresh}/>}
+          {can(me,'core.patients.write') && <button className="btn" onClick={editPatient}><Pencil/>Stammdaten</button>}
+        </div>
+      </div>
+      <dl className="patient-details">
+        {Object.entries({Telefon:p.phone, 'E-Mail':p.email, Anschrift:p.address, Versicherung:p.insurance}).map(([label, text]) =>
+          <div key={label}><dt>{label}</dt><dd>{text || '–'}</dd></div>)}
+      </dl>
+    </section>
+    <div className="tabs record-tabs" role="group" aria-label="Bereiche der Patientenakte">
+      {clinical && <button aria-pressed={tab === 'chart'} onClick={() => setTab('chart')}>Patientenakte</button>}
+      {can(me,'core.documents.read') && <button aria-pressed={tab === 'docs'} onClick={()=>setTab('docs')}>Dokumente</button>}
+      {appointments && <button aria-pressed={tab === 'appointments'} onClick={() => setTab('appointments')}>Termine</button>}
+      {network && <button aria-pressed={tab==='network'} onClick={()=>setTab('network')}>Terminfragen</button>}
+      {owner && <button aria-pressed={tab === 'links'} onClick={()=>setTab('links')}>Aktenzuordnung</button>}
+      {handover && <button aria-pressed={tab === 'handover'} onClick={()=>setTab('handover')}>Berichtsübergabe</button>}
+      {portfolio && <button aria-pressed={tab === 'portfolio'} onClick={()=>setTab('portfolio')}>Unterlagenmappe</button>}
+      {archived.length>0 && <button aria-pressed={tab==='archive'} onClick={()=>setTab('archive')}>Modularchiv</button>}
+      {active.length>0 && <div role="group" aria-label="Aktive Module" className={active.length>3?'record-modules':'record-inline'}>
+        {active.map(m => <button key={m.id} aria-pressed={current === m} onClick={() => setTab('ext-' + m.id)}>{m.name}</button>)}
+      </div>}
+    </div>
+    {tab==='handover' && handover && <Suspense fallback={<Loading/>}><ReportHandover key={p.id} patient={p}/></Suspense>}
+    {tab==='portfolio' && portfolio && <Suspense fallback={<Loading/>}><PortfolioIssuer key={p.id} patient={p}/></Suspense>}
+    {tab==='network' && network && <Suspense fallback={<Loading/>}><HomeNetwork key={p.id+'/'+p.revision} patient={p}/></Suspense>}
+    {tab==='archive' && <ModuleArchive key={p.id+'/'+archived.map(m=>m.id+'@'+m.version).join('/')} modules={archived} patient={p} me={me}/>}
+    {tab === 'links' && owner && <LinkedRecords patient={p} open={open}/>}
+    {tab === 'chart' && clinical && <Chart patient={p} me={me} practice={practice} source={source}/>}
+    {tab==='docs' && can(me,'core.documents.read') && <Documents patient={p} me={me} source={source}/>}
+    {tab === 'appointments' && appointments && <PatientAppointments patient={p} edit={edit} revision={revision}/>}
+    {current && (series ? <SeriesTab key={current.id} me={me} module={current} patient={p} users={users}
+      practice={practice} refresh={refresh} revision={revision}
+      replacementId={target?.moduleId===current.id ? target.replacementId : undefined}
+      initialId={target?.moduleId===current.id ? target.seriesId : undefined}/> :
+      current.invoicing && canBill(me,current.id) ? <Suspense fallback={<Loading/>}>
+        <Billing key={current.id+'/'+p.id} me={me} module={current} patient={p} practice={practice}
+          initialId={target?.moduleId===current.id ? target.billId : undefined}/>
+      </Suspense> :
+      <ModuleTab me={me} module={current} patient={p} key={current.id}
+        goalId={target?.moduleId===current.id ? target.goalId : undefined}
+        initialAction={target?.moduleId===current.id ? target.initialAction : undefined}
+        initialCase={target?.moduleId===current.id ? target.caseId : undefined}/>)}
+    {current?.reservations?.waitlist && !me.teamOnly && !me.coverageOnly && can(me,formPermission(current.id,'booking','write')) &&
+      <NextWaiting key={current.id} moduleId={current.id} open={open}/>}
+  </div>
+}
+
+function PatientAppointments({patient,edit,revision}: Pick<RecordProps,'patient'|'edit'|'revision'>) {
+  const {data,error} = useQuery<Appointment[]>('/patients/' + patient.id + '/appointments', revision)
+  if (!data) return <Loading error={error}/>
+  if (!data.length) return <Empty icon={CalendarDays}>Noch keine Termine vorhanden.</Empty>
+  return <div className="list">{data.map(apt => <button className="table-row appts" key={apt.id} onClick={() => edit(apt)}>
+    <span className="name">{padDate(apt.date)}</span><span>{apt.start} – {apt.end}</span>
+    <span><span className={'chip ' + tone(apt.type)}>{apt.type}</span></span><span>{apt.cancelledAt?'Abgesagt':statusLabels[apt.status]}</span><ChevronRight size={16}/>
+  </button>)}</div>
+}
+

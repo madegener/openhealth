@@ -1,0 +1,13 @@
+.transfer,.transfer-grid,.transfer-grid form,.transfer details form,.transfer-review,.transfer-message {display:grid;gap:14px;min-width:0}
+.transfer-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.transfer-grid form,.transfer details {align-content:start;padding:18px;border:1px solid var(--line);border-radius:12px;background:white;min-width:0}
+.transfer :is(h2,h3,p),.transfer-review p {margin:0;overflow-wrap:anywhere}
+.transfer-grid label,.transfer details label {display:grid;gap:6px;min-width:0}
+.transfer :is(select,input,textarea),.transfer-review input:not([type=checkbox]) {min-width:0;width:100%}
+.transfer summary {cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+.transfer summary svg {vertical-align:middle;margin:0 6px}
+.transfer-message {padding:14px 0;gap:6px;overflow-wrap:anywhere}
+.transfer-message div {white-space:pre-wrap;max-height:36vh;overflow:auto;line-height:1.55;border-left:3px solid var(--line);padding-left:12px}
+.transfer details form {margin-top:14px}
+.transfer .btn,.transfer-review .btn {justify-self:start}
+.transfer-review {padding:0 20px 20px}

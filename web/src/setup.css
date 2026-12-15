@@ -1,0 +1,22 @@
+.guided-setup { container-type:inline-size }
+.setup-steps { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px }
+.setup-steps button { display:flex; flex-direction:column; gap:4px; padding:12px; text-align:left; border:1px solid var(--border); border-radius:9px; overflow-wrap:anywhere }
+.setup-steps button[aria-current=step] { background:var(--tint); color:var(--dark-blue); border-color:var(--primary) }
+.setup-steps button:hover { border-color:var(--primary) }
+.setup-guide,.setup-passed { display:flex; gap:14px; align-items:center; padding:14px; margin:14px 0 24px; border-radius:9px; background:var(--subtle) }
+.setup-guide p { color:var(--charcoal); flex:1; min-width:0 }
+.setup-guide .btn { flex-shrink:0 }
+.guided-setup>.page { padding:0 }
+.setup-cases { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.setup-cases article>p,.setup-cases article>small { display:block; margin:9px 0 14px }
+.setup-cases ul { padding:0; list-style:none }
+.setup-cases li { display:flex; gap:8px; align-items:center; margin:8px 0 }
+.setup-cases li svg,.setup-passed svg { width:17px; height:17px; flex:none }
+.setup-cases li.passed,.setup-passed { color:#006343 }
+.setup-passed { background:#e4f8ef; margin-top:0 }
+.setup-cases li.failed { color:#a02626 }
+@container (max-width:780px) {
+  .setup-steps { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .setup-cases { grid-template-columns:minmax(0,1fr) }
+  .setup-guide { flex-direction:column; align-items:start }
+}

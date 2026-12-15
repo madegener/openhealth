@@ -1,0 +1,175 @@
+{
+  "id": "general-practice",
+  "name": "Hausarztpraxis",
+  "version": "1.0.0",
+  "author": "OpenHealth",
+  "publication": {
+    "source": "OpenHealth · modules/general-practice/manifest.json",
+    "license": "AGPL-3.0-only",
+    "changes": [
+      {
+        "version": "1.0.0",
+        "summary": "Formulare für Medikation, Labor, Impfungen und DMP."
+      }
+    ]
+  },
+  "description": "Medikation, Laborbefunde, Impfungen und DMP-Verlauf strukturiert erfassen.",
+  "kind": "declarative",
+  "apiVersion": 1,
+  "dependencies": [],
+  "permissions": [
+    "entries:read",
+    "entries:write"
+  ],
+  "forms": [
+    {
+      "id": "medication",
+      "name": "Medikation",
+      "fields": [
+        {
+          "id": "drug",
+          "label": "Präparat oder Wirkstoff",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "dose",
+          "label": "Dosierung laut Verordnung",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "status",
+          "label": "Status",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Aktiv",
+            "Pausiert",
+            "Abgesetzt"
+          ]
+        },
+        {
+          "id": "notes",
+          "label": "Notizen",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "lab",
+      "name": "Laborbefund",
+      "fields": [
+        {
+          "id": "test",
+          "label": "Parameter",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "value",
+          "label": "Messwert",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "unit",
+          "label": "Einheit",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "range",
+          "label": "Referenzbereich",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "notes",
+          "label": "Notizen",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "vaccination",
+      "name": "Impfung",
+      "fields": [
+        {
+          "id": "product",
+          "label": "Impfstoff",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "lot",
+          "label": "Charge",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "site",
+          "label": "Impfstelle",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "notes",
+          "label": "Notizen",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "dmp",
+      "name": "DMP-Verlauf",
+      "fields": [
+        {
+          "id": "program",
+          "label": "Programm",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "report",
+          "label": "Verlauf",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "next",
+          "label": "Nächster Termin",
+          "type": "date",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

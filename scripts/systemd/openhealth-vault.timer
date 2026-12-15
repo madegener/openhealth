@@ -1,0 +1,11 @@
+[Unit]
+Description=Geprüfte OpenHealth-Sicherungen auf Tresorhost abholen
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=10min
+AccuracySec=15s
+Unit=openhealth-vault.service
+
+[Install]
+WantedBy=timers.target

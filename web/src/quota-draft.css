@@ -1,0 +1,5 @@
+.qd-status { font-size:13px; overflow-wrap:anywhere; color:#465b77 }
+.qd-status small { display:flex; align-items:center; gap:6px; color:inherit }
+.qd-status details,.qd-status p,.qd-status summary { margin:9px 0 }
+.qd-choices { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:14px; margin:9px 0; border-radius:10px; background:#edf4ff }
+.qd-choices b { width:100% }

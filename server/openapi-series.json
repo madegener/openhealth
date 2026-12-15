@@ -1,0 +1,239 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenHealth – Terminserien und Leistungsnachweise",
+    "version": "1.0.0-pilot.10",
+    "description": "Teilvertrag für aktive deklarative Module mit series ab Schema 10. Das installierte Manifest bestimmt Terminart, Optionen des Leistungsfelds, Vorlagen und Berichtspflicht. Lese- und Schreibvorgänge gelten nur innerhalb der aktuellen Patientenfreigabe. Die Arbeitsliste ist der Praxisleitung vorbehalten. Termine werden über die Kalender-API mit seriesId und gegebenenfalls replacesId gebucht."
+  },
+  "servers": [{"url": "/api/v1"}],
+  "security": [{"SessionCookie": [], "SessionHeader": []}],
+  "paths": {
+    "/modules/{id}/patients/{patientId}/series": {
+      "parameters": [
+        {"$ref": "#/components/parameters/Module"},
+        {"$ref": "#/components/parameters/Patient"}
+      ],
+      "get": {
+        "operationId": "getSeriesState",
+        "summary": "Serien und zugehörige Termine einer Person lesen",
+        "description": "Mit Aktenleserecht und allen Formularleserechten enthält die Antwort die vollständige Dokumentation. Bei reinem Planungszugriff mit {id}.series.schedule und core.calendar.manage enthält sie nur Verordnungsdaten, den Abschlussstatus und die Kalendertermine. Frühere Titel aus der Zeit vor dem Modulupgrade sind in der Planungsansicht neutralisiert. Einträge sind absteigend nach Erfassung, Termine einschließlich Absagen chronologisch sortiert.",
+        "x-required-permissions": ["core.patients.read","core.calendar.read"],
+        "responses": {
+          "200": {"description": "Zusammengehöriger Stand der berechtigten Serien", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SeriesState"}}}},
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"}
+        }
+      },
+      "post": {
+        "operationId": "openScheduledSeries",
+        "summary": "Eine Verordnung über die Planungsansicht aufnehmen",
+        "description": "Erfordert zusätzlich das modulbezogene Planungsrecht {id}.series.schedule. Nur organisatorische Angaben verwenden. Das Therapieziel ist dem klinischen Eintrag vorbehalten.",
+        "x-required-permissions": ["core.patients.read","core.calendar.read","core.calendar.manage"],
+        "parameters": [{"$ref": "#/components/parameters/IdempotencyKey"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Intake"}}}},
+        "responses": {
+          "201": {"$ref": "#/components/responses/Created"},
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"}
+        }
+      }
+    },
+    "/modules/{id}/patients/{patientId}/entries": {
+      "parameters": [
+        {"$ref": "#/components/parameters/Module"},
+        {"$ref": "#/components/parameters/Patient"}
+      ],
+      "post": {
+        "operationId": "writeSeriesEntry",
+        "summary": "Eine Serie klinisch ergänzen oder abschließen",
+        "description": "Spezialisierung der gewöhnlichen Formularroute. Schreib- und Leserecht des Formulars, für Folgeeinträge zusätzlich Kalenderleserecht und Leserechte sämtlicher Serienformulare. Die Terminbindung erfordert core.calendar.manage und setzt den Termin auf completed. Ein Kalenderstatus allein zählt keine Einheit. Für einen zusätzlichen Kontakt den Prüfanlass als review angeben. Nachweise bestätigen eine Sitzung genau einmal. Eine Berichtigung erfolgt als separater Nachtrag über die Akten-API.",
+        "x-required-permissions": ["core.patients.read","core.records.read","core.records.write"],
+        "parameters": [{"$ref": "#/components/parameters/IdempotencyKey"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SeriesAction"}}}},
+        "responses": {
+          "201": {"$ref": "#/components/responses/Created"},
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"}
+        }
+      }
+    },
+    "/modules/{id}/worklist": {
+      "parameters": [{"$ref": "#/components/parameters/Module"}],
+      "get": {
+        "operationId": "getSeriesWorklist",
+        "summary": "Serienüberblick für die Praxisleitung lesen",
+        "description": "Erfordert die Rolle admin und Leserecht auf alle Serienformulare. Liefert je Verordnung eine Zeile, einschließlich abgeschlossener und abgebrochener Serien, aufsteigend nach Verordnungsdatum und Kennung.",
+        "x-required-permissions": ["core.patients.read","core.calendar.read","core.records.read"],
+        "responses": {
+          "200": {"description": "Verordnungen mit ihren getrennten Zählern", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/WorkItem"}}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie": {"type":"apiKey","in":"cookie","name":"openhealth_session"},
+      "SessionHeader": {"type":"apiKey","in":"header","name":"X-OpenHealth-Session"}
+    },
+    "parameters": {
+      "Module": {"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-z][a-z0-9-]{0,62}$"}},
+      "Patient": {"in":"path","name":"patientId","required":true,"schema":{"$ref":"#/components/schemas/Id"}},
+      "IdempotencyKey": {"in":"header","name":"Idempotency-Key","schema":{"$ref":"#/components/schemas/Id"},"description":"Je Speichervorgang eine neue UUID. Bei verlorener Antwort identische Anfrage in derselben Sitzung mit derselben UUID wiederholen."}
+    },
+    "responses": {
+      "Created": {"description":"Eintrag gespeichert","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Entry"}}}},
+      "Invalid": {"description":"Ungültige Eingabe oder unzulässiger Verweis","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}},
+      "Unauthorized": {"description":"Ungültige oder abgelaufene Sitzung","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}},
+      "Forbidden": {"description":"Keine Berechtigung","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}},
+      "NotFound": {"description":"Person nicht sichtbar oder Modul ohne Serienfunktion","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}},
+      "Conflict": {"description":"Inaktives Modul, unpassender Bearbeitungsstand oder noch ausstehender Prüfschritt","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}
+    },
+    "schemas": {
+      "Id": {"type":"string","format":"uuid"},
+      "Day": {"type":"string","format":"date"},
+      "Text": {"type":"string","minLength":1,"maxLength":500},
+      "Notes": {"type":"string","minLength":1,"maxLength":10000},
+      "Count": {"type":"integer","minimum":0},
+      "Error": {"type":"object","required":["error"],"properties":{"error":{"type":"string"}}},
+      "Order": {
+        "type":"object","required":["title","prescribed","units","treatment"],
+        "properties":{
+          "title":{"$ref":"#/components/schemas/Text"},
+          "prescribed":{"$ref":"#/components/schemas/Day"},
+          "units":{"type":"integer","minimum":1,"maximum":999},
+          "treatment":{"type":"string","description":"Ein Wert aus den Optionen des aktiven Moduls."},
+          "number":{"$ref":"#/components/schemas/Text"},
+          "issuer":{"$ref":"#/components/schemas/Text"}
+        }
+      },
+      "Intake": {"allOf":[{"$ref":"#/components/schemas/Order"}],"unevaluatedProperties":false},
+      "ClinicalOrder": {
+        "allOf":[{"$ref":"#/components/schemas/Order"}],
+        "properties":{"goal":{"$ref":"#/components/schemas/Notes"}},"unevaluatedProperties":false
+      },
+      "SeriesAction": {
+        "type":"object","additionalProperties":false,"required":["formId","values"],
+        "properties":{"formId":{"type":"string"},"values":{"type":"object"}},
+        "oneOf":[
+          {"properties":{"formId":{"const":"series"},"values":{"$ref":"#/components/schemas/ClinicalOrder"}}},
+          {"properties":{"formId":{"const":"session"},"values":{"$ref":"#/components/schemas/Session"}}},
+          {"properties":{"formId":{"const":"plan"},"values":{"$ref":"#/components/schemas/Plan"}}},
+          {"properties":{"formId":{"enum":["interim","report"]},"values":{"$ref":"#/components/schemas/Observation"}}},
+          {"properties":{"formId":{"const":"proof"},"values":{"$ref":"#/components/schemas/Proof"}}},
+          {"properties":{"formId":{"const":"close"},"values":{"$ref":"#/components/schemas/Closure"}}}
+        ]
+      },
+      "Session": {
+        "type":"object","additionalProperties":false,
+        "description":"Datum des freien Termins, frühestens am Tag der Verordnung und höchstens heute in Berlin. Nach Verbrauch aller Einheiten ist review erforderlich. Zusätzliche Kontakte bleiben ungezählt. Kompatibilität mit alten Clients ohne vereinbarte Termine erlaubt eine unbestätigte Notiz ohne Terminbezug.",
+        "required":["series","date","notes"],
+        "properties":{
+          "series":{"$ref":"#/components/schemas/Id"},"date":{"$ref":"#/components/schemas/Day"},
+          "notes":{"$ref":"#/components/schemas/Notes"},"goal":{"$ref":"#/components/schemas/Notes"},
+          "exercises":{"$ref":"#/components/schemas/Notes"},"review":{"$ref":"#/components/schemas/Notes"},
+          "appointment":{"$ref":"#/components/schemas/Id"},"appointmentRevision":{"type":"integer","minimum":1},
+          "evidence":{"enum":["Bestätigt","Offen"]}
+        },
+        "if":{"required":["appointment"]},
+        "then":{"required":["appointmentRevision","evidence"]},
+        "else":{"properties":{"appointmentRevision":false,"evidence":{"const":"Offen"}}}
+      },
+      "Plan": {
+        "type":"object","additionalProperties":false,"required":["series","date","exercises"],
+        "properties":{
+          "series":{"$ref":"#/components/schemas/Id"},"date":{"$ref":"#/components/schemas/Day"},
+          "exercises":{"$ref":"#/components/schemas/Notes"},"frequency":{"$ref":"#/components/schemas/Text"}
+        }
+      },
+      "Observation": {
+        "type":"object","additionalProperties":false,"required":["series","date","notes"],
+        "properties":{
+          "series":{"$ref":"#/components/schemas/Id"},"date":{"$ref":"#/components/schemas/Day"},
+          "notes":{"$ref":"#/components/schemas/Notes"}
+        }
+      },
+      "Proof": {
+        "type":"object","additionalProperties":false,"required":["series","session","notes"],
+        "description":"Für ältere Sitzungen ohne Termin sind appointment und appointmentRevision beide erforderlich. Bereits zugeordnete Termine bleiben unverändert.",
+        "properties":{
+          "series":{"$ref":"#/components/schemas/Id"},"session":{"$ref":"#/components/schemas/Id"},
+          "notes":{"$ref":"#/components/schemas/Notes"},
+          "appointment":{"$ref":"#/components/schemas/Id"},"appointmentRevision":{"type":"integer","minimum":1}
+        },
+        "dependentRequired":{"appointment":["appointmentRevision"],"appointmentRevision":["appointment"]}
+      },
+      "Closure": {
+        "type":"object","additionalProperties":false,"required":["series","kind","checked"],
+        "description":"checked muss der aktuell bestätigten Anzahl entsprechen. Keine offenen Termine oder Wartelistenwünsche. Regulärer Abschluss erfordert alle Einheiten und bei requireReport den neuesten Bericht nach der letzten Sitzung, dem letzten Plan oder Zwischenbefund.",
+        "properties":{
+          "series":{"$ref":"#/components/schemas/Id"},"kind":{"enum":["Abgeschlossen","Abgebrochen"]},
+          "checked":{"type":"integer","minimum":0,"maximum":999},
+          "reason":{"$ref":"#/components/schemas/Notes"},"report":{"$ref":"#/components/schemas/Id"}
+        },
+        "if":{"properties":{"kind":{"const":"Abgebrochen"}}},"then":{"required":["reason"]}
+      },
+      "SeriesState": {
+        "type":"object","additionalProperties":false,"required":["clinical","entries","appointments"],
+        "properties":{
+          "clinical":{"type":"boolean"},
+          "entries":{"type":"array","items":{"$ref":"#/components/schemas/Entry"}},
+          "appointments":{"type":"array","items":{"$ref":"#/components/schemas/Slot"}}
+        }
+      },
+      "Entry": {
+        "type":"object","additionalProperties":false,
+        "required":["id","moduleId","patientId","authorId","authorName","createdAt","formId","values"],
+        "properties":{
+          "id":{"$ref":"#/components/schemas/Id"},"moduleId":{"type":"string"},
+          "patientId":{"$ref":"#/components/schemas/Id"},"authorId":{"$ref":"#/components/schemas/Id"},
+          "authorName":{"type":"string"},"createdAt":{"type":"string","format":"date-time"},
+          "formId":{"enum":["series","session","plan","interim","report","proof","close"]},
+          "values":{"type":"object","additionalProperties":{"type":["string","integer"]}}
+        }
+      },
+      "Slot": {
+        "type":"object","description":"Kalendertermin mit Serienbezug einschließlich etwaiger Absage oder Ersatzverknüpfung.",
+        "required":["id","seriesId","revision","patientId","userId","date","start","end","type","room","notes","status"],
+        "properties":{
+          "id":{"$ref":"#/components/schemas/Id"},"seriesId":{"$ref":"#/components/schemas/Id"},
+          "revision":{"type":"integer","minimum":1},"patientId":{"$ref":"#/components/schemas/Id"},
+          "userId":{"$ref":"#/components/schemas/Id"},"date":{"$ref":"#/components/schemas/Day"},
+          "start":{"type":"string"},"end":{"type":"string"},"type":{"type":"string"},
+          "room":{"type":"string"},"notes":{"type":"string"},"status":{"enum":["planned","arrived","completed"]},
+          "locked":{"const":true},"replacesId":{"$ref":"#/components/schemas/Id"},
+          "cancelledAt":{"type":"string","format":"date-time"},"cancelledBy":{"$ref":"#/components/schemas/Id"},
+          "cancellationReason":{"type":"string"}
+        }
+      },
+      "WorkItem": {
+        "type":"object","additionalProperties":false,
+        "required":["patient","seriesId","title","prescribed","units","confirmed","missing","extra","planned","undocumented","status"],
+        "properties":{
+          "patient":{"type":"object","additionalProperties":false,"required":["id","firstName","lastName","birthDate"],
+            "properties":{"id":{"$ref":"#/components/schemas/Id"},"firstName":{"type":"string"},"lastName":{"type":"string"},"birthDate":{"$ref":"#/components/schemas/Day"}}},
+          "seriesId":{"$ref":"#/components/schemas/Id"},"title":{"type":"string"},"prescribed":{"$ref":"#/components/schemas/Day"},
+          "units":{"type":"integer","minimum":1,"maximum":999},
+          "confirmed":{"$ref":"#/components/schemas/Count","description":"Mit Termin und Nachweis bestätigte Einheiten."},
+          "missing":{"$ref":"#/components/schemas/Count","description":"Sitzungen ohne Nachweis oder Terminbindung."},
+          "extra":{"$ref":"#/components/schemas/Count","description":"Geprüfte Kontakte außerhalb der verordneten Anzahl."},
+          "planned":{"$ref":"#/components/schemas/Count","description":"Nicht abgesagte Termine ohne Sitzung."},
+          "undocumented":{"$ref":"#/components/schemas/Count","description":"Teilmenge von planned mit Datum vor heute oder Kalenderstatus completed."},
+          "status":{"enum":["Offen","Abgeschlossen","Abgebrochen"]}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,320 @@
+{
+  "format": "openhealth-lab/1",
+  "source": "Fachprobe-13-ophthalmology",
+  "synthetic": true,
+  "records": [
+    {
+      "kind": "patient",
+      "key": "F1",
+      "firstName": "Dario",
+      "lastName": "Testfall Messreihe",
+      "birthDate": "1979-01-14"
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-series-1",
+      "form": "series",
+      "values": {
+        "title": "Testreihe A1",
+        "date": "2026-03-02",
+        "owner": "Team Messreihe · 1",
+        "parameter": "Fiktiver Messwert A",
+        "unit": "Testeinheit",
+        "side": "Rechts",
+        "request": "Messpunkte derselben Testreihe vergleichen."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-sample-2",
+      "form": "sample",
+      "values": {
+        "sampleId": "A1-1",
+        "series": "F1-series-1",
+        "date": "2026-03-03",
+        "source": "Messplatz DEMO-1 · Testversion 1",
+        "operator": "Laborplatz 1",
+        "value": "2,5",
+        "quality": "Verwendbar"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-sample-3",
+      "form": "sample",
+      "values": {
+        "sampleId": "A1-2",
+        "series": "F1-series-1",
+        "date": "2026-03-04",
+        "source": "Messplatz DEMO-1 · Testversion 1",
+        "operator": "Laborplatz 1",
+        "value": "3,5",
+        "quality": "Verwendbar"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-finding-4",
+      "form": "finding",
+      "values": {
+        "title": "Kontrolle der Reihe A1",
+        "sample": "F1-sample-3",
+        "date": "2026-03-06",
+        "owner": "Team Messreihe · 1",
+        "comparison": "Messungen derselben Testreihe zugeordnet.",
+        "result": "Vergleich im Testfall dokumentiert."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-letter-5",
+      "form": "letter",
+      "values": {
+        "title": "Mitteilung zur Reihe A1",
+        "finding": "F1-finding-4",
+        "date": "2026-03-07",
+        "recipient": "Testpraxis Nord",
+        "body": "Im Test liegen zwei Messpunkte vor."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-review-6",
+      "form": "review",
+      "values": {
+        "decision": "Freigegeben",
+        "letter": "F1-letter-5",
+        "date": "2026-03-08",
+        "owner": "Team Messreihe · 1",
+        "reason": "Testbrief und Zuordnung geprüft."
+      }
+    },
+    {
+      "kind": "patient",
+      "key": "F2",
+      "firstName": "Talia",
+      "lastName": "Testfall Messreihe",
+      "birthDate": "1980-02-14"
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-series-8",
+      "form": "series",
+      "values": {
+        "title": "Testreihe A2",
+        "date": "2026-03-02",
+        "owner": "Team Messreihe · 2",
+        "parameter": "Fiktiver Messwert A",
+        "unit": "Testeinheit",
+        "side": "Links",
+        "request": "Messpunkte derselben Testreihe vergleichen."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-sample-9",
+      "form": "sample",
+      "values": {
+        "sampleId": "A2-1",
+        "series": "F2-series-8",
+        "date": "2026-03-03",
+        "source": "Messplatz DEMO-2 · Testversion 1",
+        "operator": "Laborplatz 2",
+        "value": "3,5",
+        "quality": "Verwendbar"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-sample-10",
+      "form": "sample",
+      "values": {
+        "sampleId": "A2-2",
+        "series": "F2-series-8",
+        "date": "2026-03-04",
+        "source": "Messplatz DEMO-2 · Testversion 1",
+        "operator": "Laborplatz 2",
+        "value": "4,5",
+        "quality": "Verwendbar"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-finding-11",
+      "form": "finding",
+      "values": {
+        "title": "Kontrolle der Reihe A2",
+        "sample": "F2-sample-10",
+        "date": "2026-03-06",
+        "owner": "Team Messreihe · 2",
+        "comparison": "Messungen derselben Testreihe zugeordnet.",
+        "result": "Vergleich im Testfall dokumentiert."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-letter-12",
+      "form": "letter",
+      "values": {
+        "title": "Mitteilung zur Reihe A2",
+        "finding": "F2-finding-11",
+        "date": "2026-03-07",
+        "recipient": "Testpraxis Nord",
+        "body": "Im Test liegen zwei Messpunkte vor."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-review-13",
+      "form": "review",
+      "values": {
+        "decision": "Freigegeben",
+        "letter": "F2-letter-12",
+        "date": "2026-03-08",
+        "owner": "Team Messreihe · 2",
+        "reason": "Testbrief und Zuordnung geprüft."
+      }
+    },
+    {
+      "kind": "patient",
+      "key": "F3",
+      "firstName": "Hauke",
+      "lastName": "Testfall Messreihe",
+      "birthDate": "1981-03-14"
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-series-15",
+      "form": "series",
+      "values": {
+        "title": "Testreihe A3",
+        "date": "2026-03-02",
+        "owner": "Team Messreihe · 3",
+        "parameter": "Fiktiver Messwert A",
+        "unit": "Testeinheit",
+        "side": "Beidseits",
+        "request": "Messpunkte derselben Testreihe vergleichen."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-sample-16",
+      "form": "sample",
+      "values": {
+        "sampleId": "A3-1",
+        "series": "F3-series-15",
+        "date": "2026-03-03",
+        "source": "Messplatz DEMO-3 · Testversion 1",
+        "operator": "Laborplatz 3",
+        "value": "Ausfall am Testplatz",
+        "quality": "Verworfen",
+        "exception": "Unvollständige Übernahme. Neue Testmessung vorgesehen."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-sample-17",
+      "form": "sample",
+      "values": {
+        "sampleId": "A3-2",
+        "series": "F3-series-15",
+        "date": "2026-03-04",
+        "source": "Messplatz DEMO-3 · Testversion 1",
+        "operator": "Laborplatz 3",
+        "value": "5,5",
+        "quality": "Verwendbar"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-finding-18",
+      "form": "finding",
+      "values": {
+        "title": "Kontrolle der Reihe A3",
+        "sample": "F3-sample-17",
+        "date": "2026-03-06",
+        "owner": "Team Messreihe · 3",
+        "comparison": "Erster Messpunkt verworfen. Nur zweiter Messpunkt auswertbar.",
+        "result": "Für einen Vergleich fehlt ein zweiter gültiger Messpunkt."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-letter-19",
+      "form": "letter",
+      "values": {
+        "title": "Mitteilung zur Reihe A3",
+        "finding": "F3-finding-18",
+        "date": "2026-03-07",
+        "recipient": "Testpraxis Nord",
+        "body": "Messreihe noch unvollständig."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "ophthalmology",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-review-20",
+      "form": "review",
+      "values": {
+        "decision": "Zurückgestellt",
+        "letter": "F3-letter-19",
+        "date": "2026-03-08",
+        "owner": "Team Messreihe · 3",
+        "reason": "Klärung mit dem Messplatz ausstehend."
+      }
+    }
+  ]
+}

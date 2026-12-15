@@ -1,0 +1,75 @@
+.page.pilot { background:var(--subtle); container-type:inline-size }
+.pilot-shell { max-width:1100px; margin-inline:auto; display:grid; grid-template-columns:minmax(0,1fr); gap:18px; overflow-wrap:anywhere; color:#1e2c43 }
+.pilot :is(small,p),.pilot-modal p { color:#53637a }
+.pilot p,.pilot-modal p { font-size:13.5px; line-height:1.6 }
+.pilot h2 { font-size:22px; line-height:1.3 }
+.pilot .btn,.pilot-modal .btn { max-width:100%; min-height:36px; height:auto; white-space:normal; padding-block:6px }
+.pilot :focus-visible,.pilot-modal :focus-visible { outline:2px solid #1853bc; outline-offset:2px }
+.pilot-top,.pilot-tools,.pilot-tabs,.pilot-caption,.pilot-pill { display:flex; align-items:center; flex-wrap:wrap; gap:9px; min-width:0 }
+.pilot-top { justify-content:space-between; gap:12px }
+.pilot-tools select { width:min(240px,100%); font-size:13px }
+.pilot-kicker { color:#536782; font-size:12px; font-weight:550; margin-bottom:5px }
+.pilot-tabs { gap:3px 20px; border-bottom:1px solid var(--border) }
+.pilot-tabs button { font-size:13.5px; font-weight:540; padding:9px 0; color:#506078; border-bottom:2px solid transparent }
+.pilot-tabs button[aria-pressed=true],.pilot-tabs button:hover { color:#1d54c6; border-color:currentColor }
+.pilot-card { border:1px solid var(--border); border-radius:14px; padding:clamp(16px,2.1vw,26px); box-shadow:var(--shadow); min-width:0; background:#fff }
+.pilot-flow { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-content:start }
+.pilot-columns { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr); gap:16px; align-items:start }
+.pilot-caption { font-size:12.5px; color:#53637a }
+.pilot-pill { display:inline-flex; font-weight:580; background:#e9f1ff; color:#1b50aa; border-radius:7px; padding:5px 9px; font-size:12.5px; gap:6px }
+.pilot-pill.green,.pilot-notice { color:#076348; background:#e4f8ef }
+.pilot-pill.red,.pilot-halt { background:#fff0ee; color:#97261f }
+.pilot-pill.gray { color:#4b5c72; background:#edf0f6 }
+.pilot-notice,.pilot-alert,.pilot-halt { border-radius:10px; font-size:13px; padding:13px 15px; line-height:1.6 }
+.pilot-alert { color:#80470a; background:#fff5e3 }
+.pilot-notice:empty { display:none }
+.pilot-steps { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px }
+.pilot-steps li { padding:18px 4px 0 0; border-top:1px solid var(--line); display:grid; gap:7px; align-content:start }
+.pilot-steps svg { color:#285bbf; margin-bottom:6px }
+.pilot-item { padding-block:14px; border-top:1px solid var(--line); display:grid; gap:6px; font-size:13.5px }
+.pilot-item:last-child { padding-bottom:0 }
+.pilot-item .link { text-align:left; justify-self:start }
+.pilot-data { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(192px,100%),1fr)); gap:16px 22px; font-size:13.5px }
+.pilot-data dt { color:#53637a }
+.pilot-data dd { white-space:pre-wrap }
+.pilot-list { padding-left:20px; margin:6px 0 0; line-height:1.55 }
+.pilot-list li+li { margin-top:4px }
+.pilot-shell summary { cursor:pointer; font-weight:550; font-size:13px }
+.pilot-shell summary+* { margin-top:12px }
+.modal.pilot-modal:not(.pr-modal) { width:min(640px,96vw) }
+.pilot-modal form,.pilot-modal label:not(.checkbox),.pilot-form-section { display:grid; min-width:0; gap:7px }
+.pilot-modal form,.pilot-form-section { gap:15px }
+.pilot-form-section { border-top:1px solid var(--line); padding-top:16px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.pilot-modal .actions,.pilot-modal .checkbox { display:flex; flex-wrap:wrap }
+.pilot-modal .checkbox { align-items:flex-start; flex-wrap:nowrap; cursor:pointer }
+.pilot-modal .checkbox input { flex:none; margin-top:2px }
+.pilot-modal input[type=number] { font-variant-numeric:tabular-nums }
+.pilot-modal .actions { margin-top:2px }
+.pilot-modal small { font-size:12.5px; color:#52637d }
+.pilot-modal textarea { min-height:68px }
+.pilot-modal .error { overflow-wrap:anywhere }
+@container (max-width:780px) {
+  .pilot-columns,.pilot-steps { grid-template-columns:minmax(0,1fr) }
+  .pilot-steps li { grid-template-columns:auto minmax(0,1fr); column-gap:12px }
+  .pilot-steps p { grid-column:2 }
+}
+@container (max-width:480px) {
+  .pilot-top>.pilot-tools { flex:1 1 100% }
+  .pilot-tools select { flex:1 1 150px; max-width:100% }
+  .pilot-tabs { gap:0 12px }
+}
+@media (max-width:600px) {
+  .pilot-form-section { grid-template-columns:minmax(0,1fr); gap:12px }
+  .pilot-modal .actions { flex-wrap:wrap }
+}
+.pilot-options { margin:0; border:1px solid var(--border); padding:6px 15px; border-radius:10px; min-width:0 }
+.pilot-options legend { color:var(--charcoal); font-weight:550; font-size:13px; padding-inline:5px }
+.pilot-options .checkbox { padding-block:8px }
+.pilot-options small { display:block; margin-top:3px; overflow-wrap:anywhere }
+.pilot-assign:not([hidden]) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:10px; padding:3px 0 15px 24px }
+.pilot-options>div+div { border-top:1px solid var(--line) }
+
+.acceptance-meters dd { color:#53637a }
+.acceptance-meters b { font-size:26px; font-weight:580; color:#1e2c43; font-variant-numeric:tabular-nums }
+.acceptance-meters progress { width:100%; display:block; height:7px; margin-top:5px; accent-color:#255dcd }
+.acceptance-summary .pilot-list { font-size:13px }

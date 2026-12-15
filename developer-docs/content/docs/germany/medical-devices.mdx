@@ -1,0 +1,73 @@
+---
+title: Medical software and CE marking
+description: Determine whether an OpenHealth function is medical device software and assemble the evidence for the applicable EU conformity procedure.
+icon: Stethoscope
+---
+
+**Pilot position — administrative use is the working assumption.** A therapist enters the selected exercise, records the session and writes the report. Validate that the shipped module actually behaves that way. No device status, CE marking or notified body decision is asserted for OpenHealth.
+
+## Determine the intended purpose
+
+For each release identify the legal manufacturer, product boundary, users, patient population, condition, environment, inputs, processing, output, intended decision and likely harm from wrong, missing or delayed information. Review user interface language, instructions, website, demonstrations, contracts, marketplace descriptions and actual behaviour together. Record versioned dependencies and interactions with the core.
+
+Follow the Commission's [MDCG 2019-11 rev. 1 software guidance](https://health.ec.europa.eu/system/files/2025-06/mdcg_2019_11_en.pdf) and the [Medical Device Regulation (MDR), Articles 2 and 51 and Annex VIII](https://eur-lex.europa.eu/eli/reg/2017/745/oj/eng). Guidance supports interpretation. Apply the legislation in force for the release.
+
+| Feature | Initial assessment | Evidence that could change it |
+| --- | --- | --- |
+| Appointment booking, locating a record, storing an unchanged report | Ordinary administration or storage is generally outside medical device software when limited to that purpose. | The search prioritises patients based on a clinical risk score. |
+| Therapist-authored home exercises | Displaying the chosen plan unchanged is a communication function in this scope. | Software derives or adapts exercises, intensity or contraindication warnings from patient findings. |
+| OCR, voice and draft notes | Compare the input and stored result, verify destination and require review. Assess the exact transformation. | The tool interprets symptoms or proposes a diagnosis or treatment. Human confirmation alone cannot remove a medical purpose. |
+| Device or lab interface | Identify whether it merely transfers a result, controls a device, interprets a signal or derives diagnostic information. | A module affects device operation, analyses specimen data or changes a clinical decision. |
+
+Evaluate whether independently separable modules, accessories, combinations and common services are covered. A separate package name cannot isolate a clinical algorithm if the surrounding system controls its results. For specimen-based information assess the [In Vitro Diagnostic Medical Devices Regulation](https://eur-lex.europa.eu/eli/reg/2017/746/oj/eng) before choosing a rule set. Software driving or influencing a device requires the corresponding classification analysis.
+
+If uncertain, document competing interpretations and discuss them with the competent authority or notified body as applicable. Eligible applicants can request a [formal status or classification decision from BfArM under § 6 MPDG](https://www.bfarm.de/DE/Medizinprodukte/Aufgaben/Feststellung-rechtlicher-Status-und-Klassifizierung/_artikel.html). Prepare the proposed classification, intended purpose, instructions, screenshots, processing description, interfaces and reason for doubt. Verify eligibility, current forms and fees. A classification decision resolves the submitted question only.
+
+## Apply Rule 11 after qualification
+
+Use all applicable rules, including the strictest applicable classification. Document the worst credible consequences of the decisions the output informs. **Rule 11 applies to software already qualified under the MDR.**
+
+| Intended use under Annex VIII Rule 11 | Class to assess |
+| --- | --- |
+| Information used for diagnostic or therapeutic decisions | IIa by default |
+| Those decisions could cause serious deterioration or surgical intervention | IIb |
+| Those decisions could cause death or irreversible deterioration | III |
+| Monitoring physiological processes | IIa, rising to IIb for vital parameters where variation could pose immediate danger |
+| Other qualifying software under this rule | I, subject to other applicable rules |
+
+For example, if a new module suggests an individual exercise based on symptoms, freeze the recommendation claim, document the effect of an incorrect suggestion and repeat qualification and classification before enabling it. An administrative scheduler does not become class I by default.
+
+## Build the conformity file
+
+Under [MDR Articles 10, 15, 19–20, 52 and 61 and Annexes I–IV and IX–XI](https://eur-lex.europa.eu/eli/reg/2017/745/oj/eng), select the route for the actual class. Ordinary class I software can generally use manufacturer self-declaration. For IIa, IIb and III select a notified body designated for the relevant scope and agree the assessment route. Check additional requirements for special cases before using self-declaration.
+
+| Deliverable | Developer contribution | Release evidence |
+| --- | --- | --- |
+| Manufacturer and quality system | Identify responsible entities, person responsible for regulatory compliance, suppliers, versioning and change controls. | Approved procedures, responsibilities, training, complaints and corrective action process |
+| Requirements and risks | Map applicable general safety and performance requirements to hazards, controls, verification and residual risk. Cover wrong chart, stale output, missing data and interrupted upgrades. | Traceable requirements matrix, evaluated residual risk and benefit-risk conclusion |
+| Software and usability | Document architecture, interfaces, build, components, access, updates, migration, rollback, representative user tasks and error paths. | Reproducible build, test protocols, defects, retests and validated instructions |
+| Clinical evaluation | Define the clinical claim, relevant population, state of the art, supporting data, limitations, gaps and post-market follow-up. | Clinical evaluation report with justified evidence and any further investigation requirements |
+| Market release | Complete technical documentation, assessment, conformity declaration, CE marking, applicable notified body identification, German user information and unique device identification. | Signed declaration, required certificates, registrations, release configuration and approved labels |
+
+Verify current [EUDAMED obligations](https://health.ec.europa.eu/medical-devices-eudamed/udidevice-registration_en), including actor and UDI/device records and applicable transition provisions. The first four modules became mandatory on 28 May 2026. Preserve applicable technical documentation and declarations for at least ten years after the last non-implantable device is placed on the market. This clock is separate from [patient record retention](/germany/safeguards/).
+
+## Hand over to a German operator
+
+If the practice operates a device, identify the operator and document the intended environment, compatible equipment, installation, maintenance, responsible users and instructions. Under [§ 4 MPBetreibV](https://www.gesetze-im-internet.de/mpbetreibv_2025/__4.html), review the training requirements and exceptions, including renewed instruction when an update changes software handling more than marginally. Include a short change summary and a practical task demonstrating the changed behaviour.
+
+For MDR class IIb or III software and IVDR class C or D software, check [§ 17 MPBetreibV](https://www.gesetze-im-internet.de/mpbetreibv_2025/__17.html), applicable since [1 August 2025](https://www.gesetze-im-internet.de/mpbetreibv_2025/__20.html). Arrange the prescribed installation check and instruction by the manufacturer or an authorised person before use. Verify who may use the software and the specific exception in paragraph 1 for DiGA and DiPA. Where paragraph 3 applies, schedule qualified IT security reviews at least every two years from the installation or last review month, sooner if the conditions warrant it. Retain the report, remediation and next review date.
+
+## Maintain the released device
+
+Maintain a post-market plan, complaint intake, trend analysis, class-appropriate surveillance report or periodic safety update report, corrective action and field safety procedures. Reassess safety, clinical evidence, certificate scope and notification obligations before shipping material changes.
+
+For serious incidents, escalate immediately. Under [MDR Article 87](https://eur-lex.europa.eu/eli/reg/2017/745/oj/eng) the outer limits from awareness are two days for a serious public health threat, ten for death or unanticipated serious deterioration and fifteen for other reportable serious incidents. Use the applicable shorter period and submit an initial report when details are incomplete. Follow [BfArM reporting instructions](https://www.bfarm.de/DE/Medizinprodukte/Antraege-und-Meldungen/Vorkommnis-melden/Hersteller-und-Bevollmaechtigte/_artikel.html) for the relevant German route. Record actions, investigation, follow-up and affected builds.
+
+| Check | When | Lead | Evidence to obtain |
+| --- | --- | --- | --- |
+| M1 | Before defining or changing a claim | Manufacturer | Intended purpose and qualification memo for core, modules and combined product |
+| M2 | Before selecting assessment | Regulatory lead | Applicable regulation, classification rules, consequence analysis and formal decision if needed |
+| M3 | Before submitting a device | Quality lead | Quality, risk, clinical and technical documentation, chosen route and designated body where required |
+| M4 | Before supply and throughout use | Manufacturer | Declaration, certificates, marking, registration, surveillance plan and reporting drill |
+
+Continue with [AI and patient apps](/germany/patient-apps/) if the feature includes model inference or a statutory reimbursement claim.

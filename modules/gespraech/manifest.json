@@ -1,0 +1,29 @@
+{
+  "id": "gespraech",
+  "name": "Gesprächsprotokoll",
+  "version": "1.0.0",
+  "author": "Beispielpraxis",
+  "publication": {
+    "source": "OpenHealth · modules/gespraech/manifest.json",
+    "license": "AGPL-3.0-only",
+    "changes": [
+      {
+        "version": "1.0.0",
+        "summary": "Gespräch und Vereinbarungen mit Datum festhalten."
+      }
+    ]
+  },
+  "description": "Gespräch und Vereinbarungen dokumentieren.",
+  "kind": "declarative",
+  "apiVersion": 1,
+  "permissions": ["entries:read", "entries:write"],
+  "dependencies": [],
+  "forms": [{
+    "id": "protokoll",
+    "name": "Gespräch",
+    "fields": [
+      { "id": "datum", "type": "date", "label": "Datum", "required": true },
+      { "id": "text", "type": "textarea", "label": "Vereinbarungen", "required": true }
+    ]
+  }]
+}

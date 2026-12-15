@@ -1,0 +1,342 @@
+{
+  "id": "physiotherapy",
+  "name": "Physiotherapie",
+  "version": "1.1.0",
+  "author": "OpenHealth",
+  "publication": {
+    "source": "OpenHealth · modules/physiotherapy/manifest.json",
+    "license": "AGPL-3.0-only",
+    "changes": [
+      {
+        "version": "1.1.0",
+        "summary": "Sitzungen mit Terminen und Nachweisen verknüpfen, Berichte erstellen und Serien abschließen."
+      },
+      {
+        "version": "1.0.0",
+        "summary": "Heilmittelverordnungen, Sitzungen und Übungen dokumentieren."
+      }
+    ]
+  },
+  "description": "Verordnungen aufnehmen, Termine mit Sitzungen verbinden und bestätigte Einheiten mit dem Bericht abgleichen. Mit Übungsplan, Zwischenbefund und Abschluss.",
+  "kind": "declarative",
+  "apiVersion": 1,
+  "dependencies": [],
+  "permissions": [
+    "entries:read",
+    "entries:write"
+  ],
+  "series": {
+    "appointmentType": "Behandlung",
+    "unit": "Einheit",
+    "overflow": "review",
+    "evidence": "required",
+    "requireReport": true,
+    "templates": [
+      {
+        "name": "Erstbefund",
+        "notes": "Anlass und Ziel\n\nAusgangsbefund\n\nVereinbarte Maßnahmen\n\nNächste Schritte\n"
+      },
+      {
+        "name": "Behandlungsverlauf",
+        "notes": "Veränderung seit der letzten Sitzung\n\nDurchgeführte Maßnahmen\n\nRückmeldung und weiterer Verlauf\n"
+      },
+      {
+        "name": "Abschlussbefund",
+        "notes": "Ausgangslage und aktueller Befund\n\nZielerreichung\n\nVereinbarungen zum Abschluss\n"
+      }
+    ]
+  },
+  "forms": [
+    {
+      "id": "series",
+      "name": "Verordnung",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Bezeichnung der Verordnung",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "prescribed",
+          "label": "Verordnung vom",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "units",
+          "label": "Verordnete Einheiten",
+          "type": "number",
+          "min": 1,
+          "max": 999,
+          "required": true,
+          "count": {
+            "formId": "session",
+            "fieldId": "series"
+          }
+        },
+        {
+          "id": "treatment",
+          "label": "Heilmittel",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Krankengymnastik",
+            "Manuelle Therapie",
+            "Manuelle Lymphdrainage",
+            "Klassische Massagetherapie",
+            "Sonstiges"
+          ]
+        },
+        {
+          "id": "goal",
+          "label": "Therapieziel",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "number",
+          "label": "Verordnungsnummer",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "issuer",
+          "label": "Verordnende Stelle",
+          "type": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "name": "Sitzung",
+      "fields": [
+        {
+          "id": "date",
+          "label": "Behandlungsdatum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "series",
+          "label": "Verordnung",
+          "type": "reference",
+          "formId": "series",
+          "required": true
+        },
+        {
+          "id": "notes",
+          "label": "Behandlungsverlauf",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "exercises",
+          "label": "Übungen für zu Hause",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "appointment",
+          "label": "Terminkennung",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "appointmentRevision",
+          "label": "Terminversion",
+          "type": "number",
+          "required": false,
+          "min": 1
+        },
+        {
+          "id": "goal",
+          "label": "Ziel der Sitzung",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "evidence",
+          "label": "Leistungsnachweis",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Bestätigt",
+            "Offen"
+          ]
+        },
+        {
+          "id": "review",
+          "label": "Prüfvermerk zum zusätzlichen Kontakt",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "name": "Übungsplan",
+      "fields": [
+        {
+          "id": "series",
+          "label": "Verordnung",
+          "type": "reference",
+          "required": true,
+          "formId": "series"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "exercises",
+          "label": "Individuelle Übungen",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "frequency",
+          "label": "Häufigkeit und Dauer",
+          "type": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "interim",
+      "name": "Zwischenbefund",
+      "fields": [
+        {
+          "id": "series",
+          "label": "Verordnung",
+          "type": "reference",
+          "required": true,
+          "formId": "series"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "notes",
+          "label": "Befund und Zielerreichung",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "name": "Bericht",
+      "fields": [
+        {
+          "id": "series",
+          "label": "Verordnung",
+          "type": "reference",
+          "required": true,
+          "formId": "series"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "notes",
+          "label": "Verlauf und Ergebnis",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "proof",
+      "name": "Leistungsnachweis",
+      "fields": [
+        {
+          "id": "series",
+          "label": "Verordnung",
+          "type": "reference",
+          "required": true,
+          "formId": "series"
+        },
+        {
+          "id": "session",
+          "label": "Sitzung",
+          "type": "reference",
+          "required": true,
+          "formId": "session"
+        },
+        {
+          "id": "notes",
+          "label": "Nachweisvermerk",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "appointment",
+          "label": "Terminkennung",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "appointmentRevision",
+          "label": "Terminversion",
+          "type": "number",
+          "required": false,
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "name": "Abschluss",
+      "fields": [
+        {
+          "id": "series",
+          "label": "Verordnung",
+          "type": "reference",
+          "required": true,
+          "formId": "series"
+        },
+        {
+          "id": "kind",
+          "label": "Abschlussart",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Abgeschlossen",
+            "Abgebrochen"
+          ]
+        },
+        {
+          "id": "reason",
+          "label": "Begründung",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "report",
+          "label": "Bericht",
+          "type": "reference",
+          "required": false,
+          "formId": "report"
+        },
+        {
+          "id": "checked",
+          "label": "Abgeglichene Einheiten",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 999
+        }
+      ]
+    }
+  ]
+}

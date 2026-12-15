@@ -1,0 +1,92 @@
+{
+  "id": "sprachwerkstatt",
+  "name": "Logopädie · Sprachwerkstatt",
+  "version": "1.0.0",
+  "author": "OpenHealth",
+  "description": "SDK-Beispiel mit erfundenen Daten. Material für ein Sprachspiel planen und die Verwendung jeder Karte dokumentieren.",
+  "publication": {
+    "source": "OpenHealth · SDK-Beispiel",
+    "license": "AGPL-3.0-only",
+    "changes": [
+      {
+        "version": "1.0.0",
+        "summary": "Kartensatz und Spielrunde mit Verweis auf den zugehörigen Satz."
+      }
+    ]
+  },
+  "kind": "declarative",
+  "apiVersion": 1,
+  "permissions": [
+    "entries:read",
+    "entries:write"
+  ],
+  "dependencies": [],
+  "forms": [
+    {
+      "id": "kartensatz",
+      "name": "Kartensatz",
+      "fields": [
+        {
+          "id": "titel",
+          "label": "Titel des Satzes",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "material",
+          "label": "Material",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Bildkarten",
+            "Wortkarten"
+          ]
+        },
+        {
+          "id": "runden",
+          "label": "Geplante Spielrunden",
+          "type": "number",
+          "required": true,
+          "min": 1,
+          "max": 20,
+          "count": {
+            "formId": "runde",
+            "fieldId": "satz"
+          }
+        }
+      ]
+    },
+    {
+      "id": "runde",
+      "name": "Spielrunde",
+      "fields": [
+        {
+          "id": "satz",
+          "label": "Kartensatz",
+          "type": "reference",
+          "required": true,
+          "formId": "kartensatz"
+        },
+        {
+          "id": "datum",
+          "label": "Spieldatum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "karten",
+          "label": "Verwendete Karten",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "naechste",
+          "label": "Material für die nächste Runde",
+          "type": "text",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "explicitAccess": true
+}

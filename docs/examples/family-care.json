@@ -1,0 +1,293 @@
+{
+  "format": "openhealth-lab/1",
+  "source": "Fachprobe-13-family-care",
+  "synthetic": true,
+  "records": [
+    {
+      "kind": "patient",
+      "key": "F1",
+      "firstName": "Olga",
+      "lastName": "Testfall Verlauf",
+      "birthDate": "1976-01-14"
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-case-1",
+      "form": "case",
+      "values": {
+        "title": "Quellenabgleich",
+        "date": "2026-03-02",
+        "owner": "Team Verlauf · 1",
+        "origin": "Testakte HA-1",
+        "goal": "Medikationsstand vergleichen."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-medication-2",
+      "form": "medication",
+      "values": {
+        "product": "Testpräparat A",
+        "case": "F1-case-1",
+        "date": "2026-03-03",
+        "status": "Begonnen",
+        "source": "03.03.2026 · Testplan A1",
+        "change": "Neu im Testplan."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-medication-3",
+      "form": "medication",
+      "values": {
+        "product": "Testpräparat A",
+        "case": "F1-case-1",
+        "date": "2026-03-06",
+        "status": "Pausiert",
+        "source": "06.03.2026 · Testplan A2",
+        "change": "Im Folgeplan als pausiert dokumentiert."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-vaccination-4",
+      "form": "vaccination",
+      "values": {
+        "product": "Fiktives Produkt B",
+        "case": "F1-case-1",
+        "date": "2026-03-07",
+        "source": "Testbeleg B1 · Charge TEST-B",
+        "sequence": "Erster dokumentierter Eintrag"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-recall-5",
+      "form": "recall",
+      "values": {
+        "title": "Planstand bestätigen",
+        "case": "F1-case-1",
+        "date": "2026-03-08",
+        "owner": "Team Verlauf · 1",
+        "due": "2026-03-12",
+        "source": "Testplan A2"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-resolution-6",
+      "form": "resolution",
+      "values": {
+        "status": "Erledigt",
+        "recall": "F1-recall-5",
+        "date": "2026-03-11",
+        "owner": "Team Verlauf · 1",
+        "result": "Beide Planstände abgeglichen."
+      }
+    },
+    {
+      "kind": "patient",
+      "key": "F2",
+      "firstName": "Carlo",
+      "lastName": "Testfall Verlauf",
+      "birthDate": "1977-02-14"
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-case-8",
+      "form": "case",
+      "values": {
+        "title": "Programmtermin",
+        "date": "2026-03-02",
+        "owner": "Team Verlauf · 2",
+        "origin": "Testakte HA-2",
+        "goal": "Programmunterlagen ergänzen."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-programme-9",
+      "form": "programme",
+      "values": {
+        "title": "Testprogramm Nord",
+        "case": "F2-case-8",
+        "date": "2026-03-03",
+        "stage": "Aufnahme",
+        "progress": "Testunterlagen beim Erstkontakt angelegt.",
+        "cycle": "1. Quartal 2026"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-programme-10",
+      "form": "programme",
+      "values": {
+        "title": "Testprogramm Nord",
+        "case": "F2-case-8",
+        "date": "2026-03-06",
+        "stage": "Folgetermin",
+        "progress": "Testunterlagen zum vereinbarten Ziel ergänzt.",
+        "cycle": "1. Quartal 2026"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-recall-11",
+      "form": "recall",
+      "values": {
+        "title": "Programmprüfung",
+        "case": "F2-case-8",
+        "date": "2026-03-08",
+        "owner": "Team Verlauf · 2",
+        "due": "2026-03-12",
+        "source": "Testprogramm Nord"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-resolution-12",
+      "form": "resolution",
+      "values": {
+        "status": "Erledigt",
+        "recall": "F2-recall-11",
+        "date": "2026-03-11",
+        "owner": "Team Verlauf · 2",
+        "result": "Dokumentationsstand abgeglichen."
+      }
+    },
+    {
+      "kind": "patient",
+      "key": "F3",
+      "firstName": "Nelli",
+      "lastName": "Testfall Verlauf",
+      "birthDate": "1978-03-14"
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-case-14",
+      "form": "case",
+      "values": {
+        "title": "Befundeingang",
+        "date": "2026-03-02",
+        "owner": "Team Verlauf · 3",
+        "origin": "Testakte HA-3",
+        "goal": "Eingehenden Befund zuordnen und prüfen."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-lab-15",
+      "form": "lab",
+      "values": {
+        "number": "TEST-L3",
+        "case": "F3-case-14",
+        "date": "2026-03-03",
+        "origin": "Labor Süd · Muster L3-A",
+        "flag": "Auffällig",
+        "finding": "Fiktiver Parameter X · 7 Testeinheiten · Testbereich 1–5",
+        "owner": "Team Verlauf · 3",
+        "due": "2026-03-04"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-review-16",
+      "form": "review",
+      "values": {
+        "state": "Rückfrage offen",
+        "lab": "F3-lab-15",
+        "date": "2026-03-03",
+        "owner": "Team Verlauf · 3",
+        "result": "Anfrage zur Zuordnung an das Testlabor vermerkt."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-review-17",
+      "form": "review",
+      "values": {
+        "state": "Zur Kenntnis genommen",
+        "lab": "F3-lab-15",
+        "date": "2026-03-04",
+        "owner": "Team Verlauf · 3",
+        "result": "Befundkennung bestätigt. Rückmeldung im Testteam ausstehend."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-recall-18",
+      "form": "recall",
+      "values": {
+        "title": "Rückmeldung dokumentieren",
+        "case": "F3-case-14",
+        "date": "2026-03-08",
+        "owner": "Team Verlauf · 3",
+        "due": "2026-03-12",
+        "source": "TEST-L3"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "family-care",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-resolution-19",
+      "form": "resolution",
+      "values": {
+        "status": "Erledigt",
+        "recall": "F3-recall-18",
+        "date": "2026-03-11",
+        "owner": "Team Verlauf · 3",
+        "result": "Kenntnisnahme und Rückmeldung im Testteam abgeglichen."
+      }
+    }
+  ]
+}

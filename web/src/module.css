@@ -1,0 +1,29 @@
+.module-record .section-head, .module-buttons, .module-entry header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.module-entry header { justify-content: space-between; }
+.module-entry { scroll-margin: 24px; }
+.module-entry:focus { outline: 2px solid var(--primary); outline-offset: 2px; }
+.module-entry .link { text-align: left; white-space: normal; }
+.module-entry dl { display: flex; flex-wrap: wrap; margin-top: 16px; gap: 14px 20px; }
+.module-entry dl > div { flex: 1 1 165px; min-width: 0; }
+.module-entry dl > .wide { flex-basis: 100%; }
+.module-entry dd { white-space: pre-wrap; line-height: 1.5; }
+.module-entry progress { display: block; width: min(100%, 140px); height: 7px; margin-top: 5px; accent-color: var(--primary); }
+.archive-access { margin-top:18px }
+.community-picker { display:grid; gap:5px; margin:16px 0 }
+.community-picker select { min-width:0; max-width:100% }
+.community-sample { margin:12px 0; padding:14px; background:var(--subtle); border-radius:10px }
+.community-sample dd { color:var(--charcoal) }
+.package-meta { min-width:0; overflow-wrap:anywhere; font-size:13px; line-height:1.55 }
+.package-meta summary { cursor:pointer; font-weight:550; color:var(--primary); margin-top:5px }
+.package-meta dl { display:grid; gap:9px; margin:10px 0 }
+.package-meta dd + dd { margin-top:4px }
+.package-meta code { font-size:12px; user-select:all }
+.package-meta .link { display:block; margin-top:12px }
+@media (max-width:640px) {
+  .archive-access.form-grid { grid-template-columns: minmax(0,1fr) }
+}

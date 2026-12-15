@@ -1,0 +1,98 @@
+{
+  "id": "remedies",
+  "name": "Heilmittel",
+  "version": "1.3.0",
+  "author": "OpenHealth",
+  "publication": {
+    "source": "OpenHealth · modules/remedies/manifest.json",
+    "license": "AGPL-3.0-only",
+    "changes": [
+      {
+        "version": "1.3.0",
+        "summary": "Abgeschlossene Physiotherapieserien mit Preisen prüfen und Rückmeldungen lokal erproben."
+      }
+    ]
+  },
+  "description": "Prüflauf für Physiotherapie mit Zuzahlung, Hausbesuch und Korrektur. Nur Testdaten, kein Kassenversand.",
+  "kind": "declarative",
+  "apiVersion": 1,
+  "explicitAccess": true,
+  "dependencies": [
+    {
+      "id": "physiotherapy",
+      "version": "1.1.0"
+    }
+  ],
+  "permissions": [
+    "entries:read",
+    "entries:write"
+  ],
+  "forms": [
+    {
+      "id": "review",
+      "name": "Heilmittelprüfung",
+      "fields": [
+        {
+          "id": "stage",
+          "label": "Prüfstand",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "seriesId",
+          "label": "Verordnungsbezug",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "revision",
+          "label": "Fassung",
+          "type": "number",
+          "required": true
+        },
+        {
+          "id": "ticket",
+          "label": "Vorgangskennung",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "subtotal",
+          "label": "Gesamt in Cent",
+          "type": "number",
+          "required": true
+        },
+        {
+          "id": "copay",
+          "label": "Zuzahlung in Cent",
+          "type": "number",
+          "required": true
+        },
+        {
+          "id": "payer",
+          "label": "Kassenanteil in Cent",
+          "type": "number",
+          "required": true
+        },
+        {
+          "id": "details",
+          "label": "Prüfblatt",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "reason",
+          "label": "Begründung oder Rückmeldung",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "packet",
+          "label": "Lokaler Testdatensatz",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

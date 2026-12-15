@@ -1,0 +1,98 @@
+*{box-sizing:border-box}
+:root{font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#142d3e;background:#f3f7f9;--muted:#516776;--green:#066356;--line:#d6e1e6;--pale:#e8f6f1}
+body,h1,h2,h3,p,dl,dd,blockquote{margin:0}
+.app{min-height:100vh;overflow-wrap:anywhere}
+.app.large{font-size:1.28rem}
+.wrap,header,footer{max-width:72rem;margin:auto;padding:0 2em}
+header,.brand,.row,.pill,.line,nav,button,h2,h3,.ok,.pending{display:flex;align-items:center;gap:.56em;flex-wrap:wrap}
+header,.line,.row:has(>h2),.row:has(>h3),.row:has(>.pill),.heading{justify-content:space-between}
+header{padding-block:1.4em;border-bottom:1px solid var(--line)}
+.brand{font-size:1.12em;font-weight:720;letter-spacing:-.03em}
+.brand svg{color:var(--green);height:1.4em;width:1.4em}
+.brand span{border-left:1px solid #aebeca;padding-left:.8em;margin-left:.1em;color:var(--muted);font-size:.77em;font-weight:500;letter-spacing:.025em}
+footer{padding-block:2.5em;color:var(--muted);font-size:.85em;text-align:center}
+.wrap{padding-top:.75em}
+.status{color:var(--green);font-size:.88em}
+.status:not(:empty){padding:.55em 1em;background:var(--pale);border-radius:.7em}
+.heading{margin:1.4em 0}
+h1,h2,h3{line-height:1.2;letter-spacing:-.03em}
+h1{font-size:2em}
+h2{font-size:1.35em}
+h3{font-size:1.1em}
+.heading p{margin-top:.25em}
+p,small,dt{color:var(--muted)}
+small,code{font-size:.86em;display:block}
+svg{width:1.2em;height:1.2em;flex:none}
+button,input,textarea,select{font:inherit;background:white;border-radius:.6em;border:1px solid #b6c8d1;padding:.62em .9em;color:inherit;max-width:100%;min-width:0}
+button,summary{cursor:pointer;font-size:.92em;line-height:1.4;color:#214757;font-weight:590}
+button{min-height:2.75em;justify-content:center}
+button:hover:not(:disabled),button[aria-pressed=true]{background:var(--pale);color:var(--green);border-color:#9fcabb}
+button.primary{color:white;background:var(--green);border-color:transparent}
+button.primary:hover:not(:disabled){color:white;background:#044c44}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #1372ca;outline-offset:3px}
+nav{gap:1em;border-bottom:1px solid var(--line);margin-bottom:1.35em}
+nav button{background:transparent;border:none;border-bottom:3px solid transparent;color:var(--muted);border-radius:0;padding:.85em .5em}
+nav button[aria-current=page]{border-color:var(--green);color:var(--green)}
+.sheet{border:1px solid var(--line);border-radius:1em;box-shadow:0 2px 6px #14324404;background:white;padding:1.7em;min-width:0}
+.sheet>*+*,form>*+*,.personal>*+*,.note>*+*,details>*+*{margin-top:1em}
+.narrow{max-width:37em;margin:2.5em auto}
+.split,.pair,dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25em}
+.split{grid-template-columns:minmax(0,2fr) minmax(0,3fr);margin-bottom:1em;align-items:start}
+.rail{padding:.75em}
+.rail .row{padding:.4em .6em .7em}
+.rail h2{font-size:1.13em}
+.rail button{margin:.22em 0;width:100%;font-size:1em;justify-content:flex-start;align-items:flex-start;flex-wrap:nowrap;gap:.9em;padding:1em .9em;text-align:left;border-color:transparent;font-weight:400}
+.rail button svg{margin-top:.14em;color:#3d6c7f}
+.rail button b{display:block;color:#193446;margin:.22em 0;font-weight:640}
+.rail button[aria-current=true],.pill,.reason,.key{background:var(--pale);color:#075749;border-color:#a1d3c4}
+.rail button[aria-current=true] svg{color:var(--green)}
+.pill{border-radius:2em;font-size:.84em;font-weight:630;padding:.32em .9em;width:max-content;max-width:100%}
+.reading h2{font-size:1.7em;margin-top:.7em}
+.reading h2+p{margin-top:.3em}
+dt{font-size:.86em}
+.reason,.note,.key,blockquote{padding:1em;border-radius:.72em}
+.reason div{margin-top:.25em}
+.key{font-size:1.1em;user-select:all}
+details,.personal,.preview,.receipt{border-top:1px solid var(--line);padding-top:1em}
+.personal p{font-size:.92em}
+.note,.preview>.text,blockquote,.receipt{background:#f4f7fa}
+.note button{margin-right:.5em}
+.receipt{border:1px solid var(--line);border-radius:.8em;padding:1.25em}
+.receipt>.row{margin-bottom:.55em}
+.line{border-top:1px solid var(--line);flex-wrap:wrap;margin:.6em 0;padding-top:.7em}
+.line b{font-size:.92em}
+.ok,summary{color:var(--green)}
+.pending{color:#8e5017}
+.text{white-space:pre-wrap;overflow-wrap:anywhere}
+.preview .text{max-height:24em;overflow:auto;padding:1em;border-radius:.5em}
+.settings{margin-top:2em}
+label{font-weight:550;display:grid;gap:.35em;min-width:0}
+label small,input,textarea,select{font-weight:400}
+textarea{resize:vertical}
+.choice,.check{display:flex;align-items:flex-start;gap:.7em;padding:.6em 0;cursor:pointer;font-weight:450}
+.choice{border-bottom:1px solid var(--line);padding-bottom:1.2em}
+input[type=checkbox]{width:1.2em;height:1.2em;margin:.14em 0 0;flex-shrink:0;accent-color:var(--green)}
+[role=alert]{padding:1em;background:#fff0ec;color:#97352a;border-radius:.55em}
+.print{display:none}
+@media(max-width:850px){.split,.pair{grid-template-columns:1fr}.wrap,header,footer{padding-inline:1em}.rail button{padding:.65em}.sheet{padding:1em}nav{gap:.15em}nav button{padding-inline:.25em}.narrow{margin-top:1em}}
+@media(max-width:520px){header .row{gap:.3em}header button,nav button{font-size:.82em;padding:.55em}.heading h1{font-size:1.65em}.brand{margin-bottom:.4em}.row,.line{gap:.45em}.rail button{gap:.5em}.wrap{padding:.6em}nav button svg{display:none}.large .sheet{padding:.75em}}
+@media print{
+  :root{background:white;color:black}
+  .app{min-height:0}
+  .screen,.wrap>*:not(.print):not(:has(>.print)),.sheet:has(>.print)>:not(.print){display:none!important}
+  .wrap,.sheet{border:none;box-shadow:none;padding:0}
+  .print{display:block;white-space:pre-wrap;font-size:11pt}
+  .print article{break-inside:avoid;padding:1em 0}
+  .handoff{white-space:normal;line-height:1.35;font-size:10.5pt;margin:0}
+  .handoff header{padding:0 0 7pt;border-bottom:1.2pt solid #184b51;margin-bottom:6pt}
+  .handoff h1{font-size:17pt}
+  .handoff h2{font-size:12pt;margin-bottom:5pt}
+  .handoff h1,.handoff h2,.handoff header b{color:#164d4f}
+  .handoff p,.handoff small{color:#233b43}
+  .handoff .text{margin:5pt 0}
+  .handoff article{border-bottom:.6pt solid #b1c2c8}
+  .handoff section{break-inside:avoid;padding-top:12pt}
+  .handoff section p{margin-bottom:5pt}
+  .handoff .signature{margin-top:20pt}
+}

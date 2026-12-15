@@ -1,0 +1,10 @@
+.report-assistant,.report-assistant article { display:grid; gap:10px; min-width:0; grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere; line-height:1.55 }
+.report-assistant article,.report-assistant fieldset { margin:0; min-width:0; padding:12px; border:1px solid var(--line); background:white; border-radius:9px }
+.report-assistant article.report-gap { background:#fff4db; color:#784308; border-color:#eed6ae }
+.report-assistant fieldset { max-height:190px; overflow:auto }
+.report-assistant .report-option { display:flex; flex-direction:row; align-items:flex-start; font-weight:400; gap:8px; padding:6px 0 }
+.report-assistant .report-option input { width:17px; height:17px; flex:none; margin-top:2px; min-height:0 }
+.report-assistant .btn { justify-self:start }
+.report-assistant summary { cursor:pointer; font-weight:550; color:var(--primary); padding-block:5px }
+.report-assistant details p { padding:8px; background:var(--subtle); border-radius:7px }
+.report-assistant mark { background:#ffe59c; color:inherit }

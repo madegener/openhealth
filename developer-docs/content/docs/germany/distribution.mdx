@@ -1,0 +1,64 @@
+---
+title: Distribution and maintenance
+description: Assign responsibility for release, incident reporting, interoperability, support and renewal across the supplier, practice and module teams.
+icon: PackageCheck
+---
+
+Start before distributing a build. A local installation still needs a named maintainer. Record the legal entity behind each role, including the practice, installer, support provider, module publisher, manufacturer and any hosted service. The governance proposal in `docs/traegerschaft.md` is a draft. It cannot commit a future foundation to act as certificate holder or incident contact.
+
+## Determine German NIS2 scope
+
+Classify **each entity** under [§ 28 BSIG](https://www.gesetze-im-internet.de/bsig_2025/__28.html) and the [sector definitions in Annex 1](https://www.gesetze-im-internet.de/bsig_2025/anlage_1.html). Check the actual health service, cloud or managed service, and relevant manufacturing activity. Document headcount, turnover, balance sheet, linked companies and any size-independent rules. Supplying software to a practice does not by itself establish the supplier's category.
+
+For the ordinary size-based test, screen in-scope entities for at least 50 employees **or** turnover and balance sheet total each above €10 million. For the larger Annex 1 category, check at least 250 employees **or** turnover above €50 million and balance sheet total above €43 million. Review exceptions, group calculations, other categories and special designations before deciding.
+
+If covered, record the responsible executive, [risk management measures under § 30](https://www.gesetze-im-internet.de/bsig_2025/__30.html), continuity, supplier controls, incident handling, testing and [management approval, monitoring and training under § 38](https://www.gesetze-im-internet.de/bsig_2025/__38.html). Check the [§ 33 registration deadline](https://www.gesetze-im-internet.de/bsig_2025/__33.html), generally within three months of entering scope. Reassess on growth, acquisition or a new managed service.
+
+## Map the Cyber Resilience Act
+
+Use [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32024R2847), particularly Articles 2, 13–14, 24 and 71. Record whether a connected product with digital elements is made available commercially, who markets it under their name, and whether a separately supplied module is a product itself. Distinguish non-commercial free and open-source development, a supporting open-source software steward and a commercial manufacturer. Evaluate MDR and IVDR exclusions for the particular product. The core's licence cannot decide this analysis.
+
+For a covered manufacturer, document the cybersecurity risk assessment, secure defaults, dependency and component inventory, vulnerability intake and remediation, update distribution, support period, applicable product class and conformity procedure. Plan technical documentation, declaration and CE marking as applicable. The normal support floor is five years unless the expected use is shorter, in which case the expected use governs. Document why the chosen period fits the product.
+
+General application starts **11 December 2027**. The earlier manufacturer reporting obligations began **11 September 2026**. The [Commission's reporting guidance](https://digital-strategy.ec.europa.eu/en/policies/cra-reporting) gives **11 December 2027** for steward reporting. Recheck transitional rules for earlier releases and substantial changes.
+
+## Rehearse parallel reporting decisions
+
+For a single event keep separate records of entity, trigger, awareness time, deadline, reporting channel, submitted facts, acknowledgement and follow-up. Prioritise containment, continuity and patient safety. Do not delay one report while waiting for another team's conclusion.
+
+| Route | Trigger and owner | Outer reporting milestones |
+| --- | --- | --- |
+| [§ 32 BSIG](https://www.gesetze-im-internet.de/bsig_2025/__32.html) | Covered entity becomes aware of a significant incident | Early warning within 24 hours, incident notification within 72 hours, updates on request, final report within one month after notification. For ongoing incidents provide a progress report and subsequent final report. |
+| [CRA reporting](https://digital-strategy.ec.europa.eu/en/policies/cra-reporting) | Covered manufacturer becomes aware of an actively exploited vulnerability or severe product security incident | Use the Single Reporting Platform. Early warning within 24 hours, notification within 72 hours. Final report within 14 days of an available corrective measure for exploitation or one month after the incident notification for severe incidents. |
+| [GDPR breach](/germany/safeguards/) | Processor or controller identifies a personal data breach | Processor escalates without undue delay. Controller assesses risk, authority notification and communication to individuals separately. |
+| [Medical device vigilance](/germany/medical-devices/) | Device manufacturer identifies a reportable serious incident | Apply the appropriate two, ten or fifteen-day outer limit and evaluate field safety corrective actions. |
+
+Record reasons when a route does not apply. Use the actual authority channels and current forms only for real qualifying events. Keep fictional exercises offline.
+
+## Evaluate EHDS by data category
+
+Check the [European Health Data Space regulation, Chapters II–IV and Article 105](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng). Inventory each component's intended use and supported priority categories. Determine whether it is an EHR system, a component, an interoperating product, a holder of data for secondary use or a combination. Assess a patient-held copy or general scheduling component separately.
+
+| Phase | Review |
+| --- | --- |
+| 26 March 2027 | General application and implementing measures. Track the actual technical specifications and designated authorities. |
+| 26 March 2029 | Patient summaries, electronic prescriptions and electronic dispensations, plus relevant secondary-use duties. |
+| 26 March 2031 | Medical imaging and reports, test results including laboratory reports and discharge reports. Review the separate transition for Article 26(2) systems. |
+
+Use the [Commission's rollout timeline](https://health.ec.europa.eu/ehealth-digital-health-and-care/european-health-data-space-regulation-ehds_en). For covered EHR systems plan the European interoperability and logging components, applicable exchange format, conformance tests in the appropriate testing environment, technical documentation, manufacturer assessment, declaration, CE marking and required registration. Check how this interacts with device and AI obligations. A local FHIR sample or German ePA certificate alone cannot prove this future scope.
+
+## Maintain evidence through upgrades
+
+Separate any contractual or voluntary [ISO/IEC 27001 information security certification](https://www.iso.org/standard/27001) from [ISO 13485 medical device quality management](https://www.iso.org/standard/13485). Define sites, entities, services and processes in scope. Assign a system owner, close internal audit findings, perform management review and plan certification, surveillance and renewal with the selected body. Review exact scope and exclusions on supplier certificates. Link each to relevant controls without presenting it as product clearance.
+
+For every build, record the artefact hash, functions, configuration, migration, supported versions and expiry dates. Compare with the last assessed version. Reopen classification on new clinical claims, scope on new sectors, privacy on new data paths and conformity on changed interfaces. Freeze the affected release until applicable notices, tests and approvals are complete. Keep an installable fallback and rehearse a restore against it.
+
+| Check | When | Lead | Evidence to obtain |
+| --- | --- | --- | --- |
+| D1 | At entity or size change | Management | BSIG scope calculation, registration, training, incident owner and tested escalation |
+| D2 | Before distribution | Product security lead | CRA role, exclusions, support dates, conformity file and reporting exercise |
+| D3 | At each new data category | Interoperability lead | EHDS product and data matrix, applicable phase, test and registration plan |
+| D4 | Before procurement or a tender | Quality lead | Required versus voluntary audit scope, supplier certificates, costs and dates |
+| D5 | Every release | Release lead | Named maintainer and deputy, patch policy, change impact, rollback, alerts and renewal budget |
+
+Return the signed decisions and next review triggers to the [evidence register](/germany/pilot-evidence/).

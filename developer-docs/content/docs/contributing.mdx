@@ -1,0 +1,53 @@
+---
+title: Test and submit a change
+description: Prepare a focused patch with a reproducible case, an access check and evidence from the tests you ran.
+icon: GitPullRequest
+---
+
+## Start with a synthetic case
+
+Write down the role, the action, the expected result and the point where access should stop. For a new form, try the [module SDK](/modules/quickstart/) first. If you need a new SDK capability, describe two use cases and record the interface decision in `docs/entscheidungen.md` (German).
+
+## Run the application checks
+
+Use Node.js 24 and npm in a separate working copy. Run these commands at the repository root.
+
+```sh
+npm ci
+npm run build
+npm test
+```
+
+Without a test database, the test runner skips database integration tests. Check the skipped count in the summary. To require the database suite, provide a dedicated empty PostgreSQL database and a role allowed to create schemas. Adapt this local example to your test instance.
+
+```sh
+TEST_DATABASE_URL=postgresql://localhost/openhealth_test npm run test:release
+```
+
+Keep the test database separate from development and demo data. For operational tooling, run `npm run test:ops`. See `docs/freigabe.md` (German) for the broader release checks.
+
+## Update the docs
+
+When a public contract changes, update its schema, examples, tests and English reference together. With the root dependencies installed, verify this site from the repository root.
+
+```sh
+cd developer-docs
+npm ci
+npm run build
+npm run typecheck
+npm run check
+```
+
+The build compares each contract to the translation review in `developer-docs/reference/`. Follow `developer-docs/README.md` to reconcile changed fields.
+
+## Prepare the pull request
+
+- Include a minimal regression test. For a permissions change, show both permitted and denied behavior.
+- List affected roles, changed fields, compatibility, migration steps and rollback.
+- Record the commands, results, skipped checks and remaining limitations. Identify generated work and what you checked manually.
+- Arrange a second review for permission changes, migrations and rollback. Observe `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and the project's AGPL-3.0-only license.
+
+## Report security issues privately
+
+Follow `SECURITY.md` in your checkout. Use the repository's private reporting channel only if a maintained recipient is listed. Otherwise request a confidential contact from the project lead. Keep sensitive details out of public issues and pull requests. Never attach credentials, session material, backups or real practice data.
+

@@ -1,0 +1,109 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenHealth – Kopien für die persönliche Unterlagenmappe",
+    "version": "6.0.0-alpha.1",
+    "description": "Für synthetische Akten. Alle drei Endpunkte erfordern die Praxisleitung mit praxisweitem Zugriff und die aktivierte Patienten-App. Die Ausgabe ist in einer Pilotsimulation gesperrt. Pro Modul müssen alle Serienformulare lesbar sein. Für den Plan ist zusätzlich das Schreibrecht auf das Planformular erforderlich. Ein eigener Ausgabeschlüssel ist optional. Der Dienst liest die persönliche Mappe und ihre privaten Notizen zu keinem Zeitpunkt."
+  },
+  "servers": [{"url": "/api/v1"}],
+  "security": [{"SessionCookie": [], "SessionHeader": []}],
+  "paths": {
+    "/patients/{patientId}/portfolio": {
+      "parameters": [{"$ref":"#/components/parameters/Patient"}],
+      "get": {
+        "operationId":"listPortfolioCopies",
+        "summary":"Einzeln ausstellbare Kopien ermitteln",
+        "description":"Termine mit belegter Herkunft, aktuelle freigegebene Übungspläne, Abschlussberichte abgeschlossener Serien und zugehörige Berichtigungen. Unterlagen mit blocked sind gesperrt. Den SHA-256-Fingerabdruck der Praxis über einen getrennten Weg abgleichen.",
+        "x-required-permissions":["core.patients.read","core.records.read","core.records.write","core.calendar.read","core.export.run"],
+        "responses":{
+          "200":{"description":"Auswahl oder Einrichtungsstatus.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Selection"}}}},
+          "default":{"$ref":"openapi-modules.json#/components/responses/Error"}
+        }
+      }
+    },
+    "/patients/{patientId}/portfolio/preview": {
+      "parameters": [{"$ref":"#/components/parameters/Patient"}],
+      "post": {
+        "operationId":"previewPortfolioCopy",
+        "summary":"Inhalt und zugehörige Berichtigungen prüfen",
+        "description":"Die vom Server gelieferte Kopiekennung auswählen. Vorschau und Prüfwert gelten für diese Sitzung und den geprüften Aktenstand.",
+        "x-required-permissions":["core.patients.read","core.records.read","core.records.write","core.calendar.read","core.export.run"],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{
+          "type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"type":"string","format":"uuid"}}
+        }}}},
+        "responses":{
+          "200":{"description":"Vollständiger Inhalt vor Signatur und Anzahl zugehöriger Berichtigungen.","content":{"application/json":{"schema":{
+            "type":"object","additionalProperties":false,"required":["item","fingerprint","corrections","token"],
+            "properties":{"item":{"$ref":"#/components/schemas/Issued"},"fingerprint":{"$ref":"#/components/schemas/Digest"},
+              "corrections":{"type":"integer","minimum":0},"token":{"$ref":"#/components/schemas/Digest"}}
+          }}}},
+          "default":{"$ref":"openapi-modules.json#/components/responses/Error"}
+        }
+      }
+    },
+    "/patients/{patientId}/portfolio/issue": {
+      "parameters": [{"$ref":"#/components/parameters/Patient"}],
+      "post": {
+        "operationId":"issuePortfolioCopy",
+        "summary":"Genau eine geprüfte Originalfassung oder Berichtigung signieren",
+        "description":"Identität, Drittangaben und Übergabeweg einzeln prüfen und bestätigen. Nach relevanten Änderungen ist eine neue Vorschau erforderlich. Berichtigungen erfüllen die Bedingungen erst nach vorheriger Ausgabe des Originalberichts. JSON-Datei enthält lesbare, signierte Daten ohne Verschlüsselung.",
+        "x-required-permissions":["core.patients.read","core.records.read","core.records.write","core.calendar.read","core.export.run"],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{
+          "type":"object","additionalProperties":false,"required":["id","token","identityChecked","thirdPartyChecked","storageChecked"],
+          "properties":{"id":{"type":"string","format":"uuid"},"token":{"$ref":"#/components/schemas/Digest"},
+            "identityChecked":{"type":"boolean","const":true},"thirdPartyChecked":{"type":"boolean","const":true},
+            "storageChecked":{"type":"boolean","const":true}}
+        }}}},
+        "responses":{
+          "200":{"description":"Eine Kopie zum Speichern als OpenHealth-Kopie.json.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SignedCopy"}}}},
+          "default":{"$ref":"openapi-modules.json#/components/responses/Error"}
+        }
+      }
+    }
+  },
+  "components":{
+    "securitySchemes":{
+      "SessionCookie":{"$ref":"openapi-pilot.json#/components/securitySchemes/SessionCookie"},
+      "SessionHeader":{"$ref":"openapi-pilot.json#/components/securitySchemes/SessionHeader"}
+    },
+    "parameters":{
+      "Patient":{"name":"patientId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}
+    },
+    "schemas":{
+      "Digest":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+      "Selection":{"oneOf":[
+        {"type":"object","additionalProperties":false,"required":["state"],
+          "properties":{"state":{"type":"string","enum":["disabled","invalid"]}}},
+        {"type":"object","additionalProperties":false,"required":["state","fingerprint","items"],
+          "properties":{"state":{"type":"string","const":"ready"},"fingerprint":{"$ref":"#/components/schemas/Digest"},
+            "items":{"type":"array","items":{"type":"object","additionalProperties":false,
+              "required":["id","kind","title","version","eventDate","createdAt","corrections"],"properties":{
+                "id":{"type":"string","format":"uuid"},"kind":{"type":"string","enum":["appointment","report","plan","correction"]},
+                "title":{"type":"string"},"version":{"type":"integer","minimum":1},"createdAt":{"type":"string","format":"date-time"},
+                "eventDate":{"type":["string","null"],"format":"date"},"blocked":{"type":"string"},"corrections":{"type":"integer","minimum":0}
+              }}}}}
+      ]},
+      "SignedCopy":{"type":"object","additionalProperties":false,"required":["key","data","signature"],
+        "description":"Standard-Base64 mit Füllzeichen. Signatur über die dekodierten Bytes von data mit RSASSA-PKCS1-v1_5 und SHA-256. Der Fingerabdruck ist SHA-256 über die dekodierten Schlüsselbytes.",
+        "properties":{
+          "key":{"type":"string","contentEncoding":"base64","description":"RSA-Schlüssel der Praxis im DER-Format SPKI."},
+          "data":{"type":"string","contentEncoding":"base64","description":"Eine Unterlage gemäß Issued als UTF-8-JSON."},
+          "signature":{"type":"string","contentEncoding":"base64"}
+        }},
+      "Issued":{"type":"object","additionalProperties":false,
+        "required":["format","synthetic","id","series","version","kind","subject","source","author","title","createdAt","eventDate","body"],
+        "description":"Versionen ab 2 und Berichtigungen haben einen Grund. Nur Berichtigungen haben corrects, die Kennung der betroffenen Originalfassung mit gleicher Serie und Version.",
+        "properties":{
+          "format":{"type":"string","const":"openhealth-copy-v1"},"synthetic":{"type":"boolean","const":true},
+          "id":{"type":"string","format":"uuid"},"series":{"type":"string","format":"uuid"},"version":{"type":"integer","minimum":1,"maximum":99999},
+          "kind":{"type":"string","enum":["appointment","report","plan","correction"]},
+          "subject":{"type":"object","additionalProperties":false,"required":["name","birthDate"],"properties":{
+            "name":{"type":"string","minLength":1,"maxLength":200},"birthDate":{"type":"string","format":"date"}}},
+          "source":{"type":"string","minLength":1,"maxLength":200},"author":{"type":"string","minLength":1,"maxLength":200},
+          "title":{"type":"string","minLength":1,"maxLength":200},"createdAt":{"type":"string","format":"date-time"},
+          "eventDate":{"type":["string","null"],"format":"date"},"body":{"type":"string","minLength":1,"maxLength":16000},
+          "reason":{"type":"string","minLength":1,"maxLength":1000},"corrects":{"type":"string","format":"uuid"}
+        }}
+    }
+  }
+}

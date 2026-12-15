@@ -1,0 +1,39 @@
+# Optional overlay. Choose the two public HTTPS origins before the first realm import.
+services:
+  app:
+    environment:
+      APP_ORIGIN: "${APP_ORIGIN:?Bitte APP_ORIGIN mit HTTPS in .env setzen}"
+      OIDC_ISSUER: "${KEYCLOAK_ORIGIN:?Bitte KEYCLOAK_ORIGIN mit HTTPS in .env setzen}/realms/openhealth"
+  keycloak:
+    environment:
+      APP_ORIGIN: "${APP_ORIGIN:?Bitte APP_ORIGIN mit HTTPS in .env setzen}"
+      KC_HOSTNAME: "${KEYCLOAK_ORIGIN:?Bitte KEYCLOAK_ORIGIN mit HTTPS in .env setzen}"
+      KC_PROXY_HEADERS: xforwarded
+  https:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    environment:
+      APP_ORIGIN: "${APP_ORIGIN:?Bitte APP_ORIGIN mit HTTPS in .env setzen}"
+      KEYCLOAK_ORIGIN: "${KEYCLOAK_ORIGIN:?Bitte KEYCLOAK_ORIGIN mit HTTPS in .env setzen}"
+      KEYCLOAK_ACCESS: "${KEYCLOAK_ACCESS:-public}"
+    ports:
+      - "${HTTPS_BIND:-127.0.0.1}:443:443/tcp"
+    networks: [default]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    tmpfs:
+      - /config:rw,noexec,nosuid,size=16m
+      - /tmp:rw,noexec,nosuid,size=16m
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+
+volumes:
+  certificates:

@@ -1,0 +1,38 @@
+.document-row { flex-wrap:wrap }
+.document-row .grow { min-width:150px }
+.document-row .record-buttons { gap:6px }
+.document-dialog .card small { display:block; margin-top:5px }
+.document-dialog .card,.document-preview p { overflow-wrap:anywhere }
+.document-dialog .card p,.document-dialog .practice-check { margin:6px 0 0 }
+.form-grid.document-dialog .file-button { flex-direction:row }
+.document-dialog .actions { flex-wrap:wrap }
+.document-dialog code { display:block; max-width:32ch; font-size:12px; color:var(--muted) }
+.chip.doc-pending,.doc-notice { color:#864c00; background:#fff6e6 }
+.chip.doc-blocked { color:#a02626; background:#ffeded }
+.chip.doc-released { color:#087654; background:#e4f8ef }
+.doc-notice { padding:12px 14px; border-radius:8px; margin-bottom:14px; font-size:13px }
+.modal.document-preview { width:min(820px,96vw) }
+.document-preview canvas { max-width:100%; margin-top:14px }
+
+.doc-inbox { background:var(--subtle); container-type:inline-size }
+.doc-inbox .section-head,.intake-hold { display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+.doc-inbox .section-head { justify-content:space-between }
+.intake-layout { display:grid; grid-template-columns:minmax(210px,30%) minmax(0,1fr); gap:18px; align-items:start }
+.intake-list { display:grid; grid-template-columns:minmax(0,1fr); max-height:65vh; overflow:auto }
+.intake-list button { display:grid; text-align:left; gap:5px; padding:14px; overflow-wrap:anywhere }
+.intake-list button+button { border-top:1px solid var(--line) }
+.intake-list button:hover,.intake-list button[aria-pressed=true] { background:var(--tint); color:var(--dark-blue) }
+.intake-list button:focus-visible { outline-offset:-3px }
+.intake-list button[aria-pressed=true] { box-shadow:inset 3px 0 var(--primary) }
+.intake-preview { max-height:36vh; overflow:auto; background:var(--subtle); padding:14px; border-radius:9px; margin:16px 0 }
+.intake-preview canvas { display:block; max-width:100%; margin:auto }
+.intake-preview p { white-space:pre-wrap; margin:8px 0 }
+.intake-hold { margin:12px 0 }
+.intake-hold b { margin-right:auto }
+.doc-inbox .field-search { display:block }
+.doc-inbox .practice-check { flex-direction:row; align-items:center; margin:0 }
+.doc-inbox .btn+.btn { margin-left:6px }
+@container (max-width:740px) {
+  .intake-layout,.doc-inbox .form-grid { grid-template-columns:minmax(0,1fr) }
+  .intake-list { max-height:25vh }
+}

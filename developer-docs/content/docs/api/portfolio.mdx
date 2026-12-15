@@ -1,0 +1,63 @@
+---
+title: Hand over selected documents
+description: Issue signed text copies, review a delivery offline and distinguish receipt from acceptance in a separate Python program.
+icon: FolderLock
+---
+
+Maja Testfall is moving. She takes a final report and the current exercise plan to the new practice. Her question about a date and a second practice's report stay in her personal folder. You can rehearse the receiving side without a practice account or a connection to either portal.
+
+Use synthetic data throughout. The receiving program is a local reference implementation. A transfer with another software vendor remains untested.
+
+For a question addressed to one appointment, use the [encrypted exchange](/api/network/). The readable document delivery described here belongs to a different workflow.
+
+## Issue a single copy
+
+Use a [signed-in session](/api/sessions/) with practice-wide administrator access. Enable the patient app outside pilot simulation. A lab installation can optionally set `OPENHEALTH_PORTFOLIO_SIGNING_KEY_FILE` to an absolute path for a separate signing key. See `docs/mappen-ausgabe.md` in the checkout for the issuer setup. The personal folder and its recovery information stay on the user's device.
+
+1. [List available copies](/api/reference/portfolio/listPortfolioCopies/). A `disabled` or `invalid` response means the issuer lacks a usable signing key. With `ready`, select an item without a `blocked` reason. The ID identifies the copy. Never substitute the underlying database ID.
+2. [Preview that copy](/api/reference/portfolio/previewPortfolioCopy/) by submitting just its `id`. Read the full `item`. Check the person, the text for third-party information and the handover method. A positive `corrections` count means there are separate amendments to review.
+3. [Issue the reviewed version](/api/reference/portfolio/issuePortfolioCopy/) with the same `id`, the preview's `token` and the three explicit confirmations. A **409** after a change requires a fresh review. For a correction, issue the original report first.
+
+The issuer exports one signed JSON file per copy. Eligible items include appointments with recorded provenance, the current released plan, a final report from a completed series and approved corrections. Review the content even when the file has a valid signature.
+
+## Check the files
+
+| File | How to handle it |
+| --- | --- |
+| Signed copy | Decode standard Base64 `key`, `data` and `signature`. Check the SHA-256 fingerprint of the DER public key against a value obtained separately from the issuer. Verify RSASSA-PKCS1-v1_5 with SHA-256 over the decoded `data` bytes before parsing the UTF-8 JSON. Reformatting the JSON changes the signed bytes. |
+| Personal folder | Keep the encrypted file local. Open it in the standalone reader. Compare the source, author and version of similarly named documents and inspect the reason for the new plan. A missing event date stays unknown. |
+| Delivery | Use `openhealth-delivery-v1` for one recipient and 1–30 individually signed copies. The user reviews the selection and chooses a file or paper handover. This export contains readable data. The signed copies do not authenticate the recipient. |
+| Receipt | Match `openhealth-receipt-v1` to the delivery ID, recipient, channel and exact set of document IDs. The receipt is unsigned. Confirm its origin separately. |
+
+The versioned definitions are in `shared/portfolio-format.ts`. Use `docs/mappenformat.md` for the file format and limits. Keep test copies, deliveries, receipts and the receiver's SQLite file in a private test directory. They are separate from the encrypted folder.
+
+## Rehearse a transfer
+
+Use the Maja fixture in `web/portfolio-fixture.ts` or the packaged exercise. Start with the report from **Physiotherapie Nord** and plan version **2**. Add the date correction later. Use **Praxis West** as the recipient for the file handover. Save the reviewed delivery as `delivery.json`. Check that the private question, the earlier plan and the report from **Praxis Süd** are absent.
+
+From the repository root, use Python 3 and the OpenSSL command-line tools to inspect the file without changing the receiver's records.
+
+```sh
+python3 -B scripts/portfolio_reader.py preview delivery.json
+```
+
+Both existing test patients have the same name. Confirm the birth date **1996-06-05** in person before choosing `maja`. The control record `namensgleich` has the date **1985-11-25**. Review all unsupported fields and stop if any document is unclear.
+
+Use the exact delivery SHA-256 from the review, the independently confirmed practice fingerprint and the report ID as the three shell variables below. Keep the same state file for subsequent calls. Choose a new output filename for each receipt.
+
+```sh
+python3 -B scripts/portfolio_reader.py receive delivery.json \
+  --state west.db --recipient 'Praxis West' --review "$DELIVERY_SHA256" \
+  --trust "$PRACTICE_FINGERPRINT" --person maja --accept "$REPORT_ID" \
+  --receipt first.json
+python3 -B scripts/portfolio_reader.py show --state west.db --person maja
+```
+
+The first receipt has two entries. The report is `accepted` and the plan is `pending`. Import the receipt into the personal folder twice. The status should remain unchanged. Without any receipt, delivery remains unconfirmed.
+
+## Follow up
+
+1. Have the issuer confirm the date correction. In the folder, select it separately for the same recipient. A correction links to the original ID through `corrects` and keeps the original series and version. If it arrives first, acceptance must wait for the matching original.
+2. Review and receive the new delivery using its own digest and correction ID. Repeating the operation must leave one report with one correction.
+3. Repeat the first receive operation with the plan ID and a new receipt path. Import the later receipt and then the original one. Both documents should remain accepted.
+4. Repeat the handover on paper with a separate delivery ID. The receiver's `paper` command records arrival by printed reference and creates a confirmation for signature. Acceptance remains pending. See `docs/empfangsprogramm.md` for the paper procedure.

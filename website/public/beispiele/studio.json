@@ -1,0 +1,114 @@
+{
+  "format": "openhealth-studio-v1",
+  "synthetic": true,
+  "source": {
+    "id": "gruppenangebot",
+    "name": "Sprachgruppe",
+    "version": "1.0.0",
+    "author": "Sprachwerkstatt · Team A",
+    "origin": "Lokale SDK-Werkstatt",
+    "license": "AGPL-3.0-only",
+    "description": "Logopädie · Gruppenplätze vergeben, Absagen bearbeiten und Rückmeldungen je Person dokumentieren.",
+    "summary": "Platzvergabe und persönliche Rückmeldung.",
+    "history": [],
+    "capacity": 6,
+    "waitlist": true,
+    "bookingName": "Anmeldung",
+    "feedbackName": "Rückmeldung",
+    "notesLabel": "Persönliche Rückmeldung",
+    "extras": [],
+    "receptionWrites": true,
+    "treatmentWrites": true,
+    "maintenance": "Team A · Entwicklung",
+    "deputy": "Team C · Vertretung",
+    "instructions": "Empfang wählt die Testperson und den Gruppentermin aus. Bei einer Absage das Nachrücken mit der nächsten Person vereinbaren. Die Behandlung hält die Rückmeldung in der jeweiligen Akte fest."
+  },
+  "lesson": {
+    "format": "openhealth-academy-v1",
+    "synthetic": true,
+    "goal": "Eine Absage bearbeiten, den Platz nach Bestätigung neu vergeben und die persönliche Rückmeldung prüfen.",
+    "guided": {
+      "cancel": "first",
+      "feedback": "Die Bildkarten haben beim Üben geholfen."
+    },
+    "challenge": {
+      "cancel": "last",
+      "feedback": "Für die nächste Runde wünsche ich mir einen Platz am Fenster."
+    }
+  },
+  "probe": {
+    "format": "openhealth-sdk-reservations-v1",
+    "synthetic": true,
+    "capacity": 6,
+    "waitlist": true,
+    "initial": 5,
+    "steps": [
+      {
+        "minute": 0,
+        "changes": [
+          {
+            "account": "reception-1",
+            "action": "wait",
+            "person": 6
+          },
+          {
+            "account": "reception-2",
+            "action": "wait",
+            "person": 7
+          }
+        ],
+        "expect": [
+          "Gebucht",
+          "Warteliste"
+        ],
+        "booked": 6,
+        "waiting": 1
+      },
+      {
+        "minute": 2,
+        "changes": [
+          {
+            "account": "treatment",
+            "action": "cancel",
+            "person": "lastBooked"
+          }
+        ],
+        "expect": [
+          "Kein Recht"
+        ],
+        "booked": 6,
+        "waiting": 1
+      },
+      {
+        "minute": 3,
+        "changes": [
+          {
+            "account": "reception-1",
+            "action": "cancel",
+            "person": "lastBooked"
+          }
+        ],
+        "expect": [
+          "Abgesagt"
+        ],
+        "booked": 5,
+        "waiting": 1
+      },
+      {
+        "minute": 10,
+        "changes": [
+          {
+            "account": "reception-2",
+            "action": "promote",
+            "person": "firstWaiting"
+          }
+        ],
+        "expect": [
+          "Nachgerückt"
+        ],
+        "booked": 6,
+        "waiting": 0
+      }
+    ]
+  }
+}

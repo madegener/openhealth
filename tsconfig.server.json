@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "server",
+    "shared"
+  ],
+  "exclude": [
+    "**/*.test.ts",
+    "server/testing.ts",
+    "server/*-fixture.ts",
+    "server/test-provider.ts"
+  ]
+}

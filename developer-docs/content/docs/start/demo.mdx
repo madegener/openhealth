@@ -1,0 +1,50 @@
+---
+title: Run the demo
+description: Start a local practice with fictional records and confirm that the API can reach PostgreSQL.
+icon: MonitorPlay
+---
+
+Use a copy of the OpenHealth repository with **Node.js 24**, **Docker Compose v2**, **OpenSSL** and a POSIX shell. Run the commands from the repository root, one level above `developer-docs/`.
+
+## Start the services
+
+Use a fresh demo for this walkthrough. If you have an older demo, back up both databases and the configuration and test migration on a copy first. See `docs/wartung.md` (German) in your checkout.
+
+Start Docker, then run this command.
+
+```sh
+npm run demo
+```
+
+The first run builds the application and creates `.env.demo`. The Compose project `openhealth-demo` has its own volumes. Wait for the script to print the local address. A fresh demo contains 40 fictional patients, four staff accounts and six weeks of appointments.
+
+## Check the connection
+
+```sh
+curl -fsS http://127.0.0.1:5174/api/v1/health
+```
+
+Expect HTTP 200 and this response.
+
+```json
+{"ok":true}
+```
+
+The handler runs `SELECT 1` against PostgreSQL. Sign-in requires a separate check. If the connection fails, compare the port with the address printed at startup and check that Docker is running.
+
+## Sign in
+
+1. Open [the local demo](http://127.0.0.1:5174/) and choose **Mit Keycloak anmelden** (Sign in with Keycloak).
+2. Enter `admin@openhealth.local`. Find the initial password under `ADMIN_PASSWORD` in your local `.env.demo` file. Keep its contents private.
+3. Open **Module** (Modules). You should see the local catalog. To inspect the request, follow [Sessions and permissions](/api/sessions/).
+
+The demo relaxes first-login requirements for local testing. Keep it isolated. Only use invented records and examples.
+
+## Stop the demo
+
+```sh
+npm run demo:stop
+```
+
+The command stops the services. Accounts and data persist across restarts. To edit the running application with hot reload, [set up local development](/start/development/). To build forms without running any services, [start the SDK tutorial](/modules/quickstart/).
+

@@ -1,0 +1,29 @@
+{
+  "hash": "1cf316f265b8b9bbf0b3ab8b83f0463ec408ecc03aded516f34bbfb4bea400bc",
+  "english": {
+    "/info/title": "Treatment team",
+    "/info/description": "Practice administrator operations. Patient access changes end the affected user's sessions. POST /users accepts a teamOnly boolean for new accounts. Coverage and treatment team restrictions are mutually exclusive. GET /me returns teamOnly only while restricted.",
+    "/paths/~1treatment/get/summary": "List assigned accounts and pending reviews",
+    "/paths/~1treatment/get/responses/200/description": "Success.",
+    "/paths/~1treatment~1{userId}/get/summary": "Read protected assignments and log access",
+    "/paths/~1treatment~1{userId}/get/responses/200/description": "Success.",
+    "/paths/~1treatment~1{userId}/put/summary": "Restrict team access or restore practice-wide access after revocation and review",
+    "/paths/~1treatment~1{userId}/put/responses/204/description": "Change saved.",
+    "/paths/~1treatment~1{userId}~1assignments/post/summary": "Assign a patient until revocation",
+    "/paths/~1treatment~1{userId}~1assignments/post/responses/201/description": "Success.",
+    "/paths/~1treatment~1{userId}~1assignments~1{id}/delete/summary": "Revoke a patient assignment",
+    "/paths/~1treatment~1{userId}~1assignments~1{id}/delete/responses/204/description": "Change saved.",
+    "/paths/~1treatment~1{userId}~1exceptions/post/summary": "Grant an exception for up to 120 minutes from database time",
+    "/paths/~1treatment~1{userId}~1exceptions/post/responses/201/description": "Success.",
+    "/paths/~1treatment~1{userId}~1exceptions~1{id}/delete/summary": "End an exception early",
+    "/paths/~1treatment~1{userId}~1exceptions~1{id}/delete/responses/204/description": "Change saved.",
+    "/paths/~1treatment~1{userId}~1exceptions~1{id}~1review/put/summary": "Review an ended exception once",
+    "/paths/~1treatment~1{userId}~1exceptions~1{id}~1review/put/responses/204/description": "Change saved.",
+    "/components/parameters/IdempotencyKey/description": "Retry in the same session with identical method, URL and input.",
+    "/components/responses/Error400/description": "Invalid input.",
+    "/components/responses/Error401/description": "Invalid or expired session.",
+    "/components/responses/Error403/description": "Practice administrators only.",
+    "/components/responses/Error404/description": "Account, patient or access grant missing.",
+    "/components/responses/Error409/description": "Conflict with existing access, role, review status or request ID."
+  }
+}

@@ -1,0 +1,1172 @@
+{
+  "date": "15. Dezember 2026",
+  "version": "7.0.0-alpha.1",
+  "schema": 17,
+  "history": [
+    {
+      "label": "0.1.0",
+      "description": "Lokale Demo mit Testdaten. Kein Einsatz mit echten Patientendaten."
+    },
+    {
+      "label": "0.2",
+      "description": "Zwei Arbeitsplätze bearbeiten denselben Fall im Test. Der Pilotumfang ist festgelegt."
+    },
+    {
+      "label": "0.3",
+      "description": "Nachvollziehbare Akte, abgestufte Zugriffe und vollständige Fallkopie."
+    },
+    {
+      "label": "0.4",
+      "description": "Komplette Physiotherapieserie im Labor geprüft. Praxisabnahme offen."
+    },
+    {
+      "label": "0.5",
+      "description": "Wiederanlauf auf leeren Volumes erprobt. Getrennte Hardware und Abnahme am Standort offen."
+    },
+    {
+      "label": "0.6",
+      "description": "Prüfplan und Laborprobe mit synthetischen Fällen. Standortabnahme und Pilotentscheidung offen."
+    },
+    {
+      "label": "0.9",
+      "description": "Simulation mit Tagesabgleich, Stopp und Rückweg. Ein begrenzter Pilot mit echten Daten erfordert eine gesonderte dokumentierte Freigabe."
+    },
+    {
+      "label": "1.0",
+      "description": "Wartbare Version für den nachgewiesenen Einsatzbereich. Weitere Fachrichtungen folgen einzeln."
+    },
+    {
+      "label": "1.1 Alpha",
+      "description": "Psychotherapie mit getrennten Formularrechten für Anträge und Verlauf. Fachabnahme der Trennung offen."
+    },
+    {
+      "label": "1.2 Alpha",
+      "description": "Privatabrechnung vom Entwurf bis zur Erstattung. Abnahme der Gebühren- und Steuerfälle offen."
+    },
+    {
+      "label": "1.3 Alpha",
+      "description": "Heilmittelprüfung, Fachmodule, Aktensuche, Entwurfsassistent und getrennte Werkzeuge für Partnerproben."
+    },
+    {
+      "label": "1.4 Alpha",
+      "description": "Praxisablauf für Desktop und Tablet, Tastaturprobe, Vergleichsmessung und SDK-Werkstatt. Externe Nachweise bleiben offen."
+    },
+    {
+      "label": "1.5 Alpha",
+      "description": "Psychotherapie 1.2.0 mit Wiedervorlagen, Kontingentliste, erweiterter Sitzungsdokumentation und persönlichen Modulentwürfen. Fachabnahme offen."
+    }
+  ],
+  "groups": [
+    {
+      "id": "1.6",
+      "title": "Der Praxistag auf einen Blick",
+      "summary": "Empfang und Behandlung finden offene Termine, Wiedervorlagen und eigene Entwürfe an einem Ort.",
+      "steps": [
+        {
+          "version": "1.6",
+          "title": "Heute",
+          "action": "Im Arbeitsbereich direkt zum fehlenden Ersatztermin, zur fälligen Wiedervorlage oder zum eigenen Entwurf springen.",
+          "test": "Drei Fälle mit zwei Arbeitsplätzen lösen. Ein Vorgang verschwindet nach Klärung, der gewählte Filter bleibt erhalten.",
+          "lab": "Die Tagesliste öffnet die konkrete Absage, Wiedervorlage, Zielauswertung oder den eigenen Entwurf. Der Zeitvergleich mit 1.5 in einer Praxis steht aus."
+        },
+        {
+          "version": "1.7",
+          "title": "Ergotherapie",
+          "action": "Aus den bestehenden Formularen einen zusammenhängenden Zielverlauf bilden. Altes Ziel, neues Kriterium und nächsten Auswertungstermin gemeinsam sehen. Fällige Auswertungen erscheinen unter „Heute“.",
+          "test": "Bei Filiz die Zieländerung mit dem richtigen Vorgänger verbinden. Zwei zeitgleiche Änderungen erzeugen keinen widersprüchlichen Verlauf. Alte Ziele ohne eindeutigen Bezug bleiben als ungeklärt erkennbar.",
+          "lab": "Nach dem Modulupdate lassen sich Ziele verknüpfen und fällige Auswertungen aufrufen. Bei Altdaten bleibt eine unklare Zuordnung sichtbar."
+        },
+        {
+          "version": "1.8",
+          "title": "Terminlücken füllen",
+          "action": "Bei einer Absage passende Wünsche aus der Warteliste nach Zeitfenster, Dauer, Raum und Behandlungsperson anbieten. Der Empfang hält Rückruf und Ergebnis fest.",
+          "test": "Ein Test mit zwei Arbeitsplätzen, einer Lücke und drei Wünschen erklärt jeden Vorschlag. Nur eine Buchung gelingt. Die übrigen Wünsche bleiben erhalten. Keine automatische Kontaktaufnahme.",
+          "lab": "Der Empfang sieht passende Wünsche für einen freien Termin und hält Rückrufe fest. Jede Buchung erfordert eine Bestätigung."
+        },
+        {
+          "version": "1.9",
+          "title": "Dokumenteneingang",
+          "action": "Mehrere lokale Dateien vor der Aktenzuordnung sichten. Dubletten und unklare Zuordnungen getrennt klären. Die Dokumentprüfung bleibt vor der Freigabe erforderlich.",
+          "test": "Zwei namensgleiche Personen, ein doppelter Scan und eine unleserliche Seite führen zu keiner falschen Ablage. Vertrauliche Inhalte bleiben für unberechtigte Rollen verborgen.",
+          "lab": "Die Sichtung erkennt bytegleiche Dateien und verlangt eine eindeutige Aktenauswahl. Zurückgestellte Dateien bleiben nur in der geöffneten Ansicht."
+        },
+        {
+          "version": "1.10",
+          "title": "Lokale Schreibassistenz",
+          "action": "Aus ausgewählten, freigegebenen Befunden und der eigenen Notiz einen Bericht entwerfen. Neben jeder Passage die zugehörige Fundstelle öffnen und einzeln übernehmen.",
+          "test": "Eine fehlende Quelle bleibt als Lücke sichtbar. Bei entzogenem Zugriff scheitert die Übernahme. Beim Ausfall des lokalen Modells bleibt der manuelle Bericht bearbeitbar.",
+          "lab": "Die Testläufe prüfen einzelne Passagen, fehlende Quellen und Rechteentzug mit einem simulierten Modell. Die Qualität eines konkreten lokalen Modells ist offen."
+        },
+        {
+          "version": "1.11",
+          "title": "Module aus der Community",
+          "action": "Ein in der Offline-Werkstatt entwickeltes Formularmodul im Katalog mit Herkunft, Signaturprüfung, geänderten Rechten und Beispielvorschau prüfen.",
+          "test": "Eine externe Person erstellt das Modul allein mit dem SDK. Eine zweite prüft es offline, weist eine manipulierte Fassung zurück und kann nach der Stilllegung die bisherigen Einträge lesen.",
+          "lab": "Ein frisch erzeugtes Formular aus der Offline-Werkstatt durchläuft Signaturprüfung und Vorschau. Die unabhängige Übergabe durch externe Entwickler steht aus."
+        }
+      ],
+      "goal": [
+        "Zuerst die offenen Vorgänge des Tages zusammenführen. Wer heute eine Absage bearbeitet, eine Sitzung zu Ende schreibt oder einen Antrag nachverfolgt, findet die nötigen Angaben an verschiedenen Stellen. Eine gemeinsame Ansicht kann diese Wege für die beiden ersten Fachrichtungen verkürzen. Mit der Ergotherapie lässt sich prüfen, ob sich eine weitere Fachrichtung ohne eigene Startseite einfügt.",
+        "Was die Reihenfolge ändern würde. Meldet sich zuerst eine Logopädiepraxis, können wir mit den drei vorhandenen Fällen Übungsplan, Auskunft und Freigabe eines Berichts vorziehen. Zeigen die ersten Tagesproben, dass Absagen den größten Aufwand verursachen, rückt die Terminplanung vor die nächste Fachrichtung. Der erste Pilotumfang bleibt auf Physiotherapie begrenzt.",
+        "Die Schritte 1.6 bis 1.17 lassen sich im Quellstand 1.6 Alpha mit erfundenen Daten erproben. Eigene Veröffentlichungen, unabhängige Abnahmen und Liefertermine sind offen."
+      ]
+    },
+    {
+      "id": "2.0",
+      "title": "Praxisprofile weitergeben",
+      "summary": "Eine zweite Praxis kann bewährte Abläufe übernehmen und an ihre eigenen Räume und Rollen anpassen.",
+      "steps": [
+        {
+          "version": "1.12",
+          "title": "Geführte Einrichtung",
+          "action": "Nach der lokalen Installation unterstützt ein Assistent die Praxisleitung bei Räumen, Terminarten, Konten, Rollen und Modulauswahl. Er zeigt für Empfang und Behandlung jeweils einen Testfall.",
+          "test": "Eine Person richtet zwei Räume und zwei getrennte Konten nach Anleitung ein. Sie unterbricht die Einrichtung und setzt sie fort. Es entstehen keine doppelten Konten oder Räume.",
+          "lab": "Der Assistent setzt bei den gespeicherten Räumen, Konten und Modulen fort. Das Team muss die Anmeldung und die tatsächlichen Zuordnungen einzeln prüfen."
+        },
+        {
+          "version": "1.13",
+          "title": "Visueller Formularbaukasten",
+          "action": "Den Formularentwurf per Maus oder Tastatur weiterbearbeiten. Felder gruppieren, Auswahlwerte und Verweise ergänzen, Druckansicht prüfen und Änderungen vor der Veröffentlichung vergleichen.",
+          "test": "Ein Aufnahmebogen erhält eine zweite Fassung. Bereits ausgefüllte Bögen behalten ihre ursprünglichen Feldbezeichnungen und Antworten. Eine unverträgliche Änderung wird vorab markiert.",
+          "lab": "Neue Fassungen erhalten eigene Modulkennungen. Vor dem Veröffentlichen lassen sich Felder, Änderungen und die Druckansicht prüfen."
+        },
+        {
+          "version": "1.14",
+          "title": "Aufnahme am Praxistablet",
+          "action": "Der Empfang übergibt einen einzelnen Aufnahmebogen. Die Person ergänzt Angaben selbst. Das Team prüft Abweichungen vor der Übernahme in die Akte. Die Aufnahme am Empfang bleibt möglich.",
+          "test": "Zwei Personen verwenden dasselbe Tablet nacheinander. Nach Abbruch, Ablauf oder Abgabe bleibt die vorherige Eingabe auch über „Zurück“ unzugänglich. Eine doppelte Abgabe erzeugt keinen zweiten Eintrag.",
+          "lab": "Ein Einmalcode öffnet einen leeren Kontaktbogen zu einer vorhandenen Akte. Der Empfang übernimmt ausgewählte Änderungen. Frei gestaltete Aufnahmebögen sind noch offen."
+        },
+        {
+          "version": "1.15",
+          "title": "Logopädie",
+          "action": "Die bestehenden Fälle um einen veränderbaren Übungsplan, druckbare Übungen für zu Hause und einen Vergleich der Rückmeldungen ergänzen. Für Auskünfte an Bezugspersonen den konkreten Umfang prüfen.",
+          "test": "Paula erhält eine neue Planfassung. Eine für den Übungsplan berechtigte Bezugsperson erhält in der Ausgabe ausschließlich die freigegebenen Übungen. Ein abgelehnter Auskunftswunsch bleibt gesperrt.",
+          "lab": "Das Team vergleicht Rückmeldungen zu Planfassungen und gibt ausgewählte Übungen aus. Die Druckprobe im Browser ersetzt keinen Test am Praxisdrucker."
+        },
+        {
+          "version": "1.16",
+          "title": "Praxisübersicht",
+          "action": "Die Leitung erkennt freie Behandlungszeit, kurzfristige Absagen und wiederbesetzte Zeitfenster. Berechtigte sehen zusätzlich die offenen Posten. Jede Zahl erklärt Zeitraum und Berechnung.",
+          "test": "Von zehn gleich langen, ursprünglich belegten Zeitfenstern werden zwei abgesagt und eines neu besetzt. Die Ansicht zeigt neun belegte Fenster und eine freie Lücke. Ein Ersatz an einem anderen Tag zählt separat.",
+          "lab": "In der Probe bleiben neun von zehn Zeitfenstern belegt. Freie Zeit wird geschätzt. Für offene Posten braucht es zusätzliche Rechte."
+        },
+        {
+          "version": "1.17",
+          "title": "Praxisprofile austauschen",
+          "action": "Eine Praxis stellt aus ausgewählten Modulversionen, leeren Formularen, Vorlagen und inaktiven Regeln ein wiederverwendbares Profil zusammen. Die empfangende Praxis sieht Konflikte und ordnet Rollen und Räume selbst zu.",
+          "test": "Zwei Praxen verwenden verschiedene Raumbezeichnungen und eine gleichnamige Vorlage. Die Vorschau erklärt den Konflikt. Abbrechen lässt den Zielbestand unverändert. Wiederholtes Einlesen erzeugt keine Duplikate.",
+          "lab": "Zwei getrennte Bestände tauschen ausgewählte Bausteine aus. Räume und Rollen werden vor Ort zugeordnet. Vor der Weitergabe der unverschlüsselten Datei alle Freitexte prüfen."
+        }
+      ],
+      "goal": [
+        "Eine zweite Praxis richtet OpenHealth selbstständig aus einem geprüften Praxisprofil ein und führt den gleichen Testfall mit ihrem eigenen Team durch. Der gesamte Versuch soll mit einem vorbereiteten Offline-Paket möglich sein. Die Versionsnummer bleibt ein Vorschlag. Die bisherigen Kriterien für Pilotbetrieb und Praxisfreigabe gelten unabhängig davon.",
+        "Profil erstellen. Die erste Praxis wählt die Bestandteile einzeln aus. Akten, ausgefüllte Formulare, eigene Konten, Schlüssel, Protokolle und Standortadressen bleiben ausgeschlossen. Freitexte in leeren Vorlagen werden vor einer Weitergabe einzeln geprüft. Die Ausgabe zeigt eine vollständige Inhaltsliste.",
+        "Offline einrichten. Eine unabhängige Person installiert das Paket auf einem zweiten Gerät. Sie prüft Herkunft, benötigte Modulversionen und angeforderte Rechte. Sie weist die lokalen Konten zu und aktiviert nur die gewünschten Regeln. Bei fehlenden Voraussetzungen zeigt die Vorschau, was offen bleibt.",
+        "Den Arbeitstag erproben. Empfang und Behandlung spielen den Physiotherapiefall einschließlich Absage, Ersatz, Vertretung und Nachtrag durch. Die zweite Praxis nutzt eigene Testkonten und neu erzeugte Beispieldaten. Beide Teams vergleichen die Ergebnisse und dokumentieren Unterschiede.",
+        "Eine Änderung überstehen. Ein extern entwickeltes Formularmodul erhält ein Update. Die Praxis erkennt geänderte Rechte vor der Bestätigung. Sie prüft alte und neue Einträge, deaktiviert das Modul und liest die bisherigen Einträge im Archiv.",
+        "Den Rückweg belegen. Auf einer isolierten Kopie den Wiederanlauf mit der eigenen Sicherung proben und den Gesamtausstieg unabhängig lesen. Ein Praxisprofil enthält weder die Daten noch die Schlüssel für diese Wiederherstellung."
+      ]
+    },
+    {
+      "id": "3.0",
+      "title": "Eine Behandlung an zwei Standorten",
+      "summary": "Auch bei einem Wechsel des Behandlungsorts bleiben Termine, Übungen und Nachweise derselben Serie zugeordnet.",
+      "steps": [
+        {
+          "version": "2.1",
+          "title": "Terminportal",
+          "action": "Die Praxis gibt einzelne Zeitfenster für Anfragen frei. Der Empfang bestätigt, schlägt einen anderen Termin vor oder lehnt ab. Anfragen per Telefon bleiben gleichwertig.",
+          "test": "Bei zwei Anfragen um denselben Platz entsteht genau eine Buchung. Eine verlorene Bestätigung lässt sich erneut abrufen. Bei einem Portalausfall arbeitet der lokale Kalender weiter.",
+          "lab": "Web und Telefon teilen sich Zeitfenster. Erst der Empfang bestätigt die Buchung. Eine verlorene Antwort lässt sich erneut abrufen."
+        },
+        {
+          "version": "2.2",
+          "title": "Übungen zu Hause",
+          "action": "Die Behandlung gibt eine bestimmte Fassung des Übungsplans als Ausdruck oder zur Ansicht im Portal frei. Fragen und Rückmeldungen landen beim zuständigen Team.",
+          "test": "Eine verspätete Rückmeldung zu Plan A bleibt beim ursprünglichen Plan, auch wenn Plan B schon gilt. Die Behandlung entscheidet über jede Änderung.",
+          "lab": "Druck und befristete Ansicht beziehen sich auf eine freigegebene Planfassung. Auch verspätete Fragen bleiben dieser Fassung zugeordnet."
+        },
+        {
+          "version": "2.3",
+          "title": "Lokale Sprachsteuerung",
+          "action": "In der geöffneten Akte per Sprache die letzte freigegebene Planfassung anzeigen, einen Nachtrag diktieren oder eine Aufgabe vorbereiten.",
+          "test": "Bei einem Aktenwechsel verfällt eine offene Aktion. Die Vorschau zeigt Person, Ziel und Inhalt. Erst eine Bestätigung speichert die Änderung. Ohne Sprachdienst bleiben Tastatur und Formulare verfügbar.",
+          "lab": "Plan anzeigen, Nachtrag oder Aufgabe vorbereiten. Person und Ziel stehen vor der Bestätigung fest. Die Eingabe per Tastatur bleibt möglich."
+        },
+        {
+          "version": "2.4",
+          "title": "Hausbesuche",
+          "action": "Wegezeiten im Kalender reservieren und die Tagesroute auf dem Praxistablet vorbereiten. Nur die für den Besuch ausgewählten Unterlagen mitnehmen.",
+          "test": "Bei Verbindungsverlust bleibt der freigegebene Tagesausschnitt zeitlich begrenzt lesbar. Ein unterwegs erfasster Entwurf wird nach der Rückkehr mit dem aktuellen Stand verglichen. Konflikte bleiben bis zur Klärung offen.",
+          "lab": "Das Tablet hält ausgewählte Daten vorübergehend im offenen Tab. Nach der Rückkehr prüft der Server Zugriffe und Änderungen vor der Übernahme."
+        },
+        {
+          "version": "2.5",
+          "title": "Zwei Standorte einer Praxis",
+          "action": "Räume, Personal, Wegezeiten und Vertretungen standortbezogen planen. Ein Ersatztermin kann am anderen Standort derselben Organisation stattfinden.",
+          "test": "Ein Raumwechsel erweitert keine Aktenrechte. Dieselbe Fachkraft lässt sich auch bei zwei getrennten Raumkalendern nicht gleichzeitig einplanen. Vertretungen enden an beiden Standorten zum vereinbarten Zeitpunkt.",
+          "lab": "Ein gemeinsamer Kalender prüft Raum, Personal und Wegezeit. Die Zuordnung zu einem Standort gewährt keine Aktenrechte."
+        },
+        {
+          "version": "2.6",
+          "title": "Übergabe zwischen Praxen",
+          "action": "Einen ausgewählten Abschlussbericht samt Empfänger, Fassung und Anlass zur Prüfung vorlegen. Eingang, Rückfrage und Berichtigung verknüpfen.",
+          "test": "Im lokalen Austauschlabor bleibt eine doppelte Lieferung ein Vorgang. Ein unklarer Personenbezug stoppt die Zuordnung. Ein korrigierter Bericht behält den Bezug zur ursprünglichen Fassung.",
+          "lab": "Zwei Testpraxen tauschen einen ausgewählten Bericht per verschlüsselter Datei aus. Empfang, Rückfrage und Berichtigung verweisen auf die genaue Fassung."
+        }
+      ],
+      "goal": [
+        "Sechs Einheiten, zwei Standorte, eine nachvollziehbare Behandlungsserie. Die Probe für 3.0 verbindet die sechs Laborfunktionen. Sie umfasst einen Terminwechsel, eine verspätete Rückmeldung, eine unterbrochene Verbindung und eine befristete Vertretung. Eine zweite, rechtlich eigenständige Testpraxis erhält im Versuch ausschließlich den ausgewählten Bericht.",
+        "Der automatisierte Vergleich spielt denselben Fall mit und ohne Portal und Sprachvorschau durch. In beiden Läufen werden sechs bestätigte Sitzungen, eine Absage und ein Ersatztermin geprüft. Eine davon getrennte Browserprobe unterbricht das Netz beim Hausbesuch. Zeiten und Fehler bei der Bedienung müssen noch unabhängig erhoben werden.",
+        "Die Nummern beschreiben eine mögliche Reihenfolge für die Entwicklung. Die Partnerarbeit zu Heilmitteln, Labor und TI kann bereits parallel zu 1.6 beginnen. Eine Teststelle für die Heilmittelabrechnung hätte für den geplanten Physiotherapie-Pilot Vorrang vor einem zusätzlichen Komfortmerkmal."
+      ]
+    },
+    {
+      "id": "4.0",
+      "title": "IT-Betreuung wechseln",
+      "summary": "Die Praxis kann mit einem neuen IT-Team auf einem Ersatzgerät weiterarbeiten und alte Zugänge sperren.",
+      "steps": [
+        {
+          "version": "3.1",
+          "title": "OpenHealth OS",
+          "action": "Ein optionales Installationsabbild für ausgewählte Mini-PCs bündelt ein gepflegtes Linux-System, die bestehende Docker-Installation und die lokale Ersteinrichtung. Der Betrieb auf einem selbst verwalteten Server bleibt möglich.",
+          "test": "Zwei Personen richten denselben Übungsbestand einmal vom Installationsmedium und einmal mit Compose ein. Aufwand, notwendige Hilfe und spätere Wartung vergleichen.",
+          "lab": "Ein Abbild lässt sich aus einem Debian-Installer und einem signierten lokalen Paket bauen und prüfen. Die Hardwareabnahme bleibt offen."
+        },
+        {
+          "version": "3.2",
+          "title": "Wartung und Gerätewechsel",
+          "action": "Eine lokale Ansicht führt durch die Betriebsprüfung, zeigt die letzte erfolgreiche Rücksicherung und erstellt nach Vorschau ein Diagnosepaket für den gewählten Support.",
+          "test": "Auf einem Ersatzrechner eine Sicherung einspielen. Der Testbericht unterscheidet den letzten Sicherungslauf von der letzten geprüften Wiederherstellung. Markierte Testnamen, Akteninhalte und Schlüssel fehlen im Diagnosepaket.",
+          "lab": "Sicherung und Wiederherstellung sind getrennt sichtbar. Die Leitung prüft vor der Ausgabe, welche Angaben der Support erhält."
+        },
+        {
+          "version": "3.3",
+          "title": "Offener Marktplatz",
+          "action": "Mehrere Modulverzeichnisse direkt in der Anwendung verwalten. Für Module, Formulare und Praxisprofile sind Herkunft, Pflegeende, kompatible Versionen und Rückrufe sichtbar. Eine Praxis kann ihr eigenes Verzeichnis betreiben.",
+          "test": "Eine Quelle fällt aus, eine zweite bietet dieselbe Kennung unter anderem Herausgeber an. Die Anwendung zeigt den Konflikt. Die Praxis kann die bisherige Fassung archivieren und ihre Einträge weiterhin lesen.",
+          "lab": "Lokale Verzeichnisse zeigen Herkunft, Konflikte und Rückrufe. Nach einem Umzug ist die jüngste Sperrliste getrennt abgleichbar."
+        },
+        {
+          "version": "3.4",
+          "title": "Geräteanschlüsse",
+          "action": "Ein Gerätepartner liefert einen eigenen Adapter mit Versionsangabe und wiederholbaren Testfällen für das Austauschlabor. Eingehende Messungen landen zunächst zur Prüfung in einer Liste.",
+          "test": "Mit einem benannten Gerätemodell eine Testmessung zweimal einlesen, anschließend eine korrigierte Fassung senden. Unklare Zuordnungen bleiben offen. Nach Abschalten des Adapters bleiben bestätigte Ergebnisse lesbar.",
+          "lab": "Ein simulierter Zähler liefert Messungen und Korrekturen zur Prüfung. Uneindeutige Zuordnungen bleiben offen."
+        },
+        {
+          "version": "3.5",
+          "title": "Patienten-App",
+          "action": "Das Portal aus 2.1 um eine installierbare Web-App erweitern. Eine Person kann bei zwei Praxen eigene Termine und freigegebene Unterlagen getrennt verwalten. Für eine Bezugsperson lässt sich ein bestimmter Inhalt befristet freigeben.",
+          "test": "Eine Bezugsperson darf nur einen Übungsplan von Praxis A abrufen. Mit Ablauf der Freigabe endet der weitere Abruf. Praxis B bleibt getrennt. Ausdruck und telefonische Terminabstimmung bleiben möglich.",
+          "lab": "Jede Testpraxis hat eine eigene installierbare Web-App. Eine Bezugsperson erhält befristet Zugriff auf eine Planfassung."
+        },
+        {
+          "version": "3.6",
+          "title": "Planung im Vergleich",
+          "action": "Die Leitung probiert Änderungen am Wochenplan in einer getrennten Vorschau aus. Wie viele Termine lassen sich halten, wenn ein Raum ausfällt oder eine Fachkraft nur vormittags arbeitet?",
+          "test": "Zwei Varianten auf derselben Testwoche vergleichen. Die Vorschau erklärt verdrängte Termine, freie Minuten und zusätzliche Wegezeit. Der echte Kalender bleibt unverändert.",
+          "lab": "Zwei Varianten zeigen die Folgen von Raum- und Personalausfällen. Der Kalender bleibt unverändert."
+        },
+        {
+          "version": "3.7",
+          "title": "Lokale KI-Assistenten für die Verwaltung",
+          "action": "Aus einer bestätigten Planvariante einen Arbeitsvorschlag mit betroffenen Terminen, Ersatzmöglichkeiten und Rückrufaufgaben erstellen. Für jeden Schritt zeigt die Vorschau Quelle, Zuständigkeit und Wirkung.",
+          "test": "Während der Prüfung wird ein vorgeschlagener Platz anderweitig gebucht. Der veraltete Schritt wird gesperrt. Bestätigte Aufgaben entstehen bei Wiederholung nur einmal. Buchungen und Nachrichten benötigen eine eigene Freigabe.",
+          "lab": "Aus der Vorschau entstehen nach erneuter Prüfung und Bestätigung einzelne Rückrufaufgaben. Niemand wird automatisch kontaktiert."
+        }
+      ],
+      "goal": [
+        "Eine Praxis übergibt die Betreuung an einen anderen IT-Dienstleister und arbeitet mit ihren bisherigen Akten, Konten und Modulen weiter. Die Probe verbindet den Wiederanlauf mit einem Wechsel der technischen Verantwortung. Eine unabhängige Person folgt ausschließlich den übergebenen Unterlagen. Der Versuch findet mit synthetischen Daten und einer getrennten Ersatzinstallation statt.",
+        "Freitag · Übergabe vorbereiten. Die Praxisleitung prüft die Liste der Geräte, Paketstände, Modulquellen, Verträge und offenen Wartungsaufgaben. Sie benennt die zuständigen Personen für die getrennte Schlüsselverwahrung und prüft den Zugang zur zweiten Sicherungskopie. Zugangsdaten gehören nicht in die Übergabeliste.",
+        "Samstag · Rechner wechseln. Das neue Team baut die Installation aus lokal vorhandenen Paketen und der Sicherung auf. Der bisherige Dienstleister ist nicht erreichbar. Eine Modulquelle fällt aus. Das Team gleicht die wiederhergestellte Sperrliste mit der getrennt verwahrten jüngsten Fassung ab. Ein nach der Sicherung zurückgerufenes Modul bleibt gesperrt. Die Praxis prüft, ob sie die bisherigen Einträge weiterhin im Archiv lesen kann.",
+        "Sonntag · Zuständigkeiten prüfen. Die Praxis entzieht die bisherigen Wartungszugänge, prüft bestehende Sitzungen und richtet persönliche Zugänge für das neue Team ein. Ein technisches Konto versucht erfolglos, über die Anwendung eine Akte zu öffnen. Die Praxis prüft den getrennten administrativen Zugriff auf den Server ebenfalls.",
+        "Montag · Arbeitsbeginn proben. Empfang und Behandlung setzen den Fall aus 3.0 bei drei von sechs Einheiten fort. Ein bereits bestätigter Ersatztermin bleibt erhalten. Der Abschluss enthält genau sechs Nachweise. Eine neue Sicherung wird auf einer separaten Testumgebung wiederhergestellt.",
+        "Ergebnis festhalten. Vorher vereinbarte Ausfallzeit und zulässigen Datenverlust mit dem Versuch vergleichen. Fehlende Unterlagen, erforderliche Hilfe und verbliebene Zugänge dokumentieren. Die Praxis muss außerdem ihren vollständigen Datenbestand ohne die laufende Anwendung lesen können. Der Versuch begründet keine Betriebsfreigabe. Wartungszusagen und die fachlichen Prüfungen bleiben eigene Entscheidungen."
+      ]
+    },
+    {
+      "id": "5.0",
+      "title": "Fachmodule gemeinsam pflegen",
+      "summary": "Ein externes Team kann ein Modul weiterentwickeln, ohne Zugriff auf die Akten der Praxis zu erhalten.",
+      "steps": [
+        {
+          "version": "4.1",
+          "title": "OpenHealth Studio",
+          "action": "Aus Formularen, Ansichten, Rollen und Regeln ein vollständiges Modul zusammenstellen. Eine Vorschau zeigt denselben Fall aus Sicht von Empfang und Behandlung. Das Projekt lässt sich als lesbare Dateien exportieren.",
+          "test": "Eine Logopädiepraxis beschreibt Gruppenangebot, Anmeldung, Absage und Rückmeldung. In der Empfangsansicht ist die Belegung sichtbar, der Inhalt persönlicher Rückmeldungen bleibt verborgen.",
+          "lab": "Die Praxis erstellt eine Sprachgruppe mit Belegungsregeln, Rückmeldebogen und zwei Rollenansichten. Das Projekt lässt sich als lesbare Dateien übergeben."
+        },
+        {
+          "version": "4.2",
+          "title": "Automatische Modulprüfung",
+          "action": "Die SDK-Werkstatt um mehrstufige Tests mit mehreren Konten, Zeitverlauf und parallelen Änderungen erweitern. Menschen und KI-Agenten können passende Testfälle zu einer Änderung einreichen.",
+          "test": "Zwei Arbeitsplätze versuchen gleichzeitig, den letzten Platz zu buchen. Genau eine Buchung gelingt. Eine bewusst fehlerhafte Fassung mit doppelter Zusage fällt vor der Veröffentlichung durch.",
+          "lab": "Zwei Anmeldungen treffen auf einen freien Platz. Das SDK prüft beide Reihenfolgen und erkennt eine doppelte Zusage. Getrennte Konten wiederholen die Probe am Server."
+        },
+        {
+          "version": "4.3",
+          "title": "OpenHealth Academy",
+          "action": "Ein Modul kann geführte Übungen mit erfundenen Daten, Rollenwechsel und nachvollziehbaren Lernzielen mitbringen. Nach dem Zurücksetzen beginnt die nächste Person mit demselben Ausgangsfall.",
+          "test": "Eine neue Empfangskraft bearbeitet eine Absage und vergibt den Platz an eine wartende Person. Im zweiten Durchlauf löst sie einen veränderten Fall ohne Hinweise. Der normale Praxisbestand bleibt unberührt.",
+          "lab": "Eine Absage bearbeiten, Nachrücken bestätigen und zur Behandlung wechseln. Die zweite Aufgabe kommt ohne Hinweise aus. Beide lassen sich zurücksetzen."
+        },
+        {
+          "version": "4.4",
+          "title": "OpenHealth Connect",
+          "action": "Zwei Praxen können für einen konkreten Vorgang eine Anfrage, Antwort, Rückfrage oder Rücknahme austauschen. Jede Seite entscheidet selbst über die Zuordnung im eigenen System.",
+          "test": "Eine simulierte Partnerpraxis fragt nach einem freien Platz. Sie erhält die Antwort ohne Teilnehmerliste. Eine verspätete Zusage zu einer zurückgezogenen Anfrage löst keine Buchung aus.",
+          "lab": "Zwei simulierte Praxen ordnen eine Platzanfrage lokal zu. Die Nachricht enthält keine Namen. Nach einer Rücknahme bleibt eine verspätete Antwort ohne Wirkung."
+        },
+        {
+          "version": "4.5",
+          "title": "OpenHealth Research",
+          "action": "Einen Auswertungsplan mit Fragestellung, Einschlussregeln, Rechenweg und Beispieldaten teilen. Jede Praxis führt ihn lokal aus und prüft das Ergebnis vor einer möglichen Weitergabe.",
+          "test": "Die Testfrage lautet „Wie viele kurzfristig frei gewordene Plätze wurden neu besetzt?“ Beide Teams erhalten mit denselben synthetischen Fällen dasselbe Ergebnis. Bei fehlenden Angaben wird die Unsicherheit sichtbar. Es erfolgt kein automatischer Versand.",
+          "lab": "Beide Seiten prüfen denselben Auswertungsplan mit sechs Testfällen. Fehlende Angaben ergeben eine Spanne. Vor der Ausgabe muss das Team das Ergebnis bestätigen."
+        },
+        {
+          "version": "4.6",
+          "title": "Pflege über mehrere Versionen",
+          "action": "Eine zweite Person kann die Modulpflege anhand von Quellstand, Tests, Anleitung und dokumentierten Zuständigkeiten übernehmen. Vor dem Wechsel zeigt eine Vorschau Auswirkungen auf bestehende Daten, Rechte und lokale Anpassungen.",
+          "test": "Das neue Team ergänzt ein optionales Feld. Alte Rückmeldungen bleiben lesbar, die zweite Praxis behält ihre vier Plätze. Eine Fassung mit zusätzlichen Leserechten wartet auf eine eigene Entscheidung.",
+          "lab": "Ein neues Team ergänzt ein optionales Textfeld. Die lokalen vier Plätze und alte Rückmeldungen bleiben erhalten. Geänderte Rechte blockieren das Update."
+        }
+      ],
+      "goal": [
+        "Ein extern entwickeltes Fachmodul übersteht den Wechsel der Praxis und des Entwicklungsteams. Die Probe baut auf der unabhängigen Modulaufgabe auf. Alle Fälle sind erfunden. Die Übung umfasst Organisation und Dokumentation. Die Abrechnung einer Gruppenbehandlung bleibt außerhalb des Versuchs.",
+        "Praxis A entwickelt. Ein externes Team erstellt das Gruppenmodul mit sechs Plätzen. Es liefert die Quellen, den benötigten API-Stand, ein Rechteprofil, Beispieldaten, einen Schulungsfall und automatisierte Prüfungen. Die Kernentwicklung dokumentiert jede notwendige Hilfestellung.",
+        "Praxis B übernimmt. Eine zweite Person installiert das Paket offline, begrenzt die Gruppe auf vier Plätze und schult den Empfang. Bei drei belegten Plätzen treffen zwei Anmeldungen gleichzeitig ein. Beide Personen wünschen bei voller Belegung einen Platz auf der Warteliste. Danach müssen vier Buchungen und ein Wartelistenwunsch vorliegen. Nach einer Absage und bestätigtem Nachrücken sind wieder vier Plätze belegt und die Warteliste ist leer.",
+        "Beide prüfen die Trennung. Die Behandlung dokumentiert für zwei Gruppenmitglieder unterschiedliche Rückmeldungen. Eine Aktenkopie für die erste Person enthält ausschließlich deren Angaben. Die Partnerpraxis erhält weder die interne Warteliste noch die Rückmeldungen.",
+        "Team C übernimmt die Pflege. Ohne Zugriff auf den Praxisbestand erstellt es mit den Beispieldaten die nächste Modulversion. Beide Praxen prüfen das Update auf getrennten Kopien. Sie erproben außerdem den Rückweg und lesen frühere Einträge nach der Stilllegung im Modularchiv.",
+        "Wie wir den Versuch bewerten. Pro Team benötigte Hilfe, Zeit bis zur ersten erfolgreichen Buchung, Fehler bei der Übernahme und nötige Änderungen am Kern festhalten. Eine Doppelbuchung, ein unberechtigter Einblick oder ein verlorener Eintrag stoppt den betroffenen Versuch. Die Korrektur erhält einen wiederholbaren Test.",
+        "Trägerschaft parallel klären. Unter dem Arbeitstitel OpenHealth Foundation sollen Praxen, Beitragende und betreuende IT-Teams ein Modell für gemeinsame Entscheidungen und Finanzierung entwerfen. Bereits vor einer ersten Praxisfreigabe gehören Zuständigkeiten für Kern und Module, Vertretung, Meldestelle, Wartungsbudget und Umgang mit Interessenkonflikten auf den Tisch. Eine eigene Organisation und ihre Rechtsform sind offen."
+      ]
+    },
+    {
+      "id": "6.0",
+      "title": "Unterlagen beim Praxiswechsel",
+      "summary": "Wer umzieht, kann ausgewählte Unterlagen mitnehmen und spätere Berichtigungen gezielt nachreichen.",
+      "steps": [
+        {
+          "version": "5.1",
+          "title": "Persönliche Unterlagenmappe",
+          "action": "Freigegebene Kopien aus zwei Praxen auf dem eigenen Gerät verschlüsselt verwahren und mit einem eigenständigen Leser offline öffnen. Jede Unterlage behält Quelle, Verfasser, Erstellungsdatum und Fassung.",
+          "test": "Zwei Dateien mit gleichem Namen aus verschiedenen Praxen bleiben unterscheidbar. Nach Abschaltung beider Testportale lassen sich die übernommenen Kopien weiterhin öffnen.",
+          "lab": "Die eigene Datei bleibt verschlüsselt auf dem Gerät. Der Leser öffnet signierte Kopien aus zwei Praxen ohne Portalzugang."
+        },
+        {
+          "version": "5.2",
+          "title": "Verständliche Zeitleiste",
+          "action": "Termin, Bericht, Übungsplan und spätere Änderung im Zusammenhang lesen. Die Ansicht zeigt die aktuelle Fassung und führt direkt zum Original. Große Schrift, Tastaturbedienung, Vorlesesoftware und eine Druckansicht berücksichtigen.",
+          "test": "Eine Testperson findet ohne Anleitung die gültige Planfassung und den Grund der Änderung. Sie kann denselben Schritt auf Papier nachvollziehen. Unklare Datumsangaben bleiben sichtbar.",
+          "lab": "Termin, Bericht und Planfassungen mit Änderungsgrund vergleichen. Undatierte Ereignisse bleiben sichtbar. Die Ansicht lässt sich vergrößern und drucken."
+        },
+        {
+          "version": "5.3",
+          "title": "Eigene Angaben und Rückfragen",
+          "action": "Eine Frage an einer konkreten Textstelle hinterlegen, einen eigenen Hinweis ergänzen oder die ausstellende Praxis um Prüfung bitten. Private Notizen bleiben zunächst auf dem eigenen Gerät.",
+          "test": "Eine Testperson meldet ein falsches Termindatum. Die Meldung bleibt als persönliche Angabe erkennbar. Erst eine bestätigte Berichtigung der Praxis ergänzt das Original.",
+          "lab": "Eine Frage an einer Textstelle festhalten. Persönliche Angaben und die spätere Berichtigung der Praxis sind voneinander getrennt."
+        },
+        {
+          "version": "5.4",
+          "title": "Gezielte Weitergabe",
+          "action": "Für einen bestimmten Empfänger einzelne freigegebene Unterlagen samt zugehörigen Berichtigungen auswählen. Die Vorschau zeigt den genauen Inhalt vor der Ausgabe.",
+          "test": "Bei Auswahl eines Berichts und eines Übungsplans fehlen eine private Notiz, ein weiterer Bericht und die Namen anderer Gruppenmitglieder auch in Dateinamen und Verweisen. Eine nachträgliche Änderung verlangt eine neue Prüfung.",
+          "lab": "Die Vorschau zeigt genau die ausgewählten Unterlagen mit zugehörigen Berichtigungen. Private Notizen verlassen die Mappe nicht."
+        },
+        {
+          "version": "5.5",
+          "title": "Übernahme in eine andere Software",
+          "action": "Eine lesbare und eine strukturierte Fassung mit dokumentiertem Format mitgeben. Die empfangende Praxis prüft Zuordnung, Herkunft und unterstützte Inhalte vor der Übernahme.",
+          "test": "Ein unabhängig entwickeltes Testprogramm zeigt den Bericht ohne Installation des ursprünglichen Fachmoduls. Es weist unbekannte Felder und ungeklärte Zuordnungen einzeln aus. Wiederholtes Einlesen legt weder eine zweite Person noch einen weiteren Bericht an.",
+          "lab": "Ein separates Programm prüft Quelle, Inhalt und Zuordnung. Trotz Namensgleichheit muss die neue Praxis die Person ausdrücklich bestätigen."
+        },
+        {
+          "version": "5.6",
+          "title": "Empfang und spätere Korrekturen",
+          "action": "Anhand eines Belegs pro Dokument sehen, was eingegangen, übernommen oder noch offen ist. Eine spätere Berichtigung lässt sich nach erneuter Auswahl mit Bezug zur früheren Fassung nachreichen.",
+          "test": "Eine Rückmeldung geht verloren und wird erneut eingelesen. Der Stand bleibt eindeutig. Eine Korrektur vor dem ursprünglichen Bericht wartet auf Zuordnung. Ohne Rückmeldung bleibt der Empfang unbestätigt.",
+          "lab": "Der Beleg zeigt je Unterlage den Eingang und die Übernahme. Eine Berichtigung lässt sich nachreichen. Papier erhält einen eigenen Beleg."
+        }
+      ],
+      "goal": [
+        "Eine Patientin wechselt die Praxis, ohne dass beide Praxen dieselbe Software oder ein gemeinsames Konto benötigen. Der Versuch verwendet die erfundene Maja Testfall aus der Standortprobe. Nach Abschluss ihrer Serie zieht sie um. Die neue Physiotherapiepraxis arbeitet mit einem unabhängigen Testprogramm.",
+        "Auswählen. Maja nimmt den Abschlussbericht und den aktuellen Übungsplan mit. Die Vorschau nennt genau zwei Unterlagen. Ihre private Frage und ein nicht ausgewählter Bericht aus einer zweiten Praxis bleiben in der Mappe. Das Team prüft die tatsächliche Ausgabe auf unerwünschte Inhalte.",
+        "Ohne Verbindung öffnen. Die bisherige Praxis schaltet ihr Testportal ab. Maja öffnet die beiden Unterlagen offline. Eine zweite Testperson führt den Übergabeweg mit einem Ausdruck und ohne Smartphone durch.",
+        "Verwechslung verhindern. In der neuen Praxis existiert eine namensgleiche Testperson. Die Zuordnung bleibt bis zum persönlichen Abgleich offen. Nach Klärung übernimmt die Praxis den Bericht und stellt den Plan zur Prüfung zurück. Der Beleg zeigt zwei eingegangene Unterlagen, eine übernommen und eine offen.",
+        "Eine Berichtigung nachreichen. Die erste Praxis berichtigt ein Datum. Maja gibt die Ergänzung gezielt weiter. Die neue Praxis kann Original und Berichtigung gemeinsam lesen. Eine zweite Zustellung verändert die Anzahl der Berichte nicht.",
+        "Abgleichen. Die neue Praxis bestätigt den Plan. Beide Seiten erkennen zwei übernommene Unterlagen und eine zugeordnete Berichtigung. Die empfangende Praxis hat keinen dauerhaften Zugriff auf Majas Mappe. Der Papierweg erhält eine eigene Empfangsbestätigung.",
+        "Entscheidung vor größerem Ausbau. Zuerst eine kleine Testdatei, die Beschreibung des Formats und einen unabhängigen Leser erproben. Mit Testpersonen die Schritte bis zum Auffinden der aktuellen Fassung, notwendige Rückfragen und verlorene Angaben erfassen. Jede falsche Zuordnung oder unbeabsichtigte Weitergabe stoppt den Versuch. Eine echte Übernahme mit einem Praxissoftwareanbieter bleibt ein eigener Partnernachweis."
+      ]
+    },
+    {
+      "id": "7.0",
+      "title": "Das nächste Gespräch vorbereiten",
+      "summary": "Aus dem persönlichen Tagebuch lässt sich eine einzelne Frage auswählen, während der Rest privat bleibt.",
+      "steps": [
+        {
+          "version": "6.1",
+          "title": "OpenHealth Home",
+          "action": "Auf dem eigenen Gerät ein privates Tagebuch mit selbst gewählten Alltagszielen, kurzen Einträgen und optionalen Erinnerungen führen. Ein Bezug zu einer bestimmten Planfassung ist möglich.",
+          "test": "Sieben Tage ohne Praxisverbindung erproben. Nach einem Planwechsel bleibt jeder frühere Eintrag mit der damaligen Fassung verbunden. Erinnerungen lassen sich pausieren.",
+          "lab": "Maja hält ein Alltagsziel und ihre Übungstage offline fest. Ältere Einträge behalten die damalige Planfassung. Erinnerungen lassen sich pausieren."
+        },
+        {
+          "version": "6.2",
+          "title": "Eigene Messwerte",
+          "action": "Ausgewählte Daten aus einer Uhr oder einer lokalen Datei einlesen. Quelle, Einheit und Erfassungszeit bleiben sichtbar. Einträge von Hand und importierte Werte lassen sich getrennt betrachten.",
+          "test": "Dieselbe Testdatei zweimal einlesen. Eine doppelte Messung zählt einmal. Ein Tag ohne Messung bleibt offen. Eine erfasste Bewegung gilt für sich allein noch nicht als bestätigte Übung.",
+          "lab": "Schritte aus einer lokalen Datei und von Hand erfasste Werte getrennt ansehen. Ein erneuter Import zählt keine Messung doppelt."
+        },
+        {
+          "version": "6.3",
+          "title": "OpenHealth Intelligence",
+          "action": "Ein optionales lokales Modell ordnet ausgewählte Notizen und beantwortet Fragen zu den eigenen Unterlagen. Jede Aussage führt zurück zum Eintrag oder zur Dokumentfassung. Die manuelle Ansicht bleibt verfügbar.",
+          "test": "Bei vier bestätigten Tagen, einer ausdrücklichen Pause und zwei Tagen ohne Eintrag muss die Zusammenfassung alle drei Gruppen unterscheiden. Für die Pause darf sie keinen Grund erfinden.",
+          "lab": "Die lokale Übersicht unterscheidet vier Übungstage, eine Pause und zwei unbekannte Tage. Die Suche verweist auf die ausgewählten Quellen."
+        },
+        {
+          "version": "6.4",
+          "title": "Gespräch vorbereiten",
+          "action": "Eigene Fragen sammeln, priorisieren und eine kurze Gesprächsliste drucken. Zu jeder Frage kann die Person gezielt einen Beleg auswählen. Eine Vorschau zeigt genau die für das Gegenüber bestimmte Fassung.",
+          "test": "Von drei Fragen wird eine ausgewählt. Die Druckfassung enthält nur diese Frage. Auch Überschriften, Dateinamen und Verweise verraten keine privaten Notizen.",
+          "lab": "Drei Fragen sammeln und priorisieren. Die Druckansicht enthält nur die ausgewählte Frage und einen ausdrücklich gewählten Beleg."
+        },
+        {
+          "version": "6.5",
+          "title": "OpenHealth Network",
+          "action": "Die Person kann die ausgewählte Frage einem konkreten Termin bei einer Praxis zuordnen. Der Eingang dort und eine Antwort sind getrennt erkennbar. Jede weitere Übermittlung erfordert eine neue Auswahl.",
+          "test": "Die Nachricht trifft nach einem Verbindungsabbruch zweimal ein. Die Praxis sieht sie einmal. Beim Wechsel der Zielpraxis verfällt die bisherige Bestätigung. Spätere Änderungen am Tagebuch bleiben lokal.",
+          "lab": "Die Einladung bindet die verschlüsselte Nachricht an eine Praxis und einen Termin. Bei erneuter Zustellung bleibt es bei einem Eingang."
+        },
+        {
+          "version": "6.6",
+          "title": "Nach dem Gespräch",
+          "action": "Eigene Notizen, die Antwort der Praxis und einen gemeinsam vereinbarten nächsten Schritt getrennt aufbewahren. Beide Seiten entscheiden, was sie in ihre eigenen Unterlagen übernehmen.",
+          "test": "Die Praxis beantwortet eine Frage, zwei weitere bleiben privat und offen. Ein persönlicher Merksatz verändert weder den freigegebenen Übungsplan noch die Dokumentation der Praxis.",
+          "lab": "Praxisantwort, vereinbarter Schritt und privater Merksatz bleiben getrennt. Erst die Behandlung entscheidet über einen eigenen Akteneintrag."
+        }
+      ],
+      "goal": [
+        "Aus einer privaten Woche wird eine einzige Frage an die Praxis. Der Versuch soll zeigen, ob Maja auch mit Lücken im Tagebuch ein Gespräch vorbereiten kann und zuverlässig erkennt, welche Angaben die Praxis sieht. Verwendet werden ausschließlich erfundene Daten und zwei simulierte Praxen.",
+        "Die Woche rekonstruieren. Montag, Dienstag, Donnerstag und Samstag sind als „geübt“ markiert. Mittwoch ist als Pause erfasst. Freitag und Sonntag bleiben leer. Maja muss die vier Bestätigungen, die Pause und die zwei unbekannten Tage im Wochenüberblick und in einer optionalen Zusammenfassung wiederfinden.",
+        "Eine Frage auswählen. Maja schreibt „Wie kann ich meine Übungen besser in den Arbeitstag integrieren?“ Zwei weitere Fragen bleiben privat. Sie wählt die neue Physiotherapiepraxis, prüft die Vorschau und bestätigt die einzelne Frage ohne Anlage.",
+        "Den tatsächlichen Eingang vergleichen. Die neue Praxis erhält genau eine Frage mit dem notwendigen Terminbezug. Die frühere Praxis erhält nichts. Beide sehen weder das Tagebuch noch die Messwerte oder den privaten KI-Entwurf. Das Team prüft die übermittelten Daten zusätzlich zur sichtbaren Ansicht.",
+        "Das Gespräch abschließen. Die Behandlung antwortet. Erst nach fachlicher Prüfung kann sie eine eigene Gesprächsnotiz in der Akte speichern. Maja markiert die Frage als besprochen. Eine spätere Änderung ihrer privaten Notiz verändert keine bereits übermittelte Nachricht.",
+        "Erster Versuch mit kleinem Aufwand. Den Fall zuerst mit einer Papierwoche, drei Fragekarten und einem Umschlag durchspielen. Vor der Übergabe sagt die Testperson voraus, was die Praxis darin finden wird. Dieselbe Aufgabe später am Gerät ohne KI und anschließend mit lokaler Zusammenfassung wiederholen. Vorhersage und tatsächlichen Inhalt vergleichen, Zeit und notwendige Korrekturen festhalten. Bei unbeabsichtigter Weitergabe den Versuch stoppen. Eine zusätzliche Funktion bleibt nur dann im Vorschlag, wenn die Testpersonen damit Fragen leichter vorbereiten oder den Umfang der Weitergabe besser verstehen."
+      ]
+    },
+    {
+      "id": "8.0",
+      "title": "Termin und Fahrt abstimmen",
+      "summary": "Nach einer Umbuchung lassen sich Abholung und persönliche Erinnerung auf die neue Uhrzeit verschieben.",
+      "steps": [
+        {
+          "version": "7.1",
+          "title": "Lokale Geräteanbindung",
+          "action": "Eine optionale Erweiterung von OpenHealth Home verbindet ausgewählte Geräte im Haushalt. Als erste Anbindung ist Home Assistant vorgesehen. Die Person wählt pro Gerät aus, welche Signale es erhalten darf.",
+          "test": "Eine Testlampe erhält nur das Signal für einen neutralen Hinweis. In den übertragenen Daten fehlen Name, Praxis, Terminart und Tagebuchinhalt. Der Praxisserver braucht keinen Zugang zum Hausnetz.",
+          "lab": null
+        },
+        {
+          "version": "7.2",
+          "title": "Eigene Alltagsregeln",
+          "action": "Nach dem Vorbild der Workflow-Vorschau Regeln auf dem persönlichen Gerät ausprobieren. Abfahrtszeit aus bestätigtem Termin und selbst gewählter Wegezeit berechnen, Ruhezeiten berücksichtigen und vorab alle geplanten Hinweise zeigen.",
+          "test": "Drei erfundene Termine mit einer Verschiebung und einer Absage simulieren. Die Vorschau zeigt die verbleibenden Hinweise und erklärt, warum die anderen entfallen. Kein Gerät wird während der Vorschau angesteuert.",
+          "lab": null
+        },
+        {
+          "version": "7.3",
+          "title": "Gemeinsame Zeitfenster",
+          "action": "Zwei Personen vergleichen für eine konkrete Fahrt freiwillig ausgewählte Zeitfenster. Sie können einen passenden Terminwunsch an den Empfang weitergeben.",
+          "test": "Bei Verfügbarkeit von 9 bis 12 Uhr und von 11 bis 14 Uhr ist die gemeinsame Stunde von 11 bis 12 Uhr sichtbar. Die Praxis erhält erst nach Bestätigung einen Terminwunsch. Private Kalendereinträge und Gründe für belegte Zeiten bleiben verborgen.",
+          "lab": null
+        },
+        {
+          "version": "7.4",
+          "title": "Begleitung organisieren",
+          "action": "Eine Person für eine einzelne Fahrt anfragen. Abholung, Zusage, Absage und Ersatz getrennt vom Praxistermin verwalten. Die Vorschau zeigt, was die angefragte Person erfährt.",
+          "test": "Nach einer Terminverschiebung benötigt die geänderte Fahrt eine neue Zusage. Eine verspätete Antwort auf die erste Anfrage bestätigt die zweite Fahrt nicht. Eine abgesagte Fahrt lässt den Behandlungstermin bestehen.",
+          "lab": null
+        },
+        {
+          "version": "7.5",
+          "title": "Bedienung im Alltag",
+          "action": "Hinweise wahlweise als Lichtsignal, große Schaltfläche oder lokale Sprachausgabe erhalten. Eine Taste kann den eigenen Hinweis quittieren oder verschieben. Einzelheiten sind auf dem persönlichen Gerät abrufbar.",
+          "test": "Zwei Personen haben zur gleichen Uhrzeit einen Hinweis. Die persönliche Taste quittiert nur den zugeordneten Hinweis. Ein gemeinsam genutztes Display zeigt im Gastmodus keine persönlichen Termine. Quittieren bestätigt weder eine Fahrt noch die Teilnahme an einer Sitzung.",
+          "lab": null
+        },
+        {
+          "version": "7.6",
+          "title": "Geräte wechseln und Regeln mitnehmen",
+          "action": "Selbst erstellte Regeln als geprüfte Vorlagen exportieren. Beim Wechsel der Haussteuerung zeigt eine Vorschau, welche Geräte neu zugeordnet werden müssen. Vorlagen lassen sich mit synthetischen Beispielen in der Modulwerkstatt testen.",
+          "test": "Die Vorlage enthält weder Zugänge noch echte Termine oder Gerätekennungen. Ein neu erkanntes Gerät bleibt bis zur ausdrücklichen Zuordnung inaktiv. Die persönliche Terminliste funktioniert während des Wechsels weiter.",
+          "lab": null
+        }
+      ],
+      "goal": [
+        "Ein verschobener Termin, eine passende Fahrt und genau ein aktueller Hinweis. Zwei Personen im Haushalt und eine externe Begleitperson spielen den folgenden Fall mit erfundenen Daten durch.",
+        "Ursprünglicher Termin. Maja hat um 10:30 Uhr einen Termin. Sie plant 30 Minuten für die Fahrt ein. Ihr Bruder sagt die Abholung um 10 Uhr zu. Die persönliche Vorschau zeigt den Hinweis für 10 Uhr.",
+        "Umbuchung. Die Praxis bietet 11:30 Uhr an. Bis zur Bestätigung bleibt die bisherige Buchung sichtbar. Nach bestätigter Umbuchung entfällt der alte Hinweis. Für die Abholung um 11 Uhr fragt Maja ihren Bruder erneut an. Er erhält nur die von ihr ausgewählten Angaben zur Fahrt.",
+        "Unterbrechung. Die Haussteuerung ist während der Änderung ausgeschaltet. Auf Majas Gerät bleibt die neue Zeit sichtbar. Beim Neustart um 10:15 Uhr gleicht die Erweiterung den aktuellen Stand ab. Sie holt den alten Hinweis nicht nach. Eine doppelt eingegangene Änderung erzeugt keinen weiteren Hinweis.",
+        "Abfahrt. Der Bruder bestätigt die neue Fahrt. Um 11 Uhr erscheint genau ein neutrales Signal für Maja. Die zweite Person im Haushalt kann daraus keine Termindetails abrufen. Der Empfang sieht die bestätigte Umbuchung. Er erhält keine Daten über die Fahrt oder die Bedienung der Geräte.",
+        "Was die Erweiterung leisten muss. Den Fall einmal mit einer persönlichen Terminliste und einmal mit der Haussteuerung durchspielen. Vergleichen, wie oft eine Zeit von Hand nachgetragen werden muss, ob veraltete Hinweise erscheinen und ob jede Person vor der Bestätigung erkennt, wer welche Angaben erhält. Bei Ausfall der Anbindung müssen Termin und Fahrt weiterhin manuell organisierbar sein. Die erste Physiotherapie-Pilotpraxis kann alle bisherigen Kernabläufe unabhängig von der Haussteuerung erproben."
+      ]
+    },
+    {
+      "id": "9.0",
+      "title": "Nach der Klinik nach Hause",
+      "summary": "Die Patientin weiß, wer den ersten Pflegebesuch, eine Rückfrage zum Plan und den ausstehenden Befund klärt.",
+      "steps": [
+        {
+          "version": "8.1",
+          "title": "OpenHealth Hospital",
+          "action": "Eine Klinik stellt für die Entlassung einen vorläufigen Bericht, die noch ausstehenden Unterlagen und die vorgesehenen Ansprechstellen zusammen. Änderungen an einer späteren Fassung werden hervorgehoben.",
+          "test": "Der endgültige Bericht trifft vor einer verspäteten Kopie des vorläufigen Berichts ein. Die endgültige Fassung bleibt aktuell. Eine noch unbeantwortete Rückfrage bleibt mit ihrer Quelle verknüpft.",
+          "lab": null
+        },
+        {
+          "version": "8.2",
+          "title": "OpenHealth Care",
+          "action": "Ein ambulanter Pflegedienst nimmt eine Besuchsanfrage an oder gibt sie mit Begründung zurück. Das zuständige Team kann offene Punkte beim Schichtwechsel übergeben.",
+          "test": "Der erste Dienst hat keine Kapazität. Die Klinik sieht die offene Anfrage wieder und fragt einen zweiten Dienst an. Die Patientin sieht erst nach dessen Zusage einen bestätigten Besuch.",
+          "lab": null
+        },
+        {
+          "version": "8.3",
+          "title": "OpenHealth Pharmacy",
+          "action": "Für eine Rückfrage zu zwei Fassungen eines Medikationsplans die abweichenden Angaben mit Quelle, Verfasser und Datum gegenüberstellen. Die Apotheke erhält den ausgewählten Ausschnitt und kann eine Antwort zu genau dieser Fassung senden.",
+          "test": "Zwei erfundene Planstände widersprechen sich. Beide bleiben sichtbar, bis die zuständige Fachperson die Klärung dokumentiert. Eine verspätete Antwort auf eine frühere Fassung überschreibt keine bestätigte Angabe.",
+          "lab": null
+        },
+        {
+          "version": "8.4",
+          "title": "OpenHealth Lab",
+          "action": "Ausstehende Befunde über eine Auftragskennung verfolgen. Eingang, Zuordnung, fachliche Kenntnisnahme und Rückmeldung an die Patientin getrennt darstellen.",
+          "test": "Eine doppelte Lieferung erzeugt einen Befund. Eine spätere Berichtigung löst eine erneute Prüfung aus. Die Kenntnisnahme der ersten Fassung gilt nur für diese Fassung.",
+          "lab": null
+        },
+        {
+          "version": "8.5",
+          "title": "OpenHealth Emergency",
+          "action": "Eine freiwillige, offline lesbare Notfallübersicht mit ausgewählten Kontakten und einzeln geprüften Angaben vorbereiten. Quelle, Prüfdatum und offene Widersprüche sind sichtbar. Die Person prüft die Ausgabe vor der Weitergabe.",
+          "test": "Ein gesperrtes Testgerät zeigt keine persönlichen Inhalte. Bei einer veralteten Druckfassung ist der Ausgabestand erkennbar. Ungeklärte Planangaben erscheinen nicht als bestätigte Angaben.",
+          "lab": null
+        },
+        {
+          "version": "8.6",
+          "title": "OpenHealth International",
+          "action": "Die persönliche Übersicht und organisatorische Hinweise in einer zweiten Sprache anbieten. Übersetzte Texte, Originaldokumente und länderspezifische Module sind getrennt versioniert.",
+          "test": "Beim Sprachwechsel bleiben Fristen, Uhrzeiten, Einheiten und Dokumentbezüge gleich. Eine fehlende Übersetzung ist gekennzeichnet. Die Auswahl der Sprache ändert weder Abrechnungsregeln noch Zuständigkeiten.",
+          "lab": null
+        }
+      ],
+      "goal": [
+        "Drei offene Punkte bleiben nach der Entlassung auch bei einer Ablehnung oder Korrektur nachvollziehbar. Der Test verwendet getrennte Übungsbestände für Klinik, Hausarztpraxis, Pflegedienste, Apotheke und Labor. Er erprobt die Organisation einer Entlassung mit synthetischen Angaben. Medizinische Entscheidungen, tatsächliche Versorgung und Übertragungen an reale Empfänger sind ausgeschlossen.",
+        "Vor der Entlassung. Drei Punkte anlegen. Die Klinik koordiniert den ersten Pflegebesuch. Die Hausarztpraxis wird um Klärung der abweichenden Planstände und um Nachverfolgung eines ausstehenden Laborbefunds gebeten. Zunächst liegen der Klinik nur Empfangsbestätigungen vor. Die Übersicht zeigt weiterhin drei offene Punkte.",
+        "Annahme und Rückgabe. Die Hausarztpraxis nimmt die beiden Anfragen an. Der erste Pflegedienst lehnt ab. Nach Zusage des zweiten Dienstes bestätigt die Klinik die Besuchsorganisation. Der Besuch steht als vereinbart in der Patientenansicht. Die tatsächliche Durchführung ist weiterhin offen. Für die Entlassungskoordination bleiben zwei Punkte.",
+        "Rückfragen klären. Die Apotheke beantwortet die gezielte Frage der Praxis. Eine Fachperson dokumentiert den geprüften Planstand. Danach ist nur noch der Laborvorgang offen. Der identische Befund trifft zweimal ein. Die Praxis prüft ihn und hält die Rückmeldung an die Testpatientin fest. Jetzt sind alle drei Koordinationspunkte erledigt.",
+        "Korrektur nach Abschluss. Eine berichtigte Laborfassung trifft nach dem Schichtwechsel ein. Genau der Laborvorgang öffnet sich erneut. Die neue Zuständigkeit ist sichtbar. Der frühere Befund und die damalige Rückmeldung bleiben erhalten. Nach Prüfung und erneuter dokumentierter Rückmeldung sind wieder alle drei Punkte erledigt.",
+        "Woran die Probe scheitern kann. Eine unbestätigte Übergabe verschwindet, ein Auftrag landet bei einer namensgleichen Person, eine Korrektur bleibt ungelesen als erledigt markiert oder eine Stelle erhält zusätzliche Unterlagen. Diese Fälle einzeln nachstellen. Bei einer unterbrochenen Verbindung den vereinbarten Ersatzweg nutzen und nach Wiederanlauf doppelte Einträge ausschließen.",
+        "Reihenfolge der Partnerproben. Zuerst mit einer Klinik und einer Hausarztpraxis einen ausstehenden Testbefund bis zur Rückmeldung verfolgen. Dann Pflege und Apotheke einzeln einbeziehen. Die Notfallübersicht braucht eine eigene fachliche Prüfung. Für eine weitere Sprache die Verständlichkeit mit Testpersonen prüfen. Für einen Einsatz in einem weiteren Land bleiben Abläufe und Freigaben vor Ort zu klären. Diese Partnerproben können unabhängig von den Smart-Home-Vorschlägen beginnen."
+      ]
+    },
+    {
+      "id": "10.0",
+      "title": "Unabhängige Landesmodule",
+      "summary": "Teams in verschiedenen Ländern können regionale Regeln unabhängig vom gemeinsamen Praxiskern pflegen.",
+      "steps": [
+        {
+          "version": "9.1",
+          "title": "Zuständigkeiten",
+          "action": "Für eine gemeinsam gepflegte Funktion festhalten, was der Kern, das Fachmodul und das Landesmodul verantworten.",
+          "test": "Die Teams ordnen Termin, Leistungsbeleg und regionale Kennung anhand einer veröffentlichten Beispieltabelle eindeutig zu.",
+          "lab": null
+        },
+        {
+          "version": "9.2",
+          "title": "Regionale Angaben",
+          "action": "Bezeichnungen, Adressformen, Zeitzone und Anzeigeformate je Profil austauschbar machen.",
+          "test": "Beim Sprachwechsel bleiben Zeitpunkt, Zahlenwert und ausgewähltes Landesprofil unverändert.",
+          "lab": null
+        },
+        {
+          "version": "9.3",
+          "title": "Regeln mit Gültigkeit",
+          "action": "Eine Regel mit Herkunft, Fassung, Geltungszeitraum und Prüffällen ausliefern.",
+          "test": "Zwei Leistungen vor und nach einem fiktiven Stichtag verwenden jeweils die richtige Fassung, auch nach einem Update.",
+          "lab": null
+        },
+        {
+          "version": "9.4",
+          "title": "Unabhängige Entwicklung",
+          "action": "Das zweite Team erstellt aus der veröffentlichten Schnittstelle ein eigenes Landesmodul ohne Zugriff auf die erste Installation.",
+          "test": "Das Modul besteht die SDK-Prüfung und verändert weder Kerncode noch das deutsche Profil.",
+          "lab": null
+        },
+        {
+          "version": "9.5",
+          "title": "Unabhängiger Paketbau",
+          "action": "Zwei Stellen erzeugen aus derselben veröffentlichten Quelle und festgelegten Abhängigkeiten jeweils ein Offline-Paket.",
+          "test": "Die Inhaltsprüfsummen der reproduzierbaren Bestandteile stimmen überein und abweichende Bestandteile sind vor der Freigabe erklärt.",
+          "lab": null
+        },
+        {
+          "version": "9.6",
+          "title": "Pflegewechsel",
+          "action": "Die Zuständigkeit für ein Landesmodul samt Tests, Meldeweg und angekündigter Pflegefrist übergeben.",
+          "test": "Das zweite Team liefert eine Korrektur aus, die Praxis prüft den Wechsel und kann die vorige Fassung wiederherstellen.",
+          "lab": null
+        }
+      ],
+      "goal": [
+        "Eine Praxis in Deutschland und ein zweites Team mit einem fiktiven Landesprofil bearbeiten denselben erfundenen Physiotherapiefall. Die Sprachwahl aus 8.6 bildet die Oberfläche. Das Landesmodul liefert getrennt davon die örtlichen Formate und Geschäftsregeln. Voraussetzung sind die Modulwerkstatt, ein dokumentierter Vertrag für Erweiterungen und zwei unabhängige Betreuungsteams.",
+        "Beide Teams planen sechs Einheiten, ersetzen einen Termin und erzeugen je einen lokalen Testbeleg. Der gemeinsame Kern zählt in beiden Fällen sechs bestätigte Sitzungen. Die Belege unterscheiden sich genau in den vorher dokumentierten Feldern. Die Teams tauschen ihre Prüfergebnisse aus und wiederholen die Probe offline.",
+        "Das zweite Landesprofil ist erfunden. Für ein reales Land braucht es ein örtliches Fachteam, eine eigene Prüfung der vorgesehenen Verfahren und eine verbindliche Wartungszusage."
+      ]
+    },
+    {
+      "id": "11.0",
+      "title": "Wechsel aus einem Fremdsystem",
+      "summary": "Die Praxis kann laufende Behandlungen nach dem Systemwechsel fortsetzen und bei Bedarf zum Altsystem zurückkehren.",
+      "steps": [
+        {
+          "version": "10.1",
+          "title": "Bestand erfassen",
+          "action": "Für jede Datenart festlegen, was übernommen wird und was im lesbaren Altarchiv bleibt.",
+          "test": "Ein unbekanntes Formular erscheint mit Quelle und zuständiger Person auf der Klärungsliste.",
+          "lab": null
+        },
+        {
+          "version": "10.2",
+          "title": "Dubletten klären",
+          "action": "Ähnliche Stammdaten zur manuellen Prüfung vorlegen.",
+          "test": "Zwei Personen namens Kim Berg bleiben getrennt, während ein bestätigter Doppeleintrag derselben Person auf eine Zielakte verweist.",
+          "lab": null
+        },
+        {
+          "version": "10.3",
+          "title": "Serien übertragen",
+          "action": "Verordnungen, Nachweise, Räume und künftige Termine gemeinsam abgleichen.",
+          "test": "Kims Serie zeigt drei von sechs Einheiten und eine Absage ohne Verbrauch einer Einheit.",
+          "lab": null
+        },
+        {
+          "version": "10.4",
+          "title": "Änderungen nachziehen",
+          "action": "Seit dem ersten Abzug nur neue, geänderte oder ausdrücklich zurückgenommene Vorgänge übernehmen.",
+          "test": "Eine vierte Sitzung und ein verschobener Montagstermin erscheinen auch nach Wiederholung genau einmal.",
+          "lab": null
+        },
+        {
+          "version": "10.5",
+          "title": "Tagesbetrieb wechseln",
+          "action": "Nach dem letzten Abgleich allein OpenHealth für neue Eingaben verwenden.",
+          "test": "Der Empfang sieht die neue Uhrzeit und die Behandlung bestätigt die fünfte Einheit.",
+          "lab": null
+        },
+        {
+          "version": "10.6",
+          "title": "Rückweg üben",
+          "action": "Bei Abbruch Eingaben stoppen und alle seit dem Wechsel erfassten Vorgänge mit dem Altsystem abgleichen.",
+          "test": "Die fünfte Einheit bleibt samt Nachweis erhalten und der frühere Termin bleibt frei.",
+          "lab": null
+        }
+      ],
+      "goal": [
+        "Die fiktive Physiotherapiepraxis Am Mühlbach möchte nach dem Wechsel am Wochenende alle laufenden Serien fortsetzen. Aufbauend auf der Umzugsprobe und dem Wiederanlauf prüft das Team den gesamten Praxisbestand. Bis zum letzten Abgleich arbeitet es ausschließlich im Altsystem. Dafür braucht es einen dokumentierten Testexport des bisherigen Anbieters, stabile Quellkennungen und ein getrenntes Ersatzgerät.",
+        "Am Montag fällt das Testsystem nach der fünften Einheit aus. Zwei Teammitglieder prüfen den Rückweg anhand unabhängiger Bestandslisten. Im wieder führenden Altsystem lässt sich die sechste Einheit genau einmal abschließen. Die zweite Akte bleibt unverändert.",
+        "Anbieter und Praxis müssen die Übernahme für die eingesetzte Softwareversion prüfen. Bei einer Lücke im Änderungsverlauf bleibt das Altsystem führend."
+      ]
+    },
+    {
+      "id": "12.0",
+      "title": "Heilmittelabrechnung bis zum Zahlungsabgleich",
+      "summary": "Die Abrechnungsstelle sieht für jede Leistung, welche Beträge bezahlt sind und wo eine Rückfrage offen ist.",
+      "steps": [
+        {
+          "version": "11.1",
+          "title": "Testpaket bilden",
+          "action": "Jede Position mit der freigegebenen Leistung und der Paketfassung verknüpfen.",
+          "test": "A, B und C ergeben mit erfundenen Beträgen von 80, 45 und 25 Euro zusammen 150 Euro.",
+          "lab": null
+        },
+        {
+          "version": "11.2",
+          "title": "Eingang abgleichen",
+          "action": "Die technische Eingangsbestätigung getrennt von der Entscheidung über einzelne Positionen anzeigen.",
+          "test": "Eine doppelte Quittung lässt alle drei Positionen offen.",
+          "lab": null
+        },
+        {
+          "version": "11.3",
+          "title": "Teilannahme prüfen",
+          "action": "Die Rückmeldung der Testannahmestelle den ursprünglichen Positionen zuordnen.",
+          "test": "A und B werden angenommen, während C wegen eines abweichenden Leistungsdatums zur Prüfung zurückkommt.",
+          "lab": null
+        },
+        {
+          "version": "11.4",
+          "title": "Korrektur vorlegen",
+          "action": "Nach Belegprüfung ausschließlich die beanstandete Position mit Korrekturgrund erneut vorlegen.",
+          "test": "Die Teststelle bestätigt C in der zweiten Fassung und eine verspätete Ablehnung der ersten bleibt im Verlauf.",
+          "lab": null
+        },
+        {
+          "version": "11.5",
+          "title": "Zahlungen zuordnen",
+          "action": "Simulierte Gutschriften anhand ihrer Referenzen den angenommenen Positionen zuweisen.",
+          "test": "125 Euro für A und B sowie 24 Euro für C lassen einen Euro offen.",
+          "lab": null
+        },
+        {
+          "version": "11.6",
+          "title": "Differenz klären",
+          "action": "Unklare Zahlungen getrennt halten und die Zuordnung nach Gegenprüfung dokumentieren.",
+          "test": "Ein Euro ohne Referenz bleibt ungeklärt, bis die Teststelle den Bezug zu C bestätigt.",
+          "lab": null
+        }
+      ],
+      "goal": [
+        "Die Praxis möchte erkennen, welche Positionen einer Sammelabrechnung noch offen sind. Die Heilmittelprüfung liefert dafür den lokalen Ausgangspunkt. Eine Testannahmestelle und eine Abrechnungsfachkraft vereinbaren Dateifassung, Antwortmuster und fiktive Beträge für drei Positionen A, B und C. Alle Bewegungen bleiben im Testbestand.",
+        "Die Abrechnungsstelle spielt alle Antworten und Gutschriften erneut ein. Die Praxis kann jede der drei Leistungen bis zum Nachweis zurückverfolgen. Der offene Betrag bleibt null und die erste Fassung von C bleibt lesbar.",
+        "Partnerprüfung und fachliche Abnahme stehen aus. Die Probe löst weder Forderungen noch Zahlungen aus."
+      ]
+    },
+    {
+      "id": "13.0",
+      "title": "KIM mit simulierten Postfächern",
+      "summary": "Die Praxis kann Antworten dem richtigen Vorgang zuordnen, auch wenn zwei Nachrichten denselben Betreff haben.",
+      "steps": [
+        {
+          "version": "12.1",
+          "title": "Eingang prüfen",
+          "action": "Eingehende Testnachrichten samt Herkunft und Anlagen zunächst getrennt von den Akten aufbewahren.",
+          "test": "Zwei Lieferungen derselben Nachricht ergeben einen Eingang, während eine veränderte Anlage unter gleicher Kennung eine Rückfrage auslöst.",
+          "lab": null
+        },
+        {
+          "version": "12.2",
+          "title": "Akte zuordnen",
+          "action": "Mehrdeutige Zuordnungen vor der Ablage klären und Anlagen einzeln prüfen.",
+          "test": "Der Brief zu Sam Winter bleibt bei zwei passenden Akten gesperrt, bis die Teststelle eine eindeutige Zuordnung ermöglicht.",
+          "lab": null
+        },
+        {
+          "version": "12.3",
+          "title": "Antwort vorbereiten",
+          "action": "Eine Antwort mit Bezug zur Ausgangsnachricht und ausdrücklich ausgewählten Anlagen entwerfen.",
+          "test": "Ein vertraulicher Gesprächsvermerk fehlt in der Vorschau und im Testpaket.",
+          "lab": null
+        },
+        {
+          "version": "12.4",
+          "title": "Empfänger bestätigen",
+          "action": "Die Freigabe an Empfänger, Text und Anlagen binden.",
+          "test": "Ein Wechsel zwischen zwei ähnlich benannten Testpostfächern macht die bisherige Freigabe ungültig.",
+          "lab": null
+        },
+        {
+          "version": "12.5",
+          "title": "Rückmeldung zuordnen",
+          "action": "Ausstehende Bestätigung und fachliche Antwort getrennt verfolgen.",
+          "test": "Nach einer simulierten Unterbrechung wird die verspätete Bestätigung erkannt und kein zweiter Ausgang erzeugt.",
+          "lab": null
+        },
+        {
+          "version": "12.6",
+          "title": "Verlauf archivieren",
+          "action": "Eingang, Antwort, Freigabe und Anlagen mit ihren jeweiligen Zugriffsrechten lesbar erhalten.",
+          "test": "Nach Abschalten des Testpostfachs kann die berechtigte Person den Vorgang prüfen, während dem Empfang der vertrauliche Inhalt verborgen bleibt.",
+          "lab": null
+        }
+      ],
+      "goal": [
+        "Die Praxis möchte eine Rückfrage zu einem Therapiebericht über den Dienst Kommunikation im Medizinwesen (KIM) beantworten. Die Probe verbindet das Partnerlabor mit der Dokumentprüfung. Der Partner stellt synthetische Nachrichten und erwartete Antworten für zwei simulierte Postfächer bereit. Alle Nachrichten bleiben im lokalen Testaufbau.",
+        "Zwei Rückfragen zu Sam Winter tragen denselben Betreff. Die Antworten treffen in umgekehrter Reihenfolge ein. Beide landen über ihren Nachrichtenbezug beim richtigen Vorgang. Eine Antwort ohne Bezug bleibt zur Klärung offen.",
+        "Die technische und fachliche KIM-Partnerprüfung steht aus. ePA und eRezept erfordern jeweils einen eigenen Prüfweg und eine gesonderte Freigabe."
+      ]
+    },
+    {
+      "id": "14.0",
+      "title": "Gemeinsame Rehabilitationsplanung",
+      "summary": "Mehrere Fachrichtungen können Beiträge zu einem gemeinsamen Alltagsziel abstimmen und private Angaben schützen.",
+      "steps": [
+        {
+          "version": "13.1",
+          "title": "Eigenes Alltagsziel",
+          "action": "Mira beschreibt in eigenen Worten, was ihr wichtig ist und woran sie Fortschritt erkennt.",
+          "test": "Sie übernimmt „Zwei Gäste am Eingang begrüßen“ und lässt einen zweiten Vorschlag offen.",
+          "lab": null
+        },
+        {
+          "version": "13.2",
+          "title": "Beiträge der Fachrichtungen",
+          "action": "Physiotherapie, Ergotherapie und Logopädie verknüpfen ihre Beiträge mit demselben Ziel und vereinbaren einen Auswertungstag.",
+          "test": "Mira sieht den Weg zum Eingang, das Vorbereiten der Namensschilder und die Begrüßung mit jeweils eigener Ansprechperson.",
+          "lab": null
+        },
+        {
+          "version": "13.3",
+          "title": "Private Bereiche",
+          "action": "Mira entscheidet für jede eigene Notiz, wer sie sehen darf und wie lange.",
+          "test": "Eine nur für die Ergotherapie bestimmte Skizze fehlt in der gemeinsamen Suche, im Ausdruck und nach Widerruf auch beim erneuten Abruf.",
+          "lab": null
+        },
+        {
+          "version": "13.4",
+          "title": "Aufgaben übertragen",
+          "action": "Das Team schlägt einen Wechsel der Zuständigkeit vor und hält die Annahme fest.",
+          "test": "Lehnt die Vertretung ab, bleiben die Aufgabe und ihre Frist bei der bisherigen Ansprechperson sichtbar.",
+          "lab": null
+        },
+        {
+          "version": "13.5",
+          "title": "Ziel ändern",
+          "action": "Mira prüft Änderungen im Vergleich zur letzten Vereinbarung und kann einzelne Vorschläge ablehnen.",
+          "test": "Zwei gleichzeitig bearbeitete Fassungen bleiben bis zu ihrer Entscheidung getrennt.",
+          "lab": null
+        },
+        {
+          "version": "13.6",
+          "title": "Gemeinsam auswerten",
+          "action": "Mira und die Beteiligten halten ihre Einschätzungen getrennt fest und vereinbaren den nächsten Schritt.",
+          "test": "Mira pausiert einen Beitrag, während die beiden anderen mit neuem Prüftermin weiterlaufen.",
+          "lab": null
+        }
+      ],
+      "goal": [
+        "„Ich möchte beim Vereinsfrühstück wieder Gäste empfangen.“ Nach der Übergabe aus 9.0 plant Mira mit drei Praxen, was sie in den nächsten Wochen ausprobieren möchte. Dafür brauchen die Beteiligten eigene Testkonten, ein benanntes Behandlungsteam und getrennte Freigaben für den gemeinsamen Plan.",
+        "Nach zwei Frühstücken möchte Mira die Gäste am Tisch begrüßen. Sie bestätigt den neuen Treffpunkt und eine Kollegin übernimmt die Vorbereitung. Alle drei Praxen sehen dieselbe aktuelle Vereinbarung, die frühere Fassung und genau eine Zuständigkeit je offener Aufgabe. Miras private Notizen bleiben geschützt.",
+        "Die drei Praxen müssen die Sichtbarkeit gemeinsamer und persönlicher Angaben mit Testpersonen prüfen."
+      ]
+    },
+    {
+      "id": "15.0",
+      "title": "Regionale Terminvermittlung",
+      "summary": "Wer einen passenden Termin sucht, kann ihn selbst oder mit Unterstützung in einer Praxis der Region buchen.",
+      "steps": [
+        {
+          "version": "14.1",
+          "title": "Plätze anbieten",
+          "action": "Eine Praxis veröffentlicht ausgewählte Zeitfenster mit Ort, Terminart, Dauer und Ablaufzeit.",
+          "test": "Von fünf freien Zeiten erscheinen nur die zwei ausgewählten im regionalen Verzeichnis.",
+          "lab": null
+        },
+        {
+          "version": "14.2",
+          "title": "Passende Zeiten finden",
+          "action": "Sam grenzt die Suche nach Ort, Tageszeit und stufenlosem Zugang ein.",
+          "test": "Die Suche funktioniert ohne Namen, Diagnose oder Aktennummer und kennzeichnet fehlende Angaben zum Zugang.",
+          "lab": null
+        },
+        {
+          "version": "14.3",
+          "title": "Unterstützung wählen",
+          "action": "Sam lässt sich Angebote vorlesen und prüft, welche Kontaktdaten erst bei der Buchung an die ausgewählte Praxis gehen.",
+          "test": "Beim Abbruch vor der Freigabe erhält keine Praxis Sams Kontaktdaten.",
+          "lab": null
+        },
+        {
+          "version": "14.4",
+          "title": "Platz reservieren",
+          "action": "Der Kalender der anbietenden Praxis entscheidet über konkurrierende Anfragen und vergibt eine befristete Reservierungsnummer.",
+          "test": "Bei gleichzeitiger Anfrage per Telefon und Browser erhält genau eine Person die Reservierung, die andere sieht Alternativen.",
+          "lab": null
+        },
+        {
+          "version": "14.5",
+          "title": "Buchung bestätigen",
+          "action": "Sam bestätigt die Auswahl und kann bei einer unterbrochenen Verbindung den Buchungsstand erneut abrufen.",
+          "test": "Geht die Antwort verloren, liefert ein erneuter Versuch dieselbe Bestätigung für genau einen Kalendereintrag.",
+          "lab": null
+        },
+        {
+          "version": "14.6",
+          "title": "Angebot zurückziehen",
+          "action": "Beim Rückzug eines Angebots bleiben offene Reservierungen bis zum angezeigten Ablauf gültig.",
+          "test": "Ein veraltetes Suchergebnis erlaubt keine neue Reservierung und eine bestätigte Buchung bleibt bestehen.",
+          "lab": null
+        }
+      ],
+      "goal": [
+        "Sam sucht einen freien Nachmittagstermin in der Nähe. Eine Mitarbeiterin hilft am Telefon. Drei erfundene Praxen stellen freiwillig einzelne Zeiten aus ihren lokalen Kalendern bereit. Die Vermittlung soll ohne zentrale Patientenakte auskommen. Jede Praxis entscheidet selbst, welche Angebote sie veröffentlicht und welche Buchung sie bestätigt.",
+        "Sam lässt eine Reservierung verstreichen und wählt telefonisch ein anderes Angebot. Währenddessen zieht die erste Praxis ihren Platz zurück. Nach einem Verbindungsabbruch kann Sam den bestätigten Termin wiederfinden und bei Bedarf direkt absagen. Nur die ausgewählte Praxis hat die freigegebenen Kontaktdaten erhalten.",
+        "Für die Erprobung außerhalb des Labors müssen die beteiligten Praxen Zuständigkeit, Fristen und den Umgang mit abgebrochenen Buchungen festlegen."
+      ]
+    },
+    {
+      "id": "16.0",
+      "title": "Zugängliche und mehrsprachige Bedienung",
+      "summary": "Menschen können Termine mit ihren Hilfsmitteln und in ihrer Sprache selbst prüfen, korrigieren und bestätigen.",
+      "steps": [
+        {
+          "version": "15.1",
+          "title": "Kernwege festlegen",
+          "action": "Nutzende beschreiben die Schritte von Anmeldung, Suche, Termin, Akte, Dokumentation, Aufgaben, Freigabe, Abrechnung und Abmeldung einschließlich Fehlerbehebung.",
+          "test": "Für jeden Weg gibt es eine Testaufgabe mit erkennbarem Ergebnis, Abbruch und Wiederaufnahme.",
+          "lab": null
+        },
+        {
+          "version": "15.2",
+          "title": "Assistive Technik",
+          "action": "Beschriftungen, Fokus und Statusmeldungen für Tastatur, Screenreader und Braillezeile auf allen Kernwegen prüfen.",
+          "test": "Ada erkennt eine Terminüberschneidung, findet das betroffene Feld und liest die Bestätigung nach der Korrektur auf der Braillezeile.",
+          "lab": null
+        },
+        {
+          "version": "15.3",
+          "title": "Vergrößerung und Kontrast",
+          "action": "Oberflächen bei starker Vergrößerung, veränderten Schriftabständen und eigenen Kontrasteinstellungen erproben.",
+          "test": "Bei vierfacher Vergrößerung bleiben Warnung, Name und Bestätigung erreichbar und die Warnung ist auch ohne Farbe eindeutig.",
+          "lab": null
+        },
+        {
+          "version": "15.4",
+          "title": "Mehrsprachige Abläufe",
+          "action": "Eingaben, Fehlermeldungen, Rückfragen und Bestätigungen in der gewählten Sprache anbieten und Originaltexte erkennbar halten.",
+          "test": "Beim Sprachwechsel mitten in einer Buchung bleiben Eingaben und Uhrzeit erhalten und eine fehlende Übersetzung ist markiert.",
+          "lab": null
+        },
+        {
+          "version": "15.5",
+          "title": "Unterstützte Kommunikation",
+          "action": "Nuri kann mit Symbolen und schrittweiser Auswahl per Taster zustimmen, ablehnen oder um eine Erklärung bitten.",
+          "test": "Eine Begleitperson bereitet die Auswahl vor und Nuri korrigiert sie vor der eigenen Bestätigung.",
+          "lab": null
+        },
+        {
+          "version": "15.6",
+          "title": "Selbstständig prüfen",
+          "action": "Nutzende führen die vereinbarten Aufgaben mit ihren eigenen Hilfsmitteln durch und bewerten behobene Hindernisse erneut.",
+          "test": "Das Protokoll unterscheidet selbstständige Durchführung, gewünschte Unterstützung und unbeabsichtigte Hürden je Aufgabe.",
+          "lab": null
+        }
+      ],
+      "goal": [
+        "Ada nutzt eine Braillezeile am Empfang. Nuri wählt beim Buchen türkische Hinweise und bedient sein Kommunikationsgerät mit einem Taster. Aufbauend auf der Tastaturprobe und der Sprachwahl aus 8.6 sollen beide ihre Entscheidungen selbst prüfen, korrigieren und bestätigen können.",
+        "Nuri korrigiert einen Terminvorschlag und prüft die Bestätigung in seiner Sprache. Ada findet denselben Termin an der Braillezeile. Beide können den Vorgang ohne Anleitung wiederholen. Für jeden weiteren Kernweg dokumentieren die beteiligten Nutzenden selbst, was gelingt und welche Hindernisse offenbleiben.",
+        "Prüfungen mit Nutzenden, ihren Geräten und fachlich gegengelesenen Sprachfassungen stehen aus."
+      ]
+    },
+    {
+      "id": "17.0",
+      "title": "Standorte ohne Verbindung",
+      "summary": "Bei einer Leitungsstörung kann eine Zweigstelle Ankünfte und Entwürfe vor Ort erfassen und später abgleichen.",
+      "steps": [
+        {
+          "version": "16.1",
+          "title": "Tagesbestand auswählen",
+          "action": "Süd erhält nur die für den Dienst zugewiesenen Fälle und Felder.",
+          "test": "Von zwei gleichnamigen Testpersonen erscheint nur die freigegebene Maja Testfall.",
+          "lab": null
+        },
+        {
+          "version": "16.2",
+          "title": "Unterbrechung anzeigen",
+          "action": "Beide Arbeitsplätze in Süd zeigen den letzten gemeinsamen Stand und die lokal erlaubten Aktionen.",
+          "test": "Der Empfang kann eine Ankunft vermerken, aber keinen Raum in Nord verbindlich buchen.",
+          "lab": null
+        },
+        {
+          "version": "16.3",
+          "title": "Änderungen sichern",
+          "action": "Jede Eingabe erhält eine Kennung, den Ausgangsstand und das bearbeitende Konto.",
+          "test": "Nach einem Neustart bleibt ein gespeicherter Entwurf der richtigen Serie zugeordnet.",
+          "lab": null
+        },
+        {
+          "version": "16.4",
+          "title": "Zugriff befristen",
+          "action": "Bei abgelaufener Freigabe oder unklarer Uhrzeit sperrt Süd den lokalen Zugriff.",
+          "test": "Auch ein bereits geöffnetes Formular der Vertretung wird gesperrt.",
+          "lab": null
+        },
+        {
+          "version": "16.5",
+          "title": "Rechte abgleichen",
+          "action": "Nach Rückkehr der Verbindung prüft der Server zuerst Kontosperren und geänderte Zuständigkeiten.",
+          "test": "Ein zwischenzeitlich entzogener Zugriff verhindert die automatische Übernahme des Entwurfs.",
+          "lab": null
+        },
+        {
+          "version": "16.6",
+          "title": "Konflikte klären",
+          "action": "Das zuständige Team vergleicht widersprüchliche Änderungen und dokumentiert seine Entscheidung.",
+          "test": "Eine erneut übermittelte Ankunft erzeugt keinen zweiten Vorgang.",
+          "lab": null
+        }
+      ],
+      "goal": [
+        "In der Standortprobe für 3.0 arbeiten Nord und Süd am selben Server. Bei einer Leitungsstörung soll Süd auf einem eigenen Rechner Ankünfte und Entwürfe festhalten können. Vorab legt die Praxis fest, welche Termine lokal verfügbar sind, wann Vertretungsrechte enden und wann das Papierverfahren beginnt.",
+        "Süd erfasst Majas Ankunft und die Vertretung legt eine Notiz an. Nord verschiebt denselben Termin und sperrt die Vertretung vorzeitig. Süd erfährt davon erst nach Wiederverbindung. Bis dahin begrenzt die lokale Frist den Zugriff. Beim Abgleich sieht der Empfang beide Terminangaben. Der Entwurf bleibt gesperrt, bis eine berechtigte Person ihn geprüft hat. Nach einer wiederholten Übertragung gibt es genau eine bestätigte Terminentscheidung. Majas Kontrollserie bleibt unverändert.",
+        "Für jede Zweigstelle sind der zulässige Offline-Zeitraum, die gespeicherten Angaben und die Grenzen beim Entzug von Rechten während der Trennung vorab zu vereinbaren."
+      ]
+    },
+    {
+      "id": "18.0",
+      "title": "Kontrollierter Modellwechsel",
+      "summary": "Das Team kann ein neues lokales Schreibmodell prüfen und bei Fehlern zur bisherigen Fassung zurückkehren.",
+      "steps": [
+        {
+          "version": "17.1",
+          "title": "Paket beschreiben",
+          "action": "Die Paketbeschreibung nennt Modellfassung, Laufzeit, Anweisungen und Prüfsummen.",
+          "test": "Die zweite Praxis erkennt eine abweichende Anweisung vor dem ersten Start.",
+          "lab": null
+        },
+        {
+          "version": "17.2",
+          "title": "Referenzfälle teilen",
+          "action": "Beide Teams vereinbaren erwartete Aussagen, zulässige Varianten und Fehler, die den Wechsel stoppen.",
+          "test": "„Keine Absage“ muss auch bei Nebengeräuschen eindeutig erhalten bleiben.",
+          "lab": null
+        },
+        {
+          "version": "17.3",
+          "title": "Fassungen vergleichen",
+          "action": "Beide Modelle bearbeiten dieselben Eingaben auf dem vorgesehenen Praxisrechner.",
+          "test": "Die Vorschau stellt Original, Entwürfe, Laufzeit und Speicherbedarf gegenüber.",
+          "lab": null
+        },
+        {
+          "version": "17.4",
+          "title": "Einsatz begrenzen",
+          "action": "Nach manueller Prüfung schaltet die Leitung die neue Fassung für eine Aufgabe an einem Arbeitsplatz frei.",
+          "test": "Jede Übernahme erfordert eine Bestätigung, während der zweite Arbeitsplatz die bisherige Fassung nutzt.",
+          "lab": null
+        },
+        {
+          "version": "17.5",
+          "title": "Fehler aufarbeiten",
+          "action": "Das Team findet betroffene Entwürfe anhand der Modellfassung und prüft bereits übernommene Passagen am Original.",
+          "test": "Eine erfundene Uhrzeit wird nachvollziehbar berichtigt und als synthetischer Prüffall ergänzt.",
+          "lab": null
+        },
+        {
+          "version": "17.6",
+          "title": "Wechsel zurücknehmen",
+          "action": "Die Praxis kann das neue Modell abschalten und die vorherige geprüfte Kombination wiederherstellen.",
+          "test": "Fehlt die passende Laufzeit, bleibt die manuelle Bearbeitung verfügbar.",
+          "lab": null
+        }
+      ],
+      "goal": [
+        "Zwei Praxen möchten denselben lokalen Schreibdienst mit einem anderen Modell erproben. Sie tauschen das Modellpaket und synthetische Referenzfälle aus. Aufbauend auf der Modellprobe braucht jede Praxis eigene Prüfkriterien, einen begrenzten Testarbeitsplatz und einen Rückweg zur bisherigen lokalen Schreibassistenz.",
+        "Im begrenzten Versuch ergänzt das neue Modell zu „Zeit unklar“ eine Uhrzeit. Die prüfende Person lehnt den Vorschlag ab und stoppt die weitere Verwendung. Nach dem Rückwechsel bleiben Entwürfe ihrer ursprünglichen Fassung zugeordnet. Beide Praxen prüfen die korrigierte Version mit den ergänzten Testfällen. Jede entscheidet anschließend selbst über eine erneute Freigabe.",
+        "Prüfkriterien und zulässige Verwendung sind je Modellfassung und Aufgabe mit den beteiligten Praxen zu bestätigen."
+      ]
+    },
+    {
+      "id": "19.0",
+      "title": "Gemeinsame Qualitätsverbesserung",
+      "summary": "Praxen können gemeinsam prüfen, ob der Empfang schneller auf Absagen reagiert, ohne Einzeltermine weiterzugeben.",
+      "steps": [
+        {
+          "version": "18.1",
+          "title": "Messfrage festlegen",
+          "action": "Für Absagen zwei bis 24 Stunden vor Beginn zählt ein dokumentierter Nachbesetzungsversuch innerhalb einer Stunde.",
+          "test": "Ein Versuch nach genau 60 Minuten zählt, einer nach 61 Minuten nicht.",
+          "lab": null
+        },
+        {
+          "version": "18.2",
+          "title": "Lokal nachrechnen",
+          "action": "Jede Praxis zählt passende Absagen, rechtzeitige Versuche und unklare Fälle auf ihrem eigenen Server.",
+          "test": "Ein doppelter Absageeintrag zählt einmal, ein fehlender Zeitstempel erscheint separat.",
+          "lab": null
+        },
+        {
+          "version": "18.3",
+          "title": "Freigabe prüfen",
+          "action": "Nur nach freiwilliger Bestätigung durch die jeweilige Leitung verlassen ausgewählte Summen die Praxis.",
+          "test": "Kleine Gruppen und daraus ableitbare Restwerte bleiben gemäß vereinbarter Grenze gesperrt.",
+          "lab": null
+        },
+        {
+          "version": "18.4",
+          "title": "Ergebnisse bündeln",
+          "action": "Die beteiligten Teams addieren ausschließlich freigegebene Zähler und Nenner derselben Auswertungsfassung.",
+          "test": "Ein korrigierter Beitrag ersetzt den früheren Wert derselben Praxis im selben Zeitraum.",
+          "lab": null
+        },
+        {
+          "version": "18.5",
+          "title": "Ablauf verändern",
+          "action": "Beide Teams benennen je Schicht eine zuständige Person für die Übergabe offener Rückrufe.",
+          "test": "Beim Schichtwechsel bleibt eine ungeklärte Absage genau einmal zugeordnet.",
+          "lab": null
+        },
+        {
+          "version": "18.6",
+          "title": "Erneut messen",
+          "action": "Die Praxen wiederholen die Auswertung und entscheiden erneut über die Freigabe.",
+          "test": "Eine geänderte Absagefrist verhindert den direkten Vergleich.",
+          "lab": null
+        }
+      ],
+      "goal": [
+        "Die lokale Auswertung aus Stufe 4.5 untersucht neu besetzte Terminlücken. Zwei Praxen wollen nun gemeinsam erproben, ob eine feste Übergabe am Empfang die erste Reaktion auf Absagen beschleunigt. Dafür vereinbaren sie dieselbe Auswertung von Kalender und Warteliste sowie zwei vergleichbare Beobachtungszeiträume.",
+        "Nord und West melden zunächst 50 rechtzeitige Versuche bei 100 Absagen und 30 bei 50 Absagen. Nach der Umstellung ergeben die Testfälle 60 von 100 und 35 von 50. Die gemeinsame Ansicht zeigt 80 von 150 und 95 von 150, ohne Namen, Einzeltermine oder Notizen. Die Teams besprechen auch fehlende Angaben und Schichtbesetzung, bevor sie über die Fortführung entscheiden.",
+        "Die Zahlen beschreiben einen erfundenen Testfall. Unterschiede bei Besetzung, Öffnungszeiten und fehlenden Angaben sind vor einer Bewertung gesondert zu prüfen."
+      ]
+    },
+    {
+      "id": "20.0",
+      "title": "Praxisnachfolge und Langzeitarchiv",
+      "summary": "Bei einer Praxisübergabe bleibt für jede Akte nachvollziehbar, wer sie übernimmt oder wo sie später lesbar ist.",
+      "steps": [
+        {
+          "version": "19.1",
+          "title": "Bestandsverzeichnis",
+          "action": "Akten, offene Vorgänge, Dokumentversionen, Archivmodule und persönliche Entwürfe mit ihrem jeweiligen Bearbeitungsstand erfassen.",
+          "test": "Bei 100 Testakten werden drei offene Aufgaben und ein unfertiger privater Entwurf getrennt ausgewiesen.",
+          "lab": null
+        },
+        {
+          "version": "19.2",
+          "title": "Übergabeentscheidungen",
+          "action": "Je Akte Ziel, freigegebenen Umfang, verantwortliche Person und ungeklärte Punkte festhalten.",
+          "test": "60 Akten sind zur Übergabe vorgesehen, 35 bleiben nur im Archiv und fünf sind vorerst ungeklärt.",
+          "lab": null
+        },
+        {
+          "version": "19.3",
+          "title": "Stichtag",
+          "action": "Die genehmigte Auswahl auf einem Testziel einlesen und danach alle Änderungen bis zum vereinbarten Zeitpunkt abgleichen.",
+          "test": "Ein später Nachtrag wird einmal übernommen, der private Entwurf fehlt im Übergabepaket und eine zurückgezogene Freigabe stoppt die betroffene Ausgabe.",
+          "lab": null
+        },
+        {
+          "version": "19.4",
+          "title": "Unabhängige Lesbarkeit",
+          "action": "Archivdaten mit Quellen, Feldbedeutungen und einem separat nutzbaren Lesewerkzeug verwahren.",
+          "test": "Ein fremdes Team öffnet eine ältere Akte mit stillgelegtem Modul, Originalanlage und Berichtigung ohne laufende OpenHealth-Installation.",
+          "lab": null
+        },
+        {
+          "version": "19.5",
+          "title": "Archivpflege",
+          "action": "Verwahrstellen, Prüfintervalle und den Wechsel von Speichermedium, Schlüsseln und Dateiformat erproben.",
+          "test": "Eine absichtlich beschädigte Kopie fällt beim Abgleich auf und die zweite geprüfte Kopie liefert die ursprünglichen Inhalte.",
+          "lab": null
+        },
+        {
+          "version": "19.6",
+          "title": "Abschluss und Auskunft",
+          "action": "Nach geklärter Zuständigkeit den bisherigen Zugang beenden und eine spätere Anfrage mit der Archivstelle durchspielen.",
+          "test": "Bei namensgleichen Personen erhält eine berechtigte Testperson genau die geprüfte Einzelkopie, ohne Einblick in andere Akten oder das Gesamtarchiv.",
+          "lab": null
+        }
+      ],
+      "goal": [
+        "Eine Praxis beendet ihren Betrieb. Ein Teil der erfundenen Fälle wird an eine Nachfolgepraxis übergeben, der übrige Bestand geht in ein getrenntes Archiv. Die bisherige Installation wird im letzten Schritt abgeschaltet. Für den Versuch werden die Aktenkopie, die Umzugsprobe und der vollständige Ausstieg getrennt eingesetzt.",
+        "Die fünf ungeklärten Fälle verbleiben nach dokumentierter Entscheidung im Archiv. Damit sind 60 Akten an das neue System übergeben und 40 ausschließlich archiviert. Eine unabhängige Stelle gleicht die 100 Entscheidungen, die übernommenen Daten und alle offenen Aufgaben ab. Nach Abschaltung des Testservers spielt sie eine spätere Auskunft und die Wiederherstellung auf einem neuen Gerät durch. Bei einer Abweichung bleibt die alte Testinstallation bis zur Klärung wiederanlaufbar.",
+        "Die Zahlen gehören zum Testfall. Zuständigkeit, Befugnisse, Verwahrung, Aufbewahrung und Löschung müssen für den tatsächlichen Standort geklärt werden. Eine simulierte Alterung belegt keine jahrzehntelange Lesbarkeit."
+      ]
+    }
+  ]
+}

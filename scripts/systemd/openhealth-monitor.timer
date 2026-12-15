@@ -1,0 +1,11 @@
+[Unit]
+Description=Unabhängige OpenHealth-Messung
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=1min
+AccuracySec=5s
+Unit=openhealth-monitor.service
+
+[Install]
+WantedBy=timers.target

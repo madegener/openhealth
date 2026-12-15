@@ -1,0 +1,234 @@
+{
+  "id": "naturopathy",
+  "name": "Heilpraktiker",
+  "version": "1.0.0",
+  "author": "OpenHealth",
+  "publication": {
+    "source": "OpenHealth · modules/naturopathy/manifest.json",
+    "license": "AGPL-3.0-only",
+    "changes": [
+      {
+        "version": "1.0.0",
+        "summary": "Individuelle Anliegen, vereinbarte Privatleistungen, Termine und Briefentwürfe festhalten. Für eine gesondert geprüfte Abrechnung das Modul Privatabrechnung verwenden."
+      }
+    ]
+  },
+  "description": "Individuelle Anliegen, vereinbarte Privatleistungen, Termine und Briefentwürfe festhalten. Für eine gesondert geprüfte Abrechnung das Modul Privatabrechnung verwenden.",
+  "kind": "declarative",
+  "apiVersion": 1,
+  "permissions": [
+    "entries:read",
+    "entries:write"
+  ],
+  "dependencies": [],
+  "explicitAccess": true,
+  "forms": [
+    {
+      "id": "intake",
+      "name": "Erstgespräch",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Anliegen",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "record",
+          "label": "Ausgangslage und Angaben",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "scope",
+          "label": "Vereinbarter Umfang und Grenzen",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "agreement",
+      "name": "Privatvereinbarung",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Privatleistung laut Vereinbarung",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "intake",
+          "label": "Erstgespräch",
+          "type": "reference",
+          "required": true,
+          "formId": "intake"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "code",
+          "label": "Leistungskennung",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "version",
+          "label": "Bezeichnung und Stand der Vereinbarung",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "scope",
+          "label": "Leistungsumfang und Nachweis der Vereinbarung",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "visit",
+      "name": "Verlauf",
+      "fields": [
+        {
+          "id": "status",
+          "label": "Leistungsstand",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Erbracht",
+            "Unterbrochen",
+            "Ausgefallen",
+            "Abgelehnt"
+          ]
+        },
+        {
+          "id": "agreement",
+          "label": "Privatvereinbarung",
+          "type": "reference",
+          "required": true,
+          "formId": "agreement"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "course",
+          "label": "Verlauf oder Ausfallgrund",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "next",
+          "label": "Weitere Vereinbarung",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "letter",
+      "name": "Briefentwurf",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Betreff",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "visit",
+          "label": "Verlauf",
+          "type": "reference",
+          "required": true,
+          "formId": "visit"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "recipient",
+          "label": "Vorgesehener Empfänger",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "body",
+          "label": "Brieftext",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "name": "Briefprüfung",
+      "fields": [
+        {
+          "id": "decision",
+          "label": "Entscheidung",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Zurückgestellt",
+            "Abgelehnt",
+            "Freigegeben"
+          ]
+        },
+        {
+          "id": "letter",
+          "label": "Briefentwurf",
+          "type": "reference",
+          "required": true,
+          "formId": "letter"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "reason",
+          "label": "Begründung und geprüfte Unterlagen",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

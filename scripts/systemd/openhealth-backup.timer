@@ -1,0 +1,11 @@
+[Unit]
+Description=OpenHealth alle 30 Minuten sichern
+
+[Timer]
+OnCalendar=*-*-* *:00,30:00
+Persistent=true
+AccuracySec=15s
+Unit=openhealth-backup.service
+
+[Install]
+WantedBy=timers.target

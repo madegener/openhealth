@@ -1,0 +1,311 @@
+{
+  "format": "openhealth-lab/1",
+  "source": "Fachprobe-13-speech-therapy",
+  "synthetic": true,
+  "records": [
+    {
+      "kind": "patient",
+      "key": "F1",
+      "firstName": "Sören",
+      "lastName": "Testfall Stimme",
+      "birthDate": "1973-01-14"
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-goal-1",
+      "form": "goal",
+      "values": {
+        "title": "Im Rollenspiel nach dem Weg fragen",
+        "date": "2026-03-02",
+        "owner": "Team Stimme · 1",
+        "baseline": "Bisher Unterstützung durch vorbereitete Karten.",
+        "criterion": "Eine zusammenhängende Sequenz",
+        "review": "2026-03-18"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-plan-2",
+      "form": "plan",
+      "values": {
+        "title": "Wegbeschreibung",
+        "goal": "F1-goal-1",
+        "date": "2026-03-03",
+        "tasks": "Testdialog anhand der Materialmappe",
+        "frequency": "Ein Übungsblock",
+        "support": "Bildkarten in der Testmappe"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-session-3",
+      "form": "session",
+      "values": {
+        "title": "Rückmeldung zum Übungsplan",
+        "plan": "F1-plan-2",
+        "date": "2026-03-09",
+        "course": "Die vereinbarte Sequenz wurde geübt.",
+        "next": "Materialrückgabe beim nächsten Kontakt."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-report-4",
+      "form": "report",
+      "values": {
+        "title": "Verlaufsnotiz zur Übungsphase",
+        "session": "F1-session-3",
+        "date": "2026-03-14",
+        "kind": "Abschlussbericht",
+        "body": "Im Test wurde eine Sequenz anhand der Bildkarten bearbeitet."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-request-5",
+      "form": "request",
+      "values": {
+        "title": "Anfrage der Testperson",
+        "report": "F1-report-4",
+        "date": "2026-03-15",
+        "relationship": "Selbstauskunft",
+        "scope": "Auskunft zum vereinbarten Übungsplan",
+        "proof": "Identität laut Testfall geprüft."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F1",
+      "key": "F1-review-6",
+      "form": "review",
+      "values": {
+        "decision": "Freigegeben",
+        "request": "F1-request-5",
+        "date": "2026-03-16",
+        "owner": "Team Stimme · 1",
+        "reason": "Anfrage und Identitätsnachweis stimmen im Test überein.",
+        "scope": "Angefragte Verlaufsnotiz"
+      }
+    },
+    {
+      "kind": "patient",
+      "key": "F2",
+      "firstName": "Paula",
+      "lastName": "Testfall Stimme",
+      "birthDate": "1974-02-14"
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-goal-8",
+      "form": "goal",
+      "values": {
+        "title": "Eine Bildfolge erzählen",
+        "date": "2026-03-02",
+        "owner": "Team Stimme · 2",
+        "baseline": "Bisher Unterstützung durch vorbereitete Karten.",
+        "criterion": "Eine zusammenhängende Sequenz",
+        "review": "2026-03-18"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-plan-9",
+      "form": "plan",
+      "values": {
+        "title": "Bildfolge",
+        "goal": "F2-goal-8",
+        "date": "2026-03-03",
+        "tasks": "Testdialog anhand der Materialmappe",
+        "frequency": "Ein Übungsblock",
+        "support": "Bildkarten in der Testmappe"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-session-10",
+      "form": "session",
+      "values": {
+        "title": "Rückmeldung zum Übungsplan",
+        "plan": "F2-plan-9",
+        "date": "2026-03-09",
+        "course": "Die vereinbarte Sequenz wurde geübt.",
+        "next": "Materialrückgabe beim nächsten Kontakt."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-report-11",
+      "form": "report",
+      "values": {
+        "title": "Verlaufsnotiz zur Übungsphase",
+        "session": "F2-session-10",
+        "date": "2026-03-14",
+        "kind": "Zwischenbericht",
+        "body": "Im Test wurde eine Sequenz anhand der Bildkarten bearbeitet."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-request-12",
+      "form": "request",
+      "values": {
+        "title": "Bevollmächtigte Testperson B",
+        "report": "F2-report-11",
+        "date": "2026-03-15",
+        "relationship": "Bevollmächtigte Person",
+        "scope": "Auskunft zum vereinbarten Übungsplan",
+        "proof": "Fiktive Vollmacht B für den Übungsplan bestätigt."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F2",
+      "key": "F2-review-13",
+      "form": "review",
+      "values": {
+        "decision": "Freigegeben",
+        "request": "F2-request-12",
+        "date": "2026-03-16",
+        "owner": "Team Stimme · 2",
+        "reason": "Fiktive Vollmacht B und Geltungsbereich geprüft.",
+        "scope": "Nur Angaben zum Übungsplan",
+        "expires": "2026-03-27"
+      }
+    },
+    {
+      "kind": "patient",
+      "key": "F3",
+      "firstName": "Rani",
+      "lastName": "Testfall Stimme",
+      "birthDate": "1975-03-14"
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-goal-15",
+      "form": "goal",
+      "values": {
+        "title": "Nachfragen im Gespräch",
+        "date": "2026-03-02",
+        "owner": "Team Stimme · 3",
+        "baseline": "Bisher Unterstützung durch vorbereitete Karten.",
+        "criterion": "Eine zusammenhängende Sequenz",
+        "review": "2026-03-18"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-plan-16",
+      "form": "plan",
+      "values": {
+        "title": "Rückfragen",
+        "goal": "F3-goal-15",
+        "date": "2026-03-03",
+        "tasks": "Testdialog anhand der Materialmappe",
+        "frequency": "Ein Übungsblock",
+        "support": "Bildkarten in der Testmappe"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-session-17",
+      "form": "session",
+      "values": {
+        "title": "Rückmeldung zum Übungsplan",
+        "plan": "F3-plan-16",
+        "date": "2026-03-09",
+        "course": "Die vereinbarte Sequenz wurde geübt.",
+        "next": "Materialrückgabe beim nächsten Kontakt."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-report-18",
+      "form": "report",
+      "values": {
+        "title": "Verlaufsnotiz zur Übungsphase",
+        "session": "F3-session-17",
+        "date": "2026-03-14",
+        "kind": "Kurzauskunft",
+        "body": "Im Test wurde eine Sequenz anhand der Bildkarten bearbeitet."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-request-19",
+      "form": "request",
+      "values": {
+        "title": "Anfrage Teststelle C",
+        "report": "F3-report-18",
+        "date": "2026-03-15",
+        "relationship": "Andere Stelle",
+        "scope": "Auskunft zum vereinbarten Übungsplan",
+        "proof": "Nachweis der Berechtigung fehlt."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "speech-therapy",
+      "version": "1.0.0",
+      "patient": "F3",
+      "key": "F3-review-20",
+      "form": "review",
+      "values": {
+        "decision": "Abgelehnt",
+        "request": "F3-request-19",
+        "date": "2026-03-16",
+        "owner": "Team Stimme · 3",
+        "reason": "Berechtigung weiterhin ungeklärt.",
+        "scope": "Keine Auskunft"
+      }
+    }
+  ]
+}

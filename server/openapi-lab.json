@@ -1,0 +1,660 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenHealth · Heilmittel und Entwurfsassistent",
+    "version": "1.3.0-alpha.1",
+    "description": "Ausschließlich lokaler Testbetrieb. Fallfreigaben, Sitzungsdauer und Pilotsperre gelten zusätzlich zu den einzelnen Rechten."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "SessionCookie": [],
+      "SessionHeader": []
+    }
+  ],
+  "paths": {
+    "/modules/remedies/patients/{patientId}/review": {
+      "parameters": [
+        {
+          "name": "patientId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "listRemedyCases",
+        "summary": "Physiotherapieserien mit Prüfhistorie, neuester Stand zuerst",
+        "x-required-permissions": [
+          "core.patients.read",
+          "core.records.read",
+          "core.calendar.read",
+          "remedies.review.read",
+          "physiotherapy.series.read",
+          "physiotherapy.session.read",
+          "physiotherapy.proof.read",
+          "physiotherapy.report.read",
+          "physiotherapy.close.read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Serien gemäß shared/remedies.ts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "prescribed": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "treatment": {
+                        "type": "string"
+                      },
+                      "units": {
+                        "type": "integer"
+                      },
+                      "complete": {
+                        "type": "boolean"
+                      },
+                      "amendments": {
+                        "type": "integer"
+                      },
+                      "dates": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "date"
+                        }
+                      },
+                      "revision": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "history": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "stage": {
+                              "enum": [
+                                "Freigegeben",
+                                "Ausgegeben",
+                                "Abgewiesen",
+                                "Angenommen",
+                                "Zurückgezogen"
+                              ]
+                            },
+                            "ticket": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "version": {
+                              "type": "integer"
+                            },
+                            "details": {
+                              "type": "string"
+                            },
+                            "checksum": {
+                              "type": "string"
+                            },
+                            "calculation": {
+                              "type": "object"
+                            },
+                            "input": {
+                              "type": "object"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "stage",
+                            "ticket",
+                            "version",
+                            "details",
+                            "checksum",
+                            "calculation",
+                            "input"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "prescribed",
+                      "treatment",
+                      "units",
+                      "complete",
+                      "amendments",
+                      "dates",
+                      "revision",
+                      "history"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "openapi-modules.json#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "reviewRemedyCase",
+        "summary": "Prüffassung freigeben, herunterladen, zurückziehen oder Testantwort übernehmen",
+        "description": "previous muss ab der zweiten Aktion der letzten Eintragskennung entsprechen. download verlangt zusätzlich core.export.run. Tagespreise und Summen legt der Server fest. Beträge in Cent.",
+        "x-required-permissions": [
+          "core.patients.read",
+          "core.records.read",
+          "core.calendar.read",
+          "remedies.review.read",
+          "physiotherapy.series.read",
+          "physiotherapy.session.read",
+          "physiotherapy.proof.read",
+          "physiotherapy.report.read",
+          "physiotherapy.close.read",
+          "core.records.write",
+          "remedies.review.write"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Bestätigung, nur bei download mit Testdatei",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "file": {
+                      "type": "object",
+                      "properties": {
+                        "body": {
+                          "type": "object",
+                          "properties": {
+                            "format": {
+                              "const": "openhealth-heilmittel-test/1"
+                            },
+                            "synthetic": {
+                              "const": true
+                            },
+                            "ticket": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "calculation": {
+                              "type": "object"
+                            }
+                          },
+                          "required": [
+                            "format",
+                            "synthetic",
+                            "ticket",
+                            "calculation"
+                          ]
+                        },
+                        "checksum": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "body",
+                        "checksum"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "openapi-modules.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/ai/blueprint": {
+      "post": {
+        "operationId": "previewConfiguration",
+        "summary": "Unverbindlichen Vorschlag erzeugen",
+        "description": "form braucht core.modules.install, rule braucht core.workflows.manage und das Recht am Auslöser. pattern verarbeitet feste lokale Satzmuster, model erfordert ein konfiguriertes lokales Modell. Es wird nichts installiert oder aktiviert.",
+        "x-required-permissions": [
+          "core.ai.use"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Blueprint"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ein lokales Manifest oder eine inaktive Regel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "manifest": {
+                          "$ref": "../modules/manifest.schema.json"
+                        }
+                      },
+                      "required": [
+                        "manifest"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "rule": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "event": {
+                              "type": "string"
+                            },
+                            "delay": {
+                              "type": "integer"
+                            },
+                            "active": {
+                              "const": false
+                            },
+                            "notify": {
+                              "const": false
+                            },
+                            "onlyActor": {
+                              "type": "null"
+                            },
+                            "assignee": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "title",
+                            "event",
+                            "delay",
+                            "active",
+                            "notify",
+                            "onlyActor",
+                            "assignee"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "rule"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Ungültige Modellantwort"
+          },
+          "503": {
+            "description": "Modelldienst fehlt"
+          },
+          "default": {
+            "$ref": "openapi-modules.json#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "openhealth_session"
+      },
+      "SessionHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-OpenHealth-Session"
+      }
+    },
+    "schemas": {
+      "ReviewCommand": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "seriesId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "confirmed": {
+                "type": "boolean",
+                "const": true
+              },
+              "action": {
+                "type": "string",
+                "const": "release"
+              },
+              "revision": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "previous": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "Regulär",
+                      "Dringlich"
+                    ]
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^X\\d{4}$"
+                  },
+                  "copay": {
+                    "type": "string",
+                    "enum": [
+                      "Pflichtig",
+                      "Befreit",
+                      "Unter 18"
+                    ]
+                  },
+                  "visit": {
+                    "type": "string",
+                    "enum": [
+                      "",
+                      "X9950",
+                      "X9951"
+                    ]
+                  },
+                  "visitDays": {
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    }
+                  },
+                  "interruption": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "^[^\\0]+$"
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "^[^\\0]+$"
+                  },
+                  "correction": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "^[^\\0]+$"
+                  }
+                },
+                "required": [
+                  "type",
+                  "code",
+                  "copay",
+                  "visit",
+                  "visitDays"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "seriesId",
+              "confirmed",
+              "action",
+              "revision",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "seriesId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "confirmed": {
+                "type": "boolean",
+                "const": true
+              },
+              "action": {
+                "type": "string",
+                "const": "download"
+              },
+              "previous": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "seriesId",
+              "confirmed",
+              "action",
+              "previous"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "seriesId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "confirmed": {
+                "type": "boolean",
+                "const": true
+              },
+              "action": {
+                "type": "string",
+                "const": "withdraw"
+              },
+              "previous": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "^[^\\0]+$"
+              }
+            },
+            "required": [
+              "seriesId",
+              "confirmed",
+              "action",
+              "previous",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "seriesId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "confirmed": {
+                "type": "boolean",
+                "const": true
+              },
+              "action": {
+                "type": "string",
+                "const": "feedback"
+              },
+              "previous": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "type": "string",
+                    "const": "openhealth-heilmittel-antwort/1"
+                  },
+                  "synthetic": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "ticket": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "checksum": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "Abgewiesen",
+                      "Angenommen"
+                    ]
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "^[^\\0]+$"
+                  }
+                },
+                "required": [
+                  "format",
+                  "synthetic",
+                  "ticket",
+                  "checksum",
+                  "decision",
+                  "message"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "seriesId",
+              "confirmed",
+              "action",
+              "previous",
+              "response"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Blueprint": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "form",
+              "rule"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "pattern",
+              "model"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1600
+          }
+        },
+        "required": [
+          "kind",
+          "mode",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+---
+title: Install and verify access
+description: Take the equipment module from offline validation through activation, a denied request and an archive check.
+icon: ShieldCheck
+---
+
+Start an isolated [demo](/start/demo/) and finish the [SDK tutorial](/modules/quickstart/). Use an administrator account for installation and a separate test account for checking access.
+
+## Preview the manifest
+
+In **Module → Manifest importieren** (Modules → Import manifest), select `equipment/manifest.json`. Keep `probe.json` offline.
+
+1. Open **Paketdetails** (Package details). Confirm the ID, version, source, license and two forms.
+2. Review **Berechtigungen** (Permissions). If the preview shows **Gesperrt** (Blocked), resolve the reported issue first. An existing ID cannot be overwritten by import.
+3. The [preview endpoint](/api/reference/pilot/previewManifest/) returns an inspection when requested. Its SHA-256 covers the normalized manifest. Whitespace in the source file can change its file hash.
+
+## Install and activate
+
+Choose **Installieren** (Install). Check that `installed` is true and `active` is false in the [catalog](/api/reference/modules/moduleCatalog/). Choose **Aktivieren** (Activate) separately. Open a fictional record and save an equipment set. Record its return in the same record.
+
+## Verify the access boundary
+
+In **Einstellungen → Rollen & Rechte** (Settings → Roles and permissions), check the actual permissions on your test accounts. The starter uses `explicitAccess: true`. Practice administrators get all form rights. Reception and practitioners receive no automatic form grants for this module.
+
+| Test account | Expected behavior |
+| --- | --- |
+| Record reader without module rights | Cannot read the equipment entries. A direct unauthorized read should return 403. |
+| Reader with `equipment.set.read` | Can read sets, without access to returns. |
+| Record writer with `equipment.set.read`, `equipment.rueckgabe.read` and `equipment.rueckgabe.write` | Can record a return for an accessible set. Cannot create a set without its write permission. |
+
+Sign in again after permission changes. Keep the appropriate patient and record permissions for each test. Try referencing a set in another synthetic record. The server must reject that reference. If any boundary fails, deactivate the test module and document the failure with invented values.
+
+## Deactivate and check the archive
+
+1. Choose **Deaktivieren** (Deactivate). Deactivate any active dependent modules first.
+2. As the practice administrator, reopen the same record. Under **Modularchiv** (Module archive), select the inactive module.
+3. Set **Anlass** (Purpose) to `review` and choose **Archiv öffnen** (Open archive). Compare the original entry, its author and any amendments. Close the archive and confirm that the module remains inactive.
+4. Check **Protokoll** (Audit log) for `module.archive.viewed`. For installation events, see [module history](/api/reference/modules/moduleHistory/).
+
+The [archive read](/api/reference/modules/readInactiveModule/) requires the admin role, record access, all form read permissions and a recorded purpose.
+

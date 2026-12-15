@@ -1,0 +1,55 @@
+---
+title: Set up local development
+description: Run React and Express from source with a dedicated development database and a local Keycloak realm.
+icon: Terminal
+---
+
+Use Node.js 24, npm, Docker Compose v2, OpenSSL and a POSIX shell. Start from a **fresh working copy**. You also need a running PostgreSQL instance and an empty database named `openhealth_dev` where your development role can create tables. Keep the application, demo and test databases separate.
+
+## Configure a new environment
+
+From the repository root, generate local settings **before** the first realm import.
+
+```sh
+./scripts/setup.sh --demo
+```
+
+Set these entries in the new `.env`. Adjust the database address for your local role and server. Retain the generated settings and keep the file out of version control.
+
+```dotenv
+DATABASE_URL=postgresql://localhost/openhealth_dev
+APP_ORIGIN=http://127.0.0.1:5173
+OIDC_ISSUER=http://127.0.0.1:8080/realms/openhealth
+```
+
+## Start the development servers
+
+```sh
+docker compose up -d --wait keycloak
+npm ci
+npm run dev
+```
+
+The API applies pending migrations at startup. Open [the Vite app](http://127.0.0.1:5173/) and choose **Mit Keycloak anmelden** (Sign in with Keycloak). Use the generated application credentials for this installation. The Keycloak administration account is separate.
+
+| Service | Default port | Purpose |
+| --- | --- | --- |
+| Vite | 5173 | Browser origin and proxy for `/api` |
+| Express | 3000 | REST handlers |
+| Keycloak | 8080 | Local sign-in and realm |
+| Separate Compose demo | 5174 | Prebuilt app with its own data |
+
+## Verify the proxy
+
+```sh
+curl -fsS http://127.0.0.1:5173/api/v1/health
+```
+
+Expect `{"ok":true}`. If this succeeds but sign-in fails, compare the browser origin, `APP_ORIGIN` and the redirect URI in the imported realm. Use the same hostname everywhere. The bundled backchannel logout address targets the app in Compose. A locally running Node process still performs periodic session checks.
+
+## Build the app
+
+Stop the watchers with Ctrl+C, then run `npm run build`. This checks types and produces `dist/client` and `dist/server`. For `npm start`, configure both the registered redirect URIs and `APP_ORIGIN` for the combined server's port first.
+
+To stop the development identity service, run `docker compose stop keycloak` from this working copy. Continue with [Follow a request](/architecture/) or [Test and submit a change](/contributing/).
+

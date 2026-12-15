@@ -1,0 +1,124 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenHealth – Änderungsprotokoll",
+    "version": "1.0.0-pilot.9",
+    "description": "Teilvertrag für Schema 9. Der bestehende Array-Abruf bleibt verfügbar. Alle Endpunkte erfordern core.audit.read. Ohne core.patients.read sind Patientenfilter gesperrt und bei patientenbezogenen Einträgen beide Bezugskennungen ausgeblendet. Jede gelieferte Seite und jede Integritätsprüfung wird protokolliert."
+  },
+  "servers": [{"url": "/api/v1"}],
+  "security": [{"SessionCookie": [], "SessionHeader": []}],
+  "paths": {
+    "/audit": {
+      "get": {
+        "operationId": "listAuditEvents",
+        "summary": "Ereignisse in absteigender Kettenposition lesen",
+        "description": "Für personenbezogene Filter POST /audit/search verwenden.",
+        "x-required-permissions": ["core.audit.read"],
+        "parameters": [
+          {"in":"query","name":"before","schema":{"$ref":"#/components/schemas/Position"}},
+          {"in":"query","name":"limit","schema":{"$ref":"#/components/schemas/Limit"}},
+          {"in":"query","name":"action","schema":{"$ref":"#/components/schemas/Action"}},
+          {"in":"query","name":"from","schema":{"$ref":"#/components/schemas/Day"}},
+          {"in":"query","name":"to","schema":{"$ref":"#/components/schemas/Day"}},
+          {"in":"query","name":"userId","schema":{"$ref":"#/components/schemas/Id"}},
+          {"in":"query","name":"patientId","schema":{"$ref":"#/components/schemas/Id"}}
+        ],
+        "responses": {
+          "200": {
+            "description":"Protokollseite",
+            "headers":{"X-Next-Cursor":{"description":"Bei weiteren Treffern als before übergeben.","schema":{"$ref":"#/components/schemas/Position"}}},
+            "content":{"application/json":{"schema":{"$ref":"#/components/schemas/Items"}}}
+          },
+          "400":{"$ref":"#/components/responses/BadInput"},
+          "401":{"$ref":"#/components/responses/Unauthorized"},
+          "403":{"$ref":"#/components/responses/Forbidden"}
+        }
+      }
+    },
+    "/audit/search": {
+      "post": {
+        "operationId": "searchAuditEvents",
+        "summary": "Protokollseite mit Filtern im JSON-Inhalt abrufen",
+        "x-required-permissions": ["core.audit.read"],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Filter"}}}},
+        "responses": {
+          "200": {
+            "description":"Seite mit exklusiver Grenze für die nächste Anfrage. null kennzeichnet die letzte Seite.",
+            "content":{"application/json":{"schema":{
+              "type":"object","required":["items","next"],
+              "properties":{"items":{"$ref":"#/components/schemas/Items"},"next":{"oneOf":[{"$ref":"#/components/schemas/Position"},{"type":"null"}]}}
+            }}}
+          },
+          "400":{"$ref":"#/components/responses/BadInput"},
+          "401":{"$ref":"#/components/responses/Unauthorized"},
+          "403":{"$ref":"#/components/responses/Forbidden"}
+        }
+      }
+    },
+    "/audit/check": {
+      "post": {
+        "operationId": "verifyAuditChain",
+        "summary": "Gesamte Protokollkette einschließlich Kettenkopf prüfen",
+        "x-required-permissions": ["core.audit.read"],
+        "requestBody": {"required":false,"content":{"application/json":{"schema":{"type":"object","additionalProperties":false}}}},
+        "responses": {
+          "200": {
+            "description":"Integritätsbericht bis zum Prüfzeitpunkt. Die nachfolgende Protokollierung der Prüfung ist nicht enthalten.",
+            "content":{"application/json":{"schema":{"oneOf":[
+              {"type":"object","required":["ok","checked","digest"],"properties":{
+                "ok":{"const":true},"checked":{"$ref":"#/components/schemas/Count"},
+                "digest":{"type":"string","pattern":"^[a-f0-9]{64}$"}
+              }},
+              {"type":"object","required":["ok","checked","at"],"properties":{
+                "ok":{"const":false},"checked":{"$ref":"#/components/schemas/Count"},
+                "at":{"$ref":"#/components/schemas/Position"}
+              }}
+            ]}}}
+          },
+          "400":{"$ref":"#/components/responses/BadInput"},
+          "401":{"$ref":"#/components/responses/Unauthorized"},
+          "403":{"$ref":"#/components/responses/Forbidden"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie":{"type":"apiKey","in":"cookie","name":"openhealth_session"},
+      "SessionHeader":{"type":"apiKey","in":"header","name":"X-OpenHealth-Session"}
+    },
+    "responses": {
+      "BadInput":{"description":"Ungültige Eingabe","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}},
+      "Unauthorized":{"description":"Sitzung fehlt oder ist beendet","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}},
+      "Forbidden":{"description":"Fehlendes Recht oder unzulässige Herkunft","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}
+    },
+    "schemas": {
+      "Error":{"type":"object","required":["error"],"properties":{"error":{"type":"string"}}},
+      "Id":{"type":"string","format":"uuid"},
+      "Position":{"type":"string","pattern":"^[1-9][0-9]{0,18}$","description":"Positive Dezimalzahl bis 9223372036854775807."},
+      "Count":{"type":"string","pattern":"^[0-9]+$","description":"Anzahl der erfolgreich geprüften Positionen als Dezimalzahl."},
+      "Limit":{"type":"integer","minimum":1,"maximum":200,"default":200},
+      "Action":{"type":"string","pattern":"^[a-z][a-z0-9._]{0,99}$"},
+      "Day":{"type":"string","format":"date","description":"Kalendertag in Europe/Berlin einschließlich beider Grenzen. Beginn darf nicht nach dem Ende liegen."},
+      "Filter":{
+        "type":"object","additionalProperties":false,
+        "properties":{
+          "before":{"$ref":"#/components/schemas/Position"},"limit":{"$ref":"#/components/schemas/Limit"},
+          "from":{"$ref":"#/components/schemas/Day"},"to":{"$ref":"#/components/schemas/Day"},
+          "userId":{"$ref":"#/components/schemas/Id"},"patientId":{"$ref":"#/components/schemas/Id"},
+          "action":{"$ref":"#/components/schemas/Action"}
+        }
+      },
+      "Items":{"type":"array","maxItems":200,"items":{"$ref":"#/components/schemas/Event"}},
+      "Event":{
+        "type":"object","required":["id","position","createdAt","userId","userName","action","entityId","patientId"],
+        "properties":{
+          "id":{"type":"string","pattern":"^[0-9]+$"},"position":{"$ref":"#/components/schemas/Position"},
+          "createdAt":{"type":"string","format":"date-time"},"userId":{"$ref":"#/components/schemas/Id"},
+          "userName":{"type":"string"},"action":{"$ref":"#/components/schemas/Action"},
+          "entityId":{"type":["string","null"]},"patientId":{"oneOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]}
+        }
+      }
+    }
+  }
+}

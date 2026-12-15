@@ -1,0 +1,155 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenHealth – Lokaler Katalog, Modularchiv und Privatabrechnung",
+    "version": "1.2.0-alpha.1",
+    "description": "Ergänzung zu openapi-pilot.json für den synthetischen Testbetrieb. Alle Anfragen setzen eine Sitzung voraus. Ein laufender oder angehaltener Pilot kann den Zugriff zusätzlich begrenzen. JSON und YAML werden vor der Installation gegen das Manifestschema und die in shared/modules.ts definierten Verweise geprüft."
+  },
+  "servers": [{"url": "/api/v1"}],
+  "security": [{"SessionCookie": [], "SessionHeader": []}],
+  "paths": {
+    "/modules": {
+      "get": {
+        "operationId": "moduleCatalog",
+        "summary": "Lokale Module und technische Prüfung der jeweiligen Fassung",
+        "responses": {
+          "200": {"description": "Installierte Fassungen haben Vorrang. Ein Upgrade erscheint als gesonderter Vorschlag.", "content": {"application/json": {"schema": {
+            "type": "array", "items": {"allOf": [{"$ref":"#/components/schemas/ModuleInfo"},{"required":["inspection"]}]}
+          }}}},
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/modules/preview": {"$ref":"openapi-pilot.json#/paths/~1modules~1preview"},
+    "/modules/import": {
+      "post": {
+        "operationId": "importModule",
+        "summary": "Ein geprüftes JSON-Manifest unter freier Kennung installieren",
+        "x-required-permissions": ["core.modules.install"],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"../modules/manifest.schema.json"}}}},
+        "responses": {
+          "201": {"description":"Inaktiv installiert, Formularrechte registriert","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ModuleInfo"}}}},
+          "default":{"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/modules/{id}/upgrade": {"$ref":"openapi-pilot.json#/paths/~1modules~1{id}~1upgrade"},
+    "/modules/{id}/{action}": {
+      "post": {
+        "operationId": "transitionModule",
+        "summary": "Modul installieren, aktivieren oder deaktivieren",
+        "x-required-permissions": ["core.modules.install"],
+        "parameters": [
+          {"$ref":"#/components/parameters/Module"},
+          {"name":"action","in":"path","required":true,"schema":{"enum":["install","activate","deactivate"]}}
+        ],
+        "responses": {
+          "200":{"description":"Modul nach dem Wechsel","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ModuleInfo"}}}},
+          "default":{"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/modules/{id}/history": {
+      "get": {
+        "operationId": "moduleHistory",
+        "summary": "Bis zu 25 lokale Moduländerungen absteigend nach Position im Protokoll lesen",
+        "x-required-permissions": ["core.audit.read"],
+        "parameters": [{"$ref":"#/components/parameters/Module"}],
+        "responses": {
+          "200":{"description":"Ereignisse ohne Patientenbezug. Der Lesezugriff wird protokolliert.","content":{"application/json":{"schema":{
+            "type":"array","maxItems":25,"items":{
+              "type":"object","additionalProperties":false,"required":["action","createdAt","userName","entityId"],
+              "properties":{
+                "action":{"enum":["module.installed","module.imported","module.activated","module.deactivated","module.upgraded"]},
+                "createdAt":{"type":"string","format":"date-time"},
+                "userName":{"type":"string"},
+                "entityId":{"type":"string","description":"Modulkennung, beim Import ergänzt um . und SHA-256, beim Upgrade um . und Version."}
+              }
+            }
+          }}}},
+          "default":{"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/modules/{id}/billing": {"$ref":"openapi-billing.json#/paths/~1modules~1{id}~1billing"},
+    "/modules/{id}/billing/export": {"$ref":"openapi-billing.json#/paths/~1modules~1{id}~1billing~1export"},
+    "/modules/{id}/patients/{patientId}/billing": {"$ref":"openapi-billing.json#/paths/~1modules~1{id}~1patients~1{patientId}~1billing"},
+    "/modules/{id}/patients/{patientId}/billing/{documentId}/print": {"$ref":"openapi-billing.json#/paths/~1modules~1{id}~1patients~1{patientId}~1billing~1{documentId}~1print"},
+    "/modules/{id}/patients/{patientId}/archive": {
+      "get": {
+        "operationId": "readInactiveModule",
+        "summary": "Inaktives Modul je Akte mit Originalen und Nachträgen lesen",
+        "description": "Zusätzlich sind Rolle admin, alle Formularleserechte und entries:read des gespeicherten Manifests erforderlich. Der Anlass wird protokolliert.",
+        "x-required-permissions":["core.patients.read","core.records.read"],
+        "parameters":[
+          {"$ref":"#/components/parameters/Module"},
+          {"name":"patientId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},
+          {"name":"purpose","in":"query","required":true,"schema":{"enum":["review","treatment","inquiry"]}}
+        ],
+        "responses":{
+          "200":{"description":"Lesestand ohne Aktivierung","content":{"application/json":{"schema":{
+            "type":"object","additionalProperties":false,"required":["manifest","entries","amendments"],
+            "properties":{
+              "manifest":{"$ref":"../modules/manifest.schema.json"},
+              "entries":{"type":"array","items":{"$ref":"openapi-pilot.json#/components/schemas/ModuleEntry"}},
+              "amendments":{"type":"array","items":{"$ref":"openapi-pilot.json#/components/schemas/Amendment"}}
+            }
+          }}}},
+          "409":{"description":"Kein inaktives installiertes Modul"},
+          "default":{"$ref":"#/components/responses/Error"}
+        }
+      }
+    }
+  },
+  "components":{
+    "securitySchemes":{
+      "SessionCookie":{"type":"apiKey","in":"cookie","name":"openhealth_session"},
+      "SessionHeader":{"type":"apiKey","in":"header","name":"X-OpenHealth-Session"}
+    },
+    "parameters":{
+      "Module":{"name":"id","in":"path","required":true,"schema":{"$ref":"openapi-pilot.json#/components/schemas/ModuleId"}}
+    },
+    "responses":{
+      "Error":{"description":"Ungültige Eingabe (400), abgelaufene Sitzung (401), fehlendes Recht (403), unbekannte Ressource (404), Zustandskonflikt (409), Größenlimit (413) oder Pilotsperre (423).","content":{"application/json":{"schema":{"type":"object","required":["error"],"properties":{"error":{"type":"string"}}}}}}
+    },
+    "schemas":{
+      "Inspection":{
+        "type":"object","required":["origin","sha256"],"additionalProperties":false,
+        "properties":{
+          "origin":{"enum":["bundled","offline","pinned"]},
+          "sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+          "publication":{"$ref":"../modules/manifest.schema.json#/properties/publication"},
+          "blocked":{"type":"string","description":"Grund für die Sperre des nächsten Installations- oder Aktivierungsschrittes. Fehlt bei bestandener technischer Prüfung."}
+        }
+      },
+      "Preview":{
+        "type":"object","additionalProperties":false,"required":["manifest","inspection"],
+        "properties":{"manifest":{"$ref":"../modules/manifest.schema.json"},"inspection":{"$ref":"#/components/schemas/Inspection"}}
+      },
+      "ModuleInfo":{
+        "type":"object","description":"Manifest gemäß modules/manifest.schema.json, erweitert um den lokalen Status.",
+        "required":["id","name","version","author","description","kind","apiVersion","permissions","dependencies","forms","installed","active"],
+        "properties":{
+          "id":{"$ref":"../modules/manifest.schema.json#/properties/id"},
+          "name":{"$ref":"../modules/manifest.schema.json#/properties/name"},
+          "version":{"$ref":"../modules/manifest.schema.json#/properties/version"},
+          "author":{"$ref":"../modules/manifest.schema.json#/properties/author"},
+          "publication":{"$ref":"../modules/manifest.schema.json#/properties/publication"},
+          "description":{"$ref":"../modules/manifest.schema.json#/properties/description"},
+          "kind":{"$ref":"../modules/manifest.schema.json#/properties/kind"},
+          "apiVersion":{"$ref":"../modules/manifest.schema.json#/properties/apiVersion"},
+          "permissions":{"$ref":"../modules/manifest.schema.json#/properties/permissions"},
+          "dependencies":{"$ref":"../modules/manifest.schema.json#/properties/dependencies"},
+          "series":{"$ref":"../modules/manifest.schema.json#/properties/series"},
+          "explicitAccess":{"$ref":"../modules/manifest.schema.json#/properties/explicitAccess"},
+          "quotaSeries":{"$ref":"../modules/manifest.schema.json#/properties/quotaSeries"},
+          "invoicing":{"$ref":"../modules/manifest.schema.json#/properties/invoicing"},
+          "forms":{"$ref":"../modules/manifest.schema.json#/properties/forms"},
+          "installed":{"type":"boolean"},"active":{"type":"boolean"},"unsupportedReason":{"type":"string"},
+          "inspection":{"$ref":"#/components/schemas/Inspection"},
+          "upgrade":{"$ref":"../modules/manifest.schema.json"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "id": "billing",
+  "name": "Leistungserfassung",
+  "version": "1.0.0",
+  "author": "OpenHealth",
+  "publication": {
+    "source": "OpenHealth · modules/billing/manifest.json",
+    "license": "AGPL-3.0-only",
+    "changes": [
+      {
+        "version": "1.0.0",
+        "summary": "Leistungen und Einzelbeträge erfassen und als CSV ausgeben."
+      }
+    ]
+  },
+  "description": "Leistungen zur Abrechnungsprüfung erfassen und als Arbeitsliste exportieren. Keine Tarifprüfung oder Übermittlung.",
+  "kind": "declarative",
+  "apiVersion": 1,
+  "dependencies": [],
+  "permissions": [
+    "entries:read",
+    "entries:write"
+  ],
+  "forms": [
+    {
+      "id": "service",
+      "name": "Leistung",
+      "fields": [
+        {
+          "id": "code",
+          "label": "Leistungsziffer",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "scheme",
+          "label": "Verzeichnis",
+          "type": "select",
+          "required": true,
+          "options": [
+            "GOÄ",
+            "GOP",
+            "EBM",
+            "§ 302 SGB V",
+            "Sonstige"
+          ]
+        },
+        {
+          "id": "quantity",
+          "label": "Anzahl",
+          "type": "number",
+          "required": true,
+          "min": 1,
+          "max": 999
+        },
+        {
+          "id": "amount",
+          "label": "Einzelbetrag in Cent",
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 10000000
+        },
+        {
+          "id": "notes",
+          "label": "Notizen",
+          "type": "textarea",
+          "required": false
+        }
+      ],
+      "output": {
+        "kind": "csv",
+        "quantity": "quantity",
+        "price": "amount"
+      }
+    }
+  ]
+}

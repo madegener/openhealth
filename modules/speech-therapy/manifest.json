@@ -1,0 +1,295 @@
+{
+  "id": "speech-therapy",
+  "name": "Logopädie",
+  "version": "1.0.0",
+  "author": "OpenHealth",
+  "publication": {
+    "source": "OpenHealth · modules/speech-therapy/manifest.json",
+    "license": "AGPL-3.0-only",
+    "changes": [
+      {
+        "version": "1.0.0",
+        "summary": "Behandlungsziele, Übungsplan und Verlauf führen. Auskünfte an Bezugspersonen und die Prüfung eines Berichts getrennt festhalten. Kein Versand."
+      }
+    ]
+  },
+  "description": "Behandlungsziele, Übungsplan und Verlauf führen. Auskünfte an Bezugspersonen und die Prüfung eines Berichts getrennt festhalten. Kein Versand.",
+  "kind": "declarative",
+  "apiVersion": 1,
+  "permissions": [
+    "entries:read",
+    "entries:write"
+  ],
+  "dependencies": [],
+  "explicitAccess": true,
+  "forms": [
+    {
+      "id": "goal",
+      "name": "Behandlungsziel",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Ziel der Kommunikation im Alltag",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "baseline",
+          "label": "Ausgangslage und sprachliches Umfeld",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "criterion",
+          "label": "Merkmal für den Zielabgleich",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "review",
+          "label": "Auswertung am",
+          "type": "date",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "name": "Übungsplan",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Name des Übungsplans",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "goal",
+          "label": "Behandlungsziel",
+          "type": "reference",
+          "required": true,
+          "formId": "goal"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "tasks",
+          "label": "Vereinbarte Übungen",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "frequency",
+          "label": "Vereinbarter Umfang",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "support",
+          "label": "Hilfsmittel und Unterstützung",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "name": "Verlauf",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Schwerpunkt",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "plan",
+          "label": "Übungsplan",
+          "type": "reference",
+          "required": true,
+          "formId": "plan"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "course",
+          "label": "Beobachtungen und Rückmeldung",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "next",
+          "label": "Anpassungen und nächste Schritte",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "name": "Berichtsentwurf",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Betreff",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "session",
+          "label": "Verlauf",
+          "type": "reference",
+          "required": true,
+          "formId": "session"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "kind",
+          "label": "Art",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Zwischenbericht",
+            "Abschlussbericht",
+            "Kurzauskunft"
+          ]
+        },
+        {
+          "id": "body",
+          "label": "Entwurf für die Prüfung",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "name": "Auskunftsanfrage",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Anfragende Person oder Stelle",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "report",
+          "label": "Berichtsentwurf",
+          "type": "reference",
+          "required": true,
+          "formId": "report"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "relationship",
+          "label": "Bezug zur behandelten Person",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Selbstauskunft",
+            "Sorgeberechtigte Person",
+            "Bevollmächtigte Person",
+            "Andere Bezugsperson",
+            "Andere Stelle"
+          ]
+        },
+        {
+          "id": "scope",
+          "label": "Zweck und gewünschter Umfang",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "proof",
+          "label": "Vertretungsbefugnis und Stand des Nachweises",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "name": "Freigabeprüfung",
+      "fields": [
+        {
+          "id": "decision",
+          "label": "Entscheidung",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Zurückgestellt",
+            "Abgelehnt",
+            "Freigegeben"
+          ]
+        },
+        {
+          "id": "request",
+          "label": "Auskunftsanfrage",
+          "type": "reference",
+          "required": true,
+          "formId": "request"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "reason",
+          "label": "Begründung und geprüfte Unterlagen",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "scope",
+          "label": "Zulässiger Umfang oder Grund der Sperre",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "expires",
+          "label": "Freigabe befristet bis",
+          "type": "date",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

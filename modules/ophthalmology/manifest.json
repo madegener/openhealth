@@ -1,0 +1,263 @@
+{
+  "id": "ophthalmology",
+  "name": "Augenheilkunde",
+  "version": "1.0.0",
+  "author": "OpenHealth",
+  "publication": {
+    "source": "OpenHealth · modules/ophthalmology/manifest.json",
+    "license": "AGPL-3.0-only",
+    "changes": [
+      {
+        "version": "1.0.0",
+        "summary": "Messreihen je Auge mit Gerätekennung und Zuständigkeit erfassen. Messqualität, Befund und Arztbrief getrennt dokumentieren. Manuelle Eingabe ohne Gerätesteuerung."
+      }
+    ]
+  },
+  "description": "Messreihen je Auge mit Gerätekennung und Zuständigkeit erfassen. Messqualität, Befund und Arztbrief getrennt dokumentieren. Manuelle Eingabe ohne Gerätesteuerung.",
+  "kind": "declarative",
+  "apiVersion": 1,
+  "permissions": [
+    "entries:read",
+    "entries:write"
+  ],
+  "dependencies": [],
+  "explicitAccess": true,
+  "forms": [
+    {
+      "id": "series",
+      "name": "Messreihe",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Bezeichnung der Messreihe",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "parameter",
+          "label": "Messgröße",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "unit",
+          "label": "Einheit laut Gerät",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "side",
+          "label": "Seite",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Rechts",
+            "Links",
+            "Beidseits",
+            "Nicht anwendbar"
+          ]
+        },
+        {
+          "id": "request",
+          "label": "Fragestellung und Vergleichsgrundlage",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "sample",
+      "name": "Messpunkt",
+      "fields": [
+        {
+          "id": "sampleId",
+          "label": "Messkennung",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "series",
+          "label": "Messreihe",
+          "type": "reference",
+          "required": true,
+          "formId": "series"
+        },
+        {
+          "id": "date",
+          "label": "Messdatum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "source",
+          "label": "Gerätekennung und Softwareversion",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "operator",
+          "label": "Geräteverantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "value",
+          "label": "Messwert laut Gerät oder Ausfallvermerk",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "quality",
+          "label": "Qualität",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Verwendbar",
+            "Eingeschränkt",
+            "Verworfen"
+          ]
+        },
+        {
+          "id": "exception",
+          "label": "Abweichung und Folgemaßnahme",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "finding",
+      "name": "Befund",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Kurzbezeichnung",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "sample",
+          "label": "Maßgeblicher Messpunkt",
+          "type": "reference",
+          "required": true,
+          "formId": "sample"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "comparison",
+          "label": "Abgleich der Messreihe und der Messqualität",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "result",
+          "label": "Befund und offene Fragen",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "letter",
+      "name": "Arztbrief",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Betreff",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "finding",
+          "label": "Befund",
+          "type": "reference",
+          "required": true,
+          "formId": "finding"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "recipient",
+          "label": "Vorgesehener Empfänger",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "body",
+          "label": "Briefentwurf",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "name": "Briefprüfung",
+      "fields": [
+        {
+          "id": "decision",
+          "label": "Entscheidung",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Zurückgestellt",
+            "Abgelehnt",
+            "Freigegeben"
+          ]
+        },
+        {
+          "id": "letter",
+          "label": "Arztbrief",
+          "type": "reference",
+          "required": true,
+          "formId": "letter"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "reason",
+          "label": "Begründung und geprüfte Unterlagen",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="428" height="320" viewBox="0 0 428 320" fill="none">
+  <defs>
+    <pattern id="grid" width="32" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#6ba0f5"/><circle cx="18" cy="11" r="1.1" fill="#6ba0f5"/></pattern>
+    <radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="vignette"><ellipse cx="214" cy="160" rx="214" ry="160" fill="url(#fade)"/></mask>
+    <linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#f4fbff"/><stop offset=".5" stop-color="#b9ddff"/><stop offset="1" stop-color="#f6fbff"/></linearGradient>
+    <linearGradient id="rim"><stop stop-color="#97baf6"/><stop offset=".47" stop-color="#bddfff"/><stop offset=".54" stop-color="#6199f1"/><stop offset="1" stop-color="#aedbff"/></linearGradient>
+    <linearGradient id="cobalt"><stop stop-color="#1459ee"/><stop offset=".48" stop-color="#2775ff"/><stop offset=".54" stop-color="#1645cf"/><stop offset="1" stop-color="#2264eb"/></linearGradient>
+    <linearGradient id="azure" x1="0" x2=".75" y1=".9" y2=".1"><stop stop-color="#1463f4"/><stop offset=".58" stop-color="#3283ff"/><stop offset="1" stop-color="#73b9ff"/></linearGradient>
+    <path id="face" d="M-112 -8 -15 -61 Q0 -69 15 -61 L112 -8 Q128 0 112 8 L15 61 Q0 69 -15 61 L-112 8 Q-128 0 -112 -8Z"/>
+    <path id="edge" d="M-120 0v12q0 4 8 8l97 53q15 8 30 0l97-53q8-4 8-8V0Z"/>
+    <g id="layer" stroke="#76a5f8" stroke-linejoin="round"><use href="#edge" fill="url(#rim)"/><use href="#face" fill="url(#glass)"/><use href="#face" transform="scale(.91)" stroke="#fff"/><path d="M-98 16l12 6.5m5 3 6 3.2" stroke="white" stroke-width="2.7" stroke-linecap="round"/></g>
+    <filter id="blur" x="-60%" y="-90%" width="220%" height="280%"><feGaussianBlur stdDeviation="13"/></filter>
+    <g id="node"><ellipse rx="6" ry="3.7" fill="#438fff" stroke="#2370f5"/><ellipse cy="-2" rx="6" ry="3.7" fill="#f2faff" stroke="#438fff"/></g>
+  </defs>
+  <rect width="428" height="320" mask="url(#vignette)" fill="url(#grid)" opacity=".8"/>
+  <g stroke="#76a8fb" stroke-width="1.2" stroke-linejoin="round">
+    <path d="M195 158 89 99H51M107 154l-53 29v39l47 26M228 184l103-57h44M280 179l92 51M247 110l81-45"/>
+    <path stroke-dasharray="4 4" d="M127 196 54 156H19M302 142l63 35h42M120 59l48 27M220 257l61 34"/>
+  </g>
+  <use href="#node" x="51" y="99"/><use href="#node" x="375" y="127"/><use href="#node" x="101" y="248"/><use href="#node" x="372" y="230"/><use href="#node" x="328" y="65"/>
+  <g transform="translate(214 210)">
+    <use href="#face" y="22" fill="#467fe1" opacity=".27" filter="url(#blur)"/>
+    <use href="#layer"/>
+    <use href="#face" y="-8" fill="#3375ef" opacity=".33" filter="url(#blur)"/>
+    <use href="#layer" y="-50"/>
+    <use href="#face" y="-58" fill="#1351c9" opacity=".47" filter="url(#blur)"/>
+    <g transform="translate(0 -101)">
+      <use href="#edge" fill="url(#cobalt)" stroke="#174cda"/>
+      <use href="#face" fill="url(#azure)" stroke="#3c89ff"/>
+      <use href="#face" transform="scale(.976)" stroke="#d3f0ff" opacity=".65"/>
+      <g transform="matrix(1.95 1.07 -1.95 1.07 0 -38.52)">
+        <path fill="white" fill-rule="evenodd" d="M12 12V6a6 6 0 1 1 12 0v6h6a6 6 0 1 1 0 12h-6v6a6 6 0 1 1-12 0v-6H6a6 6 0 1 1 0-12ZM18 10.4c0 4.25 3.35 7.6 7.6 7.6a7.6 7.6 0 0 0-7.6 7.6 7.6 7.6 0 0 0-7.6-7.6 7.6 7.6 0 0 0 7.6-7.6Z"/>
+      </g>
+      <path d="M-98 16l12 6.5m5 3 6 3.2" stroke="#94ceff" stroke-width="2.7" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

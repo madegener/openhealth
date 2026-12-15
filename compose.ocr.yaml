@@ -1,0 +1,46 @@
+# Optional laboratory service. Prepare keys and image with scripts/ocr-container.sh.
+services:
+  app:
+    networks: [ocr_jobs]
+    environment:
+      OPENHEALTH_OCR: "local-v1"
+    secrets: [ocr_ca, ocr_app_certificate, ocr_app_key]
+
+  ocr:
+    image: openhealth-local/ocr:1
+    pull_policy: never
+    restart: unless-stopped
+    init: true
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [ocr_jobs]
+    secrets: [ocr_ca, ocr_service_certificate, ocr_service_key]
+    pids_limit: 24
+    cpus: 1.0
+    mem_limit: 512m
+    memswap_limit: 512m
+    environment:
+      OMP_THREAD_LIMIT: "1"
+      HOME: /tmp
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+    logging:
+      driver: none
+
+networks:
+  ocr_jobs:
+    internal: true
+
+secrets:
+  ocr_ca:
+    file: ./openhealth-ops/ocr/ca.crt
+  ocr_service_key:
+    file: ./openhealth-ops/ocr/service.key
+  ocr_service_certificate:
+    file: ./openhealth-ops/ocr/service.crt
+  ocr_app_key:
+    file: ./openhealth-ops/ocr/app.key
+  ocr_app_certificate:
+    file: ./openhealth-ops/ocr/app.crt

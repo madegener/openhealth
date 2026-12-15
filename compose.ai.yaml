@@ -1,0 +1,76 @@
+# Optional overlay. scripts/ai-prepare.sh creates the two local image aliases
+# and populates the external volumes. No runtime container downloads models.
+x-inference: &inference
+  pull_policy: never
+  restart: unless-stopped
+  init: true
+  read_only: true
+  user: "65534:65534"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: none
+
+services:
+  app:
+    networks: [ai_text, ai_speech]
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-qwen2.5:1.5b}"
+      WHISPER_URL: http://whisper:8080
+
+  ollama:
+    <<: *inference
+    image: openhealth-local/ollama:0.40.22
+    command: ["serve"]
+    networks: [ai_text]
+    environment:
+      HOME: /tmp
+      OLLAMA_MODELS: /models
+      OLLAMA_HOST: "0.0.0.0:11434"
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NOPRUNE: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_KEEP_ALIVE: "0"
+      OLLAMA_CONTEXT_LENGTH: "16384"
+    volumes:
+      - ai_text_models:/models:ro
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m,mode=1777
+    healthcheck:
+      test: ["CMD", "ollama", "show", "${OLLAMA_MODEL:-qwen2.5:1.5b}"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  whisper:
+    <<: *inference
+    image: openhealth-local/whisper-cpp:cpu-20261215
+    entrypoint: ["whisper-server"]
+    command: ["--host", "0.0.0.0", "--port", "8080", "-m", "/models/ggml-tiny.bin", "-l", "de"]
+    networks: [ai_speech]
+    volumes:
+      - ai_speech_models:/models:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    healthcheck:
+      test: ["CMD", "curl", "--silent", "--fail", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+networks:
+  ai_text:
+    internal: true
+  ai_speech:
+    internal: true
+
+volumes:
+  ai_text_models:
+    external: true
+    name: openhealth-ai-ollama-v1
+  ai_speech_models:
+    external: true
+    name: openhealth-ai-whisper-v1

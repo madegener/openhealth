@@ -1,0 +1,13 @@
+{
+  "format": "openhealth-academy-v1",
+  "synthetic": true,
+  "goal": "Eine Absage bearbeiten, den Platz nach Bestätigung neu vergeben und die persönliche Rückmeldung prüfen.",
+  "guided": {
+    "cancel": "first",
+    "feedback": "Die Bildkarten haben beim Üben geholfen."
+  },
+  "challenge": {
+    "cancel": "last",
+    "feedback": "Für die nächste Runde wünsche ich mir einen Platz am Fenster."
+  }
+}

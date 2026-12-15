@@ -1,0 +1,62 @@
+{
+  "format": "openhealth-exchange/1",
+  "synthetic": true,
+  "people": [
+    {
+      "key": "EX-42",
+      "firstName": "Mara",
+      "lastName": "Testarchiv",
+      "birthDate": "1980-08-14",
+      "identifiers": [
+        {
+          "source": "Messplatz",
+          "id": "1873"
+        },
+        {
+          "source": "Labor",
+          "id": "LAB-137"
+        },
+        {
+          "source": "Archiv",
+          "id": "D-1873"
+        },
+        {
+          "source": "Praxis",
+          "id": "P1873"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "source": "Messplatz",
+      "profile": "GDT-2.1-6310/1",
+      "payload": "01380006310\r\n014810000202\r\n01092061\r\n014921802.10\r\n01330001873\r\n0193101Testarchiv\r\n0133102Mara\r\n017310314081980\r\n0148402EKG01\r\n017620003032026\r\n0156201152350\r\n0178410MUSTER-A\r\n01384201.25\r\n0138421Test\r\n"
+    },
+    {
+      "source": "Labor",
+      "profile": "LDT-3.2.18-fields/1",
+      "payload": "0163000LAB-137\r\n0193101Testarchiv\r\n0133102Mara\r\n017310319800814\r\n0148311L-176\r\n017830220260304\r\n0148410LAB-X\r\n0248411Musterparameter\r\n01084203\r\n0138421Test\r\n"
+    },
+    {
+      "source": "Archiv",
+      "profile": "DICOM-JSON-2026d-study/1",
+      "payload": "[{\"00080020\":{\"vr\":\"DA\",\"Value\":[\"20260305\"]},\"00080061\":{\"vr\":\"CS\",\"Value\":[\"OT\"]},\"00100010\":{\"vr\":\"PN\",\"Value\":[{\"Alphabetic\":\"Testarchiv^Mara\"}]},\"00100020\":{\"vr\":\"LO\",\"Value\":[\"D-1873\"]},\"00100021\":{\"vr\":\"LO\",\"Value\":[\"Archiv\"]},\"00100030\":{\"vr\":\"DA\",\"Value\":[\"19800814\"]},\"0020000D\":{\"vr\":\"UI\",\"Value\":[\"2.25.20700121068245012345678912345678901234\"]}}]"
+    },
+    {
+      "source": "Praxis",
+      "profile": "FHIR-R4-observation/1",
+      "payload": "{\"resourceType\":\"Bundle\",\"type\":\"collection\",\"entry\":[{\"fullUrl\":\"https://example.invalid/Praxis/Patient/P1873\",\"resource\":{\"resourceType\":\"Patient\",\"id\":\"P1873\",\"name\":[{\"family\":\"Testarchiv\",\"given\":[\"Mara\"]}],\"birthDate\":\"1980-08-14\"}},{\"fullUrl\":\"https://example.invalid/Praxis/Observation/F428\",\"resource\":{\"resourceType\":\"Observation\",\"id\":\"F428\",\"subject\":{\"reference\":\"https://example.invalid/Praxis/Patient/P1873\"},\"status\":\"final\",\"effectiveDateTime\":\"2026-03-06\",\"code\":{\"text\":\"Testaufzeichnung\"},\"valueString\":\"Im Beispiel eingegangen.\"}}]}"
+    },
+    {
+      "source": "Messplatz",
+      "profile": "GDT-2.1-6310/1",
+      "payload": "01380006310\r\n014810000202\r\n01092061\r\n014921802.10\r\n01330001873\r\n0193101Testarchiv\r\n0133102Mara\r\n017310314081980\r\n0148402EKG01\r\n017620003032026\r\n0156201152350\r\n0178410MUSTER-A\r\n01384201.25\r\n0138421Test\r\n"
+    },
+    {
+      "source": "Labor",
+      "profile": "LDT-3.2.18-fields/1",
+      "payload": "0163000LAB-138\r\n0193101Testarchiv\r\n0133102Mara\r\n017310319800814\r\n0148311L-177\r\n017830220260304\r\n0148410LAB-X\r\n0248411Musterparameter\r\n01084203\r\n0138421Test\r\n"
+    }
+  ]
+}

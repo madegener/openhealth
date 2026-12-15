@@ -1,0 +1,81 @@
+---
+title: Send one appointment question
+description: Rehearse a private week, transfer one encrypted question and check what happens to the reply.
+icon: MessageSquare
+---
+
+Maja Testfall has three questions for her next physiotherapy appointment. She wants to ask one and keep the other two private. The offline exercise runs in two browser windows. To test the API afterwards, use a separate synthetic test installation with the patient app enabled and pilot simulation off.
+
+## Review a week offline
+
+Unpack the OpenHealth Home 7.0 exercise. Open `unterlagen.html` locally and load `Maja.ohmappe` with the public example password `Maja-Testmappe-7`. Keep this example free of real data.
+
+1. Count four days of exercise, one explicit break and two days with no entry. Check which plan version applied to each entry. In **Messwerte**, enable file import and use **Testdatei laden**. Review the source, unit and time zone before accepting individual samples. Import the same file twice and verify that the second import adds no duplicates.
+2. Create a weekly review with **Wochenrückblick erstellen**. A day without an entry remains unknown. Enable local search, select two or more sources and use **Nach Themen ordnen**. Compare the suggested groups and search results with the original wording.
+3. Under **Gespräch**, rank the three questions. Select only the question about the working day and inspect **Druckvorschau**. Check any signed copy separately. The [document handover](/api/portfolio/) uses a readable delivery file. For this exercise, use the encrypted question file.
+
+The diary, measurements and private reminder stay in the personal folder. Read the selected text and attachment for details that may have been copied into them.
+
+The reader builds an in-memory TF-IDF model from the selected texts and uses BM25 to rank matching lines. Search covers only selected notes and documents. Neither measurements nor the conversation questions are indexed. Close the search and check that its temporary selection and results disappear.
+
+## Rehearse with two offline practices
+
+1. Leave the print preview with **Auswahl ändern**. This clears your selection. Open `Einladung-West.json` with the West example code from `Termincodes.txt`. Verify the appointment and select the question about the working day again. Check **Ohne Anlage** in the preview and save `Terminfrage.json`. Save the updated folder as well.
+2. Open `testpraxis.html` in another window. Try the file at Nord first. Only West should accept it. Submit the same file at West twice and check that the count stays at one.
+3. Save `Beleg.json` and `Antwort.json`. In the reader, open both in order under **Gespräch → Meine Terminfragen**. Note when the answer appears. To reverse the exercise, use `Einladung-Nord.json` with its corresponding code.
+
+These two simulated practices have no clinical record. Reloading the practice page resets the simulation. The example codes are public and belong only to the standalone exercise.
+
+## Invite Maja from the practice
+
+Start a fresh exchange using a [staff session](/api/sessions/) with practice-wide access and all four permissions listed on the staff operations. Open **Terminfragen → Einladung ausstellen** on the synthetic patient record.
+
+1. [List appointments and correspondence](/api/reference/network/listAppointmentQuestions/) for the verified patient. Choose an open appointment from today through the next 21 days in the practice calendar. Check the practice, patient, date and time together.
+2. [Manage the invitation](/api/reference/network/manageAppointmentQuestions/) with `action: "invite"`. Use the slot's `id` and `revision`, plus `practice` and `patientRevision` from the same view. Set `confirmed` only after review. On **409**, refresh the view and check the selection again.
+3. The response has two parts. Give Maja the `ticket` containing the readable appointment details. Hand over the `code` separately while it is visible. The list operation cannot recover that code. In the local practice installation access expires at the start of the eighth day after the appointment in Europe/Berlin time.
+
+Maja opens the invitation in the offline reader and enters the separate code. She checks the destination, appointment, expiry and selected question before saving the encrypted `Terminfrage.json`. Use **Mappe sichern** to save an updated encrypted folder before closing the reader so the receipt can be opened later. The code belongs to this invitation. It differs from the example password that opens the folder.
+
+## Choose a transfer method
+
+| Method | What to do |
+| --- | --- |
+| Patient app | In the intended practice’s patient app, choose **Terminfrage übermitteln** and [submit the encrypted question](/api/reference/network/deliverAppointmentQuestion/). Save the encrypted receipt. Submit the same saved question file later to collect the reply. |
+| Manual handover | Hand the same type of encrypted file to the practice. After checking the patient and invitation, staff use `action: "import"` with the invitation ID, `file` and `confirmed: true`. Return the receipt to Maja. After the reply, staff use `action: "download"` with the invitation ID and current revision. |
+
+The patient app sends only the question envelope to the same practice origin. It needs no staff session. The JSON body is limited to 256 KiB. For example, the following function takes an already sealed envelope and returns the encrypted receipt. Run it only from the isolated patient app, never on this documentation site.
+
+```js
+async function deliver({ format, synthetic, ticketId, iv, data }) {
+  const file = { format, synthetic, ticketId, iv, data }
+  if (file.format !== 'openhealth-question-v1' || file.synthetic !== true)
+    throw new Error('Expected the synthetic question envelope')
+  const response = await fetch('/api/v1/patient-app/network', {
+    method: 'POST',
+    credentials: 'omit',
+    cache: 'no-store',
+    redirect: 'error',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ file }),
+  })
+  if (!response.ok) throw new Error('Delivery failed with HTTP ' + response.status)
+  return (await response.json()).file
+}
+```
+
+Keep the invitation, appointment code, folder, free text and session headers out of the upload. A **410** means the invitation or file is unavailable. Stop and check with the practice. A retry uses the original encrypted file, including its initialisation vector. Verify that a repeat leaves a single incoming question.
+
+## Check the reply and the record separately
+
+Use the [staff command endpoint](/api/reference/network/manageAppointmentQuestions/) with the invitation ID for the remaining actions. Refresh the thread before each revision check. The server supports an optional [Idempotency-Key](/api/writes/#retry-a-lost-response) for `answer`, `note` and `withdraw`. It keeps invitations and encrypted files out of the retry log. If an invitation response is lost, check the thread, withdraw the inaccessible invitation and start over.
+
+- **Receipt.** The offline reader opens `openhealth-answer-v1` and matches the receipt's `letterId` to the question. A receipt with only `receivedAt` and the ID confirms arrival. The patient is still waiting for a reply.
+- **Reply.** Staff review the question and attachment before sending `answer` with `answer.text`, an optional `answer.nextStep`, the revision and explicit confirmation. Maja opens the updated receipt. Her own reminder stays separate.
+- **Record.** Verify that `incoming.recorded` is still false after the reply. Only after professional review may a clinician use `note` with new `content`, the current revision and `reviewed: true`. Check the record and the refreshed thread.
+- **Withdrawal.** On a separate test invitation, try `withdraw` with the current revision and confirmation. Confirm that the old file can no longer be delivered. Keep track of copies already saved on either side.
+
+## Verify the file boundary
+
+In `shared/home-network.ts`, `verifyTicket` checks the proof on the `openhealth-invite-v1` ticket. The invitation code derives separate keys for the ticket, question and reply. The encrypted files expose the format, synthetic marker, ticket ID, initialisation vector and ciphertext. The practice server decrypts the selected message. The offline reader uses `sealLetter` and `readAnswer`. A signature on a selected attachment still requires a separate identity and source check.
+
+Try a wrong code, a changed appointment and a damaged file. None should create a new incoming question. The checkout contains the full rehearsal in `docs/home.md`, the diary rules in `docs/tagebuch.md` and the transfer details in `docs/praxisfragen.md`. A live practice rehearsal and an independent assessment of these choices remain open.

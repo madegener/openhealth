@@ -1,0 +1,27 @@
+.modal.booking-modal { width:min(580px,96vw) }
+.booking-modal .actions,.booking-history .actions { flex-wrap:wrap }
+.booking-history { display:grid; gap:10px; overflow-wrap:anywhere }
+.booking-tip { padding:10px 12px; background:var(--subtle); border:1px solid var(--line); border-radius:8px; line-height:1.55 }
+.booking-keys { margin-top:-6px }
+.modal.planning-dialog { width:min(640px,96vw) }
+.planning-head,.planning-list li,.planning-options,.absence-strip,.absence-history { display:flex; align-items:center; gap:12px }
+.planning-head { justify-content:space-between }
+.planning-list { margin:16px 0 0; padding:0; list-style:none }
+.planning-list li { border-top:1px solid var(--line); padding:14px 0 }
+.planning-list li:last-child { padding-bottom:0 }
+.planning-description { display:flex; flex:1; min-width:0; flex-direction:column; gap:3px; align-items:flex-start; overflow-wrap:anywhere }
+.planning-options { flex-direction:column; gap:6px }
+.absence-history { padding-top:16px; gap:8px; cursor:pointer }
+.absence-strip { margin:0 var(--gutter) 12px; padding:9px 12px; align-self:stretch; overflow-x:auto; flex:none; background:#fff5e3; border-radius:8px; color:#87500a; font-size:12px }
+.absence-strip>* { flex:none }
+.absence-strip span { padding-left:12px; border-left:1px solid #edcd93 }
+@media (max-width:1220px) {
+  .toolbar .planning-btn { width:36px; padding:0 }
+  .toolbar .planning-btn span { display:none }
+}
+@media (max-width:610px) {
+  .planning-head,.planning-list li { flex-wrap:wrap }
+  .planning-description { flex-basis:100% }
+  .planning-options { flex-direction:row; flex-wrap:wrap; gap:14px }
+  .booking-keys { display:none }
+}

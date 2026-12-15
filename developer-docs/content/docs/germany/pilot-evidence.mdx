@@ -1,0 +1,102 @@
+---
+title: Pilot evidence and stop rules
+description: Translate 42 planning checks into seven review topics and four mandatory start records, then test interruption and handover.
+icon: ListChecks
+---
+
+These controls belong to OpenHealth's **synthetic pilot simulation**. The project designed the thresholds below. They are separate from statutory certification criteria. Begin with the [physiotherapy case](/germany/physiotherapy/).
+
+## Prepare the ten-day rehearsal
+
+Follow `docs/generalprobe.md`. Use the same site, release, module set and test environment throughout. Link the matching rehearsal to the plan in **Pilotbetrieb → Simulation planen**. Review all 51 points, paper records, findings, retests and residual risks.
+
+| Days | Work | Evidence |
+| --- | --- | --- |
+| 1–3 | Map fields, import the synthetic source twice, test exit under a write freeze and read the export independently. | Counts by record type, checksums, quarantined items, no duplicates on replay and a verified return to the old test system. |
+| 4–5 | Distinguish similar names, race two appointment edits, retry an uncertain save, lock and switch users with another tab open. | Conflict handled once, no wrong chart, no residual access. |
+| 6–7 | Five tasks per role for lead, reception, therapist, substitute and IT. Repeat with keyboard, zoom and tablet. | Times, help needed, focus and access failures. Attach both six-session runs if started. |
+| 8 | Test internet loss and local server failure separately. Switch to paper and restore elsewhere. | Timed recovery, reconciliation, invalid old sessions and a protected incident record. |
+| 9–10 | Review the technical and clinical reports, seven topics below and remaining risks. | Independent review scope, exclusions, action owners, successful retests and decision record. |
+
+The plan in `server/pilot-validation.ts` allows 1–100 distinct team accounts, 1–10,000 people across the entire test database, up to 93 inclusive calendar days and a maximum backup age of 1–1,440 minutes. These are input limits. Justify a smaller scope and recovery target for the site.
+
+Assign one recording location and one reconciliation owner to each selected process. Use `patients`, `calendar`, `records`, `documents`, `therapy` and `tasks` as needed. Select calendar and therapy together when a session confirms an appointment. Include tasks and eligible recipients if automation is active. The allowed-data description cannot detect real names in text or files.
+
+## Map the register
+
+The [checklist and editable log](/germany/) cover 42 questions. Collect the supporting decisions into the following application records. Keep the scope (S1–S4) with the plan. **Do not submit checklist IDs such as P1 as register IDs.**
+
+| Application ID | Checklist evidence | Reviewer asks |
+| --- | --- | --- |
+| `privacy` | P1–P3 | Do purpose, rights, lawful bases and the impact assessment cover every flow? |
+| `support` | P2, P6 | Who can see data, under which contract, in which location and for how long? |
+| `records` | P4 | Can we reconstruct the original, every correction and a reviewed copy? |
+| `operations` | P3, P5 | Do access controls, retention, incident response and restore work on site? |
+| `product` | S2, M1–M7 | Does the actual release match the assessed purpose and exclusions? |
+| `distribution` | D1–D5 | Who owns supply, patching, reporting and continued conformity? |
+| `billing` | S3, T1–T2, B1–B5, I1–I5, K1–K4 | Which partner or authority accepted each active path, and how are excluded paths kept off? |
+
+Summarise the weakest unresolved item as `open`. Record `verified` only after checking the whole topic. Use `exception` only for a documented non-applicable topic. Each needs a dated source, version, reason, reviewer, evidence and next trigger. An optional `reviewBy` includes that day in Europe/Berlin. An expired record blocks the simulation. A plan edit resets the current register. A changed team or rehearsal revision requires a fresh transfer check.
+
+## Validate a sample update
+
+In a disposable authenticated test installation the lead can read `GET /api/v1/pilots?id=…` and send a change to `PATCH /api/v1/pilots/{id}`. Use the current positive revision. Re-read on conflict and reconcile before retrying. These internal routes are defined in `server/pilot-control.ts` and `server/pilot-validation.ts`. The OpenAPI group named `pilot` covers other endpoints.
+
+This **illustrative** request deliberately leaves a question open. Replace the revision and date for the run.
+
+```json
+{
+  "kind": "register",
+  "revision": 1,
+  "value": {
+    "id": "billing",
+    "decision": "open",
+    "feature": "Local series completion",
+    "purpose": "Record six synthetic visits without submitting a claim",
+    "source": "GIGV Annex 1 and HVS scope request",
+    "version": "2026-12-15",
+    "basis": "The system category for the proposed configuration is unresolved",
+    "owner": "Test lead A",
+    "reviewer": "Test reviewer B",
+    "evidence": "SIM-SCOPE-03, draft only",
+    "date": "2026-12-15",
+    "reviewBy": "",
+    "next": "Written classification or change of interface"
+  }
+}
+```
+
+## Require all four start records
+
+| Check | When | Lead | Evidence to obtain |
+| --- | --- | --- | --- |
+| G1 | Before start | Clinical lead | review — independent clinical and privacy findings, successful high and critical retests |
+| G2 | Before start | Site IT | devices — named equipment, lockout, downtime, late entry, backup and recovery logs |
+| G3 | Before start | Practice lead | transfer — readable export, checked migration and return, account-by-account rights and current rehearsal revision |
+| G4 | Before start | Site IT | isolation — separate installation, clean identity and data inventory for future use, excluded features demonstrably off |
+
+The application IDs are `review`, `devices`, `transfer` and `isolation` respectively. All four require positive evidence. A reviewer name alone cannot prove identity or independence. Never copy sample confirmations into a real acceptance record.
+
+## Stop, recover and close
+
+Reconcile every assigned workflow after its last write each Berlin calendar day, including inactive days. Close tasks last. A positive close locks that workflow for the day. A manual backup timestamp records the time of the snapshot. It performs no backup.
+
+**Stop immediately** after an identity mismatch, unauthorised access, unexplained loss, unreliable or duplicate documentation or excessive backup age. Use **Pilot anhalten** or `POST /api/v1/pilots/{id}/stop` with a reason and a short synthetic note. This endpoint needs no revision. During an outage use the offline procedure immediately. A stopped server cannot alert the team.
+
+Protect workstations and downloads, record the affected interval, revoke access where needed and reconcile paper changes. A restored active run must be paused. Confirm earlier sessions fail. Resume only after recording the cause, correction, reconciliation, retest, new backup time and decision. Otherwise close with a handover. Closing neither imports data back nor restarts a closed run.
+
+For **Abschlussprüfung 1.0**, measure 28 uninterrupted days with daily reconciliation and 30 distinct, regularly completed physiotherapy series since start or last resumption. A stop resets observation. Check the project's proposed loss limit of 60 minutes or the stricter plan value, and recovery within 240 minutes. Review the eight attestations in `docs/abschlusspruefung.md` including independent installation, maintenance and exit. Protect the unencrypted HTML and JSON exports. A separate site decision remains outstanding even after every test passes.
+
+## Reproduce the engineering checks
+
+From the repository root with dependencies installed, set `TEST_DATABASE_URL` to a **dedicated disposable PostgreSQL database**. The harness creates unique schemas and temporary keys. Without that variable the integration tests skip.
+
+```sh
+: "${TEST_DATABASE_URL:?Use a disposable test database}"
+node --import tsx --test web/pilot-register.test.ts \
+  server/pilot-control.test.ts server/rehearsal.test.ts \
+  server/practice.test.ts server/modules/series.test.ts \
+  server/modules/remedies.test.ts
+```
+
+Check the failed and skipped counts. On 15 December 2026 this isolated run passed 31 tests with zero skipped. It exercised simulated sessions and data. A real Keycloak login, actual workstations, partner acceptance, site recovery and independent reviews require their own evidence.

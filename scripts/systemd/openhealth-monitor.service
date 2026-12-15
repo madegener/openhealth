@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenHealth Hostprüfung und lokaler Alarm
+After=network.target docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/openhealth
+StateDirectory=openhealth-monitor
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+TimeoutStartSec=120
+ExecStart=/usr/bin/python3 -B /opt/openhealth/scripts/host.py monitor --mode practice --project openhealth --backup-status /var/lib/openhealth-status/latest.json --output /var/lib/openhealth-monitor --alarm /usr/local/sbin/openhealth-alarm

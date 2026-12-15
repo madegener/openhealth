@@ -1,0 +1,21 @@
+[Unit]
+Description=OpenHealth Sicherung beider Datenbanken und getrennte Kopie
+After=docker.service
+Requires=docker.service
+RequiresMountsFor=/srv/openhealth-backups /mnt/openhealth-inbox
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/openhealth
+StateDirectory=openhealth-status
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ReadWritePaths=/srv/openhealth-backups /mnt/openhealth-inbox
+TimeoutStartSec=25min
+TimeoutStopSec=6min
+ExecStart=/usr/bin/python3 -B /opt/openhealth/scripts/ops.py backup --config /etc/openhealth/backup.json

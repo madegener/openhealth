@@ -1,0 +1,18 @@
+{
+  "hash": "4601e45c7e267004d3b8276b9d0e517b6ced2bef5ea98e6a78dbff31f915b91f",
+  "english": {
+    "/info/title": "Appointment questions",
+    "/info/description": "Use synthetic data in the local lab with the patient app enabled and pilot simulation off. Each invitation is valid for one question at one appointment in one practice. See shared/home-network.ts and docs/praxisfragen.md for file handling.",
+    "/paths/~1patient-app~1network/post/summary": "Deliver an encrypted question or retrieve its receipt",
+    "/paths/~1patient-app~1network/post/description": "Send the same encrypted question file again to collect the reply. Keep the invitation, appointment code, plain text, cookies and staff credentials out of this request. The practice checks the invitation, appointment and message including any signed attachment. The JSON body is limited to 256 KiB.",
+    "/paths/~1patient-app~1network/post/responses/200/description": "Encrypted receipt, including the reply once available.",
+    "/paths/~1patient-app~1network/post/responses/410/description": "The invitation or file is unavailable.",
+    "/paths/~1patients~1{patientId}~1network/get/summary": "List appointments, invitations and correspondence",
+    "/paths/~1patients~1{patientId}~1network/get/description": "Requires practice-wide access. Invitation codes cannot be retrieved here. The reply, agreed next step and record status are separate fields.",
+    "/paths/~1patients~1{patientId}~1network/get/responses/200/description": "Available appointments and correspondence.",
+    "/paths/~1patients~1{patientId}~1network/post/summary": "Manage an invitation, reply or record entry",
+    "/paths/~1patients~1{patientId}~1network/post/description": "Requires practice-wide access. The invite action takes the appointment ID and revision. It shows the code once for separate delivery. Other actions use the invitation ID. Both import and download return an encrypted receipt. The answer action releases the reply. The note action requires a reply, an independently written entry and confirmation of professional review. The withdraw action ends access.",
+    "/paths/~1patients~1{patientId}~1network/post/responses/200/description": "Invitation, receipt or confirmation.",
+    "/paths/~1patients~1{patientId}~1network/post/responses/409/description": "State or assignment changed. Review the current details before retrying."
+  }
+}

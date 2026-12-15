@@ -1,0 +1,486 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenHealth – Terminplanung",
+    "version": "1.0.0-pilot.10",
+    "description": "Zusätzliche Kalenderpfade ab Schema 10, Wartelistenabgleich ab Schema 15. Die bestehenden Einzelbuchungen und Terminabfragen stehen im Teilvertrag openapi-pilot.json. Für verknüpfte Termine und Wünsche ist zusätzlich das modulbezogene Planungsrecht erforderlich. Eine Absage bleibt im Terminverlauf sichtbar. Terminstatus und Leistungsnachweis sind getrennt."
+  },
+  "servers": [{"url": "/api/v1"}],
+  "security": [{"SessionCookie": [], "SessionHeader": []}],
+  "paths": {
+    "/appointments/repeat": {
+      "post": {
+        "operationId": "repeatAppointments",
+        "summary": "Terminfolge atomar anlegen",
+        "description": "Der erste Termin zählt mit. Die Termine liegen am selben Wochentag zur selben Ortszeit, jeweils im gewählten Abstand. Bei Konflikten wird die gesamte Folge zurückgenommen. Für seriesId sind ein aktives Serienmodul, die zugehörige Person, eine offene Serie, passender Typ, Verordnungsdatum und Planungsrecht erforderlich.",
+        "x-required-permissions": ["core.patients.read", "core.calendar.read", "core.calendar.manage"],
+        "parameters": [{"$ref": "#/components/parameters/IdempotencyKey"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Repeat"}}}},
+        "responses": {
+          "201": {
+            "description": "Erfolgreich.",
+            "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Appointment"}}}}
+          },
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"},
+          "413": {"$ref": "#/components/responses/TooLarge"},
+          "415": {"$ref": "#/components/responses/Unsupported"},
+          "500": {"$ref": "#/components/responses/Internal"}
+        }
+      }
+    },
+    "/appointments/{id}/cancel": {
+      "post": {
+        "operationId": "cancelAppointment",
+        "summary": "Termin mit Grund absagen",
+        "description": "Die Revision muss aktuell sein. Abgesagte und dokumentierte Termine bleiben unverändert. Die Absage gibt den Platz frei. Ein Ersatztermin kann mit replacesId über POST /appointments gebucht werden. Bei Serien muss auch die zugehörige seriesId angegeben werden.",
+        "x-required-permissions": ["core.patients.read", "core.calendar.read", "core.calendar.manage"],
+        "parameters": [{"$ref": "#/components/parameters/Id"}, {"$ref": "#/components/parameters/IdempotencyKey"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Cancel"}}}},
+        "responses": {
+          "200": {"description": "Erfolgreich.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Appointment"}}}},
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/AppointmentConflict"},
+          "413": {"$ref": "#/components/responses/TooLarge"},
+          "415": {"$ref": "#/components/responses/Unsupported"},
+          "500": {"$ref": "#/components/responses/Internal"}
+        }
+      }
+    },
+    "/appointments/waitlist": {
+      "get": {
+        "operationId": "listWaitingRequests",
+        "summary": "Offene Terminwünsche bis zum Ende des jeweiligen Wunschzeitraums sortiert anzeigen",
+        "description": "Auch abgelaufene Wünsche bleiben bis zur Buchung oder Entfernung sichtbar. Die Liste berücksichtigt den Patientenzugriff.",
+        "x-required-permissions": ["core.patients.read", "core.calendar.read", "core.calendar.manage"],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich.",
+            "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Request"}}}}
+          },
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "500": {"$ref": "#/components/responses/Internal"}
+        }
+      },
+      "post": {
+        "operationId": "createWaitingRequest",
+        "summary": "Terminwunsch erfassen",
+        "description": "Beide Tage sind eingeschlossen. Das tägliche Zeitfenster muss eine positive Länge haben. Bei der späteren Buchung über POST /appointments müssen waitlistId, Patient, Terminart und gegebenenfalls Serie übereinstimmen. Der gesamte Termin muss innerhalb des Wunschfensters liegen und den optionalen Vorgaben für Dauer in Minuten, Raum und Behandlungsperson entsprechen.",
+        "x-required-permissions": ["core.patients.read", "core.calendar.read", "core.calendar.manage"],
+        "parameters": [{"$ref": "#/components/parameters/IdempotencyKey"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/NewRequest"}}}},
+        "responses": {
+          "201": {"description": "Erfolgreich.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Request"}}}},
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"},
+          "413": {"$ref": "#/components/responses/TooLarge"},
+          "415": {"$ref": "#/components/responses/Unsupported"},
+          "500": {"$ref": "#/components/responses/Internal"}
+        }
+      }
+    },
+    "/appointments/waitlist/openings": {
+      "get": {
+        "operationId": "listOpenings",
+        "summary": "Plätze aus Absagen anzeigen",
+        "description": "Zeitraum mit from und to bis einschließlich 31 Tage. Nur zukünftige, vollständig freie Absagen im Patientenzugriff.",
+        "x-required-permissions": ["core.patients.read", "core.calendar.read", "core.calendar.manage"],
+        "parameters": [{"name": "from", "in": "query", "required": true, "schema": {"$ref": "#/components/schemas/Day"}}, {"name": "to", "in": "query", "required": true, "schema": {"$ref": "#/components/schemas/Day"}}],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich.",
+            "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Opening"}}}}
+          },
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "500": {"$ref": "#/components/responses/Internal"}
+        }
+      }
+    },
+    "/appointments/waitlist/openings/{id}": {
+      "get": {
+        "operationId": "getOpening",
+        "summary": "Passende Wünsche anzeigen",
+        "description": "Frühester gemeinsamer Beginn mit gewünschter Dauer oder voller Dauer der Lücke. Berücksichtigt den Patientenzugriff und das Planungsrecht der Serie.",
+        "x-required-permissions": ["core.patients.read", "core.calendar.read", "core.calendar.manage"],
+        "parameters": [{"$ref": "#/components/parameters/Id"}],
+        "responses": {
+          "200": {"description": "Erfolgreich.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OpeningDetail"}}}},
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "500": {"$ref": "#/components/responses/Internal"},
+          "409": {"$ref": "#/components/responses/Conflict"}
+        }
+      }
+    },
+    "/appointments/waitlist/openings/{id}/callback": {
+      "post": {
+        "operationId": "recordCallback",
+        "summary": "Ergebnis eines Rückrufs festhalten",
+        "description": "previous ist die letzte Rückrufkennung für dieses Paar aus Wunsch und Absage, anfangs null. Keine Kontaktaufnahme oder Reservierung.",
+        "x-required-permissions": ["core.patients.read", "core.calendar.read", "core.calendar.manage"],
+        "parameters": [{"$ref": "#/components/parameters/Id"}, {"$ref": "#/components/parameters/IdempotencyKey"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Callback"}}}},
+        "responses": {
+          "200": {
+            "description": "Erfolgreich.",
+            "content": {
+              "application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["ok"], "properties": {"ok": {"const": true}}}}
+            }
+          },
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"},
+          "413": {"$ref": "#/components/responses/TooLarge"},
+          "415": {"$ref": "#/components/responses/Unsupported"},
+          "500": {"$ref": "#/components/responses/Internal"}
+        }
+      }
+    },
+    "/appointments/waitlist/openings/{id}/book": {
+      "post": {
+        "operationId": "bookOpening",
+        "summary": "Vorschlag nach Zusage buchen",
+        "description": "previous muss die letzte Rückrufkennung mit Ergebnis accepted sein. Der Server prüft erneut und löst den Wunsch bei Erfolg ein.",
+        "x-required-permissions": ["core.patients.read", "core.calendar.read", "core.calendar.manage"],
+        "parameters": [{"$ref": "#/components/parameters/Id"}, {"$ref": "#/components/parameters/IdempotencyKey"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ConfirmBooking"}}}},
+        "responses": {
+          "201": {"description": "Erfolgreich.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Appointment"}}}},
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"},
+          "413": {"$ref": "#/components/responses/TooLarge"},
+          "415": {"$ref": "#/components/responses/Unsupported"},
+          "500": {"$ref": "#/components/responses/Internal"}
+        }
+      }
+    },
+    "/appointments/waitlist/{id}": {
+      "delete": {
+        "operationId": "removeWaitingRequest",
+        "summary": "Offenen Wunsch entfernen",
+        "x-required-permissions": ["core.patients.read", "core.calendar.read", "core.calendar.manage"],
+        "parameters": [{"$ref": "#/components/parameters/Id"}, {"$ref": "#/components/parameters/IdempotencyKey"}],
+        "responses": {
+          "204": {"description": "Erfolgreich."},
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"},
+          "500": {"$ref": "#/components/responses/Internal"}
+        }
+      }
+    },
+    "/appointments/absences": {
+      "get": {
+        "operationId": "listCalendarAbsences",
+        "summary": "Ganze gesperrte Tage je Behandlungsperson anzeigen",
+        "x-required-permissions": ["core.patients.read", "core.calendar.read"],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich.",
+            "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Absence"}}}}
+          },
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "500": {"$ref": "#/components/responses/Internal"}
+        }
+      },
+      "post": {
+        "operationId": "blockCalendarDays",
+        "summary": "Abwesenheit eintragen",
+        "description": "Beide Tage sind eingeschlossen. Erfordert praxisweiten Kalenderzugriff. Bestehende aktive Termine oder Überschneidungen mit Abwesenheiten führen zu 409.",
+        "x-required-permissions": ["core.patients.read", "core.calendar.read", "core.calendar.manage"],
+        "parameters": [{"$ref": "#/components/parameters/IdempotencyKey"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/NewAbsence"}}}},
+        "responses": {
+          "201": {"description": "Erfolgreich.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Absence"}}}},
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"},
+          "413": {"$ref": "#/components/responses/TooLarge"},
+          "415": {"$ref": "#/components/responses/Unsupported"},
+          "500": {"$ref": "#/components/responses/Internal"}
+        }
+      }
+    },
+    "/appointments/absences/{id}": {
+      "delete": {
+        "operationId": "unblockCalendarDays",
+        "summary": "Abwesenheit entfernen",
+        "description": "Erfordert praxisweiten Kalenderzugriff.",
+        "x-required-permissions": ["core.patients.read", "core.calendar.read", "core.calendar.manage"],
+        "parameters": [{"$ref": "#/components/parameters/Id"}, {"$ref": "#/components/parameters/IdempotencyKey"}],
+        "responses": {
+          "204": {"description": "Erfolgreich."},
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"},
+          "500": {"$ref": "#/components/responses/Internal"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "openhealth_session",
+        "description": "HttpOnly-Sitzungscookie nach Keycloak-Anmeldung."
+      },
+      "SessionHeader": {"type": "apiKey", "in": "header", "name": "X-OpenHealth-Session", "description": "Passende sessionId aus GET /api/v1/me."}
+    },
+    "parameters": {
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "schema": {"$ref": "#/components/schemas/Id"},
+        "description": "Neue UUID je Schreibvorgang. Bei unklarer Antwort mit derselben Sitzung, Methode, URL, Content-Type, Dateiname und identischem Inhalt wiederholen. Abweichungen ergeben 409. Gespeicherte Ergebnisse sind nach 24 Stunden zur Löschung freigegeben."
+      },
+      "Id": {"name": "id", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/Id"}}
+    },
+    "responses": {
+      "Invalid": {"description": "Ungültige Eingabe.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "Unauthorized": {
+        "description": "Sitzung oder Sitzungsheader fehlt oder ist ungültig.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+      },
+      "Forbidden": {
+        "description": "Unzulässige Herkunft oder fehlende Rechte.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+      },
+      "NotFound": {
+        "description": "Nicht vorhanden oder außerhalb der Freigabe.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+      },
+      "Conflict": {
+        "description": "Konflikt mit dem gespeicherten Stand, der Belegung, dem Modulstatus oder der Vorgangskennung.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+      },
+      "AppointmentConflict": {
+        "description": "Bei veralteter Revision enthält current den aktuellen Stand. Bei anderen Konflikten fehlt current.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["error"],
+              "properties": {"error": {"type": "string"}, "current": {"$ref": "#/components/schemas/Appointment"}}
+            }
+          }
+        }
+      },
+      "TooLarge": {
+        "description": "Größenlimit für Anfrage oder Aktenkopie überschritten.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+      },
+      "Unsupported": {
+        "description": "Nicht unterstützter Medientyp.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+      },
+      "Internal": {"description": "Interner Fehler.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+    },
+    "schemas": {
+      "Id": {"type": "string", "format": "uuid"},
+      "Day": {"type": "string", "format": "date", "description": "Kalendertag ab 0001-01-01."},
+      "Time": {"type": "string", "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$", "description": "Lokale Praxiszeit."},
+      "Revision": {"type": "integer", "minimum": 1},
+      "Error": {"type": "object", "additionalProperties": false, "required": ["error"], "properties": {"error": {"type": "string"}}},
+      "Appointment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "revision", "patientId", "userId", "date", "start", "end", "type", "room", "notes", "status"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Id"},
+          "revision": {"$ref": "#/components/schemas/Revision"},
+          "patientId": {"$ref": "#/components/schemas/Id"},
+          "userId": {"$ref": "#/components/schemas/Id"},
+          "date": {"$ref": "#/components/schemas/Day"},
+          "start": {"$ref": "#/components/schemas/Time"},
+          "end": {"$ref": "#/components/schemas/Time"},
+          "type": {"type": "string", "enum": ["Sprechstunde", "Vorsorge", "Behandlung", "Erstgespräch", "Kontrolle", "Akutsprechstunde"]},
+          "room": {"type": "string", "maxLength": 100},
+          "notes": {"type": "string", "maxLength": 2000},
+          "status": {"type": "string", "enum": ["planned", "arrived", "completed"]},
+          "seriesId": {"$ref": "#/components/schemas/Id"},
+          "replacesId": {"$ref": "#/components/schemas/Id"},
+          "cancelledAt": {"type": "string", "format": "date-time"},
+          "cancelledBy": {"$ref": "#/components/schemas/Id"},
+          "cancellationReason": {"type": "string", "minLength": 1, "maxLength": 500},
+          "locked": {"const": true}
+        }
+      },
+      "Repeat": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["patientId", "userId", "date", "start", "end", "type", "count", "intervalWeeks"],
+        "properties": {
+          "patientId": {"$ref": "#/components/schemas/Id"},
+          "userId": {"$ref": "#/components/schemas/Id"},
+          "date": {"$ref": "#/components/schemas/Day"},
+          "start": {"$ref": "#/components/schemas/Time"},
+          "end": {"$ref": "#/components/schemas/Time"},
+          "type": {"type": "string", "enum": ["Sprechstunde", "Vorsorge", "Behandlung", "Erstgespräch", "Kontrolle", "Akutsprechstunde"]},
+          "room": {"type": "string", "maxLength": 100},
+          "notes": {"type": "string", "maxLength": 2000},
+          "seriesId": {"$ref": "#/components/schemas/Id"},
+          "status": {"const": "planned"},
+          "count": {"type": "integer", "minimum": 2, "maximum": 52},
+          "intervalWeeks": {"type": "integer", "minimum": 1, "maximum": 12}
+        }
+      },
+      "Cancel": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revision", "reason"],
+        "properties": {"revision": {"$ref": "#/components/schemas/Revision"}, "reason": {"type": "string", "minLength": 1, "maxLength": 500}}
+      },
+      "NewAbsence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["userId", "from", "to"],
+        "properties": {
+          "userId": {"$ref": "#/components/schemas/Id"},
+          "from": {"$ref": "#/components/schemas/Day"},
+          "to": {"$ref": "#/components/schemas/Day"}
+        }
+      },
+      "Absence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "userId", "from", "to"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Id"},
+          "userId": {"$ref": "#/components/schemas/Id"},
+          "from": {"$ref": "#/components/schemas/Day"},
+          "to": {"$ref": "#/components/schemas/Day"}
+        }
+      },
+      "Opening": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "userId", "date", "start", "end", "room"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Id"},
+          "userId": {"$ref": "#/components/schemas/Id"},
+          "date": {"$ref": "#/components/schemas/Day"},
+          "start": {"$ref": "#/components/schemas/Time"},
+          "end": {"$ref": "#/components/schemas/Time"},
+          "room": {"type": "string", "maxLength": 100}
+        }
+      },
+      "OpeningDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["opening", "suggestions"],
+        "properties": {
+          "opening": {"$ref": "#/components/schemas/Opening"},
+          "suggestions": {"type": "array", "items": {"$ref": "#/components/schemas/Suggestion"}}
+        }
+      },
+      "Suggestion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["wish", "start", "end"],
+        "properties": {
+          "wish": {"$ref": "#/components/schemas/Request"},
+          "start": {"$ref": "#/components/schemas/Time"},
+          "end": {"$ref": "#/components/schemas/Time"},
+          "lastCall": {"$ref": "#/components/schemas/LastCall"}
+        }
+      },
+      "LastCall": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "outcome", "createdAt"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[1-9][0-9]{0,19}$"},
+          "outcome": {"type": "string", "enum": ["later", "missed", "declined", "accepted"]},
+          "createdAt": {"type": "string", "format": "date-time"}
+        }
+      },
+      "Callback": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["waitlistId", "previous", "outcome"],
+        "properties": {
+          "waitlistId": {"$ref": "#/components/schemas/Id"},
+          "previous": {"anyOf": [{"type": "string", "pattern": "^[1-9][0-9]{0,19}$"}, {"type": "null"}]},
+          "outcome": {"type": "string", "enum": ["later", "missed", "declined", "accepted"]}
+        }
+      },
+      "ConfirmBooking": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["waitlistId", "previous", "confirmed"],
+        "properties": {
+          "waitlistId": {"$ref": "#/components/schemas/Id"},
+          "previous": {"type": "string", "pattern": "^[1-9][0-9]{0,19}$"},
+          "confirmed": {"const": true}
+        }
+      },
+      "NewRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["patientId", "type", "start", "end", "from", "to"],
+        "properties": {
+          "patientId": {"$ref": "#/components/schemas/Id"},
+          "duration": {"type": "integer", "minimum": 1, "maximum": 1439},
+          "preferredStaff": {"$ref": "#/components/schemas/Id"},
+          "preferredRoom": {"type": "string", "minLength": 1, "maxLength": 100},
+          "seriesId": {"$ref": "#/components/schemas/Id"},
+          "type": {"type": "string", "enum": ["Sprechstunde", "Vorsorge", "Behandlung", "Erstgespräch", "Kontrolle", "Akutsprechstunde"]},
+          "start": {"$ref": "#/components/schemas/Time"},
+          "end": {"$ref": "#/components/schemas/Time"},
+          "from": {"$ref": "#/components/schemas/Day"},
+          "to": {"$ref": "#/components/schemas/Day"}
+        }
+      },
+      "Request": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "patientId", "type", "start", "end", "from", "to", "createdAt"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Id"},
+          "patientId": {"$ref": "#/components/schemas/Id"},
+          "duration": {"type": "integer", "minimum": 1, "maximum": 1439},
+          "preferredStaff": {"$ref": "#/components/schemas/Id"},
+          "preferredRoom": {"type": "string", "minLength": 1, "maxLength": 100},
+          "seriesId": {"$ref": "#/components/schemas/Id"},
+          "type": {"type": "string", "enum": ["Sprechstunde", "Vorsorge", "Behandlung", "Erstgespräch", "Kontrolle", "Akutsprechstunde"]},
+          "start": {"$ref": "#/components/schemas/Time"},
+          "end": {"$ref": "#/components/schemas/Time"},
+          "from": {"$ref": "#/components/schemas/Day"},
+          "to": {"$ref": "#/components/schemas/Day"},
+          "createdAt": {"type": "string", "format": "date-time"}
+        }
+      }
+    }
+  }
+}

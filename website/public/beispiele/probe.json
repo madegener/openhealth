@@ -1,0 +1,14 @@
+{
+  "format": "openhealth-sdk-probe-v1",
+  "synthetic": true,
+  "entries": [
+    { "formId": "kartensatz", "values": { "titel": "Wolkendorf", "material": "Bildkarten", "runden": 2 } },
+    { "formId": "runde", "values": { "satz": { "entry": 1 }, "datum": "2026-03-16", "karten": "Mond und Stern", "naechste": "Sonne ergänzen" } },
+    { "formId": "runde", "values": { "satz": { "entry": 1 }, "datum": "2026-03-23", "karten": "Mond, Sonne und Stern" } }
+  ],
+  "invalid": [
+    { "formId": "kartensatz", "values": { "titel": "Wolkendorf", "material": "Filzstifte", "runden": 2 } },
+    { "formId": "kartensatz", "values": { "titel": "Wolkendorf", "material": "Bildkarten", "runden": 0 } },
+    { "formId": "runde", "values": { "satz": { "entry": 1 }, "datum": "2026-02-29", "karten": "Sonne" } }
+  ]
+}

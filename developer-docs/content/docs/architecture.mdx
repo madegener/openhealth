@@ -1,0 +1,40 @@
+---
+title: Follow a request
+description: Trace the module catalog from the React UI through Express to the local module files and PostgreSQL.
+icon: Network
+---
+
+OpenHealth runs as a modular monolith. The browser uses a single application origin. Keycloak handles sign-in. Express checks access and owns the database connection.
+
+## Trace the module catalog
+
+Open **Module** (Modules) in the [demo](/start/demo/) with the browser's Network panel open. Locate `GET /api/v1/modules`. If the client already loaded the catalog, refresh the page. Inspect the response locally without exporting a network trace.
+
+```text
+React → api('/modules') → GET /api/v1/modules
+                            ├─ session and access checks
+                            ├─ local manifests + installed versions
+                            └─ JSON response → catalog UI
+```
+
+1. **Browser.** `web/src/common.tsx` binds the workspace to the session returned by `/me`. `web/src/retry.ts` prefixes requests with `/api/v1`. In development, `vite.config.ts` proxies them to Express.
+2. **API boundary.** `server/app.ts` mounts the routers and normalizes errors. `server/auth.ts` matches the session cookie with the workspace header. Individual routes can require additional permissions.
+3. **Catalog.** `server/modules/index.ts` handles the list request. `server/modules/catalog.ts` combines bundled manifests with installed versions. An installed version takes precedence. An available upgrade appears separately.
+4. **Response.** The handler checks that the session is still valid before returning JSON. Match the `id`, `installed`, `active` and `inspection` fields against the [catalog contract](/api/reference/modules/moduleCatalog/).
+
+## Where changes belong
+
+| Change | Start here | Check alongside it |
+| --- | --- | --- |
+| New declarative form | `modules/` or a standalone SDK directory | `shared/modules.ts` and the manifest schema |
+| Browser behavior | `web/src/` | UI states and keyboard access |
+| Data shapes | `shared/types.ts` | Input validation and the corresponding OpenAPI contract |
+| Access or persistence | `server/` | Denied access, transaction behavior and migrations |
+| Repeatable tooling | `scripts/` | Isolated test data and failure handling |
+
+## Compare a read and a write
+
+Listing modules reads the catalog. [Previewing a manifest](/api/reference/pilot/previewManifest/) checks a proposed change without installing it. [Importing it](/api/reference/modules/importModule/) requires `core.modules.install`, rechecks the ID, records an audit event and registers permissions in a transaction. The new module starts inactive.
+
+For a concrete example of these boundaries, [install a test module and verify access](/modules/lifecycle/).
+

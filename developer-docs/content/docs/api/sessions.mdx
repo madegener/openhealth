@@ -1,0 +1,71 @@
+---
+title: Sessions and permissions
+description: Use the browser session established by Keycloak to read the module catalog and preview a local manifest.
+icon: KeyRound
+---
+
+These examples run in the developer console of **your local OpenHealth app** after [demo sign-in](/start/demo/). Keep the console on the application origin. The docs site has no connection to your practice server.
+
+For the patient side of an [appointment question](/api/network/), use the separate patient app and omit all staff credentials. Keep the helper below in the signed-in practice tab.
+
+## Understand the session
+
+1. Sign in through the app. The server sets the HttpOnly `openhealth_session` cookie. The browser sends it with same-origin requests.
+2. Call `GET /api/v1/me`. Without a session the response contains `user: null`. A signed-in response includes `user`, `sessionId`, `idleUntil` and `expiresAt`.
+3. On protected requests send the matching `sessionId` as `X-OpenHealth-Session`. This binds the open workspace to the cookie. A tab with an older binding must stop if another sign-in changes the session.
+
+Keep the identifier in memory. Never paste cookie values into scripts, logs, screenshots or issues. The application uses a browser session throughout these examples.
+
+## Read the catalog
+
+Run this block in the signed-in local tab. It prints only module IDs and activation flags.
+
+```js
+async function localRequest(path, options = {}) {
+  const me = await fetch('/api/v1/me', { cache: 'no-store' })
+  if (!me.ok) throw new Error('Cannot read the session')
+  const session = await me.json()
+  if (!session.user) throw new Error('Sign in first')
+
+  // Bind subsequent calls to this workspace.
+  const headers = new Headers(options.headers)
+  headers.set('X-OpenHealth-Session', session.sessionId)
+  return fetch('/api/v1' + path, { ...options, headers, redirect: 'error' })
+}
+
+const catalog = await localRequest('/modules')
+if (!catalog.ok) throw new Error(String(catalog.status))
+console.table((await catalog.json()).map(({ id, active }) => ({ id, active })))
+```
+
+The [catalog operation](/api/reference/modules/moduleCatalog/) returns an array. An installed module may still have `active: false`. For ongoing UI work, follow `web/src/common.tsx` and keep the original workspace binding throughout the session. The helper above is for individual read and preview checks only.
+
+## Preview a manifest
+
+This step requires `core.modules.install`. In the same tab, select the [equipment manifest](/modules/quickstart/) using the file picker below. Only use your own synthetic example. The request asks the local server to inspect the manifest without installing it.
+
+```js
+const picker = document.createElement('input')
+picker.type = 'file'
+picker.accept = '.json'
+picker.onchange = async () => {
+  const file = picker.files[0]
+  if (!file) return
+  const response = await localRequest('/modules/preview?inspection=true', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: await file.text(),
+  })
+  if (!response.ok) throw new Error(String(response.status))
+  const { manifest, inspection } = await response.json()
+  console.log(manifest.id, inspection.blocked ?? 'Ready for review')
+}
+picker.click()
+```
+
+Expect `equipment` and a review result. A duplicate ID can appear as a block even with HTTP 200. Review the [preview contract](/api/reference/pilot/previewManifest/) before proceeding to [installation](/modules/lifecycle/).
+
+## Check access failures
+
+A protected call without the matching session normally returns **401**. A valid session with insufficient permissions can return **403**. Some out-of-scope resources return **404**. The server checks roles, permissions, the active module and record access where applicable. A visible navigation item alone cannot establish access.
+

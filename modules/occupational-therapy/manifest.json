@@ -1,0 +1,276 @@
+{
+  "id": "occupational-therapy",
+  "name": "Ergotherapie",
+  "version": "1.1.0",
+  "author": "OpenHealth",
+  "publication": {
+    "source": "OpenHealth · modules/occupational-therapy/manifest.json",
+    "license": "AGPL-3.0-only",
+    "changes": [
+      {
+        "version": "1.1.0",
+        "summary": "Ziele mit dem Vorgänger verknüpfen, Kriterium und Auswertungstermin vergleichen und fällige Auswertungen unter Heute öffnen. Bestehende Ziele bleiben unverändert."
+      },
+      {
+        "version": "1.0.0",
+        "summary": "Alltagsbefunde, Ziele und Maßnahmen bis zum Abschlussbericht dokumentieren. Geänderte Ziele bleiben im Verlauf vergleichbar."
+      }
+    ]
+  },
+  "description": "Alltagsbefunde, Ziele und Maßnahmen bis zum Abschlussbericht dokumentieren. Geänderte Ziele bleiben im Verlauf vergleichbar.",
+  "kind": "declarative",
+  "apiVersion": 1,
+  "permissions": [
+    "entries:read",
+    "entries:write"
+  ],
+  "dependencies": [],
+  "explicitAccess": true,
+  "goalSeries": true,
+  "forms": [
+    {
+      "id": "assessment",
+      "name": "Alltagsbefund",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Betätigung oder Alltagssituation",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "request",
+          "label": "Anliegen und Prioritäten",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "findings",
+          "label": "Beobachtung, Ressourcen und Hindernisse",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "context",
+          "label": "Umgebung und Hilfsmittel",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "goal",
+      "name": "Zielvereinbarung",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Beobachtbares Alltagsziel",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "assessment",
+          "label": "Alltagsbefund",
+          "type": "reference",
+          "required": true,
+          "formId": "assessment"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "kind",
+          "label": "Art",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Erstziel",
+            "Folgeziel",
+            "Zieländerung"
+          ]
+        },
+        {
+          "id": "reason",
+          "label": "Anlass und Abgrenzung zum bisherigen Ziel",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "criterion",
+          "label": "Kriterium der Zielerreichung",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "review",
+          "label": "Auswertung am",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "previous",
+          "label": "Bisheriges Ziel",
+          "type": "reference",
+          "required": false,
+          "formId": "goal"
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "name": "Maßnahme",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Durchgeführte Maßnahme",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "goal",
+          "label": "Zielvereinbarung",
+          "type": "reference",
+          "required": true,
+          "formId": "goal"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "setting",
+          "label": "Umgebung",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Praxis",
+            "Zu Hause",
+            "Schule",
+            "Arbeitsplatz",
+            "Anderer Ort"
+          ]
+        },
+        {
+          "id": "course",
+          "label": "Verlauf und Beteiligung",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "transfer",
+          "label": "Vereinbarung für den Alltag",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "evaluation",
+      "name": "Zielabgleich",
+      "fields": [
+        {
+          "id": "outcome",
+          "label": "Zielerreichung",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Erreicht",
+            "Teilweise erreicht",
+            "Nicht erreicht",
+            "Noch offen"
+          ]
+        },
+        {
+          "id": "session",
+          "label": "Maßnahme",
+          "type": "reference",
+          "required": true,
+          "formId": "session"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "comparison",
+          "label": "Beobachtung im Vergleich zum Kriterium",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "next",
+          "label": "Nächster Schritt und Zuständigkeit",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "name": "Ergotherapiebericht",
+      "fields": [
+        {
+          "id": "kind",
+          "label": "Art",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Zwischenbericht",
+            "Abschlussbericht",
+            "Abbruchbericht"
+          ]
+        },
+        {
+          "id": "evaluation",
+          "label": "Zielabgleich",
+          "type": "reference",
+          "required": true,
+          "formId": "evaluation"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "summary",
+          "label": "Befund, Verlauf und Ergebnis",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "handover",
+          "label": "Absprachen zur weiteren Betreuung",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

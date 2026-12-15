@@ -1,0 +1,27 @@
+.visits { background:var(--subtle); container-type:inline-size }
+.visits-wrap { max-width:1100px; margin:auto }
+.visits-wrap .section-head,.visits-tools,.visits-stop,.visits-stop span,.visits-warning,.visits-success,.visits-wrap .checkbox { display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+.visits-tools { align-items:end }
+.visits-tools label,.visits-content { display:grid; gap:5px }
+.visits-tools input[type=number] { width:128px }
+.visits-stop { gap:16px; margin-bottom:15px }
+.visits-stop strong { color:var(--dark-blue); font-variant-numeric:tabular-nums }
+.visits-stop small { display:block }
+.visits-stop span { margin-left:auto; font-size:13px }
+.visits-stop svg,.visits-warning svg,.visits-success svg { width:18px }
+.visits-help,.visits-content,.visits-text { color:var(--charcoal); line-height:1.55; margin:12px 0 }
+.visits-text,.visits-content dd { white-space:pre-wrap; overflow-wrap:anywhere }
+.visits-content div { border-left:3px solid var(--tint); padding:4px 12px }
+.visits-content dt { font-weight:600 }
+.visits-pick { border-top:1px solid var(--line); margin-top:15px; padding-top:2px }
+.visits-pick fieldset { display:flex; flex-wrap:wrap; gap:6px 16px; margin:0; border:0; padding:0 12px }
+.visits-pick legend { padding:0; font-size:13px; color:var(--muted) }
+.visits-wrap .checkbox { margin:13px 0; gap:8px }
+.visits-warning,.visits-success { padding:14px; margin:10px 0 16px; background:#fff6e6; border-radius:9px; color:#804606 }
+.visits-success { color:#006343; background:#ecfaf4 }
+.visits-wrap .error,.visits-wrap .form-grid { margin-top:14px }
+@container (max-width:620px) {
+  .visits-stop span { margin-left:0 }
+  .visits-wrap .form-grid { grid-template-columns:minmax(0,1fr) }
+  .visits-wrap .btn { max-width:100%; white-space:normal; overflow-wrap:anywhere; min-height:38px; height:auto }
+}

@@ -1,0 +1,9 @@
+.blueprint fieldset { border:0; display:grid; gap:14px; padding:0; min-width:0; margin:14px 0 }
+.blueprint label { display:grid; font-weight:550; font-size:14px; gap:6px; min-width:0 }
+.blueprint section { background:#f4f7fc; border-radius:12px; padding:16px; overflow-wrap:anywhere; margin:12px 0 }
+.blueprint pre { font-size:12px; overflow-wrap:anywhere; white-space:pre-wrap }
+.blueprint summary { color:var(--primary); cursor:pointer }
+.blueprint small { line-height:1.55 }
+.blueprint .actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center }
+.blueprint h3 { margin:0 0 8px }
+.catalog-author { display:flex; align-items:center; gap:10px; flex-wrap:wrap }

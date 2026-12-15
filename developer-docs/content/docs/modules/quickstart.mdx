@@ -1,0 +1,66 @@
+---
+title: Build your first module
+description: Create an equipment checkout form, link it to a return form and run four offline checks with Node.js 24.
+icon: Blocks
+---
+
+## Get the offline SDK
+
+The kit includes the command-line tool, schemas, examples, source files and licenses. No package installation, database or running server is required.
+
+<Kit />
+
+Verify the archive against a checksum from a trusted source before running it. On macOS, use `shasum -a 256` followed by the ZIP filename. Extract the archive into a new directory and open a terminal there. The bundled manual and some diagnostic messages are in German.
+
+## Create the module
+
+```sh
+node sdk.cjs diagnose
+node sdk.cjs new equipment "Equipment checkout"
+node sdk.cjs check equipment
+node sdk.cjs probe equipment
+```
+
+`diagnose` checks the kit's files and built-in examples. `new` creates a directory named `equipment`. If that directory already exists, choose another unused ID throughout. `check` validates the manifest and prints the permissions. `probe` also runs the test cases.
+
+Open `equipment/manifest.json`. The **Spielset** (equipment set) form records a title and item count. **Rückgabe** (return) links back to a set. Find the first two cases in `equipment/probe.json`.
+
+```json
+[
+  { "formId": "set", "values": { "titel": "Wolkenpuzzle", "teile": 12 } },
+  {
+    "formId": "rueckgabe",
+    "values": {
+      "spiel": { "entry": 1 },
+      "tag": "2026-03-16",
+      "zustand": "Vollständig"
+    }
+  }
+]
+```
+
+The reference `{"entry": 1}` targets the **first accepted entry**. The diagnostic index starts at zero. Keep the German value `Vollständig` (complete) exactly as the manifest defines it.
+
+## Interpret the results
+
+| Case | Expected | Reason |
+| --- | --- | --- |
+| `entries[0]` | accepted | 12 is within the allowed range of 1 to 100. |
+| `entries[1]` | accepted | The return references an existing set. |
+| `invalid[0]` | rejected | The item count is zero. |
+| `invalid[1]` | rejected | February 29, 2026 is not a valid date. |
+
+All four expectations should pass. The result still reports `liveApproval: false`. Offline checks cover form validation. The running app handles installation and role assignments.
+
+## Break one case and fix it
+
+Change `entries[0].values.teile` from `12` to `0`. Run `node sdk.cjs probe equipment` again. Expect exit code 1 and a message naming `entries[0]` and **Anzahl der Teile** (number of items). Restore `12` and run the probe again.
+
+Save any output **outside** the module directory. The tool accepts only the manifest and probe files for this example.
+
+```sh
+node sdk.cjs probe equipment > equipment-result.json
+```
+
+Now [inspect the manifest fields](/modules/manifest/), [install the module in an isolated demo](/modules/lifecycle/) or [test two simultaneous bookings](/modules/reservations/).
+

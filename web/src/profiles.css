@@ -1,0 +1,14 @@
+.profiles { max-width:900px; overflow-wrap:anywhere }
+.profiles .btn[aria-pressed=true] { border-color:#a3bff9; color:var(--dark-blue); background:var(--tint) }
+.profile-stack,.profile-item,.profile-file { display:grid; grid-template-columns:minmax(0,1fr); gap:12px }
+.profile-item.card { padding:18px }
+.profile-item.form-grid { grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)) }
+.profile-item .practice-check,.profiles .practice-check { display:flex; gap:9px; align-items:center }
+.profiles input[type=checkbox] { flex:none }
+.profile-stack p,.profile-item pre { white-space:pre-wrap; overflow-wrap:anywhere }
+.profile-stack .settings-note { margin:0 }
+.profile-item summary { color:var(--dark-blue); cursor:pointer }
+.profile-item .link { justify-self:start; max-width:100%; text-align:left }
+.profile-result { padding:10px 12px; background:var(--subtle); border-radius:8px }
+.profile-result.new { background:#e9f8f2; color:#165741 }
+.profile-result.conflict { background:#fff3dc; color:#794807 }

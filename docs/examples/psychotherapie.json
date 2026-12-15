@@ -1,0 +1,53 @@
+{
+  "format": "openhealth-lab/1",
+  "source": "Kontingentprobe-12",
+  "synthetic": true,
+  "records": [
+    {
+      "kind":"patient", "key":"P1", "firstName":"Nora", "lastName":"Beispielfall",
+      "birthDate":"1989-04-04", "email":"kontingent@example.invalid"
+    },
+    {
+      "kind":"module", "module":"psychotherapy", "version":"1.2.0", "patient":"P1",
+      "key":"A1", "form":"applications",
+      "values":{"name":"Beispielverfahren", "date":"2025-03-03", "stage":"In Vorbereitung", "followUp":"2025-03-04"}
+    },
+    {
+      "kind":"module", "module":"psychotherapy", "version":"1.2.0", "patient":"P1",
+      "key":"A2", "form":"decision",
+      "values":{"application":"A1", "date":"2025-03-04", "stage":"Eingereicht", "followUp":"2025-03-17"}
+    },
+    {
+      "kind":"module", "module":"psychotherapy", "version":"1.2.0", "patient":"P1",
+      "key":"A3", "form":"decision",
+      "values":{"application":"A1", "date":"2025-03-10", "stage":"Bewilligt"}
+    },
+    {
+      "kind":"module", "module":"psychotherapy", "version":"1.2.0", "patient":"P1",
+      "key":"K1", "form":"quota",
+      "values":{"application":"A1", "name":"Testserie März", "date":"2025-03-10", "units":4, "reviewOn":"2025-03-27"}
+    },
+    {
+      "kind":"module", "module":"psychotherapy", "version":"1.2.0", "patient":"P1",
+      "key":"S1", "form":"session",
+      "values":{"quota":"K1", "date":"2025-03-11", "units":1, "report":"Erfundene Erstsitzung", "next":"Folgetermin festhalten",
+        "duration":50, "setting":"Einzelgespräch", "goal":"Rahmen des fiktiven Gesprächs klären",
+        "methods":"Im Rollenspiel die erfundenen Erwartungen gesammelt."}
+    },
+    {
+      "kind":"module", "module":"psychotherapy", "version":"1.2.0", "patient":"P1",
+      "key":"K2", "form":"adjustment",
+      "values":{"quota":"K1", "date":"2025-03-12", "delta":2, "reason":"Erweiterung laut Testbescheid"}
+    },
+    {
+      "kind":"module", "module":"psychotherapy", "version":"1.2.0", "patient":"P1",
+      "key":"S2", "form":"session",
+      "values":{"quota":"K1", "date":"2025-03-18", "units":2, "report":"Fiktive Doppelsitzung", "duration":100, "setting":"Gruppengespräch"}
+    },
+    {
+      "kind":"module", "module":"psychotherapy", "version":"1.2.0", "patient":"P1",
+      "key":"B1", "form":"report",
+      "values":{"quota":"K1", "date":"2025-03-19", "kind":"Zwischenbericht", "notes":"Erfundener Zwischenstand zum Prüfen der Zuordnung."}
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "hash": "6fb146375523abd630d161391fb18f4e3fc7462c5b574943559f019acc958a06",
+  "english": {
+    "/info/title": "Group reservations",
+    "/info/description": "Use synthetic groups only. Activate a module with reservations and grant booking permissions individually. Save personal feedback through the standard entry endpoint with formId feedback and the current booking ID from the same record.",
+    "/paths/~1modules~1{id}~1patients~1{patientId}~1reservations/get/summary": "Read occupancy and the selected patient’s reservation",
+    "/paths/~1modules~1{id}~1patients~1{patientId}~1reservations/get/description": "Requires {id}.booking.read. The response includes counts for all recorded slots and only the selected patient’s current reservation. Use own.id for follow-up actions.",
+    "/paths/~1modules~1{id}~1patients~1{patientId}~1reservations/get/responses/200/description": "Slots in local time order. Participant lists and feedback are omitted.",
+    "/paths/~1modules~1{id}~1patients~1{patientId}~1reservations/post/summary": "Reserve, cancel or confirm a place from the waiting list",
+    "/paths/~1modules~1{id}~1patients~1{patientId}~1reservations/post/description": "Requires {id}.booking.read and {id}.booking.write. Use book for an available place or wait if the patient also agrees to join the waiting list. Use cancel to end a reservation and promote to admit the first waiting person when space is available. Both cancel and promote require the current own.id in previous.",
+    "/paths/~1modules~1{id}~1patients~1{patientId}~1reservations/post/requestBody/description": "Use practice local time for slot, such as 2026-12-15T10:00, without seconds or time zone. The module and minute identify the group. The server determines capacity and outcome.",
+    "/paths/~1modules~1{id}~1patients~1{patientId}~1reservations/post/responses/201/description": "Saved booking entry. After promotion, use the new ID for feedback.",
+    "/paths/~1modules~1{id}~1patients~1{patientId}~1reservations/post/responses/409/description": "No immediate opening, duplicate reservation, wrong queue order, stale ID, inactive module or conflicting retry. Read occupancy again before proceeding.",
+    "/paths/~1modules~1{id}~1reservations~1openings/get/summary": "Find the next waiting patient for each open slot",
+    "/paths/~1modules~1{id}~1reservations~1openings/get/description": "Requires practice-wide access, {id}.booking.read and {id}.booking.write. Each returned patient access is logged. The operation makes no reservation.",
+    "/paths/~1modules~1{id}~1reservations~1openings/get/responses/200/description": "Slots with available space and a waiting patient. Read their current reservation separately before confirming.",
+    "/paths/~1modules~1{id}~1reservations~1preview/post/summary": "Preview a reservation module update",
+    "/paths/~1modules~1{id}~1reservations~1preview/post/description": "Practice administrators can preview updates to separately imported, installed modules. The new change history must include the installed version. Keep existing forms and fields. Only optional feedback text fields may be added.",
+    "/paths/~1modules~1{id}~1reservations~1preview/post/responses/200/description": "Comparison including local capacity and queue policy. Check blocked even after HTTP 200.",
+    "/paths/~1modules~1{id}~1reservations~1upgrade/post/summary": "Apply a reviewed reservation module update",
+    "/paths/~1modules~1{id}~1reservations~1upgrade/post/description": "Practice administrators only. Send the same manifest, the preview sha256 and confirmed set to true. The server repeats validation and preserves local rules, previous entries and activation status.",
+    "/paths/~1modules~1{id}~1reservations~1upgrade/post/responses/204/description": "Update applied and logged.",
+    "/paths/~1modules~1{id}~1reservations~1upgrade/post/responses/409/description": "Update blocked or comparison out of date. Review a new preview.",
+    "/components/schemas/Slot/properties/own/properties/position/description": "Waiting list only. Positions start at 1.",
+    "/components/schemas/ReservationUpdate/properties/sha256/description": "Digest covering the installed and proposed versions. Pass it unchanged to upgrade.",
+    "/components/schemas/ReservationUpdate/properties/addedFields/description": "Labels of additional feedback fields.",
+    "/components/schemas/ReservationUpdate/properties/blocked/description": "When present, this reason prevents the update."
+  }
+}

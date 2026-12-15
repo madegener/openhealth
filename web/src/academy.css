@@ -1,0 +1,12 @@
+.oh-academy { display:grid; gap:12px; min-width:0; overflow-wrap:anywhere; font-size:14px }
+.oh-academy .academy-line { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px }
+.oh-academy :is(h3,.academy-status b,[role=group]) { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:0 }
+.oh-academy .academy-case { background:var(--subtle); border-radius:10px; padding:14px; display:grid; gap:6px }
+.oh-academy p { margin:0 }
+.oh-academy .academy-request { padding:10px 12px; border-radius:10px; background:var(--tint) }
+.oh-academy .academy-status { display:grid; gap:6px; color:var(--dark-blue) }
+.oh-academy .academy-status:empty { display:none }
+.oh-academy .academy-status b { color:#117151 }
+.oh-academy ul { margin:0; padding:0; list-style:none; max-height:min(350px,38vh); overflow:auto; scrollbar-width:thin }
+.oh-academy li { padding:8px 12px; border-bottom:1px solid var(--line) }
+.oh-academy li:first-child { border-top:1px solid var(--line) }

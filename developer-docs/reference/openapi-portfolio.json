@@ -1,0 +1,20 @@
+{
+  "hash": "b3f6c61a4be799c87c3ad5374a278a0e14df5fe40f64805b99a6c885bb2798c6",
+  "english": {
+    "/info/title": "Personal document copies",
+    "/info/description": "Use synthetic records only. All three endpoints require a practice administrator with practice-wide access and the patient app enabled. Issuing copies is blocked during pilot simulation. Each contributing module requires read access to all series forms. Plans also require write access to the plan form. Signing requires an optional dedicated key. The server never reads the personal folder or its private notes.",
+    "/paths/~1patients~1{patientId}~1portfolio/get/summary": "List individual copies available for issue",
+    "/paths/~1patients~1{patientId}~1portfolio/get/description": "Eligible items include appointments with a traceable source, current released exercise plans, final reports from completed series and their corrections. An item with blocked cannot be issued. Verify the practice SHA-256 fingerprint through a separate channel.",
+    "/paths/~1patients~1{patientId}~1portfolio/get/responses/200/description": "Available copies or signing key status.",
+    "/paths/~1patients~1{patientId}~1portfolio~1preview/post/summary": "Review the content and check for corrections",
+    "/paths/~1patients~1{patientId}~1portfolio~1preview/post/description": "Select the copy ID returned by the server. The preview and token apply to this session and the reviewed record state.",
+    "/paths/~1patients~1{patientId}~1portfolio~1preview/post/responses/200/description": "Full content before signing and the number of related corrections.",
+    "/paths/~1patients~1{patientId}~1portfolio~1issue/post/summary": "Sign one reviewed original or correction",
+    "/paths/~1patients~1{patientId}~1portfolio~1issue/post/description": "Check and confirm identity, third-party details and the handover method separately. Repeat the preview after relevant changes. Issue the original report before issuing corrections. The signed JSON file is readable and unencrypted.",
+    "/paths/~1patients~1{patientId}~1portfolio~1issue/post/responses/200/description": "One signed copy to save as OpenHealth-Kopie.json.",
+    "/components/schemas/SignedCopy/description": "Use standard padded Base64. Verify the signature over the decoded data bytes with RSASSA-PKCS1-v1_5 and SHA-256. The fingerprint is the SHA-256 digest of the decoded key bytes.",
+    "/components/schemas/SignedCopy/properties/key/description": "Practice RSA public key in DER-encoded SubjectPublicKeyInfo format.",
+    "/components/schemas/SignedCopy/properties/data/description": "One Issued document encoded as UTF-8 JSON.",
+    "/components/schemas/Issued/description": "Versions from 2 onwards and all corrections include a reason. Only corrections have corrects, the ID of the original with matching series and version."
+  }
+}

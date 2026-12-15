@@ -1,0 +1,21 @@
+{
+  "hash": "963bcd1a0b6af0080a37706198d147ebb3b6482ee904681e3939df336255f13c",
+  "english": {
+    "/info/title": "Audit log",
+    "/info/description": "This schema 9 contract retains the array response. All operations require core.audit.read. Without core.patients.read, patient filters are disabled and both identifiers on patient events are hidden. The server logs each page read and each integrity check.",
+    "/paths/~1audit/get/summary": "List audit events",
+    "/paths/~1audit/get/description": "Events appear in descending chain order. Use POST /audit/search to filter by person.",
+    "/paths/~1audit/get/responses/200/description": "A page of audit events.",
+    "/paths/~1audit/get/responses/200/headers/X-Next-Cursor/description": "Pass this value as before for the next page.",
+    "/paths/~1audit~1search/post/summary": "Search audit events",
+    "/paths/~1audit~1search/post/responses/200/description": "Use JSON filters. The next cursor is exclusive. A null cursor marks the final page.",
+    "/paths/~1audit~1check/post/summary": "Verify the audit chain",
+    "/paths/~1audit~1check/post/responses/200/description": "The report covers the entire chain including its head, up to the check itself. The event recording the check comes later.",
+    "/components/responses/BadInput/description": "Invalid input.",
+    "/components/responses/Unauthorized/description": "Missing or expired session.",
+    "/components/responses/Forbidden/description": "Missing permission or disallowed origin.",
+    "/components/schemas/Position/description": "Positive decimal number up to 9223372036854775807.",
+    "/components/schemas/Count/description": "Number of verified positions as a decimal string.",
+    "/components/schemas/Day/description": "Inclusive dates in Europe/Berlin. The start must precede or equal the end."
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "format": "openhealth-lab/1",
+  "source": "Fachprobe-13-Heilmittel",
+  "synthetic": true,
+  "records": [
+    {
+      "kind": "patient",
+      "key": "P1",
+      "firstName": "Robin",
+      "lastName": "Übungsfall",
+      "birthDate": "1999-02-01"
+    },
+    {
+      "kind": "module",
+      "key": "V1",
+      "patient": "P1",
+      "module": "physiotherapy",
+      "version": "1.1.0",
+      "form": "series",
+      "values": {
+        "title": "Übungsserie",
+        "prescribed": "2026-01-30",
+        "units": 2,
+        "treatment": "Krankengymnastik"
+      }
+    },
+    {
+      "kind": "appointment",
+      "key": "T1",
+      "patient": "P1",
+      "series": "V1",
+      "staff": "admin@openhealth.local",
+      "date": "2026-02-02",
+      "start": "10:00",
+      "end": "10:30",
+      "room": "West",
+      "type": "Behandlung"
+    },
+    {
+      "kind": "module",
+      "key": "S1",
+      "patient": "P1",
+      "module": "physiotherapy",
+      "version": "1.1.0",
+      "form": "session",
+      "values": {
+        "date": "2026-02-02",
+        "series": "V1",
+        "appointment": "T1",
+        "appointmentRevision": 1,
+        "evidence": "Bestätigt",
+        "notes": "Nur intern · Synthetische Einheit 1"
+      }
+    },
+    {
+      "kind": "appointment",
+      "key": "T2",
+      "patient": "P1",
+      "series": "V1",
+      "staff": "admin@openhealth.local",
+      "date": "2026-02-09",
+      "start": "10:00",
+      "end": "10:30",
+      "room": "West",
+      "type": "Behandlung"
+    },
+    {
+      "kind": "module",
+      "key": "S2",
+      "patient": "P1",
+      "module": "physiotherapy",
+      "version": "1.1.0",
+      "form": "session",
+      "values": {
+        "date": "2026-02-09",
+        "series": "V1",
+        "appointment": "T2",
+        "appointmentRevision": 1,
+        "evidence": "Bestätigt",
+        "notes": "Nur intern · Synthetische Einheit 2"
+      }
+    },
+    {
+      "kind": "module",
+      "key": "B1",
+      "patient": "P1",
+      "module": "physiotherapy",
+      "version": "1.1.0",
+      "form": "report",
+      "values": {
+        "date": "2026-02-09",
+        "series": "V1",
+        "notes": "Übungsbericht für die Heilmittelprüfung"
+      }
+    },
+    {
+      "kind": "module",
+      "key": "A1",
+      "patient": "P1",
+      "module": "physiotherapy",
+      "version": "1.1.0",
+      "form": "close",
+      "values": {
+        "series": "V1",
+        "kind": "Abgeschlossen",
+        "checked": 2,
+        "report": "B1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenHealth – Platzvergabe",
+    "version": "5.0.0-alpha.1",
+    "description": "Für synthetische Gruppenangebote. Die Platzvergabe benötigt ein aktives Modul mit reservations und einzeln zugewiesene Buchungsrechte. Persönliche Rückmeldungen über den regulären Eintragsweg mit formId feedback und der aktuellen Buchungskennung derselben Akte speichern."
+  },
+  "servers": [{"url": "/api/v1"}],
+  "security": [{"SessionCookie": [], "SessionHeader": []}],
+  "paths": {
+    "/modules/{id}/patients/{patientId}/reservations": {
+      "parameters": [
+        {"$ref":"openapi-modules.json#/components/parameters/Module"},
+        {"name":"patientId","in":"path","required":true,"schema":{"$ref":"openapi-pilot.json#/components/schemas/Id"}}
+      ],
+      "get": {
+        "operationId": "listReservations",
+        "summary": "Belegung und eigene Anmeldung lesen",
+        "description": "Benötigt zusätzlich {id}.booking.read. Die Antworten enthalten die Belegung aller erfassten Termine und nur die aktuelle Anmeldung der gewählten Person. Für die nächsten Buchungsschritte own.id verwenden.",
+        "x-required-permissions": ["core.patients.read"],
+        "responses": {
+          "200": {"description":"Nach lokaler Uhrzeit sortierte Termine ohne Teilnehmerliste und Rückmeldungen.","content":{"application/json":{"schema":{
+            "type":"object","additionalProperties":false,"required":["slots"],
+            "properties":{"slots":{"type":"array","items":{"$ref":"#/components/schemas/Slot"}}}
+          }}}},
+          "default": {"$ref":"openapi-modules.json#/components/responses/Error"}
+        }
+      },
+      "post": {
+        "operationId": "changeReservation",
+        "summary": "Anmelden, absagen oder Nachrücken bestätigen",
+        "description": "Benötigt zusätzlich {id}.booking.read und {id}.booking.write. book bucht einen freien Platz. wait erlaubt mit Zustimmung auch die Warteliste. cancel beendet die aktuelle Anmeldung. promote bestätigt die erste wartende Person bei freiem Platz. Beide Änderungen erfordern die aktuelle own.id als previous.",
+        "x-required-permissions": ["core.patients.read"],
+        "parameters": [{"$ref":"openapi-pilot.json#/components/parameters/IdempotencyKey"}],
+        "requestBody": {
+          "required": true,
+          "description": "slot ist die lokale Praxiszeit in der Form 2026-12-15T10:00 ohne Sekunden oder Zeitzone. Modul und Minute bestimmen das Angebot. Der Server legt Kapazität und Ergebnis fest.",
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ReservationRequest"}}}
+        },
+        "responses": {
+          "201": {"description":"Gespeicherter Eintrag im Formular booking. Bei Nachrücken für Rückmeldungen die neue Kennung verwenden.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/BookingEntry"}}}},
+          "409": {"description":"Kein direkt buchbarer Platz, doppelte Anmeldung, falsche Reihenfolge, veraltete Kennung, inaktives Modul oder abweichende Wiederholung. Vor dem nächsten Schritt Belegung neu lesen.","content":{"application/json":{"schema":{"$ref":"openapi-modules.json#/components/responses/Error/content/application~1json/schema"}}}},
+          "default": {"$ref":"openapi-modules.json#/components/responses/Error"}
+        }
+      }
+    },
+    "/modules/{id}/reservations/openings": {
+      "get": {
+        "operationId": "listReservationOpenings",
+        "summary": "Nächste wartende Person je verfügbarem Termin ermitteln",
+        "description": "Erfordert praxisweiten Zugang, {id}.booking.read und {id}.booking.write. Der Server protokolliert jeden zurückgegebenen Patientenzugriff. Die Abfrage löst keine Buchung aus.",
+        "x-required-permissions": ["core.patients.read"],
+        "parameters": [{"$ref":"openapi-modules.json#/components/parameters/Module"}],
+        "responses": {
+          "200": {"description":"Nur Termine mit freiem Platz und wartender Person. Für die Bestätigung deren aktuelle Anmeldung separat lesen.","content":{"application/json":{"schema":{
+            "type":"array","items":{"$ref":"#/components/schemas/Opening"}
+          }}}},
+          "default": {"$ref":"openapi-modules.json#/components/responses/Error"}
+        }
+      }
+    },
+    "/modules/{id}/reservations/preview": {
+      "post": {
+        "operationId": "previewReservationUpdate",
+        "summary": "Aktualisierung für die Platzvergabe prüfen",
+        "description": "Nur für die Praxisleitung und installierte, separat importierte Module. Die neue Fassung muss die installierte Version im Änderungsverlauf nennen. Bestehende Formulare und Felder bleiben erhalten. Nur optionale Textfelder für Rückmeldungen ergänzen.",
+        "x-required-permissions": ["core.modules.install"],
+        "parameters": [{"$ref":"openapi-modules.json#/components/parameters/Module"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{
+          "type":"object","additionalProperties":false,"required":["manifest"],
+          "properties":{"manifest":{"$ref":"../modules/manifest.schema.json"}}
+        }}}},
+        "responses": {
+          "200": {"description":"Vergleich einschließlich der lokalen Platzgrenze und Wartelistenregel. Auch bei HTTP 200 auf blocked prüfen.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReservationUpdate"}}}},
+          "default": {"$ref":"openapi-modules.json#/components/responses/Error"}
+        }
+      }
+    },
+    "/modules/{id}/reservations/upgrade": {
+      "post": {
+        "operationId": "applyReservationUpdate",
+        "summary": "Geprüfte Modulversion übernehmen",
+        "description": "Nur für die Praxisleitung. Dasselbe Manifest zusammen mit sha256 aus der Vorschau und confirmed gleich true senden. Der Server wiederholt die Prüfung und erhält die lokalen Regeln, bisherigen Einträge und den Aktivierungszustand.",
+        "x-required-permissions": ["core.modules.install"],
+        "parameters": [{"$ref":"openapi-modules.json#/components/parameters/Module"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{
+          "type":"object","additionalProperties":false,"required":["manifest","sha256","confirmed"],
+          "properties":{"manifest":{"$ref":"../modules/manifest.schema.json"},"sha256":{"$ref":"#/components/schemas/Digest"},"confirmed":{"const":true}}
+        }}}},
+        "responses": {
+          "204": {"description":"Fassung übernommen und protokolliert."},
+          "409": {"description":"Übernahme gesperrt oder Vergleich veraltet. Vorschau erneut prüfen.","content":{"application/json":{"schema":{"$ref":"openapi-modules.json#/components/responses/Error/content/application~1json/schema"}}}},
+          "default": {"$ref":"openapi-modules.json#/components/responses/Error"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie":{"$ref":"openapi-pilot.json#/components/securitySchemes/SessionCookie"},
+      "SessionHeader":{"$ref":"openapi-pilot.json#/components/securitySchemes/SessionHeader"}
+    },
+    "schemas": {
+      "ReservationRequest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "slot": {
+                "type": "string",
+                "minLength": 16,
+                "maxLength": 16,
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d)$"
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "book",
+                  "wait"
+                ]
+              }
+            },
+            "required": [
+              "slot",
+              "action"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "slot": {
+                "type": "string",
+                "minLength": 16,
+                "maxLength": 16,
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d)$"
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "cancel",
+                  "promote"
+                ]
+              },
+              "previous": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "slot",
+              "action",
+              "previous"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Slot": {
+        "type":"object","additionalProperties":false,"required":["slot","capacity","booked","waiting"],
+        "properties":{
+          "slot":{"$ref":"#/components/schemas/ReservationRequest/oneOf/0/properties/slot"},
+          "capacity":{"$ref":"../modules/manifest.schema.json#/properties/reservations/properties/capacity"},
+          "booked":{"type":"integer","minimum":0,"maximum":100},
+          "waiting":{"type":"integer","minimum":0},
+          "own":{
+            "type":"object","additionalProperties":false,"required":["id","status"],
+            "properties":{
+              "id":{"$ref":"openapi-pilot.json#/components/schemas/Id"},
+              "status":{"enum":["Gebucht","Warteliste","Nachgerückt"]},
+              "position":{"type":"integer","minimum":1,"description":"Nur bei Warteliste. Die erste Position ist 1."}
+            }
+          }
+        }
+      },
+      "Opening": {
+        "type":"object","additionalProperties":false,"required":["slot","patient"],
+        "properties":{
+          "slot":{"$ref":"#/components/schemas/ReservationRequest/oneOf/0/properties/slot"},
+          "patient":{
+            "type":"object","additionalProperties":false,"required":["id","firstName","lastName","birthDate"],
+            "properties":{"id":{"$ref":"openapi-pilot.json#/components/schemas/Id"},"firstName":{"type":"string"},"lastName":{"type":"string"},"birthDate":{"type":"string","format":"date"}}
+          }
+        }
+      },
+      "BookingEntry": {
+        "allOf":[
+          {"$ref":"openapi-pilot.json#/components/schemas/ModuleEntry"},
+          {"type":"object","properties":{
+            "formId":{"const":"booking"},
+            "values":{
+              "type":"object","additionalProperties":false,"required":["slot","capacity","status"],
+              "properties":{
+                "slot":{"$ref":"#/components/schemas/ReservationRequest/oneOf/0/properties/slot"},
+                "capacity":{"$ref":"../modules/manifest.schema.json#/properties/reservations/properties/capacity"},
+                "status":{"enum":["Gebucht","Warteliste","Abgesagt","Nachgerückt"]}
+              }
+            }
+          }}
+        ]
+      },
+      "Digest":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+      "ReservationUpdate": {
+        "type":"object","additionalProperties":false,"required":["from","to","sha256","capacity","waitlist","addedFields"],
+        "properties":{
+          "from":{"$ref":"../modules/manifest.schema.json#/properties/version"},
+          "to":{"$ref":"../modules/manifest.schema.json#/properties/version"},
+          "sha256":{"$ref":"#/components/schemas/Digest","description":"Prüfwert aus installierter und vorgeschlagener Fassung. Unverändert an upgrade weitergeben."},
+          "capacity":{"$ref":"../modules/manifest.schema.json#/properties/reservations/properties/capacity"},
+          "waitlist":{"type":"boolean"},
+          "addedFields":{"type":"array","items":{"type":"string"},"description":"Bezeichnungen ergänzter Rückmeldefelder."},
+          "blocked":{"type":"string","description":"Bei vorhandenem Sperrgrund ist die Übernahme unzulässig."}
+        }
+      }
+    }
+  }
+}

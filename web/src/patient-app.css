@@ -1,0 +1,23 @@
+.patient-app nav { max-width:660px; margin:18px auto -6px }
+.patient-app-practice { display:grid; overflow-wrap:anywhere; text-align:end }
+.patient-app-actions { display:grid; gap:12px; grid-template-columns:minmax(0,1fr) }
+.patient-app-actions button {
+  background:white; border:1px solid var(--border); border-radius:14px; padding:18px; text-align:left;
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:14px; box-shadow:var(--shadow)
+}
+.patient-app-actions button:hover { border-color:#91b8ff; background:#f0f6ff }
+.patient-app-actions svg { color:var(--primary) }
+.patient-app-actions span { display:grid; gap:4px; font-size:16px }
+.patient-app .btn { min-height:42px; white-space:normal; height:auto; padding-block:8px; max-width:100% }
+.patient-app input:not([type=checkbox]),.patient-app select,.patient-app textarea { font-size:16px; min-height:42px }
+.patient-app .exercise-form .portal-secret { margin:0 }
+@media(max-width:540px) {
+  .patient-app-practice { text-align:start; width:100% }
+  .patient-app-actions button { padding:14px; gap:10px }
+}
+@media print {
+  body:has(.patient-app) .patient-app { display:none!important }
+}
+.patient-app-folder { padding:18px; border-radius:14px; background:#edf5ff; margin:1.25rem 0 }
+.patient-app-folder h2 { margin:0; font-size:1.1rem }
+.patient-app-folder a { text-decoration:none }

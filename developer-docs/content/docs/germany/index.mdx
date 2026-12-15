@@ -1,0 +1,104 @@
+---
+title: Certification checklist
+description: Track 42 decisions for Germany, from the physiotherapy rehearsal to product certification and renewals.
+icon: ClipboardCheck
+---
+
+**15 December 2026 · OpenHealth 7.0.0-alpha.1 · All 42 checks open**
+
+Start with the [physiotherapy pilot](/germany/physiotherapy/) and its [evidence and stop rules](/germany/pilot-evidence/). No pilot site has signed off. Billing, telematics and laboratory exercises use simulated exchanges. **Keep real patient data and live submissions out of this build.**
+
+<a href="/downloads/germany-certification.md" download="germany-certification.md">Download the checklist, evidence log and full guide (Markdown)</a>
+
+## Decide what needs approval
+
+A billing partner, a practice and a software manufacturer need different evidence. Use the linked guides to decide which procedures apply. These are engineering and review instructions. Obtain a qualified legal assessment of the actual configuration and applicable rules before release.
+
+| Planned use | First decision | Owner |
+| --- | --- | --- |
+| [Local records](/germany/safeguards/) | Define intended use, privacy and site controls | Practice lead |
+| [Physiotherapy claims](/germany/billing/) | Choose direct exchange or a billing service under § 302 SGB V | Billing lead |
+| [TI and ePA](/germany/telematics/) | Verify system category, interface and required certificates with gematik | Integration lead |
+| [Medical and psychotherapy practices](/germany/kbv/) | Identify the KBV procedures for each function | Product lead |
+| [Clinical advice](/germany/medical-devices/) | Assess medical device status before release | Manufacturer |
+| [AI or reimbursable patient app](/germany/patient-apps/) | Determine AI roles and eligibility for the separate DiGA directory | App manufacturer |
+| [Distribution and maintenance](/germany/distribution/) | Assign supplier duties, reporting, support and expiry checks | Release lead |
+
+- [ ] **S1** Agree on a one-page scope with the practice. Name the site, legal entities, distribution model, version, modules, users, patient population, exclusions, dates and authoritative record for each workflow.
+- [ ] **S2** Write down what each module claims to do, including marketplace extensions, optional AI and combinations. Attach a data flow diagram, sample outputs and a list of external providers. Identify who controls changes and support.
+- [ ] **S3** Ask gematik's interoperability centre to confirm in writing which requirements cover the physiotherapy-only configuration. Include the release, sector, intended purpose and interface list. Ask the KBV separately if a physician or psychotherapy workflow is planned.
+- [ ] **S4** For each applicable procedure, record the applicant, authority or partner, current specification, test access, cost estimate, lead time, submission date, decision and renewal owner. Recheck the rules with qualified German advisers before committing to a release.
+
+## Check the dates first
+
+- [ ] **T1** Check [GIGV Annex 1](https://www.gesetze-im-internet.de/gigv_2024/anlage_1.html) and [gematik's ePA procedure](https://www.ina.gematik.de/kompetenzzentrum/wirkungsfelder-im-ueberblick/konformitaetsbewertung/konformitaetsbewertung-im-rahmen-des-rollouts-der-epa-fuer-alle) now. For covered systems, track the transition from the electronic medication list (ID 001) to the digital medication process (ID 003, ePA 3.1.3, guide 1.3.0). The stage 3 assessment deadline is **31 December 2026** for systems subject to ID 003. Confirm whether this physiotherapy configuration falls within scope. If it does, verify the current test suite and submission window in the Titus portal immediately.
+- [ ] **T2** Verify the current law and any extensions with the practice. [§ 360(7), (8) and (15) SGB V](https://www.gesetze-im-internet.de/sgb_5/__360.html) lists **1 January 2027** for issuing and fulfilling electronic Heilmittel prescriptions, subject to technical exceptions, and **1 October 2027** for providers to connect to the telematics infrastructure (TI). Track these as separate provider duties. The ministry can extend deadlines.
+
+## Physiotherapy and billing
+
+- [ ] **B1** Confirm the practice's eligibility under [§ 124 SGB V](https://www.gesetze-im-internet.de/sgb_5/__124.html). Pin the [physiotherapy contract and price annexes](https://www.gkv-spitzenverband.de/krankenversicherung/125-physiotherapie-36869.html) and [Heilmittel rules](https://www.g-ba.de/richtlinien/12/) by effective date. Test prescription corrections, treatment breaks, co-payments, signatures and cancellations. Provider admission belongs to the practice.
+- [ ] **B2** For statutory insurance (GKV), document who sends claims under [§ 302 SGB V](https://www.gesetze-im-internet.de/sgb_5/__302.html). Record the institution identifier (IK), recipient, fees, supporting documents and responsibility for corrections. If outsourcing, verify the mandate, data protection terms and hand-off format.
+- [ ] **B3** For direct exchange, replace the local JSON exercise with the [current GKV data exchange specifications](https://www.gkv-datenaustausch.de/leistungserbringer/sonstige_leistungserbringer/sonstige_leistungserbringer.jsp). Verify routing tables, sender registration, keys, encryption and certificate renewal. An ITSG sender certificate identifies the participant.
+- [ ] **B4** Arrange synthetic test files with the receiving office. Exercise acceptance, duplicate detection, rejection, correction and resubmission. Document parallel paper handling where required and obtain confirmation of trial completion. Follow the [GKV onboarding instructions](https://www.gkv-datenaustausch.de/media/dokumente/leistungserbringer_1/sonstige_leistungserbringer/20261104_Broschuere_TP5.pdf).
+- [ ] **B5** For private invoices, have the practice and tax adviser verify the applicable agreement, fees, invoice fields, corrections, archiving and electronic invoicing obligations. Check the professional scope of [GOÄ](https://www.gesetze-im-internet.de/go__1982/__12.html) and [GOP](https://www.gesetze-im-internet.de/gop/__1.html) before using any sample fee table for physiotherapy.
+
+## gematik and interoperability
+
+- [ ] **I1** Compare the actual system against binding requirements under [§ 387](https://www.gesetze-im-internet.de/sgb_5/__387.html) and [§ 388 SGB V](https://www.gesetze-im-internet.de/sgb_5/__388.html). Document the legal basis for any research, public-benefit or public-body exception to § 388(1). The AGPL licence alone establishes none of these.
+- [ ] **I2** Where required, obtain the conformity certificate before placing or keeping the system on the market. Apply through the interoperability centre (KIG) or an eligible accredited body. Submit any accredited body's certificate to KIG. Include applicant, contacts, product versions, requirement IDs and test reports per [§ 13 GIGV](https://www.gesetze-im-internet.de/gigv_2024/__13.html).
+- [ ] **I3** Verify the registered product and scope, archive the decision and schedule renewal before expiry. [§ 14 GIGV](https://www.gesetze-im-internet.de/gigv_2024/__14.html) normally sets an 18-month limit for KIG certificates. The statutory maximum is three years. Notify KIG of material changes before production and resolve reassessment under [§ 15 GIGV](https://www.gesetze-im-internet.de/gigv_2024/__15.html).
+- [ ] **I4** For each TI service, map the [gematik primary system procedures](https://fachportal.gematik.de/zielgruppen/primaersystemhersteller) to the exact version. Separate the practice's access credentials, the integration partner's approved components and OpenHealth's own confirmations. Check insurance data (VSDM), secure messaging (KIM), e-prescriptions and the electronic patient record (ePA) individually.
+- [ ] **I5** Obtain test identities and a test environment. Record end-to-end results for authorised use, denied access, timeouts, retries and recovery with the partner. Check expiry and revocation handling. Keep production credentials and transport disabled during rehearsal.
+
+## KBV procedures
+
+Use this branch for functions in statutory outpatient medical or psychotherapeutic care. Receiving a physiotherapy prescription and prescribing treatment are different workflows.
+
+- [ ] **K1** Match functions to the [KBV certification directive](https://update.kbv.de/ita-update/Allgemein/KBV_ITA_RLEX_Zert.pdf). Check quarterly claims (KVDT/ADT), forms, medication and Heilmittel prescribing, laboratory communication, electronic letters and disease management programmes individually. Record exclusions and prerequisites.
+- [ ] **K2** Check archival, system migration and other required interfaces under [§ 371](https://www.gesetze-im-internet.de/sgb_5/__371.html) and [§ 372 SGB V](https://www.gesetze-im-internet.de/sgb_5/__372.html). Verify the conformity evidence needed for billing with the regional physicians' association (KV).
+- [ ] **K3** Use the [KBV application process](https://www.kbv.de/infothek/ita/zertifizierung). Obtain the current test package, run official cases, submit results and complete any requested demonstration. Track findings through retest. Match the approval, test number and published listing to the delivered product and function.
+- [ ] **K4** Assign ownership of quarterly rule updates, regression tests and recertification before each approval expires. The simulated quarter, local laboratory import and sample forms provide no KBV test result.
+
+## Medical devices, AI and patient apps
+
+- [ ] **M1** Review each intended purpose against [EU software guidance MDCG 2019-11 rev. 1](https://health.ec.europa.eu/system/files/2025-06/mdcg_2019_11_en.pdf). Separate scheduling, storage and transfer from analysis that informs diagnosis or treatment. Evaluate exercise recommendations, AI drafts, alerts and device adapters individually. For unresolved status or classification questions, check the [BfArM determination procedure](https://www.bfarm.de/DE/Medizinprodukte/Aufgaben/Feststellung-rechtlicher-Status-und-Klassifizierung/_node.html).
+- [ ] **M2** If a medical device, document the applicable regulation, classification rules and foreseeable harm. Under [MDR Annex VIII, Rule 11](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=celex%3A32017R0745), decision support can fall into IIa, IIb or III depending on consequences. Check monitoring, software influencing another device and in vitro diagnostic uses separately.
+- [ ] **M3** For an MDR device, select the conformity assessment route. Ordinary class I software generally allows self-declaration. Classes IIa and above require a notified body. Assign regulatory responsibility and prepare quality management, risk controls, usability, cybersecurity, software validation, clinical evaluation and technical documentation.
+- [ ] **M4** Before release, complete the applicable assessment, EU declaration of conformity, CE marking, labelling, instructions, unique device identification and [EUDAMED registration](https://health.ec.europa.eu/medical-devices-eudamed/udidevice-registration_en). Assign post-market monitoring, vigilance reporting and corrective action duties.
+- [ ] **M5** Before enabling AI, classify the provider and deployer roles and risk under the [EU AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng). Check applicable dates, prohibited uses, AI literacy, oversight, transparency, validation and logging for each model and workflow. Test incorrect or incomplete output and mandatory human review.
+- [ ] **M6** If pursuing statutory reimbursement of a patient-facing digital health application (DiGA), check [§ 33a SGB V](https://www.gesetze-im-internet.de/sgb_5/__33a.html) and the [BfArM directory process](https://www.bfarm.de/DE/Medizinprodukte/Portale/DiGA-DiPA/_node.html). Establish an eligible digital medical purpose and class (I, IIa or IIb). Appointment booking alone does not establish eligibility.
+- [ ] **M7** For a DiGA application, plan evidence of positive healthcare effects, interoperability, quality, the BSI security certificate and current privacy certification requirements. Verify any transition with BfArM. Class IIb requires medical benefit evidence and cannot use provisional listing for evaluation. See [§ 139e SGB V](https://www.gesetze-im-internet.de/sgb_5/__139e.html).
+
+## Practice safeguards
+
+Complete these checks before any proposed use of real data. Store evidence privately. Use synthetic cases to test the controls.
+
+- [ ] **P1** Map collection, search, treatment, exports, logs and backups to purpose, retention, recipients and the legal bases under both Articles 6 and 9 of the [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng). Prepare the processing register, privacy notices, rights procedures and deletion schedule.
+- [ ] **P2** Determine the controller and processor roles for hosting, support, transcription and billing. Review processor agreements, subprocessors, international transfers, confidentiality under [§ 203 StGB](https://www.gesetze-im-internet.de/stgb/__203.html) and time-limited access. Record whether a data protection officer is mandatory under GDPR Article 37 and [§ 38 BDSG](https://www.gesetze-im-internet.de/bdsg_2018/__38.html).
+- [ ] **P3** Document the impact assessment decision. Where likely high risk exists, complete the assessment before processing. Consult the supervisory authority if high risk remains after mitigation. Rehearse incident triage, processor escalation, authority notification within 72 hours where required and feasible, and communication to people at high risk. See [GDPR Articles 33–36](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng).
+- [ ] **P4** Prove that corrections preserve original content and amendment time. Check retention, generally ten years after treatment ends unless other periods apply, and test prompt access, identity verification, third-party restrictions and a free first copy under [§ 630f](https://www.gesetze-im-internet.de/bgb/__630f.html) and [§ 630g BGB](https://www.gesetze-im-internet.de/bgb/__630g.html).
+- [ ] **P5** Verify individual accounts, second factors, least privilege, access revocation, audit trails, encrypted transport, key separation, updates and restore on replacement hardware. For statutory medical and psychotherapy practices, separately map [KBV IT security requirements](https://www.kbv.de/praxis/digitalisierung/it-sicherheit) to site size and responsibilities.
+- [ ] **P6** Screen cloud services, including backup and OCR, under [§ 393 SGB V](https://www.gesetze-im-internet.de/sgb_5/__393.html). If covered, verify permitted processing locations, German establishment, the service scope of the C5 report and customer controls. Check for a current Type 2 report or qualifying equivalent under the [C5GleichwV](https://www.gesetze-im-internet.de/c5gleichwv/C5GleichwV.pdf). Systems first placed on the market after 30 June 2025 can use Type 1 for the first 18 months.
+
+## Distribution and maintenance
+
+- [ ] **D1** Assess each entity under [§ 28 BSIG](https://www.gesetze-im-internet.de/bsig_2025/__28.html) for German NIS2 obligations. Record sector, size and special criteria. Assign registration, incident reporting, management training and risk controls if covered.
+- [ ] **D2** Classify the release and organisation under the [Cyber Resilience Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32024R2847). Check commercial supply, non-commercial open source, steward duties and medical device exclusions. For covered manufacturers, verify [reporting arrangements](https://digital-strategy.ec.europa.eu/en/policies/cra-reporting) for actively exploited vulnerabilities and severe incidents from **11 September 2026**. Plan for general application on **11 December 2027**.
+- [ ] **D3** Check the [European Health Data Space regulation](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng) for electronic health record system status. Map data categories and the **26 March 2029** and **26 March 2031** phases to interoperability and logging components, testing, conformity documentation and registration.
+- [ ] **D4** Distinguish voluntary audits from customer contract requirements. Consider [ISO/IEC 27001](https://www.iso.org/standard/27001) for information security and [ISO 13485](https://www.iso.org/standard/13485) for medical device quality management. Budget these management system audits separately from product approvals.
+- [ ] **D5** Assign support and update ownership. Maintain a component inventory, vulnerability intake, release history, support periods and a rollback plan. Reopen affected decisions on changes to claims, modules, models, hosting, contracts, specifications or law.
+
+## Record the pilot decision
+
+Use the seven review topics in `docs/pruefregister.md` and `shared/pilot-register.ts` in the repository. Map privacy, support, records and operations to P1–P6, product to S1–S3 and M1–M7, distribution to D1–D5, and billing to T1–T2, B1–B5, I1–I5 and K1–K4.
+
+For each check, record **Open**, **Verified** or **Justified exception**. Tick a box only once a reviewer has accepted the evidence or documented why the item falls outside the agreed scope. Include the exact source version, reasoning and next review trigger. Keep reports in a protected location. Use references only, without patient data, credentials or keys.
+
+The following four OpenHealth start conditions require individual evidence. **No exceptions apply to G1–G4.**
+
+- [ ] **G1** Obtain independent clinical and privacy reviews. Retest every high and critical finding successfully.
+- [ ] **G2** Rehearse lockout, outage, delayed entries, backup and recovery on the intended devices with practice staff, substitutes and IT.
+- [ ] **G3** Verify each account's permissions. Demonstrate complete export, checked migration and return to the previous authoritative system.
+- [ ] **G4** Verify a separate installation and exclusion of demo accounts and test cases from future live operation. Keep AI, unreviewed extensions, TI transmission and direct statutory claims disabled for the proposed pilot.
+
+**Current decision — hold.** Missing, open or expired evidence blocks the proposed scope. A completed worksheet cannot authorise live operation. The practice must separately document its on-site decision, responsible signatories, limits, stop criteria and rollback arrangements.

@@ -1,0 +1,23 @@
+{
+  "hash": "f05ed51148203490e78366d543b8020d7e2785796db55b393f1c91d173811980",
+  "english": {
+    "/info/title": "Modules",
+    "/info/description": "Extends the pilot contract for synthetic testing. All requests require a session. Running or suspended pilots can limit access. Before installation the server checks JSON and YAML against the manifest schema and references in shared/modules.ts.",
+    "/paths/~1modules/get/summary": "List local modules",
+    "/paths/~1modules/get/responses/200/description": "Installed versions take precedence. Available upgrades appear separately.",
+    "/paths/~1modules~1import/post/summary": "Import a module",
+    "/paths/~1modules~1import/post/responses/201/description": "Installed inactive with form permissions registered.",
+    "/paths/~1modules~1{id}~1{action}/post/summary": "Change module state",
+    "/paths/~1modules~1{id}~1{action}/post/responses/200/description": "Module after installation, activation or deactivation.",
+    "/paths/~1modules~1{id}~1history/get/summary": "Read module history",
+    "/paths/~1modules~1{id}~1history/get/responses/200/description": "Up to 25 changes in descending log order without patient references. The read itself is logged.",
+    "/paths/~1modules~1{id}~1history/get/responses/200/content/application~1json/schema/items/properties/entityId/description": "Module ID followed on import by a dot and SHA-256, or on upgrade by a dot and version.",
+    "/paths/~1modules~1{id}~1patients~1{patientId}~1archive/get/summary": "Read an inactive module archive",
+    "/paths/~1modules~1{id}~1patients~1{patientId}~1archive/get/description": "Requires the admin role, all form read permissions and entries:read in the stored manifest. The server logs the purpose.",
+    "/paths/~1modules~1{id}~1patients~1{patientId}~1archive/get/responses/200/description": "Original entries and amendments for one record without reactivation.",
+    "/paths/~1modules~1{id}~1patients~1{patientId}~1archive/get/responses/409/description": "No matching inactive installation.",
+    "/components/responses/Error/description": "Invalid input (400), expired session (401), missing permission (403), unknown resource (404), state conflict (409), size limit (413) or pilot lock (423).",
+    "/components/schemas/Inspection/properties/blocked/description": "Reason the next install or activation is blocked. Absent when checks pass.",
+    "/components/schemas/ModuleInfo/description": "Manifest from modules/manifest.schema.json with local status."
+  }
+}

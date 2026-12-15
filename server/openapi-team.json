@@ -1,0 +1,298 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenHealth – Behandlungsteam",
+    "version": "1.0.0-pilot.9",
+    "description": "Ergänzung zur REST-API v1 für die Praxisleitung. Alle Änderungen am Patientenzugriff beenden die Sitzungen der betroffenen Person. POST /users unterstützt zusätzlich teamOnly als booleschen Wert für neu angelegte Konten. Vertretung und Behandlungsteam sind gegenseitig ausgeschlossen. GET /me gibt teamOnly nur bei aktiver Einschränkung zurück."
+  },
+  "servers": [{"url":"/api/v1"}],
+  "security": [{"SessionCookie":[],"SessionHeader":[]}],
+  "paths": {
+    "/treatment": {
+      "get": {
+        "operationId": "getPendingTreatmentReviews",
+        "summary": "Konten mit bisheriger Zuordnung und offene Prüfungen anzeigen",
+        "x-required-role": "admin",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Overview"}}}
+          },
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"}
+        }
+      }
+    },
+    "/treatment/{userId}": {
+      "get": {
+        "operationId": "getTreatmentDetails",
+        "summary": "Geschützte Zuordnungen und Prüfvermerke einsehen und Zugriff protokollieren",
+        "x-required-role": "admin",
+        "parameters": [{"$ref":"#/components/parameters/UserId"}],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Details"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"}
+        }
+      },
+      "put": {
+        "operationId": "setTreatmentScope",
+        "summary": "Behandlungsteam einschränken oder nach Entzug und Kontrolle ausdrücklich wieder praxisweit freigeben",
+        "x-required-role": "admin",
+        "parameters": [{"$ref":"#/components/parameters/UserId"},{"$ref":"#/components/parameters/IdempotencyKey"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Mode"}}}},
+        "responses": {
+          "204": {"description":"Änderung gespeichert."},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"}
+        }
+      }
+    },
+    "/treatment/{userId}/assignments": {
+      "post": {
+        "operationId": "createTreatmentAssignment",
+        "summary": "Person bis zum Entzug zuordnen",
+        "x-required-role": "admin",
+        "parameters": [{"$ref":"#/components/parameters/UserId"},{"$ref":"#/components/parameters/IdempotencyKey"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Assignment"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Erfolgreich.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Created"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"}
+        }
+      }
+    },
+    "/treatment/{userId}/assignments/{id}": {
+      "delete": {
+        "operationId": "revokeTreatmentAssignment",
+        "summary": "Zuordnung aufheben",
+        "x-required-role": "admin",
+        "parameters": [
+          {"$ref":"#/components/parameters/UserId"},
+          {"$ref":"#/components/parameters/AccessId"},
+          {"$ref":"#/components/parameters/IdempotencyKey"}
+        ],
+        "responses": {
+          "204": {"description":"Änderung gespeichert."},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"}
+        }
+      }
+    },
+    "/treatment/{userId}/exceptions": {
+      "post": {
+        "operationId": "createTreatmentException",
+        "summary": "Ausnahme ab Datenbankzeit für bis zu 120 Minuten erlauben",
+        "x-required-role": "admin",
+        "parameters": [{"$ref":"#/components/parameters/UserId"},{"$ref":"#/components/parameters/IdempotencyKey"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Exception"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Erfolgreich.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Created"}}}
+          },
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"}
+        }
+      }
+    },
+    "/treatment/{userId}/exceptions/{id}": {
+      "delete": {
+        "operationId": "revokeTreatmentException",
+        "summary": "Ausnahme vorzeitig beenden",
+        "x-required-role": "admin",
+        "parameters": [
+          {"$ref":"#/components/parameters/UserId"},
+          {"$ref":"#/components/parameters/AccessId"},
+          {"$ref":"#/components/parameters/IdempotencyKey"}
+        ],
+        "responses": {
+          "204": {"description":"Änderung gespeichert."},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"}
+        }
+      }
+    },
+    "/treatment/{userId}/exceptions/{id}/review": {
+      "put": {
+        "operationId": "reviewTreatmentException",
+        "summary": "Beendete Ausnahme einmalig nachprüfen",
+        "x-required-role": "admin",
+        "parameters": [
+          {"$ref":"#/components/parameters/UserId"},
+          {"$ref":"#/components/parameters/AccessId"},
+          {"$ref":"#/components/parameters/IdempotencyKey"}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Review"}}}},
+        "responses": {
+          "204": {"description":"Änderung gespeichert."},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "409": {"$ref":"#/components/responses/Error409"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie": {"type":"apiKey","in":"cookie","name":"openhealth_session"},
+      "SessionHeader": {"type":"apiKey","in":"header","name":"X-OpenHealth-Session"}
+    },
+    "parameters": {
+      "UserId": {"name":"userId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},
+      "AccessId": {"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "schema": {"type":"string","format":"uuid"},
+        "required": false,
+        "description": "Identischer Wiederholungsversuch in derselben Sitzung mit unveränderter Methode, URL und Eingabe."
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Ungültige Eingabe.",
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+      },
+      "Error401": {
+        "description": "Sitzung ungültig oder abgelaufen.",
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+      },
+      "Error403": {
+        "description": "Nur die Praxisleitung hat Zugriff.",
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+      },
+      "Error404": {
+        "description": "Konto, Patient oder Zugriff fehlt.",
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+      },
+      "Error409": {
+        "description": "Konflikt mit bestehendem Zugriff, Rolle, Prüfstatus oder Vorgangskennung.",
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {"error":{"type":"string"}},
+        "required": ["error"],
+        "additionalProperties": false
+      },
+      "Mode": {
+        "type": "object",
+        "properties": {"teamOnly":{"type":"boolean"}},
+        "required": ["teamOnly"],
+        "additionalProperties": false
+      },
+      "Assignment": {
+        "type": "object",
+        "properties": {"patientId":{"type":"string","format":"uuid"}},
+        "required": ["patientId"],
+        "additionalProperties": false
+      },
+      "Exception": {
+        "type": "object",
+        "properties": {
+          "patientId": {"type":"string","format":"uuid"},
+          "minutes": {"type":"integer","minimum":1,"maximum":120},
+          "reason": {"type":"string","minLength":8,"maxLength":500}
+        },
+        "required": ["patientId","minutes","reason"],
+        "additionalProperties": false
+      },
+      "Created": {
+        "type": "object",
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "createdAt": {"type":"string","format":"date-time"},
+          "endsAt": {"anyOf":[{"type":"string","format":"date-time"},{"type":"null"}]}
+        },
+        "required": ["id","createdAt","endsAt"],
+        "additionalProperties": false
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "result": {"type":"string","enum":["accepted","followup"]},
+          "note": {"type":"string","minLength":3,"maxLength":500}
+        },
+        "required": ["result","note"],
+        "additionalProperties": false
+      },
+      "Overview": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {"userId":{"type":"string","format":"uuid"},"pending":{"type":"integer","minimum":0}},
+          "required": ["userId","pending"],
+          "additionalProperties": false
+        }
+      },
+      "Details": {
+        "type": "object",
+        "properties": {
+          "teamOnly": {"type":"boolean"},
+          "serverNow": {"type":"string","format":"date-time"},
+          "assignments": {"type":"array","items":{"$ref":"#/components/schemas/Access"}},
+          "exceptions": {"type":"array","items":{"$ref":"#/components/schemas/Access"}}
+        },
+        "required": ["teamOnly","serverNow","assignments","exceptions"],
+        "additionalProperties": false
+      },
+      "Access": {
+        "type": "object",
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "patientId": {"type":"string","format":"uuid"},
+          "firstName": {"type":"string"},
+          "lastName": {"type":"string"},
+          "birthDate": {"type":"string","format":"date"},
+          "createdAt": {"type":"string","format":"date-time"},
+          "createdBy": {"type":"string"},
+          "endsAt": {"anyOf":[{"type":"string","format":"date-time"},{"type":"null"}]},
+          "revokedAt": {"anyOf":[{"type":"string","format":"date-time"},{"type":"null"}]},
+          "revokedBy": {"anyOf":[{"type":"string"},{"type":"null"}]},
+          "reason": {"anyOf":[{"type":"string"},{"type":"null"}]},
+          "reviewedAt": {"anyOf":[{"type":"string","format":"date-time"},{"type":"null"}]},
+          "reviewedBy": {"anyOf":[{"type":"string"},{"type":"null"}]},
+          "review": {"anyOf":[{"$ref":"#/components/schemas/Review"},{"type":"null"}]},
+          "eventCount": {"anyOf":[{"type":"integer","minimum":0},{"type":"null"}]}
+        },
+        "required": ["id","patientId","firstName","lastName","birthDate","createdAt","createdBy","endsAt","revokedAt","revokedBy","reason","reviewedAt","reviewedBy","review","eventCount"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

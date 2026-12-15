@@ -1,0 +1,4 @@
+# Alternative zum systemd-Timer. Nur nach Wartungs- und Alarmprobe einrichten.
+SHELL=/bin/bash
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+0,30 * * * * /usr/bin/python3 -B /opt/openhealth/scripts/ops.py backup --config /etc/openhealth/backup.json

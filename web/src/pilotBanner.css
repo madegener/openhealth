@@ -1,0 +1,6 @@
+.pilot-banner{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px var(--gutter);background:#fff3d4;color:#744000;font-size:13px;font-weight:600}
+.pilot-banner.stop{background:#ffebeb;color:#972929}
+.pilot-banner>.btn{color:#982120;border-color:#ffc1bc;font-size:13px;flex-shrink:0}
+.pilot-banner>.btn:hover{background:#fff7f6}
+.pilot-banner dialog{font-weight:400}
+@media(max-width:600px){.pilot-banner{font-size:12px;padding:6px 12px}.pilot-banner>.btn{font-size:12px;padding:5px 8px}}

@@ -1,0 +1,317 @@
+{
+  "format": "openhealth-lab/1",
+  "source": "Fachprobe-13-occupational-therapy",
+  "synthetic": true,
+  "records": [
+    {
+      "kind": "patient",
+      "key": "F1",
+      "firstName": "Jona",
+      "lastName": "Testfall Alltag",
+      "birthDate": "1970-01-14"
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F1",
+      "key": "F1-assessment-1",
+      "form": "assessment",
+      "values": {
+        "title": "Frühstück vorbereiten",
+        "date": "2026-03-02",
+        "owner": "Team Alltag · 1",
+        "request": "Im Testalltag möglichst selbstständig handeln.",
+        "findings": "Reihenfolge beim Decken ist noch offen.",
+        "context": "Küche"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F1",
+      "key": "F1-goal-2",
+      "form": "goal",
+      "values": {
+        "title": "Frühstück vorbereiten",
+        "assessment": "F1-assessment-1",
+        "date": "2026-03-03",
+        "kind": "Erstziel",
+        "reason": "Gemeinsam im Testgespräch vereinbart.",
+        "criterion": "Alle drei Arbeitsschritte anhand der Liste durchführen",
+        "review": "2026-03-12"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F1",
+      "key": "F1-session-3",
+      "form": "session",
+      "values": {
+        "title": "Tisch decken",
+        "goal": "F1-goal-2",
+        "date": "2026-03-06",
+        "setting": "Zu Hause",
+        "course": "Alle Schritte durchgeführt.",
+        "transfer": "Erprobte Reihenfolge im Alltag wiederholen."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F1",
+      "key": "F1-evaluation-4",
+      "form": "evaluation",
+      "values": {
+        "outcome": "Erreicht",
+        "session": "F1-session-3",
+        "date": "2026-03-12",
+        "comparison": "Drei Schritte anhand der Liste durchgeführt.",
+        "next": "Ergebnis im Abschlussgespräch festhalten."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F1",
+      "key": "F1-report-5",
+      "form": "report",
+      "values": {
+        "kind": "Abschlussbericht",
+        "evaluation": "F1-evaluation-4",
+        "date": "2026-03-21",
+        "owner": "Team Alltag · 1",
+        "summary": "Alltagsziel erreicht.",
+        "handover": "Fall im Testteam besprochen."
+      }
+    },
+    {
+      "kind": "patient",
+      "key": "F2",
+      "firstName": "Mira",
+      "lastName": "Testfall Alltag",
+      "birthDate": "1971-02-14"
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F2",
+      "key": "F2-assessment-7",
+      "form": "assessment",
+      "values": {
+        "title": "Einkauf planen",
+        "date": "2026-03-02",
+        "owner": "Team Alltag · 2",
+        "request": "Im Testalltag möglichst selbstständig handeln.",
+        "findings": "Auswahl gelingt mit Erinnerung.",
+        "context": "Laden"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F2",
+      "key": "F2-goal-8",
+      "form": "goal",
+      "values": {
+        "title": "Einkauf planen",
+        "assessment": "F2-assessment-7",
+        "date": "2026-03-03",
+        "kind": "Erstziel",
+        "reason": "Gemeinsam im Testgespräch vereinbart.",
+        "criterion": "Drei Einträge selbst prüfen",
+        "review": "2026-03-12"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F2",
+      "key": "F2-session-9",
+      "form": "session",
+      "values": {
+        "title": "Einkaufsliste prüfen",
+        "goal": "F2-goal-8",
+        "date": "2026-03-06",
+        "setting": "Praxis",
+        "course": "Prüfung gemeinsam begonnen.",
+        "transfer": "Erprobte Reihenfolge im Alltag wiederholen."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F2",
+      "key": "F2-evaluation-10",
+      "form": "evaluation",
+      "values": {
+        "outcome": "Teilweise erreicht",
+        "session": "F2-session-9",
+        "date": "2026-03-12",
+        "comparison": "Zwei Einträge eigenständig geprüft.",
+        "next": "Kriterium im weiteren Verlauf prüfen."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F2",
+      "key": "F2-report-11",
+      "form": "report",
+      "values": {
+        "kind": "Zwischenbericht",
+        "evaluation": "F2-evaluation-10",
+        "date": "2026-03-21",
+        "owner": "Team Alltag · 2",
+        "summary": "Ziel teilweise erreicht.",
+        "handover": "Weitere Beobachtung vereinbart."
+      }
+    },
+    {
+      "kind": "patient",
+      "key": "F3",
+      "firstName": "Filiz",
+      "lastName": "Testfall Alltag",
+      "birthDate": "1972-03-14"
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F3",
+      "key": "F3-assessment-13",
+      "form": "assessment",
+      "values": {
+        "title": "Arbeitsplatz vorbereiten",
+        "date": "2026-03-02",
+        "owner": "Team Alltag · 3",
+        "request": "Im Testalltag möglichst selbstständig handeln.",
+        "findings": "Materialien werden noch verwechselt.",
+        "context": "Büro"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F3",
+      "key": "F3-goal-14",
+      "form": "goal",
+      "values": {
+        "title": "Arbeitsplatz vorbereiten",
+        "assessment": "F3-assessment-13",
+        "date": "2026-03-03",
+        "kind": "Erstziel",
+        "reason": "Gemeinsam im Testgespräch vereinbart.",
+        "criterion": "Alle benötigten Materialien selbst auswählen",
+        "review": "2026-03-12"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F3",
+      "key": "F3-session-15",
+      "form": "session",
+      "values": {
+        "title": "Material sortieren",
+        "goal": "F3-goal-14",
+        "date": "2026-03-06",
+        "setting": "Arbeitsplatz",
+        "course": "Für die Auswahl fehlt ein Teil der Materialien.",
+        "transfer": "Erprobte Reihenfolge im Alltag wiederholen."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F3",
+      "key": "F3-evaluation-16",
+      "form": "evaluation",
+      "values": {
+        "outcome": "Nicht erreicht",
+        "session": "F3-session-15",
+        "date": "2026-03-12",
+        "comparison": "Die vollständige Auswahl war im Test nicht möglich.",
+        "next": "Ziel im Team anpassen."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F3",
+      "key": "F3-goal-17",
+      "form": "goal",
+      "values": {
+        "title": "Zwei verfügbare Materialien zuordnen",
+        "assessment": "F3-assessment-13",
+        "date": "2026-03-13",
+        "kind": "Zieländerung",
+        "reason": "Bisheriges Ziel wegen fehlender Materialien zurückgestellt.",
+        "criterion": "Beide Testmaterialien korrekt zugeordnet",
+        "review": "2026-03-20",
+        "previous": "F3-goal-14"
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F3",
+      "key": "F3-session-18",
+      "form": "session",
+      "values": {
+        "title": "Vorhandenes Material zuordnen",
+        "goal": "F3-goal-17",
+        "date": "2026-03-14",
+        "setting": "Arbeitsplatz",
+        "course": "Beide Teile zugeordnet.",
+        "transfer": "Rückmeldung zum neuen Ziel einholen."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F3",
+      "key": "F3-evaluation-19",
+      "form": "evaluation",
+      "values": {
+        "outcome": "Erreicht",
+        "session": "F3-session-18",
+        "date": "2026-03-20",
+        "comparison": "Zwei von zwei Teilen korrekt zugeordnet.",
+        "next": "Zieländerung im Bericht festhalten."
+      }
+    },
+    {
+      "kind": "module",
+      "module": "occupational-therapy",
+      "version": "1.1.0",
+      "patient": "F3",
+      "key": "F3-report-20",
+      "form": "report",
+      "values": {
+        "kind": "Abschlussbericht",
+        "evaluation": "F3-evaluation-19",
+        "date": "2026-03-21",
+        "owner": "Team Alltag · 3",
+        "summary": "Nach Anpassung ist das neue Ziel erreicht.",
+        "handover": "Fall im Testteam besprochen."
+      }
+    }
+  ]
+}

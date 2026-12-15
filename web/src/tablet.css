@@ -1,0 +1,7 @@
+.tablet-screen { background:var(--subtle); height:100dvh; overflow:auto; padding:24px 12px }
+.tablet-screen .card { max-width:540px; margin:auto }
+.tablet-screen h1 { margin-top:24px }
+.tablet-screen form { display:grid; gap:16px; margin-top:20px }
+.tablet-screen input,.tablet-screen .btn { font-size:16px; min-height:46px; width:100%; min-width:0 }
+.tablet-screen input { margin-top:6px }
+.tablet-code { font-size:1.28rem; font-family:monospace; letter-spacing:.06em; overflow-wrap:anywhere }

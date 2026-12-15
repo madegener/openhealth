@@ -1,0 +1,63 @@
+{
+  "name": "openhealth",
+  "private": true,
+  "version": "7.0.0-alpha.1",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev:api\" \"vite\"",
+    "dev:api": "tsx watch --env-file-if-exists=.env server/index.ts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.tests.json --noEmit",
+    "build": "npm run typecheck && vite build && tsc -p tsconfig.server.json",
+    "start": "node --env-file-if-exists=.env dist/server/index.js",
+    "test": "tsx --test server/*.test.ts server/modules/*.test.ts web/*.test.ts",
+    "test:release": "node scripts/test-required.mjs",
+    "test:group-recovery": "OPENHEALTH_TEST_GROUP_RECOVERY=1 node --import tsx --test server/modules/reservations.test.ts",
+    "test:handoff-recovery": "OPENHEALTH_TEST_IT_HANDOVER=1 node --import tsx --test server/standortprobe.test.ts",
+    "test:site-recovery": "OPENHEALTH_TEST_SITE_RECOVERY=1 node --import tsx --test server/standortprobe.test.ts",
+    "test:profile-recovery": "OPENHEALTH_TEST_PROFILE_RECOVERY=1 node --import tsx --test server/profile-handover.test.ts",
+    "ops": "python3 -B scripts/ops.py",
+    "test:ops": "python3 -B -m unittest discover -s scripts -p '*_test.py'",
+    "test:browser": "node --import tsx --test --test-concurrency=2 scripts/calendar-browser.mjs scripts/team-browser.mjs scripts/records-browser.mjs scripts/coverage-browser.mjs scripts/physio-browser.mjs scripts/quota-browser.mjs scripts/quota-board-browser.mjs scripts/billing-browser.mjs scripts/remedies-browser.mjs scripts/search-browser.mjs scripts/desk-browser.mjs scripts/today-browser.mjs scripts/community-browser.mjs scripts/document-inbox-browser.mjs scripts/waiting-browser.mjs scripts/setup-browser.mjs scripts/form-builder-browser.mjs scripts/ai-report-browser.mjs scripts/practice-overview-browser.mjs scripts/profiles-browser.mjs scripts/tablet-browser.mjs scripts/speech-browser.mjs scripts/session-browser.mjs scripts/rehearsal-browser.mjs scripts/pilot-control-browser.mjs scripts/pilot-active-browser.mjs scripts/workflows-browser.mjs scripts/ai-review-browser.mjs scripts/accessibility-browser.mjs scripts/portal-browser.mjs scripts/exercises-browser.mjs scripts/visits-browser.mjs scripts/sites-browser.mjs scripts/handover-browser.mjs scripts/maintenance-browser.mjs scripts/marketplace-browser.mjs scripts/devices-browser.mjs scripts/patient-app-browser.mjs scripts/planning-browser.mjs scripts/studio-browser.mjs scripts/partner-browser.mjs scripts/portfolio-browser.mjs scripts/portfolio-issuer-browser.mjs scripts/home-browser.mjs scripts/home-network-browser.mjs",
+    "rehearsal:check": "python3 -B -u scripts/release_check.py --rehearsal",
+    "release:check": "python3 -B -u scripts/release_check.py",
+    "demo": "node scripts/demo.mjs",
+    "demo:stop": "node scripts/demo.mjs stop",
+    "sdk:kit": "node scripts/sdk-kit.mjs",
+    "benchmark:report": "node scripts/benchmark-report.mjs",
+    "benchmark:patients": "node --import tsx --test scripts/patient-benchmark.ts",
+    "benchmark:search": "node --import tsx --test scripts/search-benchmark.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "cookie-parser": "^1.4.7",
+    "dejavu-fonts-ttf": "^2.37.3",
+    "express": "^5.1.0",
+    "jose": "^6.3.1",
+    "lucide-react": "^0.544.0",
+    "openid-client": "^6.9.1",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.16.3",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.9",
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.3.1",
+    "@types/pdfkit": "^0.17.7",
+    "@types/pg": "^8.15.5",
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.2",
+    "concurrently": "^9.2.1",
+    "tsx": "^4.20.5",
+    "typescript": "~5.9.2",
+    "vite": "^7.1.5"
+  }
+}

@@ -1,0 +1,485 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenHealth – Dokumente und Aktensuche",
+    "version": "1.9.0-alpha.1",
+    "description": "Labor mit synthetischen Daten. Aktenzuordnung und Vertretung schränken den Bestand zusätzlich ein. Für vertrauliche Dokumente gelten in allen Operationen zusätzlich core.documents.confidential.read und bei Änderungen core.documents.confidential.write. Nicht freigegebene vertrauliche Dokumente sind nur mit beiden Rechten sichtbar. Die Prüfung des Dateiformats ist kein Virenscan."
+  },
+  "servers": [{"url": "/api/v1"}],
+  "security": [{"SessionCookie": [], "SessionHeader": []}],
+  "paths": {
+    "/record-search": {
+      "post": {
+        "operationId": "searchRecords",
+        "summary": "Akteneinträge, Nachträge, Berichtigungen und freigegebene Dokumente abschnittsweise durchsuchen",
+        "description": "Für Dokumente gilt zusätzlich core.documents.read. Fehlt dieses Recht, umfasst all nur Akteneinträge und documents ergibt 403. Vertrauliche Treffer erfordern core.documents.confidential.read. Nachträge zu Modulen und Entwürfe bleiben ausgeschlossen. Eine leere Trefferliste kann einen weiteren Abschnitt haben.",
+        "x-required-permissions": ["core.patients.read", "core.records.read"],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SearchInput"}}}},
+        "responses": {
+          "200": {"description": "Ein Abschnitt mit Fundstellen.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SearchResult"}}}},
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "500": {"$ref": "#/components/responses/Error500"}
+        }
+      }
+    },
+    "/ai/ocr": {
+      "get": {
+        "operationId": "ocrConfiguration",
+        "summary": "Konfiguration der lokalen Texterkennung ohne Dienstaufruf abfragen",
+        "x-required-permissions": ["core.patients.read", "core.records.read", "core.documents.read", "core.ai.use"],
+        "responses": {
+          "200": {
+            "description": "Die Erreichbarkeit prüft erst ein Auftrag.",
+            "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["enabled"], "properties": {"enabled": {"type": "boolean"}}}}}
+          },
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "500": {"$ref": "#/components/responses/Error500"}
+        }
+      }
+    },
+    "/patients/{patientId}/ai/ocr": {
+      "parameters": [{"name": "patientId", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}],
+      "post": {
+        "operationId": "recognizeDocumentPage",
+        "summary": "Eine Seite einer freigegebenen Dokumentfassung lokal erkennen",
+        "description": "Die vollständige Datei wird dem lokalen Dienst für die ausgewählte Seite übergeben. Bilder haben nur Seite 1. Vertrauliche Fassungen erfordern zusätzlich core.documents.confidential.read. Es erfolgt keine Übernahme in die Akte.",
+        "x-required-permissions": ["core.patients.read", "core.records.read", "core.documents.read", "core.ai.use"],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OcrInput"}}}},
+        "responses": {
+          "200": {"description": "Seitenzahl und erkannter Text.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OcrResult"}}}},
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "500": {"$ref": "#/components/responses/Error500"},
+          "502": {"description": "Seite nicht erkannt oder Dienst nicht erreichbar.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+          "503": {"description": "Texterkennung nicht eingerichtet.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        }
+      }
+    },
+    "/patients/{id}/documents/intake": {
+      "parameters": [{"$ref": "#/components/parameters/Patient"}],
+      "post": {
+        "operationId": "checkDocumentIntake",
+        "summary": "Eine lokal gesichtete Datei vor der Übertragung einer Akte zuordnen",
+        "description": "Prüft die bestätigten Stammdaten und sucht identische Inhalte in den sichtbaren Fassungen dieser Akte. Bei einem Treffer wird kein Uploadnachweis erteilt. Der Nachweis ist fünf Minuten gültig und bindet Sitzung, Akte, Bearbeitungsstand, Bereich, Dateinamen und SHA-256. Die separate Dokumentprüfung bleibt erforderlich.",
+        "x-required-permissions": ["core.patients.read", "core.records.read", "core.documents.read", "core.records.write", "core.documents.write"],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/IntakeInput"}}}},
+        "responses": {
+          "200": {"description": "Dublette oder Nachweis für eine neue Fassung im Eingang.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/IntakeResult"}}}},
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "500": {"$ref": "#/components/responses/Error500"}
+        }
+      }
+    },
+    "/patients/{id}/documents": {
+      "parameters": [{"$ref": "#/components/parameters/Patient"}],
+      "get": {
+        "operationId": "listDocuments",
+        "summary": "Freigegebene Dokumente und bei Schreibrecht auch Quarantäne und Zurückweisungen",
+        "x-required-permissions": ["core.patients.read", "core.records.read", "core.documents.read"],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich.",
+            "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Document"}}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "500": {"$ref": "#/components/responses/Error500"}
+        }
+      },
+      "post": {
+        "operationId": "uploadDocument",
+        "summary": "PDF, PNG oder JPEG bis 10 MiB prüfen und in Quarantäne aufnehmen",
+        "x-required-permissions": ["core.patients.read", "core.records.read", "core.documents.read", "core.records.write", "core.documents.write"],
+        "parameters": [
+          {"$ref": "#/components/parameters/IdempotencyKey"},
+          {"$ref": "#/components/parameters/Filename"},
+          {"$ref": "#/components/parameters/PreviousId"},
+          {"$ref": "#/components/parameters/Scope"},
+          {"name": "intake", "in": "query", "required": false, "schema": {"$ref": "#/components/schemas/IntakeToken"}, "description": "Nur beim Upload aus dem Dokumenteneingang. Erfordert scope und schließt previousId aus. Die Zuordnung und Dublettenprüfung werden wiederholt."}
+        ],
+        "requestBody": {"required": true, "content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}}},
+        "responses": {
+          "201": {"description": "Erfolgreich.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Mutation"}}}},
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "500": {"$ref": "#/components/responses/Error500"}
+        }
+      }
+    },
+    "/patients/{id}/documents/{documentId}": {
+      "parameters": [{"$ref": "#/components/parameters/Patient"}, {"$ref": "#/components/parameters/Document"}],
+      "get": {
+        "operationId": "downloadDocument",
+        "summary": "Freigegebenes Original nach Integritätsprüfung herunterladen",
+        "x-required-permissions": ["core.patients.read", "core.records.read", "core.documents.read"],
+        "responses": {
+          "200": {"description": "Erfolgreich.", "content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}}},
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "500": {"$ref": "#/components/responses/Error500"}
+        }
+      }
+    },
+    "/patients/{id}/documents/{documentId}/preview": {
+      "parameters": [{"$ref": "#/components/parameters/Patient"}, {"$ref": "#/components/parameters/Document"}],
+      "get": {
+        "operationId": "previewDocument",
+        "summary": "Freigegebenes Bild als Binärdaten oder PDF-Textauszug als JSON",
+        "x-required-permissions": ["core.patients.read", "core.records.read", "core.documents.read"],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich.",
+            "content": {
+              "application/octet-stream": {"schema": {"type": "string", "format": "binary"}},
+              "application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["text"], "properties": {"text": {"type": "string"}}}}
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "500": {"$ref": "#/components/responses/Error500"}
+        }
+      }
+    },
+    "/patients/{id}/documents/{documentId}/review": {
+      "parameters": [{"$ref": "#/components/parameters/Patient"}, {"$ref": "#/components/parameters/Document"}],
+      "post": {
+        "operationId": "reviewDocument",
+        "summary": "Quarantäne abschließen und Freigabe oder Zurückweisung protokollieren",
+        "x-required-permissions": ["core.patients.read", "core.records.read", "core.documents.read", "core.records.write", "core.documents.write"],
+        "parameters": [{"$ref": "#/components/parameters/IdempotencyKey"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Review"}}}},
+        "responses": {
+          "200": {"description": "Erfolgreich.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Mutation"}}}},
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "500": {"$ref": "#/components/responses/Error500"}
+        }
+      }
+    },
+    "/patients/{id}/documents/{documentId}/reassign": {
+      "parameters": [{"$ref": "#/components/parameters/Patient"}, {"$ref": "#/components/parameters/Document"}],
+      "post": {
+        "operationId": "reassignDocument",
+        "summary": "Eine Version in die Quarantäne der neuen Akte verschieben",
+        "x-required-permissions": ["core.patients.read", "core.records.read", "core.documents.read", "core.records.write", "core.documents.write"],
+        "x-required-role": "admin",
+        "parameters": [{"$ref": "#/components/parameters/IdempotencyKey"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Reassign"}}}},
+        "responses": {
+          "200": {"description": "Erfolgreich.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Mutation"}}}},
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "500": {"$ref": "#/components/responses/Error500"}
+        }
+      }
+    },
+    "/patients/{id}/documents/{documentId}/history": {
+      "parameters": [{"$ref": "#/components/parameters/Patient"}, {"$ref": "#/components/parameters/Document"}],
+      "get": {
+        "operationId": "documentHistory",
+        "summary": "Prüf- und Zuordnungshistorie",
+        "x-required-permissions": ["core.patients.read", "core.records.read", "core.documents.read"],
+        "x-required-role": "admin",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich.",
+            "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Event"}}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "500": {"$ref": "#/components/responses/Error500"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie": {"type": "apiKey", "in": "cookie", "name": "openhealth_session"},
+      "SessionHeader": {"type": "apiKey", "in": "header", "name": "X-OpenHealth-Session"}
+    },
+    "parameters": {
+      "Patient": {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}},
+      "Document": {"name": "documentId", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}},
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "schema": {"type": "string", "format": "uuid"},
+        "description": "UUID je Vorgang. Nur bei identischem Versuch in derselben Sitzung wiederverwenden."
+      },
+      "Filename": {
+        "name": "X-OpenHealth-Filename",
+        "in": "header",
+        "required": true,
+        "schema": {"type": "string"},
+        "description": "Mit encodeURIComponent kodierter Dateiname bis 180 Zeichen und 256 UTF-8-Byte vor der Kodierung."
+      },
+      "Scope": {
+        "name": "scope",
+        "in": "query",
+        "required": false,
+        "schema": {"type": "string", "enum": ["general", "confidential"]},
+        "description": "Ohne Angabe beginnt eine allgemeine Reihe oder der Bereich der Vorgängerfassung bleibt erhalten. Ein Wechsel innerhalb der Reihe ist ausgeschlossen."
+      },
+      "PreviousId": {
+        "name": "previousId",
+        "in": "query",
+        "required": false,
+        "schema": {"type": "string", "format": "uuid"},
+        "description": "Kennung der neuesten abgeschlossenen Fassung in derselben Akte. Ohne Angabe beginnt eine neue Reihe."
+      }
+    },
+    "schemas": {
+      "IntakeToken": {"type": "string", "pattern": "^[0-9]{13}[.][a-f0-9]{64}$"},
+      "IntakeInput": {
+        "type": "object", "additionalProperties": false,
+        "required": ["filename", "sha256", "firstName", "lastName", "birthDate", "confirmed", "scope"],
+        "properties": {
+          "filename": {"type": "string", "minLength": 1, "maxLength": 180, "description": "Dateiname mit höchstens 256 UTF-8-Byte ohne Pfad und Steuerzeichen."},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "firstName": {"type": "string", "minLength": 1, "maxLength": 200},
+          "lastName": {"type": "string", "minLength": 1, "maxLength": 200},
+          "birthDate": {"type": "string", "format": "date"},
+          "scope": {"type": "string", "enum": ["general", "confidential"]},
+          "confirmed": {"type": "boolean", "const": true, "description": "Lesbarkeit, Identität und Bereich am Original geprüft."}
+        }
+      },
+      "IntakeResult": {
+        "oneOf": [
+          {"type": "object", "additionalProperties": false, "required": ["duplicate"], "properties": {"duplicate": {"type": "boolean", "const": true}}},
+          {"type": "object", "additionalProperties": false, "required": ["duplicate", "token"], "properties": {"duplicate": {"type": "boolean", "const": false}, "token": {"$ref": "#/components/schemas/IntakeToken"}}}
+        ]
+      },
+      "Confidential": {"type": "string", "const": "confidential", "description": "Bei allgemeinen Dokumenten entfällt das Feld."},
+      "SearchCursor": {"type": "string", "minLength": 10, "maxLength": 512, "pattern": "^[a-zA-Z0-9_-]+$", "description": "Verschlüsselte Position für dieselbe Sitzung, Wortfolge und Auswahl."},
+      "SearchInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["query"],
+        "properties": {
+          "query": {"type": "string", "minLength": 3, "maxLength": 120, "description": "Zusammenhängende Wortfolge ohne Steuerzeichen."},
+          "area": {"type": "string", "enum": ["all", "chart", "documents"], "default": "all"},
+          "cursor": {"$ref": "#/components/schemas/SearchCursor"}
+        }
+      },
+      "SearchResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items", "scanned"],
+        "properties": {
+          "items": {"type": "array", "maxItems": 25, "items": {"$ref": "#/components/schemas/SearchHit"}},
+          "scanned": {"type": "integer", "minimum": 0, "maximum": 256},
+          "next": {"$ref": "#/components/schemas/SearchCursor"}
+        }
+      },
+      "SearchHit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "createdAt", "title", "label", "excerpt", "patient"],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "kind": {"type": "string", "enum": ["entry", "amendment", "document"]},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "title": {"type": "string"},
+          "label": {"type": "string"},
+          "excerpt": {"type": "string"},
+          "entryId": {"type": "string", "format": "uuid", "description": "Originaleintrag bei Nachtrag oder Berichtigung."},
+          "revision": {"$ref": "#/components/schemas/Revision"},
+          "scope": {"$ref": "#/components/schemas/Confidential"},
+          "line": {"type": "integer", "minimum": 1, "maximum": 40, "description": "Nummer des Auszugs in der PDF-Textvorschau."},
+          "patient": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "firstName", "lastName", "birthDate"],
+            "properties": {
+              "id": {"type": "string", "format": "uuid"},
+              "firstName": {"type": "string"},
+              "lastName": {"type": "string"},
+              "birthDate": {"type": "string", "format": "date"}
+            }
+          }
+        }
+      },
+      "OcrInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "revision", "page", "confirmed"],
+        "properties": {
+          "id": {"type": "string", "format": "uuid", "description": "Dokumentkennung in der angegebenen Akte."},
+          "revision": {"$ref": "#/components/schemas/Revision"},
+          "page": {"type": "integer", "minimum": 1, "maximum": 999},
+          "confirmed": {"type": "boolean", "const": true}
+        }
+      },
+      "OcrResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["page", "text"],
+        "properties": {
+          "page": {"type": "integer", "minimum": 1, "maximum": 999},
+          "text": {"type": "string", "maxLength": 30000}
+        }
+      },
+      "Revision": {"type": "integer", "minimum": 1},
+      "Mutation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "revision", "state"],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "revision": {"$ref": "#/components/schemas/Revision"},
+          "state": {"type": "string", "enum": ["pending", "blocked", "released", "rejected"]}
+        }
+      },
+      "Document": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "authorId",
+          "authorName",
+          "filename",
+          "mime",
+          "bytes",
+          "createdAt",
+          "revision",
+          "version",
+          "seriesId",
+          "state",
+          "issue",
+          "sha256",
+          "source",
+          "reviewedAt",
+          "reviewer"
+        ],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "authorId": {"type": "string", "format": "uuid"},
+          "authorName": {"type": "string"},
+          "filename": {"type": "string"},
+          "scope": {"$ref": "#/components/schemas/Confidential"},
+          "mime": {"type": "string", "enum": ["image/png", "image/jpeg", "application/pdf"]},
+          "bytes": {"type": "integer", "minimum": 1},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "revision": {"$ref": "#/components/schemas/Revision"},
+          "version": {"type": "integer", "minimum": 1},
+          "seriesId": {"type": "string", "format": "uuid"},
+          "state": {"type": "string", "enum": ["pending", "blocked", "released", "rejected"]},
+          "issue": {"type": ["string", "null"]},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "source": {"type": "string", "minLength": 1, "maxLength": 200},
+          "reviewedAt": {"type": ["string", "null"], "format": "date-time"},
+          "reviewer": {"type": ["string", "null"]}
+        }
+      },
+      "Review": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["revision", "decision", "source", "confirmed"],
+            "properties": {
+              "revision": {"$ref": "#/components/schemas/Revision"},
+              "decision": {"const": "release"},
+              "source": {"type": "string", "minLength": 1, "maxLength": 200},
+              "confirmed": {"type": "boolean", "const": true}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["revision", "decision", "reason"],
+            "properties": {
+              "revision": {"$ref": "#/components/schemas/Revision"},
+              "decision": {"const": "reject"},
+              "reason": {"type": "string", "minLength": 1, "maxLength": 500}
+            }
+          }
+        ]
+      },
+      "Reassign": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revision", "patientId", "reason", "confirmed"],
+        "properties": {
+          "revision": {"$ref": "#/components/schemas/Revision"},
+          "patientId": {"type": "string", "format": "uuid"},
+          "reason": {"type": "string", "minLength": 1, "maxLength": 500},
+          "confirmed": {"type": "boolean", "const": true}
+        }
+      },
+      "Event": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "action", "patientId", "nextPatientId", "authorName", "createdAt", "source", "reason"],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "action": {"type": "string", "enum": ["release", "reject", "reassign"]},
+          "patientId": {"type": "string", "format": "uuid"},
+          "nextPatientId": {"type": ["string", "null"], "format": "uuid"},
+          "authorName": {"type": "string"},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "source": {"type": "string", "minLength": 1, "maxLength": 200},
+          "reason": {"type": ["string", "null"]}
+        }
+      },
+      "Error": {"type": "object", "required": ["error"], "properties": {"error": {"type": "string"}}}
+    },
+    "responses": {
+      "Error400": {"description": "Eingabe ungültig.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "Error401": {"description": "Sitzung abgelaufen oder ungültig.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "Error403": {"description": "Berechtigung fehlt.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "Error404": {
+        "description": "Dokument oder Person nicht verfügbar.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+      },
+      "Error409": {
+        "description": "Veraltete Version, fehlende Freigabe, ungültige Zuordnung, Integritätsfehler oder wiederverwendete Vorgangskennung.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+      },
+      "Error413": {"description": "Datei größer als 10 MiB.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "Error415": {"description": "Dateityp nicht zugelassen.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "Error500": {"description": "Interner Fehler.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+    }
+  }
+}

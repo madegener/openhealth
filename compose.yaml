@@ -1,0 +1,135 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    init: true
+    networks: [default, practice]
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${OPENHEALTH_PORT:-3000}:3000"
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: openhealth
+      PGUSER: openhealth
+      PGPASSWORD: "${APP_DB_PASSWORD:?Bitte scripts/setup.sh ausführen}"
+      APP_ORIGIN: "${APP_ORIGIN:-http://127.0.0.1:${OPENHEALTH_PORT:-3000}}"
+      OIDC_ISSUER: "${KEYCLOAK_ORIGIN:-http://127.0.0.1:${KEYCLOAK_PORT:-8080}}/realms/openhealth"
+      OIDC_INTERNAL_URL: "http://keycloak:8080"
+      OIDC_CLIENT_ID: openhealth
+      OPENHEALTH_DATA_KEY: "${OPENHEALTH_DATA_KEY:?Bitte scripts/setup.sh oder scripts/keycloak-upgrade.mjs ausführen}"
+      OIDC_CLIENT_SECRET: "${OIDC_CLIENT_SECRET:?Bitte scripts/setup.sh ausführen}"
+      OIDC_MANAGEMENT_SECRET: "${OIDC_MANAGEMENT_SECRET:?Bitte scripts/setup.sh oder scripts/keycloak-upgrade.mjs ausführen}"
+      OIDC_ADMIN_SUB: "${OIDC_ADMIN_SUB:?Bitte scripts/setup.sh ausführen}"
+      EXISTING_ADMIN_ID: "${EXISTING_ADMIN_ID:-}"
+      OPENHEALTH_IDLE_SECONDS: "${OPENHEALTH_IDLE_SECONDS:-300}"
+      SEED_DEMO: "${SEED_DEMO:-false}"
+      OLLAMA_URL: "${OLLAMA_URL:-}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-}"
+      OPENHEALTH_DISABLED_FEATURES: "${OPENHEALTH_DISABLED_FEATURES:-}"
+      WHISPER_URL: "${WHISPER_URL:-}"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    restart: unless-stopped
+    networks: [default, identity]
+    depends_on:
+      auth-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-8080}:8080"
+    entrypoint: ["/bin/bash", "/opt/keycloak/openhealth.sh"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://auth-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: "${KEYCLOAK_DB_PASSWORD:?Bitte scripts/setup.sh ausführen}"
+      KC_BOOTSTRAP_ADMIN_USERNAME: "${KC_BOOTSTRAP_ADMIN_USERNAME:-bootstrap}"
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${KC_BOOTSTRAP_ADMIN_PASSWORD:?Bitte scripts/setup.sh ausführen}"
+      KC_HOSTNAME: "${KEYCLOAK_ORIGIN:-http://127.0.0.1:${KEYCLOAK_PORT:-8080}}"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_PROXY_HEADERS: "${KC_PROXY_HEADERS:-}"
+      APP_ORIGIN: "${APP_ORIGIN:-http://127.0.0.1:${OPENHEALTH_PORT:-3000}}"
+      OIDC_CLIENT_SECRET: "${OIDC_CLIENT_SECRET:?Bitte scripts/setup.sh ausführen}"
+      OIDC_MANAGEMENT_SECRET: "${OIDC_MANAGEMENT_SECRET:?Bitte scripts/setup.sh oder scripts/keycloak-upgrade.mjs ausführen}"
+      OIDC_ADMIN_SUB: "${OIDC_ADMIN_SUB:?Bitte scripts/setup.sh ausführen}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Bitte scripts/setup.sh ausführen}"
+      SEED_DEMO: "${SEED_DEMO:-false}"
+    volumes:
+      - ./keycloak/start.sh:/opt/keycloak/openhealth.sh:ro
+      - ./keycloak/openhealth-realm.json:/opt/keycloak/openhealth-realm.json:ro
+      - ./keycloak/theme/openhealth:/opt/keycloak/themes/openhealth:ro
+    healthcheck:
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000;
+          printf 'HEAD /health/ready HTTP/1.0\r\n\r\n' >&3;
+          read -r status <&3;
+          [[ $$status == *' 200 '* ]]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+
+  auth-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    networks: [identity]
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_PASSWORD: "${KEYCLOAK_POSTGRES_PASSWORD:?Bitte scripts/setup.sh ausführen}"
+      KEYCLOAK_DB_PASSWORD: "${KEYCLOAK_DB_PASSWORD:?Bitte scripts/setup.sh ausführen}"
+    volumes:
+      - authdata:/var/lib/postgresql/data
+      - ./keycloak/init-db.sh:/docker-entrypoint-initdb.d/10-keycloak.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$KEYCLOAK_DB_PASSWORD\" psql -h 127.0.0.1 -U keycloak -d keycloak -Atqc 'SELECT 1' > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    networks: [practice]
+    environment:
+      POSTGRES_DB: openhealth
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Bitte scripts/setup.sh ausführen}"
+      APP_DB_PASSWORD: "${APP_DB_PASSWORD:?Bitte scripts/setup.sh ausführen}"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/init-db.sh:/docker-entrypoint-initdb.d/10-openhealth.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$APP_DB_PASSWORD\" psql -h 127.0.0.1 -U openhealth -d openhealth -Atqc 'SELECT 1' > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  pgdata:
+  authdata:
+
+networks:
+  practice:
+    internal: true
+  identity:
+    internal: true

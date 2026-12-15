@@ -1,0 +1,38 @@
+---
+title: API reference
+description: Browse 94 operations from thirteen versioned OpenAPI contracts for REST API v1.
+icon: BookOpen
+---
+
+Search by method, path or operation ID with **Ctrl K** or **⌘ K**. For a first request, [read the local module catalog](/api/sessions/#read-the-catalog) and then [preview a manifest](/api/reference/pilot/previewManifest/). Each operation lists its own contract version, access requirements, request and responses.
+
+## Contract inventory
+
+<Reference />
+
+## Entry variants
+
+Three contracts describe the same HTTP operation. Choose the payload according to the active manifest and the form you are saving.
+
+```http
+POST /api/v1/modules/{id}/patients/{patientId}/entries
+```
+
+| Variant | When to use it |
+| --- | --- |
+| [Generic form](/api/reference/pilot/createModuleEntry/) | Supply `formId` and `values` for an active declarative form. Use actual record-local IDs for references. |
+| [Series entry](/api/reference/series/writeSeriesEntry/) | Use a series form for a plan, session, proof or closure. Follow the form-specific requirements under `oneOf`. |
+| [Quota entry](/api/reference/quota/writeQuotaEntry/) | Save a session or report tied to a quota. Include `draftRevision` to check and close your own draft in the same operation. |
+
+The [group reservation example](/modules/reservations/) saves personal feedback through the generic form variant. Bookings use [a separate operation](/api/reference/reservations/changeReservation/).
+
+## Coverage and versions
+
+The [personal document example](/api/portfolio/) uses three practice endpoints to list, preview and issue copies. The offline reader and the receiving program exchange files separately.
+
+In the [appointment question example](/api/network/), staff invite a patient, review a question and decide whether to make a record entry. Only the patient app delivery route accepts the encrypted file without a staff session.
+
+The application is an alpha. The thirteen contracts document **part** of its HTTP surface. Their individual versions can predate the current application. Local references are resolved at build time. For example, the module contract links to the pilot contract for preview and upgrade. The five quota operations use stable documentation names because the source has no operation IDs.
+
+The [health check](/start/demo/#check-the-connection) and [session bootstrap](/api/sessions/) are covered in guides. Internal maintenance, marketplace and other patient app routes have no dedicated contract here. Check `server/README.md` (German), the router and its tests for behavior outside the published contracts. The reference is read-only. Run requests in your own isolated environment.
+

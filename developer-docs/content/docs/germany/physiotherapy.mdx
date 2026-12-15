@@ -1,0 +1,73 @@
+---
+title: Physiotherapy pilot
+description: Rehearse a six-session treatment series at one German practice and decide which approvals to investigate first.
+icon: ClipboardList
+---
+
+**15 December 2026 · OpenHealth 7.0.0-alpha.1 · Schema 17 · Physiotherapie 1.1.0**
+
+**Decision for this build — synthetic rehearsal only.** A therapist can document work in a test record. A recorded session does not establish a valid prescription, a patient signature or a reimbursable service. No practice has accepted this configuration for patient care.
+
+<a href="/downloads/germany-certification.md" download="germany-certification.md">Download the full guide and evidence log (Markdown)</a>
+
+Use the [42-point checklist](/germany/) to assign work. Only a reviewer with the actual evidence can close a row.
+
+## Write the scope before commissioning a test
+
+Use this draft as a starting point for the practice lead and the manufacturer. Replace assumptions with site decisions. Store the signed version outside the public repository.
+
+> At one site, reception schedules a prescribed course of physiotherapy. A treating professional records work already performed, corrects the record and prepares a report. A named substitute can cover one person for a defined interval. The software stores and retrieves staff decisions. Staff determine the indication, treatment and eligibility for reimbursement.
+
+| Decision | Pilot boundary | Reopen the decision when |
+| --- | --- | --- |
+| Site and roles | Two rooms, two workstations, separate accounts for the lead, reception, therapist and substitute. IT operates the system. | Another site, organisation, module or external support provider joins. |
+| Source of truth | The isolated installation holds invented cases. Existing practice procedures remain authoritative for care. No transfer back from this test. | A real process would move to OpenHealth, including a parallel copy of real records. |
+| Product | Local scheduling, documentation, staff-entered exercises, corrections and export. Leave AI, clinical recommendations, device links, portals, external messaging and unreviewed extensions off. | The software interprets findings, selects treatment or sends information to another party. |
+| Payment and TI | No production invoice, claim, prescription validation, card access, ePA connection or TI transmission. | The practice expects a payer submission, an external service or electronic prescription retrieval. |
+
+Capture the build identifier, module versions, effective permissions, test devices, data flows, maintenance owner, start and end dates, support hours and fallback procedure. Follow `docs/praxisprofil.md` and `docs/praxisablauf.md` in the source checkout.
+
+## Choose the right procedure
+
+1. **Start locally.** [Privacy, records and recovery](/germany/safeguards/) and a documented [intended purpose](/germany/medical-devices/) come first. The working classification is administrative record keeping. Have the responsible manufacturer assess actual behaviour and claims, including every enabled module.
+2. **Ask about system classification now.** gematik distinguishes software for therapy and aid providers (HVS) from physician practice systems (PVS) in its [primary system overview](https://fachportal.gematik.de/zielgruppen/primaersystemhersteller). A category label alone cannot settle the binding requirements. Send the proposed scope for [interoperability review](/germany/telematics/). Resolve the applicability of the **31 December 2026** [ePA stage 3 deadline](https://www.ina.gematik.de/kompetenzzentrum/wirkungsfelder-im-ueberblick/konformitaetsbewertung/konformitaetsbewertung-im-rahmen-des-rollouts-der-epa-fuer-alle) before promising availability.
+3. **Keep the provider and software decisions separate.** A statutory insurance practice needs its own [provider admission and contract checks](/germany/billing/). Retain its current billing procedure. Plan § 302 testing only if OpenHealth will take part in that exchange.
+4. **Defer other branches with reasons.** Receiving an order in this exercise does not involve a physician issuing one. Reassess [KBV certification](/germany/kbv/) for statutory outpatient medical or psychotherapy functions. Review [AI and DiGA](/germany/patient-apps/) before adding patient advice or a reimbursement claim. Check [distribution duties](/germany/distribution/) even for a local open-source installation.
+
+## Run the case twice
+
+Use an isolated test installation with regular Keycloak sign-in. The simplified demo can display a plan but blocks simulation start. Activate the unchanged local `physiotherapy` module. Reserve separate rooms or time slots for the two runs.
+
+In **Generalprobe → Praxisablauf → Durchlauf anlegen**, record the site, system of record, devices and browsers. Use **Übungsakte anlegen** once for Desktop and again for Tablet, with distinct tester codes. Each creates its own synthetic chart with a three-unit control series B. Have two people perform the runs independently.
+
+| Step | Action | Accept only if |
+| --- | --- | --- |
+| 1 | Reception creates order A for six visits using **Verordnung anlegen**. | A and B have distinct identifiers. Reception sees scheduling details only. |
+| 2 | Book six weekly appointments for A with room and therapist on dates eligible for documentation. | The sixth slot is unique. An overlapping conflicting booking fails. |
+| 3 | The therapist documents the first visit and its proof. Recheck after a retry. | A shows one confirmed unit with one linked appointment. |
+| 4 | Cancel visit two. Use **Ersatztermin** to schedule a substitute. | Cancellation stays visible. Six active visits remain. The cancellation consumes no unit. |
+| 5 | The lead grants temporary access to this chart only. The substitute records the replacement. | A shows two units. Access to an unrelated chart fails. |
+| 6 | Use **Berichtigen oder ergänzen** on the replacement. | The original remains readable with the linked correction, author and time. No extra unit appears. |
+| 7 | Revoke access while a tab is open. Test a new request and a fresh sign-in. | No active or future grant remains. Record any residual visibility on that device as a finding. |
+| 8 | The therapist adds the exercise plan and interim finding, documents four remaining visits and checks proofs. | Six visits each have matching evidence. Unrelated or duplicate proof is rejected. |
+| 9 | Write the report, reconcile appointments and close A normally. | Six confirmed units, one regular closure and no unresolved contact remain. |
+| 10 | Inspect B again, then use **Stand prüfen**. | B still has three prescribed units with zero bookings, waiting places, amendments or treatment entries. |
+
+For each device record tester code, elapsed minutes, actions, failures and report reference. Use **Ergebnis bestätigen** only after all ten criteria pass. Verify the clinical wording and absence of external transmission separately. If this optional exercise was started, both device confirmations must be current. Repeat after relevant changes. Protect the exported HTML and JSON files, which are unencrypted.
+
+## Trace a failure in the API
+
+- Compare [scheduled series creation](/api/reference/series/openScheduledSeries/), [current state](/api/reference/series/getSeriesState/) and [series entries](/api/reference/series/writeSeriesEntry/). Compare identifiers, appointment, proof and report revision. Test two users contending for the last unit. Only one should consume it.
+- Recheck [grant](/api/reference/pilot/grantCoverage/) and [revocation](/api/reference/pilot/revokeCoverage/) with separate sessions. A forbidden write must leave no entry or follow-up task. Preserve only redacted result codes and synthetic references.
+- Use the [archive review](/api/reference/pilot/reviewArchive/) before the [download](/api/reference/pilot/downloadArchive/). Check amendments, attachment counts and checksums in protected storage. Test a complete system exit separately.
+
+## Scope evidence
+
+| Check | When | Lead | Evidence to obtain |
+| --- | --- | --- | --- |
+| S1 | Before rehearsal | Practice lead | Signed scope, dates, roles, data boundary, fallback and one authoritative record per process |
+| S2 | Before selecting modules | Product lead | Intended purpose and data flow by version, screenshots, supplier and extension inventory |
+| S3 | Now | Integration lead | Written HVS, ePA and interface scope decision with reasons, plus KBV referral if the sector changes |
+| S4 | Before booking assessment | Release lead | Application plan with applicant, authority, test version, fees, lead time, decision, expiry and renewal owner |
+
+Next, [prepare the evidence register and stop procedure](/germany/pilot-evidence/).

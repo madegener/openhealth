@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "openhealth-sdk-probe-v1"
+    },
+    "synthetic": {
+      "type": "boolean",
+      "const": true
+    },
+    "entries": {
+      "minItems": 1,
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$"
+          },
+          "values": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9-]{0,62}$"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "entry": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 50
+                    }
+                  },
+                  "required": [
+                    "entry"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Position eines früheren Eintrags in entries, beginnend bei 1."
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "formId",
+          "values"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Gültige Einträge für alle Formulare in der Reihenfolge ihrer Anlage."
+    },
+    "invalid": {
+      "minItems": 1,
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$"
+          },
+          "values": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9-]{0,62}$"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "entry": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 50
+                    }
+                  },
+                  "required": [
+                    "entry"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Position eines früheren Eintrags in entries, beginnend bei 1."
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "formId",
+          "values"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Beispiele, deren Felder der Server ablehnen muss."
+    }
+  },
+  "required": [
+    "format",
+    "synthetic",
+    "entries",
+    "invalid"
+  ],
+  "additionalProperties": false
+}

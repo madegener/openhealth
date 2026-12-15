@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "openhealth-academy-v1"
+    },
+    "synthetic": {
+      "type": "boolean",
+      "const": true
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\0]+$"
+    },
+    "guided": {
+      "type": "object",
+      "properties": {
+        "cancel": {
+          "type": "string",
+          "enum": [
+            "first",
+            "last"
+          ]
+        },
+        "feedback": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\0]+$"
+        }
+      },
+      "required": [
+        "cancel",
+        "feedback"
+      ],
+      "additionalProperties": false
+    },
+    "challenge": {
+      "type": "object",
+      "properties": {
+        "cancel": {
+          "type": "string",
+          "enum": [
+            "first",
+            "last"
+          ]
+        },
+        "feedback": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\0]+$"
+        }
+      },
+      "required": [
+        "cancel",
+        "feedback"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "format",
+    "synthetic",
+    "goal",
+    "guided",
+    "challenge"
+  ],
+  "additionalProperties": false
+}

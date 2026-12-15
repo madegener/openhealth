@@ -1,0 +1,53 @@
+---
+title: AI, patient apps and DiGA
+description: Review optional assistance, patient access and the evidence needed for a separate German reimbursement application.
+icon: Smartphone
+---
+
+**Pilot decision — keep AI, portal sharing and the personal document wallet outside the first rehearsal.** A patient's ability to view an exercise plan does not establish a reimbursable digital health application. Assess the exact feature, claims and distribution model.
+
+## Test what the patient can actually see
+
+Use `docs/patienten-app.md` for the optional local lab. Use two isolated practice installations with different origins. Check the practice label before submitting a request. Separate a booking receipt, a personal plan code and a temporary delegate grant. Exercise wrong-site use, expiry, revocation, a superseded plan, an old browser tab and recovery from backup.
+
+A delegate should receive only the selected version and approved fields until expiry. Inspect free text for unintended disclosures. Test that old receipts and access codes stop working after recovery. Keep printed copies, saved files and personal device risks in the [privacy assessment](/germany/safeguards/). Revoking a grant cannot retrieve copies already saved.
+
+For the [6.0 personal document handover lab](/api/portfolio/), review signed source copies separately from patient annotations and onward sharing. Issuing a copy is blocked during pilot simulation. Outside the pilot, verify that [preview](/api/reference/portfolio/previewPortfolioCopy/) and [issue](/api/reference/portfolio/issuePortfolioCopy/) refer to the same reviewed state. Protect the readable, unencrypted signed file, the receiver's test database, receipts and printouts. Test a correction after export, an identically named person at another site, selective disclosure without private notes and acknowledgement of receipt versus clinical acceptance. A local signature or file format supplies no proof of ePA interoperability. Revisit [EHDS scope](/germany/distribution/) if extending the exchange.
+
+For the [7.0 appointment question lab](/api/network/), keep the private diary and optional local model outside the pilot. Use synthetic data to check that two unselected questions, measurements and private notes stay off the server. Review any attachment and any details copied into free text. Deliver the appointment code separately. Test the wrong appointment, withdrawal, repeated delivery and recovery. Verify that receiving or answering a question leaves the clinical record unchanged until a clinician reviews and writes a separate note.
+
+## Classify each AI workflow
+
+The optional services described in `docs/ai.md` can draft notes and transcribe audio. For each model record version, deployment, host, prompts, intended output, retention, vendor and update rights. Check the [AI Act, Articles 3–6, 9–15, 25–27 and 50](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng) alongside [medical software classification](/germany/medical-devices/).
+
+1. Determine who provides the AI system, who deploys it, and whether rebranding, a substantial modification or a new purpose changes those roles. A local model can still create provider and deployer obligations.
+2. Screen prohibited practices, staff AI literacy, affected people and disclosure requirements. For high risk, check both Annex III uses and Article 6(1) where AI is a covered product or safety component requiring third-party conformity assessment. Record why a specific category applies or does not.
+3. For applicable high-risk duties, align risk management, data governance, documented performance, logs, instructions, human oversight, accuracy, robustness, cybersecurity, conformity and monitoring. Review deployment instructions, human supervision, data quality, monitoring and any required impact assessment.
+4. Test with synthetic audio and notes containing negation, similar names, omissions, conflicting values and an unavailable service. Require staff to compare source and draft and explicitly approve any addition. A failure must leave the original intact. Check for unexpected network calls, residual audio, prompts in logs and unreviewed output in a signed record.
+
+Check the operative text and amendments at release. The [Commission's implementation timetable](https://digital-strategy.ec.europa.eu/en/faqs/navigating-ai-act) distinguishes the high-risk timetable of **2 December 2027** from **2 August 2028** for AI embedded in regulated physical products. Map software to the actual legal category before selecting a date. Check earlier literacy, prohibition and transparency duties separately.
+
+## Decide whether to pursue DiGA listing
+
+For statutory reimbursement under [§ 33a SGB V](https://www.gesetze-im-internet.de/sgb_5/__33a.html), identify an eligible medical device with a predominantly digital main function and a patient-facing medical purpose. Specify the population, indication, exclusions, duration, benefit, patient interaction and any provider participation. A professional administration tool alone fails this initial use case. Complete the applicable device procedure first.
+
+| Path | Evidence at application | Decision |
+| --- | --- | --- |
+| Class I or IIa, permanent | Comparative evidence of medical benefit or a patient-relevant improvement in care structures or processes | Apply for permanent inclusion of the exact product and indication. |
+| Class I or IIa, evaluation | All other applicable requirements, plausible contribution supported by data, and an evaluation concept from an independent scientific institution | Request provisional inclusion for up to twelve months. Any extension depends on the statutory criteria and a BfArM decision. |
+| Class IIb | Medical benefit demonstrated by a prospective comparative study | Apply for permanent inclusion. Provisional listing is unavailable. |
+
+Follow [§ 139e SGB V](https://www.gesetze-im-internet.de/sgb_5/__139e.html) and [DiGAV §§ 8–15](https://www.gesetze-im-internet.de/digav/BJNR076800020.html). Predefine outcomes, quantitative design, comparator without the app, sample rationale, missing-data handling and relevance to German care. Register studies publicly and publish full results within twelve months after completion subject to legal restrictions. For diagnostic tools include the additional sensitivity and specificity evidence under § 12. Synthetic software tests cannot establish patient benefit.
+
+## Prepare and maintain the application
+
+- **Submit electronically.** Use the [BfArM portal](https://www.bfarm.de/DE/Medizinprodukte/Portale/DiGA-DiPA/_node.html) and [current Fast Track guide](https://www.bfarm.de/SharedDocs/Downloads/DE/Medizinprodukte/diga_leitfaden.pdf?__blob=publicationFile). Align the product, version, instructions, CE evidence, intended purpose, quality, accessibility, usability, interoperability and export functions with the actual evaluated build.
+- **Separate security and privacy.** Prepare the applicable BSI TR-03161 security certificate for the mobile, web and backend scope. Track validity. Separately check [BfArM's privacy criteria and availability notice](https://www.bfarm.de/DE/Medizinprodukte/Aufgaben/DiGA-und-DiPA/Datenschutzkriterien/_node.html) under § 139e(11). The reviewed notice reports no accredited privacy certification bodies yet. Record the current substitute evidence and any deadline BfArM assigns. This transition leaves the underlying privacy duties in place.
+- **Plan time and fees.** The statutory decision period is three months after complete submission, with up to three further months for justified individual cases. Track the three-month completion request for missing material. [§ 25 DiGAV](https://www.gesetze-im-internet.de/digav/__25.html) specifies €3,000–€9,900 for the initial decisions in paragraph 1. Budget further decisions, evidence studies, external audits and maintenance separately.
+- **After listing.** Monitor essential changes and notify BfArM without delay where required. Preserve evidence by version, monitor benefit, plan required real-world outcome reporting (AbEM) and verify the current submission calendar. Review reimbursement negotiations and conditions separately. Pause claims outside the listed scope.
+
+| Check | When | Lead | Evidence to obtain |
+| --- | --- | --- | --- |
+| M5 | Before enabling any model | AI product lead | Role and risk analysis, training, data boundaries, oversight and failure tests by version |
+| M6 | Before making reimbursement claims | App manufacturer | Digital purpose, eligible class, conformity evidence, indication and chosen DiGA route |
+| M7 | Before application and after changes | Clinical evidence lead | Study and reporting plan, security and privacy evidence, submission receipt and listing scope |

@@ -1,0 +1,83 @@
+---
+title: Test group reservations
+description: Rehearse two requests for the last place, confirm a replacement, save private feedback and review a module update.
+icon: Users
+---
+
+Start with the [offline SDK](/modules/quickstart/). For the browser and API checks use an isolated installation, fictional patients, two reception accounts and one practitioner account. These exercises cover bookings and personal feedback. They exclude billing.
+
+## Reproduce the last-place test
+
+Run both commands from the extracted kit.
+
+```sh
+node sdk.cjs check beispiele/gruppenangebot
+node sdk.cjs probe beispiele/gruppenangebot
+```
+
+In the example, five of six places are taken. Two reception accounts submit a request at minute zero. Both applicants accept a place on the waiting list if the group fills up. The SDK runs each possible order through the remaining steps.
+
+| Minute | Action | Booked | Waiting |
+| --- | --- | --- | --- |
+| 0 | One request returns `Gebucht`, the other `Warteliste`. | 6 | 1 |
+| 2 | The practitioner tries to cancel and receives `Kein Recht`. | 6 | 1 |
+| 3 | Reception cancels the last successful booking. | 5 | 1 |
+| 10 | Reception confirms the next person in line. | 6 | 0 |
+
+Inspect `baseline` for the required regression test and `steps` for the submitted scenario. Each step reports the results of both orders under `checks`. The SDK simulates roles and elapsed time. Test concurrent HTTP writes separately with the two accounts against the same test database.
+
+To supply a different case, copy the example to a new location, retaining the directory name. Set `capacity` and `waitlist` in `probe.json` to match `manifest.json` under `reservations`. Set `initial` to the number of seats already taken. Use increasing minutes, up to 100 steps and at most one pair of simultaneous changes. Use `modules/reservations.schema.json` for the shape. Try requesting two `Gebucht` outcomes in the first step. Expect exit code 1.
+
+## Train reception in Studio
+
+In **Module → OpenHealth Studio**, open **Academy**. Follow the first cancellation and replacement, switch to **Behandlung** (practitioner) and inspect the new participant's reply. Choose **Ohne Hinweise üben** for a second case without hints. **Übung zurücksetzen** restores the original exercise. The exercise only changes in-memory state.
+
+In **Entwurf** (draft), edit the lesson under **Schulungsfall und eigene Modulprobe**. Under **Prüfen & übergeben**, export `studio.json` for the next maintainer. Keep `manifest.json`, `probe.json` and optionally `lesson.json` together in the SDK module directory. The latter follows `modules/academy.schema.json`. Store the other project files separately.
+
+## Set up the practice copy
+
+To test a second practice in Studio, set **Plätze pro Termin** to 4, keep the waiting list enabled, and review the two role previews. Follow the [installation and activation steps](/modules/lifecycle/) with the resulting manifest. Set up separate roles explicitly. The proposed permissions in `rechte.json` do not assign access.
+
+| Account | Permissions for the example |
+| --- | --- |
+| Reception | `core.patients.read`, `gruppenangebot.booking.read` and `gruppenangebot.booking.write` |
+| Practitioner | `core.patients.read`, `core.records.read`, `core.records.write`, `gruppenangebot.booking.read`, `gruppenangebot.feedback.read` and `gruppenangebot.feedback.write` |
+
+## Book and refill a slot
+
+Use the [signed-in session](/api/sessions/) of each account. For each new booking action send a fresh [idempotency key](/api/writes/). The [booking operation](/api/reference/reservations/changeReservation/) uses the patient ID in the path. Supply the practice's local wall-clock minute in the body.
+
+```json
+{ "slot": "2026-12-15T10:00", "action": "wait" }
+```
+
+Use `book` for a direct booking only. Use `wait` if the patient accepts either a booking or a place on the waiting list. With three of four seats occupied, send two simultaneous `wait` requests for different patients. Check for exactly one `Gebucht` and one `Warteliste` entry. [Read occupancy](/api/reference/reservations/listReservations/) for a third patient and confirm that the response shows counts without either applicant's name.
+
+1. Read the departing patient's current `own.id`. Send `cancel` to the booking operation with that ID in `previous` and the same `slot`.
+2. With practice-wide reception access, [find the next waiting person](/api/reference/reservations/listReservationOpenings/). This lookup records the access and leaves the seat vacant.
+3. Confirm acceptance with that person. Read their own reservation and send `promote` with their current `own.id` in `previous`. If the server responds with 409, reload the slot and review the change. Expect four booked and zero waiting after confirmation.
+
+## Save feedback for one patient
+
+As the practitioner, use the [generic entry operation](/api/reference/pilot/createModuleEntry/). Replace the example UUID with the current `Gebucht` or `Nachgerückt` entry ID from the same record.
+
+```json
+{
+  "formId": "feedback",
+  "values": {
+    "booking": "19cd16a7-6bf7-47c6-8823-ecb49a7df1e7",
+    "notes": "The picture cards helped."
+  }
+}
+```
+
+Expect 400 for another patient's reference, 409 for a waiting, cancelled or superseded booking and 403 for reception accounts with only booking permissions. The server owns the `booking` form. Direct writes to that form through the generic route fail.
+
+## Hand over maintenance
+
+Use **Folgeversion anlegen** for a new version. Add an optional text field to `feedback`, retain the old fields and labels, and include the installed version in `publication.changes`. Run the SDK probe again.
+
+1. As a practice administrator, send the candidate under `manifest` to [preview the update](/api/reference/reservations/previewReservationUpdate/). Stop if `blocked` is present, even with HTTP 200.
+2. Review `addedFields`, `capacity` and `waitlist`. This practice must retain four places even if the candidate declares six.
+3. After checking the backup and rehearsing recovery, [apply the update](/api/reference/reservations/applyReservationUpdate/) with the same `manifest`, the preview's `sha256` and `confirmed` set to `true`. The digest covers both manifests.
+4. Verify the old replies, record a new reply with the extra field and repeat the reception access check. After deactivation, [read the archive](/api/reference/modules/readInactiveModule/) and compare both versions.

@@ -1,0 +1,20 @@
+# Nur freigegebene Lesekopien, keine privaten Schlüssel.
+services:
+  app:
+    environment:
+      OPENHEALTH_MARKETPLACE_DIR: /opt/openhealth-market
+      OPENHEALTH_MARKETPLACE_RECOVERY_DIR: /opt/openhealth-market-recovery
+      OPENHEALTH_MARKETPLACE_SOURCES: "${OPENHEALTH_MARKETPLACE_SOURCES:?Lokale Verzeichnisse freigeben}"
+    volumes:
+      - type: bind
+        source: "${OPENHEALTH_MARKETPLACE_DIR:?Öffentliche Lesekopien erforderlich}"
+        target: /opt/openhealth-market
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${OPENHEALTH_MARKETPLACE_RECOVERY_DIR:?Getrennt geprüfter Ordner für den Abgleich erforderlich}"
+        target: /opt/openhealth-market-recovery
+        read_only: true
+        bind:
+          create_host_path: false

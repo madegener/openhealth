@@ -1,0 +1,17 @@
+{
+  "hash": "9e84712b121d0ad89f89aa8223b541c15029a746f6e9d35385e2f5590396be81",
+  "english": {
+    "/info/title": "Lab tools",
+    "/info/description": "Local tests only. Record access, session duration and pilot restrictions also apply.",
+    "/paths/~1modules~1remedies~1patients~1{patientId}~1review/get/summary": "List physiotherapy review cases",
+    "/paths/~1modules~1remedies~1patients~1{patientId}~1review/get/responses/200/description": "Series with review history, newest first, as defined in shared/remedies.ts.",
+    "/paths/~1modules~1remedies~1patients~1{patientId}~1review/post/summary": "Process a test review",
+    "/paths/~1modules~1remedies~1patients~1{patientId}~1review/post/description": "Approve, download, withdraw or apply a test response. After the first action set previous to the last entry ID. Download requires core.export.run. The server calculates daily prices and totals in cents.",
+    "/paths/~1modules~1remedies~1patients~1{patientId}~1review/post/responses/201/description": "Confirmation with a test file for download only.",
+    "/paths/~1ai~1blueprint/post/summary": "Preview a form or rule",
+    "/paths/~1ai~1blueprint/post/description": "A form requires core.modules.install. A rule requires core.workflows.manage and access to its trigger. Pattern mode uses local templates. Model mode requires a configured local model. Nothing is installed or activated.",
+    "/paths/~1ai~1blueprint/post/responses/200/description": "A local manifest or inactive rule.",
+    "/paths/~1ai~1blueprint/post/responses/502/description": "Invalid model response.",
+    "/paths/~1ai~1blueprint/post/responses/503/description": "Model service unavailable."
+  }
+}

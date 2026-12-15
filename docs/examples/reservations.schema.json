@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "openhealth-sdk-reservations-v1"
+    },
+    "synthetic": {
+      "type": "boolean",
+      "const": true
+    },
+    "capacity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "waitlist": {
+      "type": "boolean"
+    },
+    "initial": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "steps": {
+      "minItems": 1,
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "minute": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 525600
+          },
+          "changes": {
+            "minItems": 1,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "account": {
+                  "type": "string",
+                  "enum": [
+                    "reception-1",
+                    "reception-2",
+                    "treatment"
+                  ]
+                },
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "book",
+                    "wait",
+                    "cancel",
+                    "promote"
+                  ]
+                },
+                "person": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 300
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "firstWaiting",
+                        "lastBooked"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "account",
+                "action",
+                "person"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "expect": {
+            "minItems": 1,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Gebucht",
+                "Warteliste",
+                "Abgesagt",
+                "Nachgerückt",
+                "Abgewiesen",
+                "Kein Recht"
+              ]
+            }
+          },
+          "booked": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "waiting": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 300
+          }
+        },
+        "required": [
+          "minute",
+          "changes",
+          "expect",
+          "booked",
+          "waiting"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "synthetic",
+    "capacity",
+    "waitlist",
+    "initial",
+    "steps"
+  ],
+  "additionalProperties": false
+}

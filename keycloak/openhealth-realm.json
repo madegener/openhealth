@@ -1,0 +1,163 @@
+{
+  "realm": "openhealth",
+  "displayName": "OpenHealth",
+  "enabled": true,
+  "loginTheme": "openhealth",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["de"],
+  "defaultLocale": "de",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "rememberMe": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "maxDeltaTimeSeconds": 43200,
+  "passwordPolicy": "length(14) and notUsername and notEmail",
+  "ssoSessionIdleTimeout": 28800,
+  "ssoSessionMaxLifespan": 28800,
+  "accessTokenLifespan": 300,
+  "eventsEnabled": true,
+  "eventsExpiration": 2592000,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": false,
+  "webAuthnPolicyPasswordlessRpEntityName": "OpenHealth",
+  "webAuthnPolicyRpEntityName": "OpenHealth",
+  "webAuthnPolicyAuthenticatorAttachment": "cross-platform",
+  "webAuthnPolicySignatureAlgorithms": ["ES256", "RS256"],
+  "webAuthnPolicyPasswordlessSignatureAlgorithms": ["ES256", "RS256"],
+  "webAuthnPolicyPasswordlessResidentKey": "required",
+  "webAuthnPolicyPasswordlessUserVerificationRequirement": "required",
+  "webAuthnPolicyPasswordlessPasskeysEnabled": true,
+  "browserFlow": "OpenHealth",
+  "authenticationFlows": [
+    {
+      "alias": "OpenHealth",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "requirement": "REQUIRED",
+          "authenticatorFlow": false,
+          "priority": 10
+        },
+        {
+          "flowAlias": "OpenHealth Second Factor",
+          "requirement": "${OPENHEALTH_OTP_REQUIREMENT}",
+          "authenticatorFlow": true,
+          "priority": 20
+        }
+      ]
+    },
+    {
+      "alias": "OpenHealth Second Factor",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "flowAlias": "OpenHealth OTP",
+          "requirement": "ALTERNATIVE",
+          "authenticatorFlow": true,
+          "priority": 10
+        },
+        {
+          "authenticator": "webauthn-authenticator",
+          "requirement": "ALTERNATIVE",
+          "authenticatorFlow": false,
+          "priority": 20
+        }
+      ]
+    },
+    {
+      "alias": "OpenHealth OTP",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-otp-form",
+          "requirement": "REQUIRED",
+          "authenticatorFlow": false,
+          "priority": 10
+        }
+      ]
+    }
+  ],
+  "clientScopeMappings": {
+    "realm-management": [
+      { "client": "openhealth-accounts", "roles": ["manage-users"] }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "openhealth-accounts",
+      "name": "OpenHealth Kontoverwaltung",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${OIDC_MANAGEMENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["basic", "roles", "kc-admin-api"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "openhealth",
+      "name": "OpenHealth",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${OIDC_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": ["${APP_ORIGIN}/api/v1/auth/callback"],
+      "webOrigins": [],
+      "defaultClientScopes": ["basic", "profile", "email", "acr"],
+      "optionalClientScopes": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "use.refresh.tokens": "true",
+        "post.logout.redirect.uris": "${APP_ORIGIN}/",
+        "backchannel.logout.url": "http://app:3000/api/v1/auth/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "true"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-openhealth-accounts",
+      "enabled": true,
+      "serviceAccountClientId": "openhealth-accounts",
+      "clientRoles": { "realm-management": ["manage-users"] }
+    },
+    {
+      "id": "${OIDC_ADMIN_SUB}",
+      "username": "admin@openhealth.local",
+      "email": "admin@openhealth.local",
+      "emailVerified": true,
+      "firstName": "OpenHealth",
+      "lastName": "Administration",
+      "enabled": true,
+      "requiredActions": ["UPDATE_PASSWORD"],
+      "credentials": [{"type": "password", "value": "${ADMIN_PASSWORD}"}]
+    }
+  ]
+}

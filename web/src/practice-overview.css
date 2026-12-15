@@ -1,0 +1,26 @@
+.practice-overview { background:var(--subtle); container-type:inline-size }
+.overview-wrap { max-width:1420px; margin:auto; font-variant-numeric:tabular-nums }
+.overview-wrap .section-head { flex-wrap:wrap }
+.overview-filters { display:flex; align-items:end; gap:12px; flex-wrap:wrap; margin-bottom:22px }
+.overview-filters label { display:grid; gap:5px; max-width:100% }
+.overview-filters .btn { min-height:38px }
+.overview-filters small { padding-bottom:9px }
+.overview-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:14px }
+.overview-metrics .card { margin-bottom:0; padding:18px }
+.overview-metrics h3 { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:550; color:var(--charcoal) }
+.overview-metrics svg { height:18px; width:18px; flex:none; color:var(--primary) }
+.overview-metrics b { display:block; font-size:22px; margin:12px 0 5px }
+.overview-time .section-head { margin-bottom:6px }
+.overview-time progress { width:100%; accent-color:#17775c }
+.overview-time p,.overview-explanation p { color:var(--charcoal); font-size:13px; margin-top:8px }
+.overview-explanation summary { cursor:pointer; font-weight:600 }
+.overview-finance dl { display:flex; gap:16px 42px; flex-wrap:wrap; margin:12px 0 }
+.overview-finance dd { font-size:20px; font-weight:650 }
+.overview-days { overflow:auto; padding:0 }
+.overview-days table { width:100%; border-collapse:collapse; font-size:13px }
+.overview-days caption { text-align:left; font-size:16px; font-weight:600; padding:16px }
+.overview-days th,.overview-days td { text-align:right; padding:10px 13px; white-space:nowrap; border-top:1px solid var(--line); font-weight:450 }
+.overview-days th:first-child { text-align:left; font-weight:580 }
+.overview-days thead { color:var(--charcoal); background:#fbfcfe }
+@container (max-width:1000px) { .overview-metrics { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@container (max-width:470px) { .overview-metrics { grid-template-columns:minmax(0,1fr) } }

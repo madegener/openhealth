@@ -1,0 +1,24 @@
+.network,.network-form,.network-history,.network-thread {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:14px;overflow-wrap:anywhere
+}
+.network-head,.network-actions,.network-history strong,.network-hint {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.network-head {justify-content:space-between}
+.network-hint {padding:15px;align-items:flex-start;flex-wrap:nowrap;background:var(--subtle);border:1px solid var(--line);border-radius:12px}
+.network-hint svg,.network-history strong {flex:none;color:var(--dark-blue)}
+.network p,.network-dialog p {margin:3px 0;color:var(--charcoal)}
+.network p:empty {display:none}
+.network-history section {padding-left:14px;border-left:3px solid var(--line)}
+.network-history section+section {border-color:var(--dark-blue)}
+.network-history p {white-space:pre-wrap;line-height:1.55}
+.network-history summary {cursor:pointer;color:var(--dark-blue)}
+.network-history details {margin-top:8px;max-height:32vh;overflow:auto}
+.network-history code {display:block;user-select:all;overflow-wrap:anywhere}
+.modal.network-dialog {width:min(640px,96vw);overflow-wrap:anywhere}
+.network-dialog .network-form {margin-top:14px}
+.network-form label.checkbox {display:flex;align-items:flex-start;gap:9px}
+.network-form input[type=checkbox] {flex:none;margin-top:2px}
+.network-form input[readonly] {font-family:monospace;font-size:13px}
+.network-form select,.network-form input {max-width:100%}
+@media (max-width:560px){
+  .network-actions,.network-actions button {width:100%}
+}

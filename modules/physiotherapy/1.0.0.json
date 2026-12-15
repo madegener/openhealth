@@ -1,0 +1,40 @@
+{
+  "id": "physiotherapy",
+  "name": "Physiotherapie",
+  "version": "1.0.0",
+  "author": "OpenHealth",
+  "description": "Heilmittelverordnungen und Behandlungsserien in der Patientenakte verwalten. Einzelne Sitzungen und Übungen dokumentieren.",
+  "kind": "declarative",
+  "apiVersion": 1,
+  "dependencies": [],
+  "permissions": ["entries:read", "entries:write"],
+  "forms": [
+    {
+      "id": "series",
+      "name": "Behandlungsserie",
+      "fields": [
+        { "id": "title", "label": "Bezeichnung der Serie", "type": "text", "required": true },
+        { "id": "prescribed", "label": "Verordnung vom", "type": "date", "required": true },
+        {
+          "id": "units", "label": "Verordnete Einheiten", "type": "number", "min": 1, "max": 999, "required": true,
+          "count": { "formId": "session", "fieldId": "series" }
+        },
+        {
+          "id": "treatment", "label": "Heilmittel", "type": "select", "required": true,
+          "options": ["Krankengymnastik", "Manuelle Therapie", "Manuelle Lymphdrainage", "Klassische Massagetherapie", "Sonstiges"]
+        },
+        { "id": "goal", "label": "Therapieziel", "type": "textarea", "required": false }
+      ]
+    },
+    {
+      "id": "session",
+      "name": "Sitzung",
+      "fields": [
+        { "id": "date", "label": "Behandlungsdatum", "type": "date", "required": true },
+        { "id": "series", "label": "Behandlungsserie", "type": "reference", "formId": "series", "required": true },
+        { "id": "notes", "label": "Behandlungsverlauf", "type": "textarea", "required": true },
+        { "id": "exercises", "label": "Übungen für zu Hause", "type": "textarea", "required": false }
+      ]
+    }
+  ]
+}

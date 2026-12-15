@@ -1,0 +1,39 @@
+{
+  "id": "gruppenangebot",
+  "name": "Sprachgruppe",
+  "version": "1.0.0",
+  "author": "Sprachwerkstatt · Team A",
+  "publication": {
+    "source": "Lokale SDK-Werkstatt",
+    "license": "AGPL-3.0-only",
+    "changes": [
+      { "version": "1.0.0", "summary": "Platzvergabe und persönliche Rückmeldung." }
+    ]
+  },
+  "description": "Logopädie · Gruppenplätze vergeben, Absagen bearbeiten und Rückmeldungen je Person dokumentieren.",
+  "kind": "declarative",
+  "apiVersion": 1,
+  "permissions": ["entries:read", "entries:write"],
+  "dependencies": [],
+  "explicitAccess": true,
+  "reservations": { "capacity": 6, "waitlist": true },
+  "forms": [
+    {
+      "id": "booking",
+      "name": "Anmeldung",
+      "fields": [
+        { "id": "slot", "label": "Gruppentermin", "required": true, "type": "text" },
+        { "id": "capacity", "label": "Plätze", "required": true, "type": "number", "min": 1, "max": 100 },
+        { "id": "status", "label": "Stand", "required": true, "type": "select", "options": ["Gebucht", "Warteliste", "Abgesagt", "Nachgerückt"] }
+      ]
+    },
+    {
+      "id": "feedback",
+      "name": "Rückmeldung",
+      "fields": [
+        { "id": "booking", "label": "Buchung", "required": true, "type": "reference", "formId": "booking" },
+        { "id": "notes", "label": "Persönliche Rückmeldung", "required": true, "type": "textarea" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "openapi":"3.1.0",
+  "info":{
+    "title":"OpenHealth Network · Terminfragen",
+    "version":"7.0.0-alpha.1",
+    "description":"Nur für die lokale Probe mit synthetischen Daten. Die Patienten-App muss aktiv und die Pilotsimulation beendet sein. Eine Einladung gilt in einer Praxis für eine Frage zu einem Termin. Einzelheiten zur Dateiverschlüsselung in shared/home-network.ts und docs/praxisfragen.md."
+  },
+  "servers":[{"url":"/api/v1"}],
+  "security":[{"SessionCookie":[],"SessionHeader":[]}],
+  "paths":{
+    "/patient-app/network":{
+      "post":{
+        "operationId":"deliverAppointmentQuestion",
+        "summary":"Verschlüsselte Frage abgeben oder verschlüsselten Beleg erneut abrufen",
+        "description":"Kein Praxiskonto, keine Cookies oder Autorisierungsheader. Identische Briefdatei erneut senden, bis die Praxis antwortet. Keine Klartexte, Codes oder Einladungsdateien an diesen Endpunkt senden. Maximal 256 KiB JSON. Die Praxis prüft Termin, Berechtigung und Nachricht einschließlich optionaler signierter Anlage.",
+        "security":[],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Upload"}}}},
+        "responses":{
+          "200":{"description":"Verschlüsselter Eingang oder aktualisierter Eingang mit Antwort.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Receipt"}}}},
+          "410":{"description":"Einladung oder Datei nicht verfügbar."},
+          "default":{"$ref":"openapi-modules.json#/components/responses/Error"}
+        }
+      }
+    },
+    "/patients/{patientId}/network":{
+      "parameters":[{"name":"patientId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],
+      "get":{
+        "operationId":"listAppointmentQuestions",
+        "summary":"Termine, Einladungen und bisherige Korrespondenz einsehen",
+        "description":"Nur mit praxisweitem Zugriff. Kein Abruf von Einladungscodes. Antwort, vereinbarter Schritt und Stand der Dokumentation sind getrennt.",
+        "x-required-permissions":["core.patients.read","core.records.read","core.records.write","core.calendar.read"],
+        "responses":{
+          "200":{"description":"Auswahl und Verlauf.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/View"}}}},
+          "default":{"$ref":"openapi-modules.json#/components/responses/Error"}
+        }
+      },
+      "post":{
+        "operationId":"manageAppointmentQuestions",
+        "summary":"Einladen, Frage importieren, Beleg laden, antworten, dokumentieren oder widerrufen",
+        "description":"Nur mit praxisweitem Zugriff. invite verwendet id und revision eines Termins und zeigt den getrennt zu übergebenden Code genau einmal. Alle anderen Befehle verwenden die Einladungskennung. import und download liefern einen verschlüsselten Beleg. answer gibt eine Antwort frei. note erfordert eine vorliegende Antwort, eine eigene Notiz und die Bestätigung der fachlichen Prüfung. withdraw beendet den Zugang.",
+        "x-required-permissions":["core.patients.read","core.records.read","core.records.write","core.calendar.read"],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Command"}}}},
+        "responses":{
+          "200":{"description":"Einladung, Beleg oder Bestätigung.","content":{"application/json":{"schema":{"oneOf":[
+            {"$ref":"#/components/schemas/Invitation"},{"$ref":"#/components/schemas/Receipt"},
+            {"type":"object","required":["ok"],"additionalProperties":false,"properties":{"ok":{"const":true}}}
+          ]}}}},
+          "409":{"description":"Stand oder Zuordnung geändert. Erneut prüfen."},
+          "default":{"$ref":"openapi-modules.json#/components/responses/Error"}
+        }
+      }
+    }
+  },
+  "components":{
+    "securitySchemes":{
+      "SessionCookie":{"$ref":"openapi-pilot.json#/components/securitySchemes/SessionCookie"},
+      "SessionHeader":{"$ref":"openapi-pilot.json#/components/securitySchemes/SessionHeader"}
+    },
+    "schemas":{
+      "Upload":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"file":{"type":"object","properties":{"format":{"type":"string","const":"openhealth-question-v1"},"synthetic":{"type":"boolean","const":true},"ticketId":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"iv":{"type":"string","minLength":16,"maxLength":16,"format":"base64","contentEncoding":"base64","pattern":"^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"},"data":{"type":"string","minLength":24,"maxLength":200000,"format":"base64","contentEncoding":"base64","pattern":"^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"}},"required":["format","synthetic","ticketId","iv","data"],"additionalProperties":false}},"required":["file"],"additionalProperties":false},
+      "Command":{"$schema":"https://json-schema.org/draft/2020-12/schema","oneOf":[{"type":"object","properties":{"action":{"type":"string","const":"invite"},"id":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"revision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"patientRevision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"practice":{"type":"string"},"confirmed":{"type":"boolean","const":true}},"required":["action","id","revision","patientRevision","practice","confirmed"],"additionalProperties":false},{"type":"object","properties":{"action":{"type":"string","const":"import"},"id":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"file":{"type":"object","properties":{"format":{"type":"string","const":"openhealth-question-v1"},"synthetic":{"type":"boolean","const":true},"ticketId":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"iv":{"type":"string","minLength":16,"maxLength":16,"format":"base64","contentEncoding":"base64","pattern":"^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"},"data":{"type":"string","minLength":24,"maxLength":200000,"format":"base64","contentEncoding":"base64","pattern":"^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"}},"required":["format","synthetic","ticketId","iv","data"],"additionalProperties":false},"confirmed":{"type":"boolean","const":true}},"required":["action","id","file","confirmed"],"additionalProperties":false},{"type":"object","properties":{"action":{"type":"string","const":"withdraw"},"id":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"revision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"confirmed":{"type":"boolean","const":true}},"required":["action","id","revision","confirmed"],"additionalProperties":false},{"type":"object","properties":{"action":{"type":"string","const":"answer"},"id":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"revision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"answer":{"type":"object","properties":{"text":{"type":"string","minLength":1,"maxLength":2000},"nextStep":{"type":"string","minLength":1,"maxLength":500}},"required":["text"],"additionalProperties":false},"confirmed":{"type":"boolean","const":true}},"required":["action","id","revision","answer","confirmed"],"additionalProperties":false},{"type":"object","properties":{"action":{"type":"string","const":"note"},"id":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"revision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"content":{"type":"string","minLength":1,"maxLength":30000},"reviewed":{"type":"boolean","const":true}},"required":["action","id","revision","content","reviewed"],"additionalProperties":false},{"type":"object","properties":{"action":{"type":"string","const":"download"},"id":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"revision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}},"required":["action","id","revision"],"additionalProperties":false}]},
+      "Invitation":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"ticket":{"type":"object","properties":{"id":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"practice":{"type":"string","minLength":1,"maxLength":200},"day":{"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},"time":{"type":"string","pattern":"^(?:[01]\\d|2[0-3]):[0-5]\\d$"},"expires":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},"format":{"type":"string","const":"openhealth-invite-v1"},"synthetic":{"type":"boolean","const":true},"proof":{"type":"string","pattern":"^[0-9a-f]{64}$"}},"required":["id","practice","day","time","expires","format","synthetic","proof"],"additionalProperties":false},"code":{"type":"string","pattern":"^[0-9a-f]{64}$"}},"required":["ticket","code"],"additionalProperties":false},
+      "Receipt":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"file":{"type":"object","properties":{"format":{"type":"string","const":"openhealth-answer-v1"},"synthetic":{"type":"boolean","const":true},"ticketId":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"iv":{"type":"string","minLength":16,"maxLength":16,"format":"base64","contentEncoding":"base64","pattern":"^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"},"data":{"type":"string","minLength":24,"maxLength":200000,"format":"base64","contentEncoding":"base64","pattern":"^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"}},"required":["format","synthetic","ticketId","iv","data"],"additionalProperties":false}},"required":["file"],"additionalProperties":false},
+      "Letter":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"id":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"question":{"type":"string","minLength":1,"maxLength":500},"attachment":{"type":"object","properties":{"key":{"type":"string","maxLength":1200,"format":"base64","contentEncoding":"base64","pattern":"^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"},"signature":{"type":"string","maxLength":800,"format":"base64","contentEncoding":"base64","pattern":"^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"},"data":{"type":"string","maxLength":135000,"format":"base64","contentEncoding":"base64","pattern":"^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"}},"required":["key","signature","data"],"additionalProperties":false}},"required":["id","question"],"additionalProperties":false},
+      "ResponseBody":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"letterId":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"receivedAt":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},"answer":{"type":"object","properties":{"text":{"type":"string","minLength":1,"maxLength":2000},"at":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},"nextStep":{"type":"string","minLength":1,"maxLength":500}},"required":["text","at"],"additionalProperties":false}},"required":["letterId","receivedAt"],"additionalProperties":false},
+      "View":{
+        "type":"object","required":["practice","patientRevision","slots","threads"],"additionalProperties":false,
+        "properties":{
+          "practice":{"type":"string"},"patientRevision":{"type":"integer","minimum":1},
+          "slots":{"type":"array","items":{"$ref":"#/components/schemas/Slot"}},
+          "threads":{"type":"array","items":{"$ref":"#/components/schemas/Thread"}}
+        }
+      },
+      "Slot":{
+        "type":"object","required":["id","revision","day","time","expires"],
+        "properties":{
+          "id":{"type":"string","format":"uuid"},"revision":{"type":"integer","minimum":1},
+          "day":{"type":"string","format":"date"},"time":{"type":"string","pattern":"^[0-2][0-9]:[0-5][0-9]$"},
+          "expires":{"type":"string","format":"date-time"}
+        }
+      },
+      "Thread":{
+        "allOf":[{"$ref":"#/components/schemas/Slot"},{"type":"object","required":["status"],"properties":{
+          "status":{"enum":["active","withdrawn","recovered","expired","changed"]},
+          "incoming":{"type":"object","additionalProperties":false,"required":["via","question","receivedAt","recorded"],"properties":{
+            "via":{"enum":["manual","portal"]},"question":{"type":"string","maxLength":500},
+            "receivedAt":{"type":"string","format":"date-time"},"recorded":{"type":"boolean"},
+            "answer":{"$ref":"#/components/schemas/ResponseBody/properties/answer"},
+            "attachment":{"type":"object","additionalProperties":false,"required":["item","fingerprint"],"properties":{
+              "item":{"$ref":"openapi-portfolio.json#/components/schemas/Issued"},
+              "fingerprint":{"type":"string","pattern":"^[0-9a-f]{64}$"}
+            }}
+          }}
+        }}]
+      }
+    }
+  }
+}

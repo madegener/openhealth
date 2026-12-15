@@ -1,0 +1,392 @@
+{
+  "id": "family-care",
+  "name": "Hausarzt · Verlauf",
+  "version": "1.0.0",
+  "author": "OpenHealth",
+  "publication": {
+    "source": "OpenHealth · modules/family-care/manifest.json",
+    "license": "AGPL-3.0-only",
+    "changes": [
+      {
+        "version": "1.0.0",
+        "summary": "Medikation, Impfungen und Programme im Verlauf dokumentieren. Laborbefunde zuordnen und Kenntnisnahme sowie Wiedervorlagen festhalten. Ergänzt die Hausarztpraxis ohne automatischen Datenabruf."
+      }
+    ]
+  },
+  "description": "Medikation, Impfungen und Programme im Verlauf dokumentieren. Laborbefunde zuordnen und Kenntnisnahme sowie Wiedervorlagen festhalten. Ergänzt die Hausarztpraxis ohne automatischen Datenabruf.",
+  "kind": "declarative",
+  "apiVersion": 1,
+  "permissions": [
+    "entries:read",
+    "entries:write"
+  ],
+  "dependencies": [],
+  "explicitAccess": true,
+  "forms": [
+    {
+      "id": "case",
+      "name": "Betreuung",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Betreuungsanlass",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "origin",
+          "label": "Beleg oder Bezug zur Akte",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "goal",
+          "label": "Ziel der Betreuung",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "medication",
+      "name": "Medikationshistorie",
+      "fields": [
+        {
+          "id": "product",
+          "label": "Präparat laut Quelle",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "case",
+          "label": "Betreuung",
+          "type": "reference",
+          "required": true,
+          "formId": "case"
+        },
+        {
+          "id": "date",
+          "label": "Gültig ab",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "status",
+          "label": "Stand laut Quelle",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Begonnen",
+            "Geändert",
+            "Pausiert",
+            "Wiederaufgenommen",
+            "Beendet"
+          ]
+        },
+        {
+          "id": "source",
+          "label": "Datum und Kennung der Quelle",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "change",
+          "label": "Bisheriger und neuer Stand laut Quelle",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "lab",
+      "name": "Laborzuordnung",
+      "fields": [
+        {
+          "id": "number",
+          "label": "Auftragsnummer oder Probenkennung",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "case",
+          "label": "Betreuung",
+          "type": "reference",
+          "required": true,
+          "formId": "case"
+        },
+        {
+          "id": "date",
+          "label": "Befundeingang",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "origin",
+          "label": "Labor und Befundkennung",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "flag",
+          "label": "Kennzeichen laut Befund",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Keine Kennzeichnung",
+            "Auffällig",
+            "Rückfrage"
+          ]
+        },
+        {
+          "id": "finding",
+          "label": "Parameter, Wert, Einheit und Referenz laut Quelle",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "due",
+          "label": "Prüfung bis",
+          "type": "date",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "name": "Kenntnisnahme",
+      "fields": [
+        {
+          "id": "state",
+          "label": "Prüfstand",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Rückfrage offen",
+            "Zur Kenntnis genommen",
+            "Weitergegeben"
+          ]
+        },
+        {
+          "id": "lab",
+          "label": "Laborzuordnung",
+          "type": "reference",
+          "required": true,
+          "formId": "lab"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "result",
+          "label": "Vermerk und weitere Zuständigkeit",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "vaccination",
+      "name": "Impfverlauf",
+      "fields": [
+        {
+          "id": "product",
+          "label": "Impfstoff laut Quelle",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "case",
+          "label": "Betreuung",
+          "type": "reference",
+          "required": true,
+          "formId": "case"
+        },
+        {
+          "id": "date",
+          "label": "Datum des Ereignisses",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "source",
+          "label": "Nachweis und Charge laut Quelle",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "sequence",
+          "label": "Einordnung im Impfverlauf",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "note",
+          "label": "Offene Rückfragen",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "programme",
+      "name": "Programmverlauf",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Programm oder DMP",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "case",
+          "label": "Betreuung",
+          "type": "reference",
+          "required": true,
+          "formId": "case"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "stage",
+          "label": "Abschnitt",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Aufnahme",
+            "Folgetermin",
+            "Unterbrechung",
+            "Abschluss"
+          ]
+        },
+        {
+          "id": "progress",
+          "label": "Dokumentationsstand und vereinbartes Ziel",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "cycle",
+          "label": "Dokumentationszeitraum",
+          "type": "text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "recall",
+      "name": "Wiedervorlage",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Prüfauftrag",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "case",
+          "label": "Betreuung",
+          "type": "reference",
+          "required": true,
+          "formId": "case"
+        },
+        {
+          "id": "date",
+          "label": "Erfasst am",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "due",
+          "label": "Fällig am",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "source",
+          "label": "Bezug zum Befund oder Verlauf",
+          "type": "text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "resolution",
+      "name": "Rückmeldung",
+      "fields": [
+        {
+          "id": "status",
+          "label": "Stand",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Erledigt",
+            "Erneut vorlegen",
+            "Übergeben"
+          ]
+        },
+        {
+          "id": "recall",
+          "label": "Wiedervorlage",
+          "type": "reference",
+          "required": true,
+          "formId": "recall"
+        },
+        {
+          "id": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "owner",
+          "label": "Verantwortliche Person",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "result",
+          "label": "Ergebnis",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

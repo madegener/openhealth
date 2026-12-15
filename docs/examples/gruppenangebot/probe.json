@@ -1,0 +1,75 @@
+{
+  "format": "openhealth-sdk-reservations-v1",
+  "synthetic": true,
+  "capacity": 6,
+  "waitlist": true,
+  "initial": 5,
+  "steps": [
+    {
+      "minute": 0,
+      "changes": [
+        {
+          "account": "reception-1",
+          "action": "wait",
+          "person": 6
+        },
+        {
+          "account": "reception-2",
+          "action": "wait",
+          "person": 7
+        }
+      ],
+      "expect": [
+        "Gebucht",
+        "Warteliste"
+      ],
+      "booked": 6,
+      "waiting": 1
+    },
+    {
+      "minute": 2,
+      "changes": [
+        {
+          "account": "treatment",
+          "action": "cancel",
+          "person": "lastBooked"
+        }
+      ],
+      "expect": [
+        "Kein Recht"
+      ],
+      "booked": 6,
+      "waiting": 1
+    },
+    {
+      "minute": 3,
+      "changes": [
+        {
+          "account": "reception-1",
+          "action": "cancel",
+          "person": "lastBooked"
+        }
+      ],
+      "expect": [
+        "Abgesagt"
+      ],
+      "booked": 5,
+      "waiting": 1
+    },
+    {
+      "minute": 10,
+      "changes": [
+        {
+          "account": "reception-2",
+          "action": "promote",
+          "person": "firstWaiting"
+        }
+      ],
+      "expect": [
+        "Nachgerückt"
+      ],
+      "booked": 6,
+      "waiting": 0
+    }
+  ]
+}

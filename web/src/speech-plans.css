@@ -1,0 +1,16 @@
+.speech-plans,.speech-plans article { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; min-width:0; padding:14px; border:1px solid var(--line); border-radius:12px; overflow-wrap:anywhere; line-height:1.55 }
+.speech-plans { margin:14px 0; background:#f6f9ff; font-size:14px }
+.speech-plans article { background:white; align-content:start; justify-items:start }
+.speech-plans article div+div { border-top:1px solid var(--line); padding-top:9px }
+.speech-plans .section-head label { flex:1 1 270px; display:grid; grid-template-columns:minmax(0,1fr); gap:4px }
+.speech-compare { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:12px }
+.speech-dialog { overflow-wrap:anywhere; line-height:1.6 }
+.speech-dialog fieldset { display:grid; gap:9px; border:1px solid var(--line); border-radius:8px; padding:12px; min-width:0; margin:0 }
+.speech-dialog .checkbox input { flex:none }
+.speech-print { display:none }
+@media print {
+  html:has(.speech-mode,.speech-print),body:has(.speech-mode,.speech-print) { overflow:visible!important; height:auto!important; background:white }
+  body:has(.speech-mode,.speech-print)>:not(.speech-print),body:has(.speech-mode,.speech-print) dialog { display:none!important }
+  .speech-print { display:block; font-size:14pt; line-height:1.7; color:black; overflow-wrap:anywhere }
+  .speech-print li { padding-block:8pt; break-inside:avoid }
+}

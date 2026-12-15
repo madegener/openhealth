@@ -1,0 +1,105 @@
+{
+  "format": "openhealth-lab/1",
+  "source": "Lernpraxis-Nord",
+  "synthetic": true,
+  "records": [
+    {
+      "kind": "patient",
+      "key": "P101",
+      "firstName": "Lina",
+      "lastName": "Probelauf",
+      "birthDate": "1981-05-12",
+      "email": "p101@example.invalid",
+      "address": "Übungsweg 1, 00000 Teststadt"
+    },
+    {
+      "kind": "patient",
+      "key": "P102",
+      "firstName": "Lena",
+      "lastName": "Probelauf",
+      "birthDate": "1992-03-16",
+      "email": "p102@example.invalid"
+    },
+    {
+      "kind": "module",
+      "key": "V101",
+      "patient": "P101",
+      "module": "physiotherapy",
+      "version": "1.1.0",
+      "form": "series",
+      "values": {
+        "title": "Übungsserie Nord",
+        "prescribed": "2026-03-02",
+        "units": 6,
+        "treatment": "Krankengymnastik",
+        "number": "SYNTH-101"
+      }
+    },
+    {
+      "kind": "module",
+      "key": "M101",
+      "patient": "P101",
+      "module": "physiotherapy",
+      "version": "1.1.0",
+      "form": "plan",
+      "values": {
+        "series": "V101",
+        "date": "2026-03-04",
+        "exercises": "Fiktiver Übungsplan zur Datenübernahme."
+      }
+    },
+    {
+      "kind": "appointment",
+      "key": "T101",
+      "patient": "P101",
+      "series": "V101",
+      "staff": "admin@openhealth.local",
+      "date": "2026-03-09",
+      "start": "10:00",
+      "end": "10:30",
+      "type": "Behandlung",
+      "room": "Raum 1"
+    },
+    {
+      "kind": "appointment",
+      "key": "T102",
+      "patient": "P102",
+      "staff": "admin@openhealth.local",
+      "date": "2026-03-09",
+      "start": "10:30",
+      "end": "11:00",
+      "type": "Erstgespräch",
+      "room": "Raum 2"
+    },
+    {
+      "kind": "entry",
+      "key": "A101",
+      "patient": "P101",
+      "title": "Vorbericht Nord",
+      "content": "Synthetischer Übernahmetest für die Generalprobe.",
+      "treatedAt": "2026-03-04T14:00:00+01:00"
+    },
+    {
+      "kind": "document",
+      "key": "D101",
+      "patient": "P101",
+      "filename": "Anlage-Nord.pdf",
+      "base64": "JVBERi0xLjYKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9Db3VudCAxIC9LaWRzIFszIDAgUl0gPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA1OTUgODQyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggNzEgPj4Kc3RyZWFtCkJUIC9GMSAxNCBUZiA0MCA3MDAgVGQgKFRSQUlOSU5HIC0gS2VpbmUgZWNodGVuIERhdGVuIC0gTm9yZCAxMDEpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzMTEgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MzIKJSVFT0Y=",
+      "sha256": "fc53885dd9ea114e29b5860f6eed082b9f0f0e788edad5a9804e2151b4af5215"
+    },
+    {
+      "kind": "patient",
+      "key": "P103",
+      "firstName": "Lina",
+      "lastName": "Probelauf",
+      "birthDate": "1981-05-12"
+    },
+    {
+      "kind": "patient",
+      "key": "P104",
+      "firstName": "Lara",
+      "lastName": "Probelauf",
+      "birthDate": "1996-02-31"
+    }
+  ]
+}
