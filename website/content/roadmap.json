@@ -1,6 +1,6 @@
 {
-  "date": "15. Dezember 2026",
-  "version": "7.0.0-alpha.1",
+  "date": "16. Dezember 2026",
+  "version": "9.0.0-alpha.1",
   "schema": 17,
   "history": [
     {
@@ -469,42 +469,42 @@
           "title": "Lokale Geräteanbindung",
           "action": "Eine optionale Erweiterung von OpenHealth Home verbindet ausgewählte Geräte im Haushalt. Als erste Anbindung ist Home Assistant vorgesehen. Die Person wählt pro Gerät aus, welche Signale es erhalten darf.",
           "test": "Eine Testlampe erhält nur das Signal für einen neutralen Hinweis. In den übertragenen Daten fehlen Name, Praxis, Terminart und Tagebuchinhalt. Der Praxisserver braucht keinen Zugang zum Hausnetz.",
-          "lab": null
+          "lab": "Ein getrenntes Programm steuert ausdrücklich zugeordnete virtuelle Testgeräte in Home Assistant. Die Praxis benötigt keinen Zugang zum Hausnetz."
         },
         {
           "version": "7.2",
           "title": "Eigene Alltagsregeln",
           "action": "Nach dem Vorbild der Workflow-Vorschau Regeln auf dem persönlichen Gerät ausprobieren. Abfahrtszeit aus bestätigtem Termin und selbst gewählter Wegezeit berechnen, Ruhezeiten berücksichtigen und vorab alle geplanten Hinweise zeigen.",
           "test": "Drei erfundene Termine mit einer Verschiebung und einer Absage simulieren. Die Vorschau zeigt die verbleibenden Hinweise und erklärt, warum die anderen entfallen. Kein Gerät wird während der Vorschau angesteuert.",
-          "lab": null
+          "lab": "Die Vorschau berechnet aus Wegezeit und Ruhezeiten alle Hinweise. Drei Testtermine zeigen eine Umbuchung, eine Absage und eine Ruhezeit."
         },
         {
           "version": "7.3",
           "title": "Gemeinsame Zeitfenster",
           "action": "Zwei Personen vergleichen für eine konkrete Fahrt freiwillig ausgewählte Zeitfenster. Sie können einen passenden Terminwunsch an den Empfang weitergeben.",
           "test": "Bei Verfügbarkeit von 9 bis 12 Uhr und von 11 bis 14 Uhr ist die gemeinsame Stunde von 11 bis 12 Uhr sichtbar. Die Praxis erhält erst nach Bestätigung einen Terminwunsch. Private Kalendereinträge und Gründe für belegte Zeiten bleiben verborgen.",
-          "lab": null
+          "lab": "Zwei Personen vergleichen ausgewählte Zeiten. Die gemeinsame Stunde von 11 bis 12 Uhr lässt sich als einzelner Wunsch in der Patienten-App prüfen."
         },
         {
           "version": "7.4",
           "title": "Begleitung organisieren",
           "action": "Eine Person für eine einzelne Fahrt anfragen. Abholung, Zusage, Absage und Ersatz getrennt vom Praxistermin verwalten. Die Vorschau zeigt, was die angefragte Person erfährt.",
           "test": "Nach einer Terminverschiebung benötigt die geänderte Fahrt eine neue Zusage. Eine verspätete Antwort auf die erste Anfrage bestätigt die zweite Fahrt nicht. Eine abgesagte Fahrt lässt den Behandlungstermin bestehen.",
-          "lab": null
+          "lab": "Nach der bestätigten Umbuchung auf 11:30 Uhr ist eine neue Zusage für die Abholung um 11 Uhr erforderlich. Eine Absage der Fahrt lässt den Termin bestehen."
         },
         {
           "version": "7.5",
           "title": "Bedienung im Alltag",
           "action": "Hinweise wahlweise als Lichtsignal, große Schaltfläche oder lokale Sprachausgabe erhalten. Eine Taste kann den eigenen Hinweis quittieren oder verschieben. Einzelheiten sind auf dem persönlichen Gerät abrufbar.",
           "test": "Zwei Personen haben zur gleichen Uhrzeit einen Hinweis. Die persönliche Taste quittiert nur den zugeordneten Hinweis. Ein gemeinsam genutztes Display zeigt im Gastmodus keine persönlichen Termine. Quittieren bestätigt weder eine Fahrt noch die Teilnahme an einer Sitzung.",
-          "lab": null
+          "lab": "Große Schaltflächen, optionale lokale Sprachausgabe und neutrale Lichtsignale ergänzen die persönliche Liste. Eine zugeordnete Taste ändert nur den eigenen Hinweis."
         },
         {
           "version": "7.6",
           "title": "Geräte wechseln und Regeln mitnehmen",
           "action": "Selbst erstellte Regeln als geprüfte Vorlagen exportieren. Beim Wechsel der Haussteuerung zeigt eine Vorschau, welche Geräte neu zugeordnet werden müssen. Vorlagen lassen sich mit synthetischen Beispielen in der Modulwerkstatt testen.",
           "test": "Die Vorlage enthält weder Zugänge noch echte Termine oder Gerätekennungen. Ein neu erkanntes Gerät bleibt bis zur ausdrücklichen Zuordnung inaktiv. Die persönliche Terminliste funktioniert während des Wechsels weiter.",
-          "lab": null
+          "lab": "Die Werkstatt prüft die Vorlage mit synthetischen Terminen. Persönliche Zeiten, Zugangsdaten und Gerätekennungen fehlen. Geräte müssen neu zugeordnet werden."
         }
       ],
       "goal": [
@@ -526,42 +526,42 @@
           "title": "OpenHealth Hospital",
           "action": "Eine Klinik stellt für die Entlassung einen vorläufigen Bericht, die noch ausstehenden Unterlagen und die vorgesehenen Ansprechstellen zusammen. Änderungen an einer späteren Fassung werden hervorgehoben.",
           "test": "Der endgültige Bericht trifft vor einer verspäteten Kopie des vorläufigen Berichts ein. Die endgültige Fassung bleibt aktuell. Eine noch unbeantwortete Rückfrage bleibt mit ihrer Quelle verknüpft.",
-          "lab": null
+          "lab": "Die Klinik stellt die Unterlagen und Fristen zusammen. Die endgültige Fassung bleibt bei verspäteter Zustellung aktuell. Rückfragen behalten ihren Bezug."
         },
         {
           "version": "8.2",
           "title": "OpenHealth Care",
           "action": "Ein ambulanter Pflegedienst nimmt eine Besuchsanfrage an oder gibt sie mit Begründung zurück. Das zuständige Team kann offene Punkte beim Schichtwechsel übergeben.",
           "test": "Der erste Dienst hat keine Kapazität. Die Klinik sieht die offene Anfrage wieder und fragt einen zweiten Dienst an. Die Patientin sieht erst nach dessen Zusage einen bestätigten Besuch.",
-          "lab": null
+          "lab": "Pflege Nord gibt die Anfrage zurück. Erst die Zusage von Pflege Süd und die Bestätigung der Klinik ergeben einen vereinbarten Besuch. Die Durchführung bleibt offen."
         },
         {
           "version": "8.3",
           "title": "OpenHealth Pharmacy",
           "action": "Für eine Rückfrage zu zwei Fassungen eines Medikationsplans die abweichenden Angaben mit Quelle, Verfasser und Datum gegenüberstellen. Die Apotheke erhält den ausgewählten Ausschnitt und kann eine Antwort zu genau dieser Fassung senden.",
           "test": "Zwei erfundene Planstände widersprechen sich. Beide bleiben sichtbar, bis die zuständige Fachperson die Klärung dokumentiert. Eine verspätete Antwort auf eine frühere Fassung überschreibt keine bestätigte Angabe.",
-          "lab": null
+          "lab": "Die Apotheke erhält den ausgewählten Ausschnitt. Die Praxis prüft die Antwort für die richtige Fassung und dokumentiert die Klärung."
         },
         {
           "version": "8.4",
           "title": "OpenHealth Lab",
           "action": "Ausstehende Befunde über eine Auftragskennung verfolgen. Eingang, Zuordnung, fachliche Kenntnisnahme und Rückmeldung an die Patientin getrennt darstellen.",
           "test": "Eine doppelte Lieferung erzeugt einen Befund. Eine spätere Berichtigung löst eine erneute Prüfung aus. Die Kenntnisnahme der ersten Fassung gilt nur für diese Fassung.",
-          "lab": null
+          "lab": "Eingang, Zuordnung, Kenntnisnahme und Rückmeldung bleiben getrennt. Eine Berichtigung erfordert eine neue Prüfung durch das zuständige Team."
         },
         {
           "version": "8.5",
           "title": "OpenHealth Emergency",
           "action": "Eine freiwillige, offline lesbare Notfallübersicht mit ausgewählten Kontakten und einzeln geprüften Angaben vorbereiten. Quelle, Prüfdatum und offene Widersprüche sind sichtbar. Die Person prüft die Ausgabe vor der Weitergabe.",
           "test": "Ein gesperrtes Testgerät zeigt keine persönlichen Inhalte. Bei einer veralteten Druckfassung ist der Ausgabestand erkennbar. Ungeklärte Planangaben erscheinen nicht als bestätigte Angaben.",
-          "lab": null
+          "lab": "Lea wählt Kontakte und geprüfte Angaben für eine eigene Offline-Ausgabe aus. Offene Widersprüche und Ausgabestand bleiben erkennbar."
         },
         {
           "version": "8.6",
           "title": "OpenHealth International",
           "action": "Die persönliche Übersicht und organisatorische Hinweise in einer zweiten Sprache anbieten. Übersetzte Texte, Originaldokumente und länderspezifische Module sind getrennt versioniert.",
           "test": "Beim Sprachwechsel bleiben Fristen, Uhrzeiten, Einheiten und Dokumentbezüge gleich. Eine fehlende Übersetzung ist gekennzeichnet. Die Auswahl der Sprache ändert weder Abrechnungsregeln noch Zuständigkeiten.",
-          "lab": null
+          "lab": "Die persönliche Übersicht wechselt zwischen Deutsch und Englisch. Zeitpunkte, Einheiten, Dokumentbezüge und Zuständigkeiten bleiben erhalten."
         }
       ],
       "goal": [

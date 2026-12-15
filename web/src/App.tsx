@@ -73,7 +73,7 @@ const navigation = [
 const isTablet = () => window.innerWidth < 1050
 
 export function App() {
-  return <SessionGate>{session => <Workspace {...session}/>}</SessionGate>
+  return <SessionGate>{session => <Workspace user={session.user} session={session}/>}</SessionGate>
 }
 
 type Editor =
@@ -82,7 +82,9 @@ type Editor =
   | { kind: 'import' }
   | { kind: 'search' }
 
-function Workspace({user, accountUrl, adminUrl, lock, logout, switchUser, catalogRevision}: WorkspaceSession) {
+export function Workspace({user, session}: {user: User, session?: WorkspaceSession}) {
+  const readOnly = !session
+  const catalogRevision = session?.catalogRevision
   const calendar = can(user,'core.calendar.read')
   const manage = can(user,'core.calendar.manage')
   const directory = can(user,'core.patients.read')
@@ -130,7 +132,8 @@ function Workspace({user, accountUrl, adminUrl, lock, logout, switchUser, catalo
   const practice = practiceQuery.data
   const users = usersQuery.data
   const modules = modulesQuery.data
-  const profile = users?.find(u=>u.id===user.id)
+  // The staff directory describes roles at the practice, not the demo session.
+  const profile = !readOnly && users?.find(u=>u.id===user.id)
   const me = profile ? {...user, ...profile,permissions:user.coverageOnly || user.teamOnly ? user.permissions : profile.permissions ?? user.permissions} : user
   const audit = can(me,'core.audit.read')
   const patient = patientQuery.data
@@ -152,6 +155,7 @@ function Workspace({user, accountUrl, adminUrl, lock, logout, switchUser, catalo
   const maintenance=rehearsal && can(me,'core.practice.manage') && featureEnabled(me,'maintenance')
   const marketplace=rehearsal && can(me,'core.modules.install') && featureEnabled(me,'marketplace')
   const sections = navigation.filter(({page}) => {
+    if (readOnly) return ['Kalender', 'Patienten', 'Aktensuche', 'Aufgaben'].includes(page)
     if (page === 'Generalprobe' || page === 'Pilotbetrieb') return rehearsal
     if (page === 'Kalender') return calendar
     if (page === 'Aktensuche') return directory && can(me,'core.records.read')
@@ -237,7 +241,7 @@ function Workspace({user, accountUrl, adminUrl, lock, logout, switchUser, catalo
     return () => document.removeEventListener('keydown', shortcuts)
   }, [])
   const close = () => setEditor(undefined)
-  if (error) return <div className="center"><ErrorBox message={error}/><button className="btn" onClick={() => setRevision(n => n+1)}>Erneut versuchen</button><button className="link" onClick={logout}>Abmelden</button></div>
+  if (error) return <div className="center"><ErrorBox message={error}/><button className="btn" onClick={() => setRevision(n => n+1)}>Erneut versuchen</button>{session && <button className="link" onClick={session.logout}>Abmelden</button>}</div>
   if (!users || !modules || !practice) return <div className="center"><Loading/></div>
   return <div className={'shell' + (sidebar ? ' open' : '')}>
     {!overlay && <a className="skip-content" href="#workspace-content" onClick={event=>{
@@ -279,18 +283,20 @@ function Workspace({user, accountUrl, adminUrl, lock, logout, switchUser, catalo
           </>}
         </div>
         <div className="account">
-          <Popover align="left" label="Benutzermenü" className="profile" button={<>
+          {!session ? <a className="profile" href="https://openhealth.whatifthis.works/">
+            <ArrowUpRight size={18}/><span><b>Zur Projektwebsite</b><small>OpenHealth</small></span>
+          </a> : <Popover align="left" label="Benutzermenü" className="profile" button={<>
             <Avatar size={36} name={me.name}/><span><b>{me.name}</b><small>{me.coverageOnly ? 'Vertretung' : me.teamOnly ? 'Behandlungsteam' : me.roleNames?.join(' · ') || roles[me.role]}</small></span><ChevronDown/>
           </>}>
             {dismiss => <>
               <div className="account-email">{me.email}</div>
-              <a href={accountUrl} target="_blank" rel="noopener noreferrer" onClick={dismiss}><UserRoundCog/>Keycloak-Konto<ArrowUpRight/></a>
+              <a href={session.accountUrl} target="_blank" rel="noopener noreferrer" onClick={dismiss}><UserRoundCog/>Keycloak-Konto<ArrowUpRight/></a>
               {audit && <button onClick={() => {dismiss(); visit('Protokoll')}}><History/>Änderungsprotokoll</button>}
-              <button onClick={switchUser}><UserRoundCheck/>Benutzer wechseln</button>
-              <button onClick={lock}><LockKeyhole/>Arbeitsplatz sperren</button>
-              <button onClick={logout}><LogOut/>Abmelden</button>
+              <button onClick={session.switchUser}><UserRoundCheck/>Benutzer wechseln</button>
+              <button onClick={session.lock}><LockKeyhole/>Arbeitsplatz sperren</button>
+              <button onClick={session.logout}><LogOut/>Abmelden</button>
             </>}
-          </Popover>
+          </Popover>}
         </div>
       </aside>
     </>}
@@ -313,7 +319,7 @@ function Workspace({user, accountUrl, adminUrl, lock, logout, switchUser, catalo
         {page === 'Patienten' && (patientId ? patient && manage : create) && <button className="btn primary" onClick={patient ? add : addPatient}><Plus/>{patient ? 'Neuer Termin' : 'Neuer Patient'}</button>}
 
       </header>
-      <PilotBanner revision={revision} updated={()=>refreshPilot(n=>n+1)}/>
+      {!readOnly && <PilotBanner revision={revision} updated={()=>refreshPilot(n=>n+1)}/>}
       {page === 'Kalender' && <Calendar sites={featureEnabled(me,'sites')?practice.locations:undefined} schedule={schedule} users={users} revision={revision} edit={edit} now={now}/>}
       {page==='Aktensuche' && directory && can(me,'core.records.read') && <Suspense fallback={<Loading/>}>
         <RecordSearch documents={can(me,'core.documents.read')} open={({patient,kind,id,entryId,line,revision})=>{
@@ -330,8 +336,8 @@ function Workspace({user, accountUrl, adminUrl, lock, logout, switchUser, catalo
       {page === 'Geräteeingang' && devices && <Suspense fallback={<Loading/>}><Devices refresh={()=>setRevision(n=>n+1)}/></Suspense>}
       {page === 'Wartung' && maintenance && <Suspense fallback={<Loading/>}><Maintenance/></Suspense>}
       {page === 'Marktplatz' && marketplace && <Suspense fallback={<Loading/>}><Marketplace me={me} refresh={()=>setRevision(n=>n+1)}/></Suspense>}
-      {page === 'Hausbesuche' && visits && <Suspense fallback={<Loading/>}>
-        <Visits me={me} lock={lock} refresh={()=>setRevision(n=>n+1)}/>
+      {page === 'Hausbesuche' && session && visits && <Suspense fallback={<Loading/>}>
+        <Visits me={me} lock={session.lock} refresh={()=>setRevision(n=>n+1)}/>
       </Suspense>}
       {page === 'Praxisübersicht' && rehearsal && calendar && <Suspense fallback={<Loading/>}>
         <PracticeOverview me={me} modules={modules}/>
@@ -348,12 +354,12 @@ function Workspace({user, accountUrl, adminUrl, lock, logout, switchUser, catalo
           source={source} target={target} users={users} refresh={()=>setRevision(n=>n+1)}
           edit={edit} revision={revision} editPatient={() => setEditor({kind:'patient',draft:patient})}/>
         : patientId ? <Loading error={patientQuery.error}/> : <Patients filter={filter} setFilter={setFilter} revision={revision} open={openPatient} add={create ? addPatient : undefined}/>)}
-      {page === 'Einstellungen' && <Settings user={me} accountUrl={accountUrl} adminUrl={adminUrl} catalogRevision={catalogRevision}
+      {page === 'Einstellungen' && session && <Settings user={me} accountUrl={session.accountUrl} adminUrl={session.adminUrl} catalogRevision={catalogRevision}
         refresh={() => setRevision(n => n+1)} practice={can(me,'core.practice.manage') ?
           <PracticeSettings users={featureEnabled(me,'sites')?users:undefined} key={practice.revision} practice={practice} done={done}/> : undefined}/>}
       {page === 'Pilotbetrieb' && rehearsal && <Suspense fallback={<Loading/>}><Pilot me={me} refresh={pilotRefresh} changed={()=>setRevision(n=>n+1)}/></Suspense>}
       {page === 'Generalprobe' && rehearsal && <Suspense fallback={<Loading/>}><Rehearsal me={me} changed={()=>setRevision(n=>n+1)} openCase={(id,seriesId)=>{visit('Patienten',id);setTarget({moduleId:'physiotherapy',seriesId})}}/></Suspense>}
-      {page === 'Aufgaben' && <Tasks me={me} users={users} openPatient={openPatient} addPatient={create ? addPatient : undefined}
+      {page === 'Aufgaben' && <Tasks me={me} users={users} readOnly={readOnly} openPatient={openPatient} addPatient={create ? addPatient : undefined}
         openCalendar={(id?:string)=>{schedule.showDay(calendarDate()); schedule.setStaffId(id ?? ''); schedule.setHidden([]); visit('Kalender')}}/>}
       {page === 'Protokoll' && audit && <Audit directory={directory}/>}
       {page==='Kontingente' && (boards.length ? <Suspense fallback={<Loading/>}>

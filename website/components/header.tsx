@@ -4,7 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useRef, useState } from 'react'
-import { Menu, UsersRound, X } from 'lucide-react'
+import { Github, Menu, UsersRound, X } from 'lucide-react'
 import { pages } from '@/content/navigation'
 
 export function Brand({ onClick }: { onClick?: () => void }) {
@@ -16,7 +16,7 @@ export function Brand({ onClick }: { onClick?: () => void }) {
   )
 }
 
-export default function Header() {
+export default function Header({ githubUrl }: { githubUrl: string }) {
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   const path = usePathname()
@@ -35,7 +35,11 @@ export default function Header() {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="header-actions">
+          <a className="github-link" href={githubUrl} onClick={close}
+            aria-label="OpenHealth auf GitHub" title="OpenHealth auf GitHub">
+            <Github size={20} aria-hidden /> <span>GitHub</span>
+          </a>
           <Link className="btn btn-ink join" href="/projekt/#mitmachen" onClick={close}>
             <UsersRound size={17} /> Mitmachen
           </Link>

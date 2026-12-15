@@ -8,31 +8,28 @@ Labels konfiguriert. In Dokploy keine zusätzlichen Domain-Router erzeugen.
 
 - https://openhealth.whatifthis.works/ liefert die deutsche Website.
 - https://docs.openhealth.whatifthis.works/ liefert die englische Dokumentation.
-- https://demo.openhealth.whatifthis.works/ führt zur getrennten Testinstallation.
+- https://demo.openhealth.whatifthis.works/ öffnet den Kalender mit erfundenen Daten.
 
 Drei DNS-A-Einträge ohne Proxy auf den Dokploy-Server setzen. Vor dem ersten
-Aufruf HTTPS prüfen. Die beiden statischen Exporte teilen sich nur den Webserver.
-Die Datenbanken und die interne Keycloak-Verwaltung haben keinen Host-Port.
+Aufruf HTTPS prüfen. Caddy liefert alle drei Angebote
+als statische Dateien aus.
 
-## Testzugang und Betrieb
+## Online-Demo
 
-Nur erfundene Daten verwenden. Das App-Backend erzeugt die Beispieldaten.
-Keycloak läuft absichtlich mit den regulären Vorgaben für Kennwortwechsel und
-Zweitfaktor. Das anfängliche Kennwort für `admin@openhealth.local` lässt sich
-einmalig in einer privaten Dokploy-Konsole des Dienstes `keycloak` ablesen.
+Die Vite-Variante `public-demo` erzeugt die Beispieldaten im Browser. Es gibt
+weder eine Anmeldung noch eine Praxis-API. Caddy akzeptiert nur GET und HEAD.
+Die lokale Entwicklerinstallation mit `npm run demo` bleibt davon unabhängig.
 
-```sh
-grep '^ADMIN_PASSWORD=' /run/config/env
-```
+Zum lokalen Testen im Hauptverzeichnis `npm run demo:public` starten und
+[Port 5175](http://127.0.0.1:5175/) aufrufen. `npm run build:demo` erzeugt
+den statischen Export unter `dist/public-demo/`.
 
-Nach der ersten Anmeldung gilt das neu gewählte Kennwort. Keinen Adminzugang
-veröffentlichen. Zusätzliche Tester erhalten individuelle Konten. Der Dienst
-`initialize` endet planmäßig mit Exitcode 0. Er erzeugt nur beim ersten Start
-Schlüssel im Volume `state` und stellt jedem Dienst seine eigene Konfiguration
-bereit. Die Volumes `state`, `pgdata` und `authdata` gehören zusammen.
-Sie überstehen ein Deployment und müssen bei einer Wiederherstellung zusammenpassen.
+Beim Wechsel vom bisherigen Dokploy-Stack die alten Datenbank- und
+Schlüsselvolumes geschützt aufbewahren und ihre Aufbewahrungsfristen prüfen.
+Die statische Demo bindet sie nicht ein. Die bisherigen Dienste für Praxis,
+Anmeldung und Datenbanken werden für die öffentlichen Seiten nicht mehr benötigt.
 
-Für die Kontrolle nach dem Deployment die Website, die direkte Doku-URL
-`/api/reference/pilot/previewManifest/`, den Demo-Pfad `/api/v1/health` und
-die Weiterleitung von `/api/v1/auth/login` zur Anmeldung prüfen. Auf dem
-Demo-Host müssen `/admin/` und `/realms/master/` den Status 404 liefern.
+Nach dem Deployment die Website, die direkte Doku-URL
+`/api/reference/pilot/previewManifest/` und den Kalender auf der Demo-Domain
+prüfen. Die Demo muss ohne Konto starten. Unter `/api/v1/me`, `/admin/` und
+`/realms/openhealth/` darf keine Anwendung erreichbar sein.

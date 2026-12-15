@@ -13,18 +13,36 @@ npm run dev
 
 Die Vorschau läuft auf [127.0.0.1:3100](http://127.0.0.1:3100/).
 
+Um die Gastdemo zusammen mit der Website zu prüfen, im Hauptverzeichnis
+`npm run demo:public` starten. In einem zweiten Terminal im Verzeichnis
+`website` die Vorschau mit `OPENHEALTH_DEMO_URL=http://127.0.0.1:5175/ npm run dev`
+öffnen. Die lokale Adresse gilt nur im Entwicklungsmodus.
+
 ## Prüfen und exportieren
 
 ```sh
 npm run typecheck
 npm run build
+npm run social:check
 ```
 
 Next.js nutzt für den Produktionsbuild Webpack. Der statische Export liegt in `out/`. Diesen Ordner als Webroot mit Verzeichnisindex `index.html` ausliefern. Für eine lokale Kontrolle eignet sich beispielsweise `python3 -m http.server 3127 --bind 127.0.0.1 --directory out`. Ein Doppelklick auf die HTML-Datei löst die absoluten Pfade zu Schrift, Skripten und Bildern nicht auf.
 
-Vor einer Veröffentlichung die Angaben zu Projektverantwortlichen, Kontakt und Hosting ergänzen. Der optionale Wert `OPENHEALTH_REPOSITORY_URL` ist die öffentliche HTTPS-Adresse des Projekts. Beim Build setzen, damit die Projekt- und Entwicklerseiten den Link anzeigen. Ohne Adresse bleibt die Verlinkung ausgeblendet. Die Website enthält kein Formular zum Übermitteln von Daten. Die Feedbackvorlage ist ein lokaler Markdown-Download.
+Impressum und Datenschutzerklärung stehen in `app/impressum/page.tsx` und `app/datenschutz/page.tsx`. Beide sind im Footer verlinkt und verwenden die Kontaktdaten aus `components/project-contact.tsx`.
+
+Die Startseite, die Entwicklerseite und der Footer verlinken die [schreibgeschützte Online-Demo](https://demo.openhealth.whatifthis.works/). Die Entwicklerseite verweist zusätzlich auf `/datenschutz/#demo`. Eine HTTPS-Adresse in `OPENHEALTH_DEMO_URL` ersetzt beim Build das Standardziel. Die Demo ist ein separater statischer Build. Das Ziel muss ohne Konto funktionieren und darf keine Eingaben speichern.
+
+Die Datenschutzangaben beschreiben den Betrieb der Projektseite, der Dokumentation und der Online-Demo. Vor der Veröffentlichung insbesondere die tatsächlichen Löschabläufe für Protokolle, Sicherungen und E-Mails sowie mögliche Postfachweiterleitungen abgleichen. Die Datenschutzerklärung ändert keine Servereinstellungen.
+
+Der GitHub-Link im Header führt standardmäßig zu [whatifthisworks/openhealth](https://github.com/whatifthisworks/openhealth). Eine beim Build gesetzte GitHub-Adresse in `OPENHEALTH_REPOSITORY_URL` ersetzt dieses Ziel. Die zusätzlichen Repository-Links auf der Projekt- und Entwicklerseite erscheinen, wenn die Variable eine HTTPS-Adresse enthält.
 
 Sobald die englische Dokumentation erreichbar ist, beim Export `OPENHEALTH_DOCS_URL=https://docs.openhealth.whatifthis.works/` setzen. Auf der Entwicklerseite erscheint dann der Link zur Dokumentation. Ohne diese Variable bleibt er ausgeblendet.
+
+## Linkvorschauen
+
+Die öffentlichen Seiten verwenden `pageMetadata` aus `content/social.ts` für Seitentitel, Beschreibung, kanonische URL, Open Graph und X. Die Links zeigen auf `https://openhealth.whatifthis.works/`. Für eine andere Domain beim Build und bei der Prüfung `OPENHEALTH_SITE_URL` auf deren vollständige Adresse setzen.
+
+Die JPEGs in `public/og/` sind Teil der Website. Der Build braucht dafür keinen Browser. Nach Änderungen an den Bildtexten in `content/cards.mjs`, den Screenshots oder den Vorlagen in `scripts/social-images.mjs` die Bilder mit `npm run social:images` neu erzeugen. Das Skript nutzt wie der Roadmap-Test Playwright mit Chromium und unterstützt `PLAYWRIGHT_MODULE` und `BROWSER_CHANNEL=chrome`. Danach erneut exportieren und `npm run social:check` ausführen. Die Prüfung kontrolliert die HTML-Metadaten und die Bilddateien aller Seiten in `out/`.
 
 ## Inhalte pflegen
 
@@ -32,9 +50,11 @@ Sobald die englische Dokumentation erreichbar ist, beim Export `OPENHEALTH_DOCS_
 - `content/tour.ts` definiert die Schritte. Die erste Koordinate des Markers ist der Abstand vom linken Rand in Prozent, die zweite der vom oberen Rand. Die Kennung bestimmt Bildname und URL-Fragment.
 - `content/features.ts` ordnet die Beispiele, Aufnahmen und Roadmap-Verweise der Funktionsseite nach Aufgaben. Bei neuen Laborstufen das passende Beispiel ergänzen und die Version in `steps` eintragen. Die kleinere Auswahl der Startseite steht in `components/preview.tsx`. Die übrigen Texte liegen bei den jeweiligen Seiten unter `app/`.
 - `public/screens/` enthält eigenständige Aufnahmen mit synthetischen Testfällen. Die sechs Bilder des Rundgangs stammen aus einer isolierten Physiotherapie-Probe. Die weiteren Aufnahmen stammen aus der OpenHealth-Testumgebung. Bei Aktualisierungen nur frei erfundene Daten verwenden und alle Bilddetails kontrollieren.
-- `public/openhealth-sdk-7.0.0-alpha.1.zip` ist die unveränderte Offline-Werkstatt aus dem Projekt. Die Dateien `manifest.json` und `probe.json` unter `public/beispiele/` stammen aus `beispiele/sprachwerkstatt/`. Die `studio.json` wird über `studioFiles(checkStudio(studioProject()))` aus dem Projekt erzeugt. Bei einem SDK-Wechsel die zum Quellstand passende ZIP und die Beispiele gemeinsam aktualisieren. Das ZIP wird ausschließlich als Download angeboten.
+- `public/openhealth-sdk-9.0.0-alpha.1.zip` ist die unveränderte Offline-Werkstatt aus dem Projekt. Die Dateien `manifest.json` und `probe.json` unter `public/beispiele/` stammen aus `beispiele/sprachwerkstatt/`. Die `studio.json` wird über `studioFiles(checkStudio(studioProject()))` aus dem Projekt erzeugt. Bei einem SDK-Wechsel die zum Quellstand passende ZIP und die Beispiele gemeinsam aktualisieren. Bisherige SDKs bleiben unter ihrem jeweiligen Dateinamen verfügbar. Das ZIP wird ausschließlich als Download angeboten.
 - Für den Praxiswechsel die geprüfte Laborübung unter `public/openhealth-praxiswechsel-6.0.0-alpha.1.zip` ablegen. Diese eigenständige Übung bleibt auch nach dem Wechsel auf OpenHealth Home mit dem Stand 6.0 Alpha verlinkt. Die Ansichten unter `public/screens/portfolio-timeline.png`, `portfolio-preview.png` und `portfolio-receipts.png` ergänzen die Funktionsseite. Ohne Bilder verwendet die Seite kurze Tabellen zum Testfall. Nach Änderungen den Export und den Browsertest wiederholen.
 - Für OpenHealth Home das geprüfte Paket aus `../output/OpenHealth-Home-7.0.0-alpha.1.zip` unverändert nach `public/openhealth-home-7.0.0-alpha.1.zip` kopieren. Für die Funktionsseite `home-week.png`, `home-preview.png` und `home-answer.png` aus `../output/playwright/` nach `public/screens/` übernehmen. Auf der Entwicklerseite erscheinen nur vorhandene Übungsdateien mit ihrer jeweiligen SHA-256-Prüfsumme. Die Offline-Übung in `unterlagen.html` und `testpraxis.html` verwendet öffentliche Beispielcodes und das Kennwort `Maja-Testmappe-7`. Für den Austausch über die Patienten-App ist eine getrennte Testinstallation mit eigener Einladung erforderlich.
+- Für den Haushalt das geprüfte Paket aus `../output/OpenHealth-Haushalt-8.0.0-alpha.1.zip` unverändert nach `public/openhealth-haushalt-8.0.0-alpha.1.zip` kopieren. Die drei Browserbilder `haushalt-termin.png`, `haushalt-regel.png` und `haushalt-anzeige.png` mit einem deutschsprachigen Browser erzeugen und nach `public/screens/` übernehmen. Die Übung mit dem öffentlichen Kennwort `Maja-Testmappe-8` braucht keinen laufenden Dienst. Der optionale Test mit Home Assistant ist getrennt in `../docs/haussteuerung.md` beschrieben. Den Link zur bisherigen Übung für 7.0 Alpha beibehalten.
+- Für die Entlassung das geprüfte Paket aus `../output/OpenHealth-Entlassung-9.0.0-alpha.1.zip` unverändert unter `public/openhealth-entlassung-9.0.0-alpha.1.zip` ablegen. Die separate Haushaltsübung 8.0 bleibt erhalten. Die vier Aufnahmen `entlassung-klinik.png`, `entlassung-labor.png`, `entlassung-uebersicht.png` und `entlassung-notfall.png` aus `../output/playwright/` nach `public/screens/` übernehmen. Die beiden HTML-Dateien dieser Übung lokal testen. Der Ablauf steht in `../docs/entlassung.md`.
 - Logo, Schrift, Icons und Bilder sind lokal verfügbar. Das OpenHealth-Logo und die Lizenz wurden aus dem Projekt übernommen.
 
 ## Roadmap aktualisieren
@@ -48,13 +68,15 @@ npm run roadmap:sync
 npm run roadmap:check
 ```
 
-Die Kurztexte der Etappen stehen in `scripts/sync-roadmap.mjs`. Der Generator prüft die Versionsfolge, das Datenbankschema und die 43 Laborbeschreibungen. Er schreibt Stand, Meilensteine, Vorschläge und Prüffälle nach `content/roadmap.json`. Die Prüfung vergleicht diese Datei mit den Quellen, ohne etwas zu schreiben. Die erzeugte Datei gehört zur Website, damit der eigenständige Build ohne das übergeordnete Projekt funktioniert.
+Die Kurztexte der Etappen stehen in `scripts/sync-roadmap.mjs`. Der Generator prüft die Versionsfolge, das Datenbankschema und die 55 Laborbeschreibungen. Er schreibt Stand, Meilensteine, Vorschläge und Prüffälle nach `content/roadmap.json`. Die Prüfung vergleicht diese Datei mit den Quellen, ohne etwas zu schreiben. Die erzeugte Datei gehört zur Website, damit der eigenständige Build ohne das übergeordnete Projekt funktioniert.
 
 Nach dem Export prüft `npm run roadmap:browser` den Stand auf der Start- und Projektseite, alle sechs neuen Laborstufen, Versionssuche, mobile Direktlinks und die Lesbarkeit ohne JavaScript. Der Test öffnet die Beispiele auf der Funktionsseite, lädt ihre Bilder und prüft, ob jede umgesetzte Laborstufe verlinkt ist. Er verwendet nur Dateien aus `out/` und setzt lokales Playwright mit Chromium sowie `unzip` für die Prüfung des Übungspakets voraus. Für eine getrennte Testumgebung kann `PLAYWRIGHT_MODULE` auf das vorhandene Playwright-Modul zeigen.
 
 Der PDF-Download enthält die Langfristplanung von 9.1 bis 20.0. Bei einer neuen Fassung `../output/pdf/OpenHealth-Roadmap-9.1-20.0.pdf` nach `public/openhealth-roadmap-9.1-20.0.pdf` kopieren. Anschließend die Website neu exportieren.
 
 ## Titelbild
+
+Die SVG-Details in `components/hero-landscape.tsx` folgen den Koordinaten der Illustration (1774 × 887). Bei einem Bildwechsel die Himmelsmaske, das Solardach, die Fahrstrecke und die Windräder neu ausrichten. `components/hero-landscape.css` steuert den Ablauf über 56 Sekunden. Die Animation pausiert außerhalb des sichtbaren Bereichs. Bei reduzierter Bewegung bleibt die Landschaft still.
 
 Die Hintergrundillustration `public/landschaft.webp` wurde mit dem integrierten Imagegen-Werkzeug erzeugt und für die Auslieferung in WebP konvertiert. Der verwendete Prompt ist unten dokumentiert.
 

@@ -5,19 +5,20 @@ import Screen from '@/components/screen'
 import { Intro, TourLink } from '@/components/shared'
 import { groups } from '@/content/features'
 import { edition } from '@/content/release'
+import { pageMetadata } from '@/content/social'
 import FeatureNav, { FeatureSummary } from './navigation'
 import './features.css'
 
-export const metadata = {
+export const metadata = pageMetadata('funktionen', {
   title: 'Funktionen',
-  description: `Erkunde OpenHealth ${edition} mit Testdaten. Vom privaten Tagebuch und der Patienten-App über die Terminplanung bis zum IT-Wechsel.`,
-}
+  description: `Erkunde OpenHealth ${edition} mit Testdaten. Begleite eine Entlassung aus der Klinik, prüfe einen berichtigten Befund und entdecke die Funktionen für das Praxisteam.`,
+})
 
 export default function Funktionen() {
   return (
     <>
       <Intro kicker={`Funktionen · ${edition}`} title="OpenHealth im Praxisalltag">
-        Mit dem <Link href="#home" className="font-semibold underline underline-offset-4">privaten Tagebuch</Link> bereitest du einen Termin mit erfundenen Daten vor. In der <Link href="/entwickler/#installation" className="font-semibold underline underline-offset-4">lokalen Demo</Link> kannst du selbst ausprobieren, wie sich ein Raumausfall auf die Woche auswirkt.
+        Bei <Link href="#entlassung" className="font-semibold underline underline-offset-4">Leas Entlassung</Link> siehst du, wie Klinik, Praxis und Pflegedienst offene Fragen klären. Probiere auch aus, wie Maja nach einer Umbuchung ihre <Link href="#haushalt" className="font-semibold underline underline-offset-4">Abholung neu plant</Link>.
       </Intro>
       <FeatureNav>
         {groups.map(({ id, label, icon: Icon }) => (

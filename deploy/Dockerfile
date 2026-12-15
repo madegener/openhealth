@@ -9,6 +9,15 @@ ENV OPENHEALTH_DOCS_URL=https://docs.openhealth.whatifthis.works/ \
     OPENHEALTH_DEMO_URL=https://demo.openhealth.whatifthis.works/
 RUN npm run build
 
+FROM node:24-bookworm-slim AS demo
+WORKDIR /src
+COPY package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY tsconfig.json vite.config.ts ./
+COPY shared/ shared/
+COPY web/ web/
+RUN npm run build:demo
+
 FROM node:24-bookworm-slim AS docs
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /src
@@ -29,4 +38,6 @@ RUN npm run build && npm run check
 FROM caddy:2.11.9-alpine
 COPY --from=site /src/website/out /srv/site
 COPY --from=docs /src/developer-docs/out /srv/docs
+COPY --from=demo /src/dist/public-demo/index.html /src/dist/public-demo/openhealth.svg /srv/demo/
+COPY --from=demo /src/dist/public-demo/assets /srv/demo/assets
 COPY deploy/Caddyfile /etc/caddy/Caddyfile

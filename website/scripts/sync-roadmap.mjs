@@ -119,7 +119,7 @@ function generate() {
       const [, label, , description] = line.split('|')
       return { label: plain(label), description: plain(description) }
     })
-  check(history?.length === 13 && history.at(-1).label === '1.5 Alpha' && version.startsWith('7.0.0-alpha.'),
+  check(history?.length === 13 && history.at(-1).label === '1.5 Alpha' && version.startsWith('9.0.0-alpha.'),
     'Bitte bisherigen Entwicklungsstand und Übergang zu den Vorschlägen prüfen.')
   const report = readSource('docs/roadmap-stand.md')
   const schema = Number(report.match(/OpenHealth [\w.-]+ · Schema (\d+) ·/)?.[1])
@@ -135,6 +135,8 @@ function generate() {
     ...labSteps(status, '5.0 Alpha', 4, 1, 6),
     ...labSteps(status, '6.0 Alpha', 5, 1, 6),
     ...labSteps(status, '7.0 Alpha', 6, 1, 6),
+    ...labSteps(status, '8.0 Alpha', 7, 1, 6),
+    ...labSteps(status, '9.0 Alpha', 8, 1, 6),
   ])
   const proposals = main.filter(s => s.title.startsWith('Vorschlag ab '))
   const targets = main.filter(s => s.title.startsWith('Zielbild '))
@@ -178,7 +180,7 @@ function generate() {
     return { id, title, summary, steps, goal }
   })
   const stages = groups.flatMap(group => group.steps.map(step => step.version))
-  check(lab.size === 43 && [...lab.keys()].every(stage => stages.includes(stage)), 'Die 43 Laborstufen müssen in der Roadmap vorkommen.')
+  check(lab.size === 55 && [...lab.keys()].every(stage => stages.includes(stage)), 'Die 55 Laborstufen müssen in der Roadmap vorkommen.')
   check(stages.length === 121 && new Set(stages).size === 121, 'Erwartet werden 121 eindeutige Stufen.')
   // Catch proposals moved or copied outside the recognized sections too.
   const allRows = [...(roadmap + '\n' + longTerm).matchAll(/^\| \*\*(\d+\.\d+) · /gm)]
@@ -196,7 +198,7 @@ try {
   } else {
     writeFileSync(output, content)
   }
-  console.log('Roadmap mit 20 Zielen, 121 Stufen und 43 Laborbeschreibungen ' + (args.length ? 'geprüft.' : 'aktualisiert.'))
+  console.log('Roadmap mit 20 Zielen, 121 Stufen und 55 Laborbeschreibungen ' + (args.length ? 'geprüft.' : 'aktualisiert.'))
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1

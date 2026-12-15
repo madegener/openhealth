@@ -2,16 +2,22 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { TriangleAlert } from 'lucide-react'
 import Header, { Brand } from '@/components/header'
+import { demoUrl } from '@/content/demo'
 import { pages } from '@/content/navigation'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: { default: 'OpenHealth – Offene Praxissoftware', template: '%s · OpenHealth' },
-  description: 'OpenHealth ist ein gemeinschaftliches Open-Source-Projekt für lokal betriebene Praxissoftware. Erkunde einen Praxisablauf mit Testdaten und bring deine Erfahrung ein.',
+  metadataBase: new URL(process.env.OPENHEALTH_SITE_URL?.trim() || 'https://openhealth.whatifthis.works'),
+  applicationName: 'OpenHealth',
   icons: { icon: '/openhealth.svg' },
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
+  const repository = process.env.OPENHEALTH_REPOSITORY_URL
+  const githubUrl = repository?.startsWith('https://github.com/')
+    ? repository
+    : 'https://github.com/whatifthisworks/openhealth'
+
   return (
     <html lang="de">
       <body>
@@ -23,7 +29,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             Ziel ist es herauszufinden, wie KI &amp; Open Source auch in der Health-Software alles aufmischt.
           </p>
         </aside>
-        <Header />
+        <Header githubUrl={githubUrl} />
         <main id="inhalt">{children}</main>
         <footer>
           <div className="wrap">
@@ -31,11 +37,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <Brand />
               <nav className="flex flex-wrap gap-x-6 gap-y-3" aria-label="Fußnavigation">
                 {pages.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+                <a href={demoUrl}>Online-Demo</a>
               </nav>
             </div>
             <div className="foot-note flex flex-wrap justify-between gap-4">
               <p>OpenHealth ist in der Alpha-Phase. Bitte ausschließlich mit erfundenen Daten testen.</p>
-              <a href="/lizenz.txt">Open Source · AGPL-3.0</a>
+              <div className="flex flex-wrap gap-x-6 gap-y-3">
+                <Link href="/impressum/">Impressum</Link>
+                <Link href="/datenschutz/">Datenschutz</Link>
+                <a href="/lizenz.txt">Open Source · AGPL-3.0</a>
+              </div>
             </div>
           </div>
         </footer>

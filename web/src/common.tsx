@@ -28,6 +28,12 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(url: string, method = 'GET', body?: unknown, signal?: AbortSignal, id = sessionId): Promise<T> {
+  // The standalone demo never sends searches or other input to a server.
+  if (import.meta.env?.MODE === 'public-demo') {
+    const { readDemo } = await import('./demo')
+    signal?.throwIfAborted()
+    return readDemo<T>(url, method, body)
+  }
   const headers = new Headers()
   if (method !== 'GET') headers.set('Content-Type', 'application/json')
   if (url !== '/me') {

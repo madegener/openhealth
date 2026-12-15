@@ -1,6 +1,10 @@
 import Tour from '@/components/tour'
+import { pageMetadata } from '@/content/social'
 
-export const metadata = { title: 'Praxisrundgang', description: 'Folge einer Physiotherapie-Serie vom ersten Kontakt über die Terminplanung bis zum Abschluss. Ein Rundgang in sechs interaktiven Schritten.' }
+export const metadata = pageMetadata('rundgang', {
+  title: 'Praxisrundgang',
+  description: 'Folge einer Physiotherapie-Serie vom ersten Kontakt über die Terminplanung bis zum Abschluss. Ein Rundgang in sechs interaktiven Schritten.',
+})
 
 export default function Rundgang() {
   return (

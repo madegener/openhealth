@@ -1,15 +1,23 @@
 import Link from 'next/link'
-import { ArrowRight, ChevronRight, CodeXml, GitPullRequest, Monitor, Puzzle, Server } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronRight, CodeXml, GitPullRequest, Monitor, Puzzle, Server } from 'lucide-react'
 import Preview from '@/components/preview'
+import HeroLandscape from '@/components/hero-landscape'
 import { TourLink, Invitation } from '@/components/shared'
+import { demoUrl } from '@/content/demo'
 import { edition } from '@/content/release'
+import { pageMetadata } from '@/content/social'
+
+export const metadata = pageMetadata('openhealth', {
+  title: 'OpenHealth – Offene Praxissoftware',
+  description: 'OpenHealth ist ein Open-Source-Experiment für lokal betriebene Praxissoftware. Erkunde den Praxisalltag mit Testdaten und entwickle das Projekt mit.',
+})
 
 export default function Home() {
   return (
     <>
       <section className="hero">
-        <div className="landscape" />
         <div className="hero-copy">
+          <HeroLandscape />
           <Link className="badge" href="/projekt/#stand">
             <span className="dot" /> Open Source <span className="divider" /> {edition} <ChevronRight size={14} />
           </Link>
@@ -19,6 +27,10 @@ export default function Home() {
             <TourLink />
             <Link href="/entwickler/" className="btn btn-white"><CodeXml size={21} /> Für Entwickler</Link>
           </div>
+          <a className="demo-link" href={demoUrl}>
+            <strong>Online-Demo öffnen <ArrowUpRight size={16} aria-hidden /></strong>
+            <span>Ohne Anmeldung · Nur lesen</span>
+          </a>
         </div>
         <Preview />
       </section>
@@ -60,7 +72,7 @@ export default function Home() {
           <div className="paths-roadmap">
             <div>
               <h3>Was steckt in {edition}?</h3>
-              <p>Maja wechselt die Praxis. Wie nimmt sie ihren Bericht und den aktuellen Übungsplan mit? Verfolge den Testfall bis zur Empfangsbestätigung.</p>
+              <p>Lea kommt aus der Klinik nach Hause. Wer organisiert den Pflegebesuch, wer klärt den Plan und wer meldet sich, wenn das Labor den Befund berichtigt?</p>
             </div>
             <Link href="/roadmap/" className="text-link">Roadmap ansehen <ArrowRight /></Link>
           </div>

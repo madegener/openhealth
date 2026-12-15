@@ -2,8 +2,12 @@ import Link from 'next/link'
 import { ArrowRight, Plus } from 'lucide-react'
 import { Intro, TourLink } from '@/components/shared'
 import Screen from '@/components/screen'
+import { pageMetadata } from '@/content/social'
 
-export const metadata = { title: 'Fachrichtungen', description: 'Fachmodule für Physiotherapie, Psychotherapie und weitere Bereiche mit erfundenen Testfällen kennenlernen.' }
+export const metadata = pageMetadata('fachrichtungen', {
+  title: 'Fachrichtungen',
+  description: 'Fachmodule für Physiotherapie, Psychotherapie und weitere Bereiche mit erfundenen Testfällen kennenlernen.',
+})
 
 const modules = [
   ['Ergotherapie', 'Vom Alltagsbefund zum gemeinsam vereinbarten Ziel. Wenn Material fehlt, lässt sich eine Zieländerung mit dem ursprünglichen Befund verknüpfen.'],

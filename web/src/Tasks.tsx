@@ -15,6 +15,7 @@ import './desk.css'
 export type TasksProps = {
   me:User
   users:User[]
+  readOnly?:boolean
   openPatient:(id:string)=>void
   openCalendar:(id?:string)=>void
   addPatient?:()=>void
@@ -51,7 +52,7 @@ export function TaskDesk(props:Props) {
   </section>
 }
 
-function DeskContent({me,users,ownerId,done,data,reload,revision,openPatient,openCalendar,addPatient}:Props & {
+function DeskContent({me,users,ownerId,done,data,reload,revision,openPatient,openCalendar,addPatient,readOnly}:Props & {
   ownerId:string, data:Desk, reload:()=>void, revision:number,
 }) {
   const own=ownerId===me.id
@@ -143,7 +144,7 @@ function DeskContent({me,users,ownerId,done,data,reload,revision,openPatient,ope
       <label className="desk-check"><input type="checkbox" checked={filter.incoming}
         onChange={e=>modify({...filter,incoming:e.target.checked})}/>Nur übernommene</label>
       <button className="link" onClick={()=>modify(initialFilter)}>Filter zurücksetzen</button>
-      {own && !done && <>
+      {own && !done && !readOnly && <>
         <button className="btn" disabled={action.busy || !dirty || refreshed} onClick={save}><Save size={16}/>Filter speichern</button>
         {(dirty || refreshed) && <button className="link" onClick={restore}>Gespeicherte Ansicht laden</button>}
       </>}
@@ -155,7 +156,7 @@ function DeskContent({me,users,ownerId,done,data,reload,revision,openPatient,ope
       <section>
         <div className="desk-heading">
           <h3 tabIndex={-1} ref={result} aria-live="polite">{visible.length} von {tasks.length} Aufgaben</h3>
-          {!done && visible.length>0 && <>
+          {!readOnly && !done && visible.length>0 && <>
             <button className="link" disabled={!available || visible.length>handoverLimit} onClick={()=>{
               select(selected.length===visible.length ? []:visible)
             }}>{selected.length===visible.length?'Auswahl aufheben':'Alle auswählen'}</button>
@@ -164,12 +165,12 @@ function DeskContent({me,users,ownerId,done,data,reload,revision,openPatient,ope
           </>}
         </div>
         {stale && <p className="desk-note">Die Auswahl ist veraltet. <button className="link" onClick={()=>select([])}>Auswahl aufheben</button></p>}
-        {visible.length>handoverLimit && !done && <small>Pro Übergabe sind bis zu {handoverLimit} Aufgaben möglich.</small>}
+        {!readOnly && visible.length>handoverLimit && !done && <small>Pro Übergabe sind bis zu {handoverLimit} Aufgaben möglich.</small>}
         {!visible.length ? <Empty icon={CircleCheck}>{tasks.length?'Keine Aufgaben für diese Filter.':done?'Noch keine erledigten Aufgaben.':'Keine offenen Aufgaben.'}</Empty>:
           <div className="list">{visible.map(t=>{
             const checked=selected.some(row=>row.id===t.id)
             return <div key={t.id} className="task-row" role="group" aria-label={t.title}>
-              {!done && <input type="checkbox" aria-label={'Für Übergabe auswählen · '+t.title+' · '+(names.get(t.patientId) ?? '')}
+              {!readOnly && !done && <input type="checkbox" aria-label={'Für Übergabe auswählen · '+t.title+' · '+(names.get(t.patientId) ?? '')}
                 checked={checked} disabled={!names.has(t.patientId) || !checked && selected.length>=handoverLimit}
                 onChange={()=>choose(t)}/>}
               <div className="grow">
@@ -178,7 +179,7 @@ function DeskContent({me,users,ownerId,done,data,reload,revision,openPatient,ope
                 {t.handedAt && <small>Übernommen von {t.handedFrom} · {formatTimestamp(t.handedAt)}</small>}
               </div>
               <span className={'chip '+(!done && t.due<day?'overdue':'')}>{!done && t.due<day?'Überfällig · ':''}{padDate(t.due)}</span>
-              {own && <button className="btn" disabled={action.busy || !!selected.length || !names.has(t.patientId)}
+              {own && !readOnly && <button className="btn" disabled={action.busy || !!selected.length || !names.has(t.patientId)}
                 onClick={()=>action.run(async()=>{
                   await api('/tasks/'+t.id,'PATCH',{done:!done,revision:t.revision})
                   completed(done?'Aufgabe wieder geöffnet.':'Aufgabe erledigt.')

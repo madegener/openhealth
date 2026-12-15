@@ -11,7 +11,9 @@ const roadmap = JSON.parse(readFileSync('content/roadmap.json', 'utf8'))
 const { version, schema, groups } = roadmap
 const previous = groups.find(group => group.id === '4.0').steps
 const portfolio = groups.find(group => group.id === '6.0').steps
-const steps = groups.find(group => group.id === '7.0').steps
+const home = groups.find(group => group.id === '7.0').steps
+const household = groups.find(group => group.id === '8.0').steps
+const steps = groups.find(group => group.id === '9.0').steps
 
 test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und Direktlinks', { timeout: 60000 }, async t => {
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
@@ -37,7 +39,8 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
   assert.equal(steps.length, 6)
   const page = await tab(1280)
   await page.goto(site + '/')
-  assert.match(await page.locator('.badge').innerText(), /7\.0 Alpha/)
+  assert.match(await page.locator('.badge').innerText(), /9\.0 Alpha/)
+  assert.match(await page.locator('.paths-roadmap').innerText(), /Pflegebesuch/)
   await page.goto(site + '/projekt/#stand')
   const stand = await page.locator('#stand').innerText()
   assert.ok(stand.includes(version) && stand.includes('Schema ' + schema))
@@ -45,11 +48,19 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
   const kit = await page.locator('#module a[download][href$=".zip"]').getAttribute('href')
   assert.equal(kit, '/openhealth-sdk-' + version + '.zip')
   assert.ok(existsSync(output + kit))
+  assert.ok(execFileSync('unzip', ['-Z1', output + kit], { encoding: 'utf8' }).split('\n').includes('beispiele/abfahrtsregel.json'))
+  for (const file of ['manifest.json', 'probe.json']) {
+    const example = execFileSync('unzip', ['-p', output + kit, 'beispiele/sprachwerkstatt/' + file])
+    assert.deepEqual(example, readFileSync(output + '/beispiele/' + file), 'SDK-Beispiel weicht ab ' + file)
+  }
+  assert.match(await page.locator('#regel').innerText(), /node sdk\.cjs rule beispiele\/abfahrtsregel\.json/)
   assert.equal(await page.locator('#gruppenangebot a[download]').getAttribute('href'), '/beispiele/studio.json')
   assert.equal(JSON.parse(readFileSync(output + '/beispiele/studio.json', 'utf8')).source.capacity, 6)
   for (const [id, file, detail] of [
     ['praxiswechsel', '/openhealth-praxiswechsel-6.0.0-alpha.1.zip', 'portfolio_reader.py preview lieferung.json'],
-    ['home', '/openhealth-home-' + version + '.zip', 'Maja-Testmappe-7'],
+    ['home', '/openhealth-home-7.0.0-alpha.1.zip', 'Maja-Testmappe-7'],
+    ['haushalt', '/openhealth-haushalt-8.0.0-alpha.1.zip', 'Maja-Testmappe-8'],
+    ['entlassung', '/openhealth-entlassung-' + version + '.zip', 'entlassung.html'],
   ]) {
     const exercise = page.locator('#' + id)
     assert.ok((await exercise.innerText()).includes(detail))
@@ -58,15 +69,31 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
       assert.equal(await exercise.locator('a[download]').getAttribute('href'), file)
       const hash = createHash('sha256').update(readFileSync(output + file)).digest('hex')
       assert.ok((await exercise.innerText()).includes(hash))
-      if (id === 'home') {
+      if (id === 'entlassung') {
         const files = execFileSync('unzip', ['-Z1', output + file], { encoding: 'utf8' }).trim().split('\n')
-        for (const asset of ['unterlagen.html','testpraxis.html','Maja.ohmappe','Termincodes.txt','Papierprobe.pdf','Einladung-West.json','Einladung-Nord.json']) {
+        assert.equal(files.filter(path => path.includes('/Stellen/') && path.endsWith('.ohstelle')).length, 6)
+        for (const asset of ['entlassung.html', 'uebersicht.html', 'Lea.ohsicht', 'Lea-Abschluss.ohsicht',
+          'Lea-Berichtigung.ohsicht', 'Lea-Neupruefung.ohsicht', 'docs/entlassung.md',
+          'Stellen/Praxis-am-Markt.ohstelle', 'Quellen/scripts/discharge-recovery.mjs',
+          'docs/plan-und-befund.md', 'docs/notfalluebersicht.md']) {
+          assert.ok(files.includes('OpenHealth-Entlassung-' + version + '/' + asset), 'Übungsdatei fehlt ' + asset)
+        }
+      } else if (id === 'home' || id === 'haushalt') {
+        const files = execFileSync('unzip', ['-Z1', output + file], { encoding: 'utf8' }).trim().split('\n')
+        const exerciseFiles = id === 'home'
+          ? ['testpraxis.html', 'Termincodes.txt', 'Papierprobe.pdf', 'Einladung-West.json', 'Einladung-Nord.json']
+          : ['anzeige.html', 'begleitung.html', '01-Vorschlag.json', '02-Umbuchung.json', '03-Absage.json',
+              'Abfahrtsregel.json', 'Kanal-B.json', 'Zuerst lesen.txt', 'haushalt.md', 'begleitung.md',
+              'haussteuerung.md', 'terminabgleich.md', 'sdk-werkstatt.md']
+        for (const asset of ['unterlagen.html', 'Maja.ohmappe', ...exerciseFiles]) {
           assert.ok(files.some(path => path.split('/').at(-1) === asset), 'Übungsdatei fehlt ' + asset)
         }
       }
     } else assert.equal(await exercise.locator('a[download]').count(), 0)
   }
   assert.match(await page.locator('#terminfragen').innerText(), /eigene Einladung/)
+  assert.match(await page.locator('#uebersicht').innerText(), /Lea-Testuebersicht-9/)
+  assert.match(await page.locator('#uebersicht').innerText(), /Lea-Berichtigung\.ohsicht/)
   await page.goto(site + '/funktionen/')
   const targets = await page.locator('.feature-links a[href^="/roadmap/"]').evaluateAll(links => links.map(link => link.hash))
   const lab = groups.flatMap(group => group.steps.filter(step => step.lab))
@@ -78,15 +105,23 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
     await item.locator('.screen,.feature-example').first().waitFor()
     await item.locator('.screen img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
   }
-  for (const [id, prefix, names] of [
-    ['praxiswechsel', 'portfolio', ['timeline', 'preview', 'receipts']],
-    ['home', 'home', ['week', 'preview', 'answer']],
+  for (const width of [861, 980, 981, 1201, 1330, 1331, 1480, 1481]) {
+    await page.setViewportSize({ width, height: 768 })
+    const rows = await page.locator('.feature-nav a').evaluateAll(links => new Set(links.map(link => link.offsetTop)).size)
+    assert.equal(rows, 1, 'Die fixierte Funktionsnavigation soll bei ' + width + ' px in eine Zeile passen.')
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+  for (const [id, prefix, names, width] of [
+    ['praxiswechsel', 'portfolio', ['timeline', 'preview', 'receipts'], 1201],
+    ['home', 'home', ['week', 'preview', 'answer'], 861],
+    ['haushalt', 'haushalt', ['termin', 'regel', 'anzeige'], 1341],
+    ['entlassung', 'entlassung', ['klinik', 'labor', 'uebersicht', 'notfall'], 981],
   ]) {
     for (const name of names) {
       const path = '/screens/' + prefix + '-' + name + '.png'
       assert.equal(await page.locator('#' + id + ' .screen img[src="' + path + '"]').count(), Number(existsSync('public' + path)))
     }
-    await page.setViewportSize({ width: id === 'home' ? 880 : 1024, height: 768 })
+    await page.setViewportSize({ width, height: 768 })
     await page.locator('.feature-nav a[href="#' + id + '"]').click()
     await page.locator('#' + id + ' summary').first().click()
     const heading = await page.locator('#' + id + ' h2').boundingBox()
@@ -95,26 +130,27 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
   }
   await page.setViewportSize({ width: 1280, height: 880 })
   await page.goto(site + '/roadmap/')
-  await page.locator('#v7-0[open] #v6-1[open]').waitFor()
+  await page.locator('#v9-0[open] #v8-1[open]').waitFor()
   for (const target of targets) assert.equal(await page.locator(target).count(), 1, target)
   assert.equal(await page.locator('.rm-version').count(), 121)
-  assert.equal(await page.getByText('In 7.0 Alpha erproben', { exact: true }).count(), 43)
+  assert.equal(await page.getByText('In 9.0 Alpha erproben', { exact: true }).count(), 55)
+  assert.match(await page.locator('.rm-history').textContent(), /55 Schritte bis 8\.6 im Labor/)
   const search = page.getByRole('searchbox', { name: 'Roadmap durchsuchen' })
   for (const step of steps) {
     await search.fill(step.version)
-    await page.locator('#v7-0[open] #v' + step.version.replace('.', '-') + '[open]').waitFor()
+    await page.locator('#v9-0[open] #v' + step.version.replace('.', '-') + '[open]').waitFor()
     await page.getByText('1 passende Etappe', { exact: true }).waitFor()
     assert.deepEqual(await page.locator('.rm-version').allTextContents(), [step.version])
-    assert.ok((await page.locator('#v7-0').innerText()).includes(step.lab))
+    assert.ok((await page.locator('#v9-0').innerText()).includes(step.lab))
   }
-  for (const term of ['7.0 Alpha', version, 'Schema ' + schema]) {
+  for (const term of ['9.0 Alpha', version, 'Schema ' + schema]) {
     await search.fill(term)
-    await page.locator('#v7-0 #v6-1').waitFor()
+    await page.locator('#v9-0 #v8-1').waitFor()
     assert.deepEqual(await page.locator('.rm-version').allTextContents(), steps.map(step => step.version))
   }
-  await search.fill('7.1')
-  await page.locator('#v7-1[open]').waitFor()
-  assert.doesNotMatch(await page.locator('#v7-1').innerText(), /Alpha erproben/)
+  await search.fill('9.1')
+  await page.locator('#v9-1[open]').waitFor()
+  assert.doesNotMatch(await page.locator('#v9-1').innerText(), /Alpha erproben/)
   await search.fill('20.0')
   await page.locator('#v20-0[open]').waitFor()
   assert.equal(await page.locator('.rm-card').count(), 1)
@@ -124,6 +160,9 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
   await mobile.goto(site + '/entwickler/#home')
   assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   assert.match(await mobile.locator('#home').innerText(), /testpraxis\.html/)
+  assert.match(await mobile.locator('#haushalt').innerText(), /begleitung\.html/)
+  assert.match(await mobile.locator('#entlassung').innerText(), /entlassung\.html/)
+  assert.match(await mobile.locator('#uebersicht').innerText(), /uebersicht\.html/)
   await mobile.goto(site + '/funktionen/')
   await mobile.locator('.feature-nav [aria-current]').waitFor()
   await mobile.locator('a[href="#patientenkontakt"]').click()
@@ -144,12 +183,25 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
   await mobile.locator('#home summary').last().click()
   await mobile.locator('#home a[href="/roadmap/#v6-5"]').click()
   await mobile.locator('#v7-0[open] #v6-5[open]').waitFor()
-  assert.ok((await mobile.locator('#v6-5').innerText()).includes(steps[4].lab))
+  assert.ok((await mobile.locator('#v6-5').innerText()).includes(home[4].lab))
+  assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await mobile.goto(site + '/funktionen/#haushalt')
+  await mobile.locator('#haushalt a[href="/roadmap/#v7-4"]').click()
+  await mobile.locator('#v8-0[open] #v7-4[open]').waitFor()
+  assert.ok((await mobile.locator('#v7-4').innerText()).includes(household[3].lab))
+  assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await mobile.goto(site + '/funktionen/#entlassung')
+  await mobile.locator('#entlassung summary').last().click()
+  await mobile.locator('#entlassung a[href="/roadmap/#v8-5"]').click()
+  await mobile.locator('#v9-0[open] #v8-5[open]').waitFor()
+  assert.ok((await mobile.locator('#v8-5').innerText()).includes(steps[4].lab))
+  await mobile.locator('#v8-5 a[href="/entwickler/#uebersicht"]').click()
+  await mobile.waitForURL(site + '/entwickler/#uebersicht')
   assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   const offline = await tab(720, false)
   await offline.goto(site + '/roadmap/')
-  await offline.locator('#v6-6 > summary').click()
-  assert.ok((await offline.locator('#v6-6').innerText()).includes(steps.at(-1).lab))
+  await offline.locator('#v8-6 > summary').click()
+  assert.ok((await offline.locator('#v8-6').innerText()).includes(steps.at(-1).lab))
   assert.equal(await offline.getByRole('searchbox').count(), 0)
   await offline.goto(site + '/funktionen/#praxiswechsel')
   assert.equal(await offline.locator('#praxiswechsel details').count(), 3)
@@ -159,5 +211,13 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
   assert.equal(await offline.locator('#home details').count(), 3)
   await offline.locator('#home summary').last().click()
   assert.match(await offline.locator('#home details[open]').innerText(), /Termincode/)
+  await offline.goto(site + '/funktionen/#haushalt')
+  assert.equal(await offline.locator('#haushalt details').count(), 3)
+  await offline.locator('#haushalt summary').last().click()
+  assert.match(await offline.locator('#haushalt details[open]').innerText(), /Testlampe/)
+  await offline.goto(site + '/funktionen/#entlassung')
+  assert.equal(await offline.locator('#entlassung details').count(), 4)
+  await offline.locator('#entlassung summary').last().click()
+  assert.match(await offline.locator('#entlassung details[open]').innerText(), /Notfallübersicht/)
   assert.deepEqual(errors, [])
 })

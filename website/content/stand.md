@@ -1,5 +1,9 @@
 ### Was sich heute testen lässt
 
+Lea Testfall Hafen kommt aus der Klinik nach Hause. Wer übernimmt den ersten Pflegebesuch? Welcher Plan gilt? Wer ruft wegen des Laborbefunds an? Spiele in der [Offline-Übung](/entwickler/#entlassung) alle drei Fragen mit getrennten Testbeständen durch. Nach einer Berichtigung öffnet sich nur der Laborvorgang erneut. In [Leas Übersicht](/funktionen/#entlassung) kannst du die Sprache wechseln und die Angaben für eine Notfallübersicht einzeln auswählen. Die fachliche Prüfung der [Übung für 9.0](/roadmap/#v9-0) und die Erprobung mit Partnern und Testpersonen stehen aus.
+
+Majas Termin verschiebt sich von 10:30 auf 11:30 Uhr. In der [Offline-Übung](/entwickler/#haushalt) fragt sie ihren Bruder, ob er sie auch eine Stunde später abholen kann. Im [Haushalt](/funktionen/#haushalt) erinnert ein Licht an die Abfahrt. Du kannst im Browser prüfen, ob der alte Hinweis nach einem Neustart ausbleibt. Die [Probe für 8.0](/roadmap/#v8-0) umfasst außerdem eine isolierte Home-Assistant-Installation mit virtuellen Geräten. Der Test mit echter Hardware steht aus.
+
 Drei Fragen zur Physiotherapie hat Maja Testfall in [OpenHealth Home](/funktionen/#home) gesammelt. Nur eine davon gibt sie für ihren [nächsten Termin](/roadmap/#v7-0) frei. Ihr Tagebuch und ihre Messwerte bleiben auf ihrem Gerät. In der [Übung](/entwickler/#home) kannst du prüfen, was bei der Praxis ankommt und wie sich ihre Antwort von einem Akteneintrag unterscheidet.
 
 Beim Umzug nutzt Maja die Übung aus 6.0 Alpha. In ihrer [persönlichen Mappe](/funktionen/#praxiswechsel) bewahrt sie signierte Kopien aus zwei Testpraxen verschlüsselt auf. Der [Praxiswechsel](/roadmap/#v6-0) zeigt, wie sie einen Bericht und einen Übungsplan auswählt und eine private Frage bei sich behält. Ein separates [Testprogramm](/entwickler/#praxiswechsel) bestätigt den Empfang. Die Übernahme mit der Software eines anderen Anbieters steht noch aus.

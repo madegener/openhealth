@@ -4,11 +4,16 @@ import { Download, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import Code from '@/components/code'
 import { Intro, RepoLink } from '@/components/shared'
+import { demoUrl } from '@/content/demo'
 import { edition } from '@/content/release'
+import { pageMetadata } from '@/content/social'
 import roadmap from '@/content/roadmap.json'
 import example from '@/public/beispiele/manifest.json'
 
-export const metadata = { title: 'Für Entwickler', description: 'OpenHealth lokal testen, den Aufbau der REST-API kennenlernen und die Beispieldateien für ein eigenes Modul herunterladen.' }
+export const metadata = pageMetadata('entwickler', {
+  title: 'Für Entwickler',
+  description: 'OpenHealth lokal testen, den Aufbau der REST-API kennenlernen und die Beispieldateien für ein eigenes Modul herunterladen.',
+})
 
 function ExerciseDownload({ path, title }: { path: string; title: string }) {
   if (!existsSync('public' + path)) return null
@@ -25,13 +30,13 @@ function ExerciseDownload({ path, title }: { path: string; title: string }) {
 
 export default function Entwickler() {
   const docs = process.env.OPENHEALTH_DOCS_URL
-  const demo = process.env.OPENHEALTH_DEMO_URL
   const field = example.forms.find(form => form.id === 'runde')?.fields.find(field => field.id === 'satz')
   return (
     <>
       <Intro kicker="Für Entwickler" title="Entwickle an OpenHealth mit">
         Erprobe die Anwendung lokal oder beginne mit einem kleinen Formular. Die Beispieldateien kannst du direkt im Texteditor öffnen.
-        {demo?.startsWith('https://') && <> <a className="underline underline-offset-4" href={demo}>Zur Online-Demo mit Testzugang</a></>}
+        {' '}Die <a className="underline underline-offset-4" href={demoUrl}>Online-Demo</a> öffnet sich ohne Anmeldung im Lesemodus.
+        {' '}<Link className="underline underline-offset-4" href="/datenschutz/#demo">Datenschutz in der Demo</Link>
         {docs?.startsWith('https://') && <> <a className="underline underline-offset-4" href={docs} hrefLang="en">Zur englischen Entwicklerdokumentation</a></>}
       </Intro>
       <div className="wrap guides">
@@ -40,6 +45,7 @@ export default function Entwickler() {
             <div className="eyebrow">01 &nbsp; Lokale Demo · {edition}</div>
             <h2>Testumgebung starten</h2>
             <p>Du brauchst eine Arbeitskopie der OpenHealth-Anwendung, Node.js 24, Docker Compose v2, OpenSSL und eine POSIX-Shell. Starte die Demo im Hauptordner der Anwendung.</p>
+            <p>Falls schon eine Demo läuft, sichere zuerst Daten und Konfiguration. Prüfe den Wiederanlauf in einer leeren Testumgebung. Die Schritte für den Wechsel stehen in <code>docs/wartung.md</code>.</p>
             <RepoLink />
           </div>
           <div>
@@ -115,7 +121,7 @@ export default function Entwickler() {
             <h2>Welche Frage bekommt die Praxis?</h2>
             <p>Bereite mit Maja Testfall <Link href="/funktionen/#home" className="underline underline-offset-4">ihren nächsten Termin</Link> vor. Entpacke die Übung, öffne <code>unterlagen.html</code> offline und lade <code>Maja.ohmappe</code>. Das öffentliche Beispielkennwort lautet <code className="whitespace-nowrap">Maja-Testmappe-7</code>. Verwende ausschließlich erfundene Daten.</p>
             <p>Mit den drei Fragekarten aus <code>Papierprobe.pdf</code> kannst du die Auswahl auch am Tisch durchspielen.</p>
-            <ExerciseDownload path={'/openhealth-home-' + roadmap.version + '.zip'} title={'OpenHealth Home ' + edition} />
+            <ExerciseDownload path="/openhealth-home-7.0.0-alpha.1.zip" title="OpenHealth Home 7.0 Alpha" />
           </div>
           <div>
             <h3>Von drei Fragen zu einer</h3>
@@ -137,6 +143,72 @@ export default function Entwickler() {
             <p>Lege einen Termin für die Testperson an. Wähle in der Testakte <strong>Terminfragen → Einladung ausstellen</strong>. Gib den Termincode getrennt von der Einladung weiter. Prüfe Praxis und Termin in der Mappe und speichere die ausgewählte Frage verschlüsselt.</p>
             <p>Öffne die Patienten-App in einem eigenen Browserprofil und wähle <strong>Terminfrage übermitteln</strong>. Übergib nur <code>Terminfrage.json</code>. Für die persönliche Übergabe gibt es in der Praxis <strong>Frage aus Datei</strong>.</p>
             <p>Nach der Antwort kannst du dieselbe Datei erneut vorlegen und den aktualisierten Beleg in <strong>Meine Terminfragen</strong> öffnen. Prüfe, dass die Praxisakte bis zur gesonderten Dokumentation unverändert bleibt.</p>
+          </div>
+        </section>
+        <section className="guide" id="haushalt">
+          <div>
+            <div className="eyebrow">08 &nbsp; OpenHealth Home · Haushalt</div>
+            <h2>Wer holt Maja um 11 Uhr ab?</h2>
+            <p>Probiere die <Link href="/funktionen/#haushalt" className="underline underline-offset-4">Umbuchung</Link> mit erfundenen Daten offline aus. Entpacke die Dateien und öffne <code>unterlagen.html</code>. Lade <code>Maja.ohmappe</code> mit dem öffentlichen Beispielkennwort <code className="whitespace-nowrap">Maja-Testmappe-8</code>.</p>
+            <p>Die Anleitung in <code>Zuerst lesen.txt</code> führt durch die Übung. Für die Fahrt und die Anzeige reichen zwei weitere Browserfenster.</p>
+            <ExerciseDownload path="/openhealth-haushalt-8.0.0-alpha.1.zip" title="Haushalt 8.0 Alpha" />
+            <p>Die Termindateien sind lesbar und unsigniert. Prüfe Quelle, Kennung und Uhrzeit. Gib der Begleitperson nur die Anfrage und den getrennten Übergabecode. Die Mappe bleibt bei Maja.</p>
+          </div>
+          <div>
+            <h3>Vorschlag und Bestätigung unterscheiden</h3>
+            <p>Lies unter <strong>Haushalt → Tagesplan</strong> die Datei <code>01-Vorschlag.json</code> ein. Vergleiche die Zeiten vor der Übernahme. Der Termin um 10:30 Uhr bleibt bestehen. Erst mit <code>02-Umbuchung.json</code> verschiebt er sich auf 11:30 Uhr.</p>
+            <p>Unter <strong>Begleitung</strong> siehst du die frühere Zusage für 10 Uhr. Informiere den Bruder über die Änderung und frage ihn für 11 Uhr neu an. Öffne die Anfrage in <code>begleitung.html</code> mit dem getrennten Übergabecode. Speichere die Antwort und lies sie in der Mappe ein.</p>
+            <p>Ordne unter <strong>Geräte</strong> die Testlampe und die Taste zu. Wähle die Abfahrt aus, prüfe den Signalplan und speichere ihn. Starte in <code>anzeige.html</code> die Übungsuhr, wähle 10:15 Uhr und übernimm <code>Signalplan.json</code> für Kanal A. Erst um 11 Uhr soll das Licht angehen.</p>
+            <p>Schalte die Teststeuerung aus. Prüfe zum Schluss mit <code>03-Absage.json</code>, was mit der Abholung und dem Hinweis passiert. Übergib der Anzeige den leeren Ersatzplan. Informiere die Begleitung selbst und sichere die Mappe nach jeder Änderung.</p>
+          </div>
+        </section>
+        <section className="guide" id="regel">
+          <div>
+            <div className="eyebrow">09 &nbsp; Modul-SDK · Haushalt</div>
+            <h2>Wann erscheint der Hinweis?</h2>
+            <p>Unter <strong>Haushalt → Regeln</strong> kannst du die Wegezeit ändern und die Regel mit drei Testterminen prüfen. Für dieselbe Probe im <Link href="#module" className="underline underline-offset-4">Offline-SDK</Link> genügt das mitgelieferte Beispiel.</p>
+            <p>Die persönliche Liste funktioniert auch ohne angeschlossene Geräte. Ein Wechsel der Haussteuerung erfordert eine neue Zuordnung von Lampe und Taste.</p>
+          </div>
+          <div>
+            <Code>{'node sdk.cjs rule beispiele/abfahrtsregel.json'}</Code>
+            <p>Eine Umbuchung, eine Absage und eine Ruhezeit lassen genau den Hinweis um 11 Uhr übrig. Für eine eigene Probe speichere die exportierte <code>Abfahrtsregel.json</code> neben <code>sdk.cjs</code>.</p>
+            <Code>{'node sdk.cjs rule Abfahrtsregel.json'}</Code>
+            <p>Die Prüfung steuert keine Geräte an. Für den separaten Test der Home-Assistant-Schnittstelle haben wir eine isolierte Installation mit virtuellen Geräten verwendet. Die Erprobung mit echter Hardware steht aus.</p>
+            <p>Im Quellprojekt findest du die Anleitungen unter <code>docs/haushalt.md</code>, <code>docs/terminabgleich.md</code>, <code>docs/begleitung.md</code>, <code>docs/haussteuerung.md</code> und <code>docs/sdk-werkstatt.md</code>.</p>
+          </div>
+        </section>
+        <section className="guide" id="entlassung">
+          <div>
+            <div className="eyebrow">10 &nbsp; Entlassung · {edition}</div>
+            <h2>Wer kümmert sich nach der Klinik um Lea?</h2>
+            <p>Bei <Link href="/funktionen/#entlassung" className="underline underline-offset-4">Leas Entlassung</Link> arbeiten sechs Testeinrichtungen mit getrennten Beständen. Entpacke die ZIP-Datei. Öffne <code>entlassung.html</code> und wähle <strong>Probe beginnen</strong>. Du kannst Nachrichten im Browser weitergeben oder die Übergabe per Datei erproben.</p>
+            <ExerciseDownload path={'/openhealth-entlassung-' + roadmap.version + '.zip'} title={'Entlassung ' + edition} />
+            <p>Verwende nur die erfundenen Testdaten. Die Nachrichten sind lesbar und unsigniert. Die Übung simuliert die Abstimmung zwischen Einrichtungen. Es werden keine echten Aufträge vergeben oder medizinischen Entscheidungen getroffen.</p>
+            <p>Um einen Ausfall zu testen, wähle <strong>Verbindung unterbrechen</strong>. Bereite eine Nachricht vor und prüfe unter <strong>Postfach → Ausgang → Ausgabe prüfen</strong> den Empfänger. Wähle <strong>Ersatzweg simulieren</strong> und anschließend <strong>Wieder verbinden</strong>. Die Nachricht darf nur einmal im Eingang stehen.</p>
+            <p>Für getrennte Geräte öffnest du unter <strong>Bestand wieder öffnen</strong> je eine Beispieldatei aus dem Ordner <code>Stellen</code>. Verwende das <Link href="#uebersicht" className="underline underline-offset-4">Übungskennwort</Link> aus dem nächsten Abschnitt. In der Praxis wartet die Berichtigung auf Prüfung.</p>
+          </div>
+          <div>
+            <h3>Drei offene Punkte bis zum Abschluss verfolgen</h3>
+            <p>Wähle in der Klinik <strong>Drei Aufträge vorbereiten</strong>. Prüfe vor dem Bestätigen, wer welche Nachricht erhält. Nach den Empfangsbelegen bleiben alle drei Punkte offen.</p>
+            <p>Pflege Nord gibt die Anfrage zurück. Frage Pflege Süd an. Bestätige nach der Zusage in der Klinik den vereinbarten Besuch. In der Praxis prüfst du, auf welche Planfassung sich die Antwort der Apotheke bezieht. Dokumentiere die Klärung.</p>
+            <p>Übergib denselben Befund zweimal. Ordne ihn einmal zu, prüfe die Fassung und halte die Rückmeldung an Lea fest. Alle drei Punkte sind abgeschlossen. Nach dem Schichtwechsel folgt eine Berichtigung. Prüfe, dass nur der Laborvorgang wieder offen ist und die frühere Rückmeldung erhalten bleibt.</p>
+            <p>Wähle vor dem Schließen bei jeder Stelle, die du behalten möchtest, <strong>Bestand sichern</strong>. Den Ablauf findest du unter <code>docs/entlassung.md</code> und <code>docs/plan-und-befund.md</code>. In der lokalen Testinstallation führt der Weg über <strong>Module → OpenHealth Studio → Connect &amp; Research</strong>.</p>
+          </div>
+        </section>
+        <section className="guide" id="uebersicht">
+          <div>
+            <div className="eyebrow">11 &nbsp; Persönliche Übersicht</div>
+            <h2>Was sieht Lea auf ihrem Gerät?</h2>
+            <p>Öffne aus der <Link href="#entlassung" className="underline underline-offset-4">Entlassungsübung</Link> die Seite <code>uebersicht.html</code>. Wähle die Beispieldatei <code>Lea.ohsicht</code> und gib das öffentliche Übungskennwort <code>Lea-Testuebersicht-9</code> ein. Die Seite funktioniert offline.</p>
+            <p>Pflege Süd hat den ersten Besuch zugesagt. Plan und Laborbefund sind noch offen. Vergleiche über <strong>Neuen Stand laden</strong> die Dateien <code>Lea-Abschluss.ohsicht</code>, <code>Lea-Berichtigung.ohsicht</code> und <code>Lea-Neupruefung.ohsicht</code> nacheinander. Nur die Berichtigung öffnet den Laborvorgang erneut.</p>
+            <p>Eine eigene Probe hat eine andere Fallkennung. Wähle dafür in der Klinik <strong>Für Lea ausgeben</strong> und vergib ein eigenes Kennwort.</p>
+            <p>Bewahre beide HTML-Dateien der Übung auf. Auch bei einem Rückwechsel brauchst du sie zum Öffnen der gesicherten Bestände und persönlichen Ausgaben. Version 8.0 kann diese Dateien nicht lesen.</p>
+          </div>
+          <div>
+            <h3>Sprache, Auswahl und Sperre prüfen</h3>
+            <p>Wechsle die Sprache von Deutsch auf Englisch. Vergleiche die Fristen, Uhrzeiten, Einheiten und Dokumentbezüge. Prüfe, ob erkennbar ist, wo eine Übersetzung fehlt.</p>
+            <p>Wähle für die freiwillige Notfallübersicht einzelne Kontakte und Angaben. Vergleiche in der Vorschau die Quelle und das Prüfdatum. Solange ein Widerspruch offen ist, darf eine Planangabe nicht als bestätigt erscheinen.</p>
+            <p>Speichere die Auswahl mit einem eigenen Kennwort. Öffne <code>Auszug.ohhilfe</code> in derselben Ansicht und prüfe, welche Angaben enthalten sind. Wähle <strong>Sperren</strong>. Alle persönlichen Inhalte sollen verschwinden. Papier und PDF bleiben lesbar und können veraltet sein. Die Anleitung steht in <code>docs/notfalluebersicht.md</code>.</p>
           </div>
         </section>
       </div>

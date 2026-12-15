@@ -5,9 +5,13 @@ import Markdown from 'react-markdown'
 import { ArrowRight, BookOpen, Download, GitPullRequest, UsersRound } from 'lucide-react'
 import { Intro, RepoLink } from '@/components/shared'
 import { edition } from '@/content/release'
+import { pageMetadata } from '@/content/social'
 import roadmap from '@/content/roadmap.json'
 
-export const metadata = { title: 'Projekt und Mitmachen', description: 'So kannst du OpenHealth mit Praxiserfahrung, Dokumentation oder Code unterstützen. Projektstand, nächste Schritte und Feedbackvorlage.' }
+export const metadata = pageMetadata('projekt', {
+  title: 'Projekt und Mitmachen',
+  description: 'So kannst du OpenHealth mit Praxiserfahrung, Dokumentation oder Code unterstützen. Projektstand, nächste Schritte und Feedbackvorlage.',
+})
 
 export default function Projekt() {
   const status = readFileSync(join(process.cwd(), 'content/stand.md'), 'utf8')

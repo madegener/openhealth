@@ -3,15 +3,17 @@ import react from '@vitejs/plugin-react'
 import {portfolioPlugin} from './web/portfolio/build'
 
 export default defineConfig(({ mode }) => {
-  const port = process.env.PORT || loadEnv(mode, process.cwd(), 'PORT').PORT || '3000'
+  const demo = mode === 'public-demo'
+  const port = !demo && (process.env.PORT || loadEnv(mode, process.cwd(), 'PORT').PORT || '3000')
   return {
     root: 'web',
     envDir: false,
-    plugins: [react(),portfolioPlugin()],
+    appType: demo ? 'mpa' : 'spa',
+    plugins: [react(), !demo && portfolioPlugin()],
     build: {
-      outDir: '../dist/client', emptyOutDir: true,
+      outDir: demo ? '../dist/public-demo' : '../dist/client', emptyOutDir: true,
       rollupOptions: { output: { manualChunks: { react: ['react','react-dom/client'] } } },
     },
-    server: { host: '127.0.0.1', proxy: { '/api': { target: 'http://127.0.0.1:' + port, changeOrigin: false } } },
+    server: { host: '127.0.0.1', proxy: demo ? undefined : { '/api': { target: 'http://127.0.0.1:' + port, changeOrigin: false } } },
   }
 })

@@ -2,6 +2,9 @@
 !package*.json
 !LICENSE
 !tsconfig.json
+!vite.config.ts
+!web/
+!web/**
 !docs/
 !docs/**
 !server/

@@ -8,6 +8,8 @@
     "roadmap:sync": "node scripts/sync-roadmap.mjs",
     "roadmap:check": "node scripts/sync-roadmap.mjs --check",
     "roadmap:browser": "node --test scripts/roadmap-browser.mjs",
+    "social:images": "node scripts/social-images.mjs",
+    "social:check": "node scripts/check-social.mjs",
     "build": "next build --webpack",
     "typecheck": "tsc --noEmit"
   },

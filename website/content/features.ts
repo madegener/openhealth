@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, Files, FolderLock, Layers3, Server, UsersRound, type LucideIcon } from 'lucide-react'
+import { BookOpen, CalendarDays, Files, FolderLock, Hospital, House, Layers3, Server, UsersRound, type LucideIcon } from 'lucide-react'
 
 type Shot = { name: string; alt: string }
 
@@ -156,6 +156,91 @@ export const groups: Group[] = [
         example: {
           heading: 'Nach dem Termin',
           rows: [['Antwort der Praxis', 'Für Maja'], ['Privater Merksatz', 'Nur in der Mappe'], ['Akteneintrag', 'Eigene Entscheidung der Fachkraft']],
+        },
+      },
+    ],
+  },
+  {
+    id: 'haushalt', label: 'Haushalt', heading: 'Eine Stunde später los', icon: House,
+    items: [
+      {
+        title: 'Die Abholung neu vereinbaren',
+        text: 'Maja und ihr Bruder haben beide von 11 bis 12 Uhr Zeit. Diese Stunde kann Maja als Terminwunsch weitergeben. Die Praxis bietet ihr 11:30 Uhr an. Bis zur bestätigten Umbuchung bleibt der Termin um 10:30 Uhr bestehen. Für die spätere Abholung um 11 Uhr braucht Maja eine neue Zusage. Sagt ihr Bruder ab, bleibt der Praxistermin bestehen.',
+        steps: ['7.3', '7.4'],
+        more: { href: '/entwickler/#haushalt', label: 'Die Umbuchung offline ausprobieren' },
+        screen: { name: 'haushalt-termin', alt: 'Majas Terminliste mit der Abfahrt eine halbe Stunde vor dem Termin' },
+        example: {
+          heading: 'Nach der Umbuchung',
+          rows: [['Praxistermin', '11:30 Uhr'], ['Abholung', '11 Uhr'], ['Frühere Zusage für 10 Uhr', 'Gilt nur für die alte Zeit']],
+        },
+      },
+      {
+        title: 'Die Erinnerung vorher prüfen',
+        text: 'Maja braucht eine halbe Stunde für den Weg. Die Vorschau zeigt, wann sie losfahren muss und welche Hinweise wegen einer Absage oder einer Ruhezeit entfallen. Sie kann die Regel als Vorlage mitnehmen und an drei Beispielterminen prüfen. Nach einem Gerätewechsel entscheidet sie neu, welche Lampe und welche Taste sie verwenden möchte.',
+        steps: ['7.2', '7.6'],
+        more: { href: '/entwickler/#regel', label: 'Die Regel im SDK prüfen' },
+        screen: { name: 'haushalt-regel', alt: 'Vorschau der Abfahrtsregel mit Wegezeit und drei Testterminen' },
+        example: {
+          heading: 'Drei Testtermine',
+          rows: [['Umgebucht', 'Erinnerung um 11 Uhr'], ['Abgesagt', 'Kein Hinweis'], ['In der Ruhezeit', 'Kein Hinweis']],
+        },
+      },
+      {
+        title: 'Ein Licht für die Abfahrt',
+        text: 'Nach einem Neustart um 10:15 Uhr gleicht Maja die Anzeige mit ihrer persönlichen Liste ab. Der alte Hinweis für 10 Uhr entfällt. Um 11 Uhr leuchtet die Testlampe. Gäste sehen keine Termindetails. Mit ihrer Taste kann Maja den eigenen Hinweis quittieren oder um fünf Minuten verschieben. In der geöffneten Mappe kann sie zusätzlich die lokale Ansage „Ein Hinweis ist bereit“ einschalten.',
+        steps: ['7.1', '7.5'],
+        more: { href: '/roadmap/#v8-0', label: 'Zur gesamten Probe' },
+        screen: { name: 'haushalt-anzeige', alt: 'Gemeinsame Anzeige um 11 Uhr mit neutralem Lichtsignal und getrennten Tasten für zwei Personen' },
+        example: {
+          heading: 'Persönliche Hinweise',
+          rows: [['10:15 Uhr', 'Aktuellen Plan abgleichen'], ['11 Uhr', 'Testlampe leuchtet'], ['Gastansicht', 'Keine Termindetails']],
+        },
+      },
+    ],
+  },
+  {
+    id: 'entlassung', label: 'Entlassung', heading: 'Lea kommt nach Hause', icon: Hospital,
+    items: [
+      {
+        title: 'Wer übernimmt den ersten Besuch?',
+        text: 'Die Klinik am Park verschickt drei Anfragen. Alle drei bleiben offen, auch wenn schon Empfangsbelege vorliegen. Pflege Nord hat keine Kapazität. Pflege Süd sagt für den nächsten Morgen zu. Die Klinik bestätigt den Termin. Ob der Besuch stattgefunden hat, bleibt offen.',
+        steps: ['8.1', '8.2'],
+        more: { href: '/entwickler/#entlassung', label: 'Entlassung offline ausprobieren' },
+        screen: { name: 'entlassung-klinik', alt: 'Die Klinik hat den Besuch mit Pflege Süd vereinbart. Plan und Laborbefund sind noch offen.' },
+        example: {
+          heading: 'Die Klinik fragt nach',
+          rows: [['Pflege Nord', 'Keine Kapazität'], ['Pflege Süd', 'Zusage'], ['Erster Besuch', 'Vereinbart']],
+        },
+      },
+      {
+        title: 'Was passiert bei einer Berichtigung?',
+        text: 'Die Praxis schickt der Apotheke den ausgewählten Planausschnitt und dokumentiert die Klärung. Einen doppelt gelieferten Laborbefund gibt es nur einmal. Berichtigt das Labor ihn später, muss die neue Schicht diese Fassung prüfen und die erneute Rückmeldung an Lea festhalten.',
+        steps: ['8.3', '8.4'],
+        screen: { name: 'entlassung-labor', alt: 'Der berichtigte Befund wartet auf Zuordnung. Für die frühere Fassung ist die telefonische Rückmeldung dokumentiert.' },
+        example: {
+          heading: 'Zwei Fassungen, zwei Prüfungen',
+          rows: [['Erste Fassung', 'Rückmeldung erfolgt'], ['Berichtigung', 'Prüfung offen'], ['Erneute Rückmeldung', 'Ausstehend']],
+        },
+      },
+      {
+        title: 'Bei wem kann Lea nachfragen?',
+        text: 'Lea liest auf ihrem Gerät, wer sich um welche Frage kümmert. Sie wechselt zwischen Deutsch und Englisch und vergleicht Fristen, Uhrzeiten und Dokumentbezüge. Originale behalten ihre Sprache. Eine fehlende Übersetzung ist gekennzeichnet.',
+        steps: ['8.6'],
+        more: { href: '/entwickler/#uebersicht', label: 'Leas Übersicht öffnen' },
+        screen: { name: 'entlassung-uebersicht', alt: 'Persönliche Übersicht mit den nächsten Schritten und Ansprechstellen für Lea Testfall Hafen' },
+        example: {
+          heading: 'Ansprechstellen für Lea',
+          rows: [['Erster Besuch', 'Pflege Süd'], ['Plan klären', 'Praxis am Markt'], ['Befund besprechen', 'Praxis am Markt']],
+        },
+      },
+      {
+        title: 'Was soll auf den Ausdruck?',
+        text: 'Lea wählt Kontakte und Angaben einzeln aus. In der Vorschau prüft sie Quellen, Prüfdatum und offene Widersprüche. Der Ausgabestand macht ältere Ausdrucke erkennbar. Die Notfallübersicht ist eine Übung mit erfundenen Daten. Ihre fachliche Prüfung steht aus.',
+        steps: ['8.5'],
+        screen: { name: 'entlassung-notfall', alt: 'Vorschau der freiwilligen Notfallübersicht vor dem Drucken' },
+        example: {
+          heading: 'Vor der Ausgabe',
+          rows: [['Kontakte', 'Einzeln auswählen'], ['Angaben', 'Quelle und Datum prüfen'], ['Offene Widersprüche', 'Sichtbar lassen']],
         },
       },
     ],

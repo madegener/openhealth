@@ -7,6 +7,7 @@ import roadmap from '@/content/roadmap.json'
 import { current, edition } from '@/content/release'
 
 const { groups, history, version, schema } = roadmap
+const labSteps = groups.flatMap(group => group.steps.filter(step => step.lab))
 
 const chapters = [
   ['stand', '0.1–1.5', 'Entwicklungsstand'],
@@ -127,10 +128,10 @@ export default function Timeline() {
                 {query ? 'Bisherige Meilensteine' : 'Was du heute testen kannst'}
                 <ChevronDown aria-hidden="true" />
               </h2>
-              {!query && <span className="rm-overview">Welche Frage soll die Praxis erhalten? Öffne Majas Woche offline und prüfe die Auswahl vor der Übergabe. Die Erprobung vor Ort steht aus.</span>}
+              {!query && <span className="rm-overview">Verfolge drei offene Fragen vom Entlassungsbericht bis zur Rückmeldung an Lea. Die Erprobung mit echten Einrichtungen steht aus.</span>}
             </summary>
             <div className="rm-history">
-              <p>Im Quellstand {version} mit Schema {schema} kannst du die Schritte 1.6 bis 1.17, 2.1 bis 2.6, 3.1 bis 3.7, 4.1 bis 4.6, 5.1 bis 5.6 und 6.1 bis 6.6 im Labor erproben. Die Freigabe für echte Patientendaten steht aus. Hier siehst du die bisherigen Meilensteine bis 1.5.</p>
+              <p>Im Quellstand {version} mit Schema {schema} kannst du {labSteps.length} Schritte bis {labSteps.at(-1)?.version} im Labor erproben. Die Freigabe für echte Patientendaten steht aus. Hier siehst du die bisherigen Meilensteine bis 1.5.</p>
               <dl>
                 {past.map(item => (
                   <div key={item.label}>
@@ -171,6 +172,10 @@ export default function Timeline() {
                       {step.lab && <p><strong>In {edition} erproben</strong>{step.lab}</p>}
                       {step.version === '5.1' && <Link className="text-link" href="/entwickler/#praxiswechsel">Praxiswechsel ausprobieren <ArrowRight /></Link>}
                       {step.version === '6.1' && <Link className="text-link" href="/entwickler/#home">Majas Termin vorbereiten <ArrowRight /></Link>}
+                      {step.version === '7.1' && <Link className="text-link" href="/entwickler/#haushalt">Majas Abholung neu planen <ArrowRight /></Link>}
+                      {step.version === '7.6' && <Link className="text-link" href="/entwickler/#regel">Abfahrtsregel im SDK prüfen <ArrowRight /></Link>}
+                      {step.version === '8.1' && <Link className="text-link" href="/entwickler/#entlassung">Leas Entlassung offline durchspielen <ArrowRight /></Link>}
+                      {step.version === '8.5' && <Link className="text-link" href="/entwickler/#uebersicht">Die persönliche Übersicht prüfen <ArrowRight /></Link>}
                       <p><strong>So prüfen wir den Nutzen</strong>{step.test}</p>
                     </div>
                   </details>

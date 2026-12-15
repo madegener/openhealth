@@ -1,6 +1,7 @@
-import { randomUUID } from 'node:crypto'
-import { appointmentTypes, type Appointment, type ChartEntry, type Patient, type User } from '../shared/types.js'
-import { calendarDate, clock, localTime, monday, plusDays } from '../shared/dates.js'
+import { appointmentTypes, type Appointment, type ChartEntry, type Patient, type User } from './types.js'
+import { calendarDate, clock, localTime, monday, plusDays } from './dates.js'
+
+const randomUUID = () => crypto.randomUUID()
 
 const names = [
   'Laura Wagner', 'Max Berger', 'Julia Neumann', 'Lukas Braun', 'Marie Fischer',
