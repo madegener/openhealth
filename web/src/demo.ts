@@ -1,9 +1,9 @@
-import { calendarDate, plusDays } from '../../shared/dates'
+import { calendarDate, localTime, monday, plusDays } from '../../shared/dates'
 import { demoData } from '../../shared/demo'
-import { initialFilter, type Desk, type DeskTask } from '../../shared/desk'
+import { initialFilter, type Desk, type DeskOverview, type DeskTask } from '../../shared/desk'
 import { initialPractice, taskEvents, type TaskEvent } from '../../shared/practice'
 import type { SearchResult } from '../../shared/search'
-import type { Patient, PatientPage, PatientSummary, User } from '../../shared/types'
+import type { Appointment, Patient, PatientPage, PatientSummary, User } from '../../shared/types'
 
 export const guest: User = {
   id: 'anna', name: 'Dr. Anna Keller', email: 'anna.keller@example.invalid',
@@ -20,24 +20,48 @@ const users: User[] = [
 const { patients, appointments, entries } = demoData(users)
 const day = calendarDate()
 
+// Show a sample clinic on weekends too, without changing the local practice seed.
+const week = monday(day)
+for (const offset of [5, 6]) {
+  const date = plusDays(week, offset)
+  const sample = appointments.filter(a => a.date === plusDays(week, offset - 5))
+  appointments.push(...sample.map(a => ({ ...a, id: crypto.randomUUID(), date })))
+}
+appointments.sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start))
+
+function schedule(matches: (slot: Appointment) => boolean): Appointment[] {
+  const today = calendarDate()
+  const time = localTime()
+  return appointments.filter(matches).map(slot => {
+    if (slot.date < today || (slot.date === today && slot.end <= time)) return { ...slot, status: 'completed' }
+    return { ...slot, status: slot.date === today && slot.start <= time ? 'arrived' : 'planned' }
+  })
+}
+
 function task(index: number, title: string, event: TaskEvent, days: number, done = false): DeskTask {
   return {
     id: 'task-' + index, patientId: patients[index].id, title, event, source: taskEvents[event],
     due: plusDays(day, days), done, revision: 1, handedFrom: null, handedAt: null,
   }
 }
-const desk: Desk = {
-  day,
-  settings: { workspace: 'reception', filters: { reception: initialFilter, treatment: initialFilter }, revision: 1 },
-  appointments: appointments.filter(a => a.date === day && a.status !== 'completed'),
-  tasks: [
-    { ...task(0, 'Rückruf zum Folgetermin', 'planning.callback', -1), notify: true },
-    { ...task(2, 'Vorunterlagen auf Vollständigkeit prüfen', 'chart.entry.created', 0),
-      handedFrom: users[1].name, handedAt: plusDays(day, -1) + 'T13:00:00Z' },
-    task(4, 'Termin telefonisch bestätigen', 'appointment.created', 0),
-    task(7, 'Kontaktdaten abgleichen', 'patient.created', 2),
-    task(3, 'Aufnahmebogen zuordnen', 'patient.created', -1, true),
-  ],
+const tasks: DeskTask[] = [
+  { ...task(0, 'Rückruf zum Folgetermin', 'planning.callback', -1), notify: true },
+  { ...task(2, 'Vorunterlagen auf Vollständigkeit prüfen', 'chart.entry.created', 0),
+    handedFrom: users[1].name, handedAt: plusDays(day, -1) + 'T13:00:00Z' },
+  task(4, 'Termin telefonisch bestätigen', 'appointment.created', 0),
+  task(7, 'Kontaktdaten abgleichen', 'patient.created', 2),
+  task(3, 'Aufnahmebogen zuordnen', 'patient.created', -1, true),
+]
+
+function overview(): DeskOverview {
+  const today = calendarDate()
+  return {
+    day: today, workspace: 'reception',
+    appointments: schedule(a => a.date === today).map(({ id, patientId, userId, status, start, end, room, type }) =>
+      ({ id, patientId, userId, status, start, end, room, type })),
+    tasks: tasks.filter(t => !t.done).map(({ id, patientId, title, due, revision }) =>
+      ({ id, patientId, title, due, revision })),
+  }
 }
 
 function summary({ id, firstName, lastName, birthDate }: Patient): PatientSummary {
@@ -76,18 +100,26 @@ function read(url: string, method: string, body: unknown): unknown {
     if (url === '/users') return users
     if (url === '/practice') return initialPractice
     if (url === '/modules' || url === '/appointments/absences') return []
-    if (url === '/desk') return desk
+    if (url === '/desk/overview') return overview()
+    if (url === '/desk') {
+      const { day, appointments, workspace } = overview()
+      return {
+        day, tasks,
+        settings: { workspace, filters: { reception: initialFilter, treatment: initialFilter }, revision: 1 },
+        appointments: appointments.filter(a => a.status !== 'completed'),
+      } satisfies Desk
+    }
     if (url.startsWith('/appointments?')) {
       const params = new URLSearchParams(url.slice(url.indexOf('?') + 1))
       const from = params.get('from'), to = params.get('to')
-      if (from && to) return appointments.filter(a => from <= a.date && a.date <= to)
+      if (from && to) return schedule(a => from <= a.date && a.date <= to)
     }
     const match = /^\/patients\/([^/]+)(?:\/(entries|appointments|amendments))?$/.exec(url)
     if (match) {
       const patient = patients.find(p => p.id === match[1])
       if (!patient) throw new Error('Patient nicht gefunden.')
       if (match[2] === 'entries') return entries.filter(e => e.patientId === patient.id)
-      if (match[2] === 'appointments') return appointments.filter(a => a.patientId === patient.id).reverse()
+      if (match[2] === 'appointments') return schedule(a => a.patientId === patient.id).reverse()
       if (match[2] === 'amendments') return []
       return patient
     }

@@ -1,11 +1,26 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { calendarDate, plusDays } from '../shared/dates'
+import type { Desk, DeskOverview } from '../shared/desk'
 import type { SearchResult } from '../shared/search'
 import type { Appointment, ChartEntry, Patient, PatientPage, PatientSummary } from '../shared/types'
 import { guest, readDemo } from './src/demo'
 
 const search = (q: string) => readDemo<PatientPage>('/patients/search', 'POST', { q, offset: 0, limit: 10 })
+
+test('Startseite zeigt dieselben Termine und offenen Aufgaben wie Kalender und Aufgabenliste', () => {
+  const home = readDemo<DeskOverview>('/desk/overview', 'GET')
+  assert.equal(home.day, calendarDate())
+  const slots = readDemo<Appointment[]>('/appointments?from=' + home.day + '&to=' + home.day, 'GET')
+  assert.ok(slots.length > 0 && slots.some(slot => slot.userId === guest.id))
+  assert.deepEqual(home.appointments, slots.map(({ id, patientId, userId, status, start, end, room, type }) =>
+    ({ id, patientId, userId, status, start, end, room, type })))
+  const desk = readDemo<Desk>('/desk', 'GET')
+  assert.equal(home.tasks.length, 4)
+  assert.deepEqual(home.tasks.map(task => task.id), desk.tasks.filter(t => !t.done).map(t => t.id))
+  assert.throws(() => readDemo('/tasks/' + home.tasks[0].id, 'PATCH', { done: true, revision: 1 }), /schreibgeschützt/)
+  assert.deepEqual(readDemo<DeskOverview>('/desk/overview', 'GET').tasks, home.tasks)
+})
 
 test('Gast kann über die Suche eine Beispielakte mit Einträgen öffnen', () => {
   assert.ok(guest.active)

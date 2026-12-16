@@ -81,6 +81,7 @@ aside { width:244px; flex:none; background:#f8f9fc; border-right:1px solid var(-
 .searchbox>svg { width:16px }
 kbd { font:500 11px Inter,sans-serif; display:flex; color:#768094; gap:3px; align-items:center; margin-left:auto; background:#f8f9fc; border-radius:5px; border:1px solid #e8ebf1; padding:2px 4px }
 nav { margin:19px 0 0; display:grid; gap:4px }
+.nav-section { margin:15px 13px 3px; font-size:11px; font-weight:630; text-transform:uppercase; letter-spacing:.065em; color:#65748b }
 nav button { padding:0 13px; height:39px; display:flex; gap:12px; align-items:center; text-align:left; font-size:14px; border-radius:8px; color:var(--charcoal); font-weight:495 }
 nav svg { width:18px; height:18px; stroke-width:1.85 }
 nav button:hover,.profile:hover { background:#eef1f7 }

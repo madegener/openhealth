@@ -25,7 +25,7 @@ test('Berichtsübergabe · Sechs Einheiten, kontrollierte Vorschau, separate Dat
   let delivery
   await inBrowser(url,owner,async({page,origin,button,modal,errors})=>{
     await page.goto(origin)
-    await button('Neuer Termin').waitFor()
+    await page.getByRole('main',{name:'Startseite',exact:true}).waitFor()
     await page.keyboard.press('Control+k')
     await modal.locator('input').fill('Testfall')
     await modal.getByRole('option').filter({hasText:'05.06.1996'}).click()
@@ -81,7 +81,7 @@ test('Berichtsübergabe · Sechs Einheiten, kontrollierte Vorschau, separate Dat
   await inBrowser(partner.url,partner.owner,async({page,origin,button,modal,errors})=>{
     await page.setViewportSize({width:820,height:1060})
     await page.goto(origin)
-    await button('Neuer Termin').waitFor()
+    await page.getByRole('main',{name:'Startseite',exact:true}).waitFor()
     await page.keyboard.press('Control+k')
     await modal.locator('input').fill('Testfall')
     await modal.getByRole('option').filter({hasText:'05.06.1996'}).click()

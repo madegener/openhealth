@@ -1,8 +1,8 @@
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { calendarDate } from '../shared/dates.js'
-import { initialFilter, type Desk, type DeskSettings, type DeskTask } from '../shared/desk.js'
+import { calendarDate, plusDays } from '../shared/dates.js'
+import { initialFilter, type Desk, type DeskOverview, type DeskSettings, type DeskTask } from '../shared/desk.js'
 import type { User, Patient } from '../shared/types.js'
 import { testServer } from './testing.js'
 
@@ -10,6 +10,7 @@ const pg={skip:!process.env.TEST_DATABASE_URL && 'TEST_DATABASE_URL fehlt'}
 const select=(tasks:DeskTask[])=>tasks.map(({id,revision})=>({id,revision}))
 const handover='/desk/handover'
 const preferences='/desk/settings'
+const overview='/desk/overview'
 
 async function scenario(t:TestContext) {
   const {pool,url,login}=await testServer(t)
@@ -40,10 +41,47 @@ async function scenario(t:TestContext) {
   return {pool,staff,admin,reception,treatment,people}
 }
 
+test('Startseite zeigt heutige Termine und eigene offene Aufgaben ohne Notizen oder Übergabedaten',pg,async t=>{
+  const {admin,reception,treatment,staff,people}=await scenario(t)
+  const day=calendarDate()
+  const slot={patientId:people[0].id,userId:treatment.id,type:'Behandlung',room:'Raum 2'}
+  const book=(start:string,end:string,status:string,date=day)=>admin<{id:string}>('/appointments','POST',
+    {...slot,date,start,end,status,notes:'Nur im Kalender'},201)
+  const arrived=await book('10:30','11:00','arrived')
+  const completed=await book('09:30','10:00','completed')
+  const cancelled=await book('10:00','10:30','planned')
+  await admin('/appointments/'+cancelled.id+'/cancel','POST',{revision:1,reason:'Vertraulicher Grund'})
+  await book('10:00','10:30','planned',plusDays(day,1))
+  const [first,other]=(await reception.call<Desk>('/desk')).tasks
+  await reception.call('/tasks/'+first.id,'PATCH',{done:true,revision:first.revision},204)
+  assert.deepEqual(await reception.call<DeskOverview>(overview),{
+    day,workspace:'reception',
+    appointments:[
+      {...slot,id:completed.id,start:'09:30',end:'10:00',status:'completed'},
+      {...slot,id:arrived.id,start:'10:30',end:'11:00',status:'arrived'},
+    ],
+    tasks:[{id:other.id,revision:other.revision,patientId:other.patientId,due:other.due,title:other.title}],
+  })
+  const desk=await reception.call<Desk>('/desk')
+  assert.deepEqual(desk.appointments.map(item=>item.id),[arrived.id])
+  assert.equal(desk.tasks.length,2)
+  assert.deepEqual((await admin<DeskOverview>(overview)).tasks,[])
+  await admin(overview+'?ownerId='+reception.id,'GET',undefined,400)
+  const technical=await staff('Technik','technical')
+  await technical.call(overview,'GET',undefined,403)
+  const role=await admin<{id:string}>('/roles','POST',{name:'Stammdaten',permissions:['core.patients.read']},201)
+  const restricted=await staff('Stammdaten',role.id)
+  await reception.call(handover,'POST',{tasks:select([other]),ownerId:reception.id,targetId:restricted.id})
+  const result=await restricted.call<DeskOverview>(overview)
+  assert.deepEqual(result.appointments,[])
+  assert.deepEqual(result.tasks,[{id:other.id,revision:other.revision+1,patientId:other.patientId,due:other.due,title:other.title}])
+})
+
 test('Persönliche Filter je Arbeitsbereich bleiben getrennt, erlauben keinen Freitext und erkennen veraltete Eingaben',pg,async t=>{
   const {reception,treatment,staff}=await scenario(t)
   const profile=await treatment.call<Desk>('/desk')
   assert.equal(profile.settings.workspace,'treatment')
+  assert.equal((await treatment.call<DeskOverview>(overview)).workspace,'treatment')
   assert.equal((await reception.call<Desk>('/desk')).settings.workspace,'reception')
   const filter={...initialFilter,deadline:'today',incoming:true,event:'chart.entry.created'}
   const values={workspace:'treatment',filter,revision:0}
@@ -59,6 +97,7 @@ test('Persönliche Filter je Arbeitsbereich bleiben getrennt, erlauben keinen Fr
   await treatment.call(preferences,'PUT',{workspace:'reception',filter:other,revision:saved.revision})
   const restored=(await (await treatment.relogin())<Desk>('/desk')).settings
   assert.deepEqual(restored,{workspace:'reception',revision:2,filters:{reception:other,treatment:filter}})
+  assert.equal((await treatment.call<DeskOverview>(overview)).workspace,'reception')
   assert.equal((await reception.call<Desk>('/desk')).settings.revision,0)
   const tech=await staff('Technik','technical')
   await tech.call('/desk','GET',undefined,403)
@@ -126,12 +165,17 @@ test('Vertretung und Behandlungsteam sehen nur ihre Freigaben. Übergeben erzeug
   assert.equal(covered.tasks.length,1)
   assert.deepEqual(covered.appointments.map(item=>item.patientId),[people[0].id])
   assert.ok(!JSON.stringify(covered).includes('Nicht im Arbeitsbereich'))
+  const summary=await valid<DeskOverview>(overview)
+  assert.deepEqual(summary.appointments.map(item=>item.patientId),[people[0].id])
+  assert.deepEqual(summary.tasks.map(item=>item.patientId),[people[0].id])
   await admin(grantPath+'/'+grant.id,'DELETE',undefined,204)
   await valid('/desk','GET',undefined,401)
+  await valid(overview,'GET',undefined,401)
   const restricted=await (await coverage.relogin())<Desk>('/desk')
   assert.deepEqual(restricted.tasks,[])
   assert.deepEqual(restricted.appointments,[])
   assert.deepEqual((await limited.call<Desk>('/desk')).appointments,[])
+  assert.deepEqual((await limited.call<DeskOverview>(overview)).appointments,[])
   await admin('/treatment/'+limited.id+'/assignments','POST',{patientId:people[0].id},201)
   await admin(handover,'POST',{ownerId:coverage.id,targetId:limited.id,tasks:select(covered.tasks)})
   const assigned=await (await limited.relogin())<Desk>('/desk')

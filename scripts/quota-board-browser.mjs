@@ -60,7 +60,7 @@ test('Kontingentliste · genauer Fall, Filter, Verwaltung und zwei konkurrierend
       return route.abort()
     })
     await p.goto(origin)
-    await wait(btn(p,'Neuer Termin'))
+    await wait(p.getByRole('main',{name:'Startseite',exact:true}))
     if(width<1050) await click(p,'Seitenleiste umschalten')
     await click(p,'Kontingente')
     await wait(row(p))

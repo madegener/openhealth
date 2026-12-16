@@ -92,13 +92,16 @@
   .feature-group:not(:has(details[open])) .feature-item:first-of-type .feature-image { display: flex; }
   .feature-image { position: absolute; width: 55%; right: 0; top: 50%; translate: 0 -50%; }
 }
+@media (min-width: 1331px) {
+  .feature-nav a { padding-inline: 5px; gap: 5px; }
+}
 @media (min-width: 861px) and (max-width: 1330px) {
   .feature-nav svg { display: none; }
   .feature-nav a { padding-inline: clamp(4px, 4vw - 32px, 10px); }
 }
-@media (min-width: 861px) and (max-width: 980px) {
+@media (min-width: 861px) and (max-width: 1160px) {
   .feature-nav .wrap { width: 96%; gap: 2px; }
-  .feature-nav a { font-size: .82rem; padding-inline: 5px; }
+  .feature-nav a { font-size: clamp(.82rem, 1.4vw, .88rem); padding-inline: clamp(3px, 3vw - 23px, 10px); }
 }
 @media (max-width: 860px) {
   .feature-nav { position: static; }

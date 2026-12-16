@@ -11,14 +11,14 @@ import './features.css'
 
 export const metadata = pageMetadata('funktionen', {
   title: 'Funktionen',
-  description: `Erkunde OpenHealth ${edition} mit Testdaten. Begleite eine Entlassung aus der Klinik, prüfe einen berichtigten Befund und entdecke die Funktionen für das Praxisteam.`,
+  description: `Erkunde OpenHealth ${edition} mit Testdaten. Vergleiche zwei Landesmodule am selben Physiotherapiefall, begleite eine Entlassung aus der Klinik und entdecke die Funktionen für das Praxisteam.`,
 })
 
 export default function Funktionen() {
   return (
     <>
       <Intro kicker={`Funktionen · ${edition}`} title="OpenHealth im Praxisalltag">
-        Bei <Link href="#entlassung" className="font-semibold underline underline-offset-4">Leas Entlassung</Link> siehst du, wie Klinik, Praxis und Pflegedienst offene Fragen klären. Probiere auch aus, wie Maja nach einer Umbuchung ihre <Link href="#haushalt" className="font-semibold underline underline-offset-4">Abholung neu plant</Link>.
+        Vergleiche <Link href="#landesmodule" className="font-semibold underline underline-offset-4">Noras Physiotherapie in zwei Landesprofilen</Link>. Bei <Link href="#entlassung" className="font-semibold underline underline-offset-4">Leas Entlassung</Link> siehst du, wie Klinik, Praxis und Pflegedienst offene Fragen klären.
       </Intro>
       <FeatureNav>
         {groups.map(({ id, label, icon: Icon }) => (

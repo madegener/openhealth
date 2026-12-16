@@ -5,9 +5,9 @@ import type {SearchTarget} from '../../shared/search'
 import { PilotBanner } from './PilotBanner'
 import { calendarDate } from '../../shared/dates'
 import { useDirectory } from './directory'
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
-  Wrench, Store, Cable, CalendarRange, ChartNoAxesCombined, ArrowUpRight, CalendarDays, Sunrise, Inbox, CheckCircle2, ChevronDown, Command, ContactRound, History, LayoutGrid, ReceiptText,
+  House, Wrench, Store, Cable, CalendarRange, ChartNoAxesCombined, ArrowUpRight, CalendarDays, Sunrise, Inbox, CheckCircle2, ChevronDown, Command, ContactRound, History, LayoutGrid, ReceiptText,
   CalendarCheck, Route, LockKeyhole, ClipboardCheck, ShieldCheck, LogOut, PanelLeft, Plus, Search, UserRoundCog, Settings2, ListChecks, UserRoundCheck, X, ClipboardList, CalendarClock,
 } from 'lucide-react'
 import type { Appointment, Patient, User } from '../../shared/types'
@@ -17,6 +17,7 @@ import {formPermission} from '../../shared/permissions'
 import { canBill } from '../../shared/billing'
 import type { Practice } from '../../shared/practice'
 import { Settings } from './Settings'
+import { StartPage, StartTools } from './StartPage'
 import { PracticeSettings, Tasks } from './Practice'
 import { ImportPatient } from './Exchange'
 import type { ModuleInfo } from '../../shared/modules'
@@ -47,16 +48,16 @@ const RecordSearch=lazy(()=>import('./Search').then(m=>({default:m.RecordSearch}
 const QuotaBoard=lazy(()=>import('./QuotaBoard').then(m=>({default:m.QuotaBoard})))
 const Ledger=lazy(()=>import('./Ledger').then(m=>({default:m.Ledger})))
 
-type Page = 'Wartung' | 'Geräteeingang' | 'Wochenvergleich' | 'Marktplatz' | 'Terminportal' | 'Hausbesuche' | 'Praxisübersicht' | 'Heute in der Praxis' | 'Dokumenteneingang' | 'Aktensuche' | 'Pilotbetrieb' | 'Generalprobe' | 'Kalender' | 'Patienten' | 'Aufgaben' | 'Einstellungen' | 'Module' | 'Protokoll' | 'Serienübersicht' | 'Kontingente' | 'Rechnungen'
 const navigation = [
+  {page: 'Startseite', icon: House},
   {page: 'Kalender', icon: CalendarDays},
   {page: 'Patienten', icon: ContactRound},
   {page: 'Aktensuche', icon: Search},
+  {page: 'Aufgaben', icon: ListChecks},
+  {page: 'Heute in der Praxis', icon: Sunrise},
   {page: 'Serienübersicht', icon: ClipboardList},
   {page: 'Kontingente', icon: CalendarClock},
   {page: 'Rechnungen', icon: ReceiptText},
-  {page: 'Aufgaben', icon: ListChecks},
-  {page: 'Heute in der Praxis', icon: Sunrise},
   {page: 'Dokumenteneingang', icon: Inbox},
   {page: 'Praxisübersicht', icon: ChartNoAxesCombined},
   {page: 'Terminportal', icon: CalendarCheck},
@@ -70,6 +71,17 @@ const navigation = [
   {page: 'Pilotbetrieb', icon: ShieldCheck},
   {page: 'Einstellungen', icon: Settings2},
 ] as const
+type Page = (typeof navigation)[number]['page'] | 'Protokoll'
+const quickLinks:Partial<Record<Page,string>> = {
+  Patienten:'Patientenliste', Aktensuche:'Akten durchsuchen', 'Heute in der Praxis':'Offene Vorgänge',
+  Dokumenteneingang:'Dokumente zuordnen', Terminportal:'Terminanfragen', Module:'Modulverwaltung',
+  Einstellungen:'Kontoeinstellungen',
+}
+function navigationGroup(page:Page) {
+  if (['Startseite','Kalender','Patienten','Aktensuche','Aufgaben','Heute in der Praxis'].includes(page)) return ''
+  if (['Marktplatz','Module','Wartung','Generalprobe','Pilotbetrieb','Einstellungen'].includes(page)) return 'Verwaltung'
+  return 'Praxis'
+}
 const isTablet = () => window.innerWidth < 1050
 
 export function App() {
@@ -89,7 +101,8 @@ export function Workspace({user, session}: {user: User, session?: WorkspaceSessi
   const manage = can(user,'core.calendar.manage')
   const directory = can(user,'core.patients.read')
   const create = can(user,'core.patients.write')
-  const [page, setPage] = useState<Page>(calendar ? 'Kalender' : directory ? 'Patienten' : 'Einstellungen')
+  const [page, setPage] = useState<Page>('Startseite')
+  const [hideNames, setHideNames] = useState(false)
   const [pilotRefresh,refreshPilot]=useState(0)
   const [patientId, setPatientId] = useState<string>()
   const [source,setSource]=useState<SearchTarget>()
@@ -155,7 +168,7 @@ export function Workspace({user, session}: {user: User, session?: WorkspaceSessi
   const maintenance=rehearsal && can(me,'core.practice.manage') && featureEnabled(me,'maintenance')
   const marketplace=rehearsal && can(me,'core.modules.install') && featureEnabled(me,'marketplace')
   const sections = navigation.filter(({page}) => {
-    if (readOnly) return ['Kalender', 'Patienten', 'Aktensuche', 'Aufgaben'].includes(page)
+    if (readOnly) return ['Startseite', 'Kalender', 'Patienten', 'Aktensuche', 'Aufgaben'].includes(page)
     if (page === 'Generalprobe' || page === 'Pilotbetrieb') return rehearsal
     if (page === 'Kalender') return calendar
     if (page === 'Aktensuche') return directory && can(me,'core.records.read')
@@ -205,7 +218,15 @@ export function Workspace({user, session}: {user: User, session?: WorkspaceSessi
     if (manage) setEditor({kind: 'appointment', draft})
     else if (draft.patientId) visit('Patienten',draft.patientId)
   }
-  const add = () => edit({date: schedule.date, userId: schedule.staffId || undefined, patientId})
+  const add = () => edit(page==='Startseite' ? {date:calendarDate()} :
+    {date: schedule.date, userId: schedule.staffId || undefined, patientId})
+  const openDay = (id?:string,day=calendarDate()) => {
+    schedule.showDay(day)
+    schedule.setStaffId(id ?? '')
+    schedule.setHidden([])
+    schedule.setShowDone(true)
+    visit('Kalender')
+  }
   const openPatient = (id: string) => visit('Patienten', id)
   const addPatient = () => setEditor({kind:'patient'})
   const done = (message: string) => {
@@ -274,8 +295,14 @@ export function Workspace({user, session}: {user: User, session?: WorkspaceSessi
             if(dest===undefined)return
             event.preventDefault()
             buttons[dest].focus()
-          }}>{sections.map(({page: label,icon:Icon}) =>
-            <button key={label} aria-current={page === label ? 'page' : undefined} onClick={() => visit(label)}><Icon/>{label}</button>)}
+          }}>{sections.map(({page: label,icon:Icon},index) => {
+            const group=navigationGroup(label)
+            return <Fragment key={label}>
+              {group && sections.length>7 && (!index || group!==navigationGroup(sections[index-1].page)) &&
+                <span className="nav-section">{group}</span>}
+              <button aria-current={page === label ? 'page' : undefined} onClick={() => visit(label)}><Icon/>{label}</button>
+            </Fragment>
+          })}
           </nav>
           {page === 'Kalender' && <>
             <MiniCalendar key={schedule.date} schedule={schedule} pick={day => {schedule.setDate(day); if (isTablet()) hideSidebar()}}/>
@@ -310,6 +337,9 @@ export function Workspace({user, session}: {user: User, session?: WorkspaceSessi
         {target?.fromToday ? <button className="breadcrumb" onClick={()=>visit('Heute in der Praxis')}>Zurück zu Heute</button> : patientId ? <button className="breadcrumb" onClick={() => visit('Patienten')}>Patienten</button> : <h1>{page}</h1>}
         {patient && <><span className="slash">/</span><h1>{fullName(patient)}</h1></>}
         <span className="grow"/>
+        {page==='Startseite' && <StartTools practice={practice.name} hideNames={hideNames}
+          toggleNames={directory ? ()=>setHideNames(v=>!v) : undefined}
+          refresh={()=>{setNow(new Date());setRevision(r=>r+1)}} lock={session?.lock}/>}
         {page === 'Kalender' && <CalendarActions me={me} refresh={()=>setRevision(n=>n+1)} writable={manage} schedule={schedule} users={users} edit={edit}/>}
         {page==='Serienübersicht' && currentList && (seriesModules.length>1
           ? <select aria-label="Fachmodul auswählen" value={currentList.id} onChange={e=>setListId(e.target.value)}>
@@ -320,6 +350,13 @@ export function Workspace({user, session}: {user: User, session?: WorkspaceSessi
 
       </header>
       {!readOnly && <PilotBanner revision={revision} updated={()=>refreshPilot(n=>n+1)}/>}
+      {page==='Startseite' && <StartPage me={me} now={now} users={users} revision={accessRevision} readOnly={readOnly}
+        hideNames={hideNames} add={manage ? add : undefined} addPatient={create ? addPatient : undefined}
+        openPatient={openPatient} openDay={openDay} tasks={()=>visit('Aufgaben')} search={()=>setEditor({kind:'search'})}
+        links={sections.flatMap(({page,icon})=>{
+          const label=quickLinks[page]
+          return label ? [{label,icon,open:()=>visit(page)}] : []
+        })}/>}
       {page === 'Kalender' && <Calendar sites={featureEnabled(me,'sites')?practice.locations:undefined} schedule={schedule} users={users} revision={revision} edit={edit} now={now}/>}
       {page==='Aktensuche' && directory && can(me,'core.records.read') && <Suspense fallback={<Loading/>}>
         <RecordSearch documents={can(me,'core.documents.read')} open={({patient,kind,id,entryId,line,revision})=>{
@@ -360,7 +397,7 @@ export function Workspace({user, session}: {user: User, session?: WorkspaceSessi
       {page === 'Pilotbetrieb' && rehearsal && <Suspense fallback={<Loading/>}><Pilot me={me} refresh={pilotRefresh} changed={()=>setRevision(n=>n+1)}/></Suspense>}
       {page === 'Generalprobe' && rehearsal && <Suspense fallback={<Loading/>}><Rehearsal me={me} changed={()=>setRevision(n=>n+1)} openCase={(id,seriesId)=>{visit('Patienten',id);setTarget({moduleId:'physiotherapy',seriesId})}}/></Suspense>}
       {page === 'Aufgaben' && <Tasks me={me} users={users} readOnly={readOnly} openPatient={openPatient} addPatient={create ? addPatient : undefined}
-        openCalendar={(id?:string)=>{schedule.showDay(calendarDate()); schedule.setStaffId(id ?? ''); schedule.setHidden([]); visit('Kalender')}}/>}
+        openCalendar={openDay}/>}
       {page === 'Protokoll' && audit && <Audit directory={directory}/>}
       {page==='Kontingente' && (boards.length ? <Suspense fallback={<Loading/>}>
         <QuotaBoard modules={boards} open={(moduleId,id,caseId)=>{

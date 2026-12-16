@@ -27,6 +27,9 @@
 .guides .guide + .guide { border-top: 1px solid var(--rule); }
 .guide h2 { font-size: clamp(1.9rem,3vw,2.45rem); }
 .guide p { margin-top: 16px; }
+.guide ol { margin-top: 16px; padding-left: 1.4em; list-style: decimal; color: var(--body); line-height: 1.6; }
+.guide li + li { margin-top: 14px; }
+.guide li::marker { color: var(--blue); font-weight: 650; }
 .guide p + .btn,.guide p + .code,.downloads { margin-top: 24px; }
 .guide code,.contribute code { font-size: .92em; overflow-wrap: anywhere; }
 p code { background: #edf2fb; color: #234685; border-radius: 5px; padding: 2px 5px; }

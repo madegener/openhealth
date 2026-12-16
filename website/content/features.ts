@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, Files, FolderLock, Hospital, House, Layers3, Server, UsersRound, type LucideIcon } from 'lucide-react'
+import { BookOpen, CalendarDays, Files, FolderLock, Globe2, Hospital, House, Layers3, Server, UsersRound, type LucideIcon } from 'lucide-react'
 
 type Shot = { name: string; alt: string }
 
@@ -241,6 +241,44 @@ export const groups: Group[] = [
         example: {
           heading: 'Vor der Ausgabe',
           rows: [['Kontakte', 'Einzeln auswählen'], ['Angaben', 'Quelle und Datum prüfen'], ['Offene Widersprüche', 'Sichtbar lassen']],
+        },
+      },
+    ],
+  },
+  {
+    id: 'landesmodule', label: 'Länder', heading: 'Eine Serie, zwei Landesprofile', icon: Globe2,
+    items: [
+      {
+        title: 'Was zählt als Sitzung?',
+        text: 'Nora Testfall Ufer hat sechs Physiotherapietermine. Der 13. Januar fällt aus. Das Team bestätigt den Ersatz am 14. Januar. Der Kern führt die Termine. Das Fachmodul übernimmt die sechs bestätigten Sitzungen in den Beleg. Das Landesmodul liefert die regionale Kennung.',
+        steps: ['9.1', '9.2'],
+        more: { href: '/entwickler/#landesmodule', label: 'Noras Fall offline ausprobieren' },
+        screen: { name: 'landesmodule-serie', alt: 'Sechs Sitzungen für Nora und ein Ersatztermin am 14. Januar' },
+        example: {
+          heading: 'Noras Physiotherapie im Januar 2027',
+          rows: [['13. Januar', 'Ausgefallen'], ['14. Januar', 'Ersatztermin'], ['Bestätigt', '6 × 30 Minuten']],
+        },
+      },
+      {
+        title: 'Welche Regel gilt am Behandlungstag?',
+        text: 'Am 15. Januar ändert sich die Testregel. Auf beiden Belegen stehen drei Leistungen vor dem Stichtag und drei ab diesem Tag. In Deutschland trägt Nora die Kennung DE-0042, auf der erfundenen Insel Auen XZ-0042. Beim Wechsel der Sprache bleiben Profil und Termine gleich.',
+        steps: ['9.3', '9.4'],
+        more: { href: '/entwickler/#landesmodul-sdk', label: 'Profil im SDK prüfen' },
+        screen: { name: 'landesmodule-vergleich', alt: 'Vergleich der gemeinsamen Sitzungen und der regionalen Angaben auf den Testbelegen' },
+        example: {
+          heading: 'Testregeln am Stichtag',
+          rows: [['Profil', 'Bis 14. und ab 15. Januar'], ['Deutschland', 'DE-A → DE-B'], ['Insel Auen', 'XZ-1 → XZ-2']],
+        },
+      },
+      {
+        title: 'Wer betreut die nächste Fassung?',
+        text: 'Zwei getrennte Paketbauten machen Abweichungen sichtbar. Für die Insel Auen übernimmt Team C die Pflege von Team B. Die Praxis prüft die geänderte Beschriftung der Kennung. Sie kann zur vorigen Fassung zurückkehren und frühere Belege weiter lesen.',
+        steps: ['9.5', '9.6'],
+        more: { href: '/roadmap/#v10-0', label: 'Zur gemeinsamen Probe' },
+        screen: { name: 'landesmodule-wechsel', alt: 'Übergabe des Testprofils Insel Auen an Team C mit Vergleich der Fassungen' },
+        example: {
+          heading: 'Zuständigkeit für Insel Auen',
+          rows: [['Bisherige Fassung', '1.1.0 · Team B'], ['Korrektur', '1.1.1 · Team C'], ['Rückweg', '1.1.0']],
         },
       },
     ],

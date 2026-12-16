@@ -8,6 +8,31 @@ Für die neuen Arbeitsabläufe direkt zur [Aktensuche](suche.md), zur
 zu den [Fachmodulen](fachmodule.md) oder zum [Entwurfsassistenten](entwurfsassistent.md)
 wechseln. Die zusätzlichen Module einzeln im Katalog aktivieren.
 
+## Nach der Anmeldung
+
+Die **Startseite** zeigt den heutigen Tagesplan und die eigenen offenen
+Aufgaben nach Fälligkeit. Sie aktualisiert sich jede Minute und beim
+Zurückkehren in den Tab. Über das Auge in der Kopfzeile lassen sich auf
+der Startseite Patientennamen und Aufgabentexte ausblenden. Die Wahl
+gilt bis zur erneuten Anzeige oder zum Neuladen. Am gemeinsam genutzten
+Arbeitsplatz zum Verlassen das Schloss wählen.
+
+- **Alle** zeigt die freigegebenen Termine der Praxis, **Meine** nur die
+  eigenen. Bei der Anmeldung richtet sich die Vorauswahl nach dem
+  [gespeicherten Arbeitsbereich](arbeitsbereich.md). Die Zahlen über
+  dem Tagesplan folgen dieser Auswahl. **Eingetroffen** und
+  **Abgeschlossen** filtern die Liste nach Status.
+- Eine Terminzeile öffnet die zugehörige Person. **Kalender öffnen**
+  übernimmt Tag und Teamauswahl. **Neuer Termin** und **Neuer Patient**
+  öffnen bei vorhandenen Schreibrechten die passenden Dialoge.
+- Das Kästchen neben einer Aufgabe markiert sie als erledigt.
+  **Rückgängig** öffnet die zuletzt erledigte Aufgabe wieder.
+  Alle weiteren Aufgaben und Übergaben stehen unter **Aufgaben**.
+- Über **Strg + K** oder **Cmd + K** und „Startseite“ gelangt man zurück.
+  Die technische Administration hat einen eigenen Schnellzugriff ohne
+  Patientendaten. Die öffentliche Lesedemo zeigt die Startseite mit
+  erfundenen Terminen und Aufgaben. Änderungen sind dort gesperrt.
+
 ## Konten und Rechte
 
 Unter **Einstellungen → Team** legt die Praxisleitung eine Person an, wählt

@@ -52,7 +52,7 @@ test('Berichtshilfe · Fundstelle, Lücke, Einzelübernahme und manueller Berich
   const button=(name,scope=page)=>scope.getByRole('button',{name,exact:true})
   const modal=page.getByRole('dialog')
   await page.goto(new URL(url).origin)
-  await button('Neuer Termin').waitFor()
+  await page.getByRole('main',{name:'Startseite',exact:true}).waitFor()
   await page.keyboard.press('Control+k')
   await modal.locator('input').fill('Berichtsprobe')
   await modal.locator('button.chosen').filter({hasText:'Berichtsprobe'}).waitFor()

@@ -29,7 +29,7 @@ const benefits = {
   '7.0': 'Aus dem persönlichen Tagebuch lässt sich eine einzelne Frage auswählen, während der Rest privat bleibt.',
   '8.0': 'Nach einer Umbuchung lassen sich Abholung und persönliche Erinnerung auf die neue Uhrzeit verschieben.',
   '9.0': 'Die Patientin weiß, wer den ersten Pflegebesuch, eine Rückfrage zum Plan und den ausstehenden Befund klärt.',
-  '10.0': 'Teams in verschiedenen Ländern können regionale Regeln unabhängig vom gemeinsamen Praxiskern pflegen.',
+  '10.0': 'Zwei Testpraxen vergleichen Noras Belege für Deutschland und die erfundene Insel Auen. Beide zählen sechs Sitzungen. Die Prüfung durch unabhängige Teams steht aus.',
   '11.0': 'Die Praxis kann laufende Behandlungen nach dem Systemwechsel fortsetzen und bei Bedarf zum Altsystem zurückkehren.',
   '12.0': 'Die Abrechnungsstelle sieht für jede Leistung, welche Beträge bezahlt sind und wo eine Rückfrage offen ist.',
   '13.0': 'Die Praxis kann Antworten dem richtigen Vorgang zuordnen, auch wenn zwei Nachrichten denselben Betreff haben.',
@@ -119,7 +119,7 @@ function generate() {
       const [, label, , description] = line.split('|')
       return { label: plain(label), description: plain(description) }
     })
-  check(history?.length === 13 && history.at(-1).label === '1.5 Alpha' && version.startsWith('9.0.0-alpha.'),
+  check(history?.length === 13 && history.at(-1).label === '1.5 Alpha' && version.startsWith('10.0.0-alpha.'),
     'Bitte bisherigen Entwicklungsstand und Übergang zu den Vorschlägen prüfen.')
   const report = readSource('docs/roadmap-stand.md')
   const schema = Number(report.match(/OpenHealth [\w.-]+ · Schema (\d+) ·/)?.[1])
@@ -137,6 +137,7 @@ function generate() {
     ...labSteps(status, '7.0 Alpha', 6, 1, 6),
     ...labSteps(status, '8.0 Alpha', 7, 1, 6),
     ...labSteps(status, '9.0 Alpha', 8, 1, 6),
+    ...labSteps(status, '10.0 Alpha', 9, 1, 6),
   ])
   const proposals = main.filter(s => s.title.startsWith('Vorschlag ab '))
   const targets = main.filter(s => s.title.startsWith('Zielbild '))
@@ -180,7 +181,7 @@ function generate() {
     return { id, title, summary, steps, goal }
   })
   const stages = groups.flatMap(group => group.steps.map(step => step.version))
-  check(lab.size === 55 && [...lab.keys()].every(stage => stages.includes(stage)), 'Die 55 Laborstufen müssen in der Roadmap vorkommen.')
+  check(lab.size === 61 && [...lab.keys()].every(stage => stages.includes(stage)), 'Die 61 Laborstufen müssen in der Roadmap vorkommen.')
   check(stages.length === 121 && new Set(stages).size === 121, 'Erwartet werden 121 eindeutige Stufen.')
   // Catch proposals moved or copied outside the recognized sections too.
   const allRows = [...(roadmap + '\n' + longTerm).matchAll(/^\| \*\*(\d+\.\d+) · /gm)]
@@ -198,7 +199,7 @@ try {
   } else {
     writeFileSync(output, content)
   }
-  console.log('Roadmap mit 20 Zielen, 121 Stufen und 55 Laborbeschreibungen ' + (args.length ? 'geprüft.' : 'aktualisiert.'))
+  console.log('Roadmap mit 20 Zielen, 121 Stufen und 61 Laborbeschreibungen ' + (args.length ? 'geprüft.' : 'aktualisiert.'))
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1

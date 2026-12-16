@@ -158,6 +158,12 @@ und ihre Folgeänderungen innerhalb der Transaktion berücksichtigen.
   Übergabe. `PUT /desk/settings` speichert die eigenen Filter und
   `POST /desk/handover` überträgt ausgewählte Aufgaben mit Versionsprüfung.
   Siehe [Arbeitsbereiche](../docs/arbeitsbereich.md).
+- `GET /desk/overview` liefert für die [Startseite](../shared/desk.ts)
+  den Praxistag, den persönlichen Arbeitsbereich und die eigenen offenen
+  Aufgaben nach Fälligkeit. Mit Kalenderrecht enthält die Antwort auch die
+  sichtbaren Termine des Tages einschließlich abgeschlossener Termine.
+  Abgesagte Termine, Notizen und Übergabedaten bleiben ausgenommen.
+  Die Abfrage erfordert `core.patients.read` und akzeptiert keine Parameter.
 - `GET /imports/example` liefert die synthetische Referenzdatei.
   `POST /imports/preview` prüft `{data}` und nimmt die Testschreibvorgänge
   zurück. `POST /imports/commit` erhält denselben Stand und das Prüftoken

@@ -3,7 +3,10 @@ import type { Pool, PoolClient } from 'pg'
 import { z } from 'zod'
 import { can } from '../shared/access.js'
 import { calendarDate } from '../shared/dates.js'
-import { deadlines, handoverLimit, initialFilter, type Desk, type DeskSettings, type DeskTask, type Workspace } from '../shared/desk.js'
+import {
+  deadlines, handoverLimit, initialFilter, type Desk, type DeskOverview, type DeskSettings, type DeskTask,
+  type OverviewAppointment, type OverviewTask, type Workspace,
+} from '../shared/desk.js'
 import { taskEvents, taskRight, triggers, type TaskEvent } from '../shared/practice.js'
 import type { User } from '../shared/types.js'
 import { effectivePermissionsSql } from './access.js'
@@ -71,27 +74,44 @@ async function settings(db:PoolClient,user:User):Promise<DeskSettings> {
   return {workspace,revision:row?.revision ?? 0,filters:{reception:available('reception'),treatment:available('treatment')}}
 }
 
+// Both views use the same event, module and patient restrictions. The start
+// page only selects outstanding tasks and never joins the handover history.
+const taskColumns=`t.id,t.title,to_char(t.due,'YYYY-MM-DD') AS due,t.patient_id AS "patientId",t.revision`
+const taskTables=`FROM workflow_tasks t JOIN audit_log a ON a.id=t.event_id ${taskSourceSql('$5')}`
+const taskScope=`WHERE t.owner_id=$1 AND a.action=ANY($2) AND ($3::uuid[] IS NULL OR t.patient_id=ANY($3))
+  AND ${taskAllowedSql('$6')} AND ($4 OR NOT t.done) ORDER BY t.done,t.due,t.id`
+function taskParams(req:Request,owner:string,includeDone:boolean) {
+  return [owner,visibleTaskEvents(req.user),allowedPatients(req),includeDone,bundledRestrictedModules,req.user.permissions]
+}
+
+// Neither view needs appointment notes or cancellation reasons.
+const slotColumns=`id,patient_id AS "patientId",user_id AS "userId",status,
+  to_char(starts_at,'HH24:MI') AS start,to_char(ends_at,'HH24:MI') AS end,room`
+const slotScope=`FROM appointments WHERE day=$1 AND cancelled_at IS NULL
+  AND ($2::uuid[] IS NULL OR patient_id=ANY($2))`
+
+async function readOverview(db:PoolClient,req:Request):Promise<DeskOverview> {
+  const day=calendarDate()
+  const {rows:tasks}=await db.query<OverviewTask>(`SELECT ${taskColumns} ${taskTables} ${taskScope}`,
+    taskParams(req,req.user.id,false))
+  const appointments=can(req.user,'core.calendar.read') ? (await db.query<OverviewAppointment>(
+    `SELECT ${slotColumns},type ${slotScope} ORDER BY starts_at,id`,[day,allowedPatients(req)])).rows : []
+  return {day,appointments,tasks,workspace:(await settings(db,req.user)).workspace}
+}
+
 async function readDesk(db:PoolClient,req:Request,owner:string):Promise<Desk> {
   const {rows:tasks} = await db.query<DeskTask>(`
-    SELECT t.id,t.title,to_char(t.due,'YYYY-MM-DD') AS due,t.source,t.done,t.patient_id AS "patientId",
-      t.revision,t.notify,a.action AS event,h."handedFrom",h."handedAt"
-    FROM workflow_tasks t JOIN audit_log a ON a.id=t.event_id
-    ${taskSourceSql('$5')}
+    SELECT ${taskColumns},t.source,t.done,t.notify,a.action AS event,h."handedFrom",h."handedAt"
+    ${taskTables}
     LEFT JOIN LATERAL (
       SELECT u.name AS "handedFrom",l.created_at AS "handedAt"
       FROM task_handovers l JOIN users u ON u.id=l.previous_owner
       WHERE l.task_id=t.id ORDER BY l.revision DESC LIMIT 1
     ) h ON true
-    WHERE t.owner_id=$1 AND a.action=ANY($2) AND ($3::uuid[] IS NULL OR t.patient_id=ANY($3))
-      AND ${taskAllowedSql('$6')} AND ($4 OR NOT t.done) ORDER BY t.done,t.due,t.id`,
-    [owner,visibleTaskEvents(req.user),allowedPatients(req),owner===req.user.id,bundledRestrictedModules,req.user.permissions])
+    ${taskScope}`,taskParams(req,owner,owner===req.user.id))
   const day=calendarDate()
-  // The day list never fetches notes, cancellation reasons or record content.
   const appointments = owner===req.user.id && can(req.user,'core.calendar.read') ? (await db.query(`
-    SELECT id,patient_id AS "patientId",user_id AS "userId",status,
-      to_char(starts_at,'HH24:MI') AS start,to_char(ends_at,'HH24:MI') AS end,room
-    FROM appointments WHERE day=$1 AND cancelled_at IS NULL AND status<>'completed'
-      AND ($2::uuid[] IS NULL OR patient_id=ANY($2)) ORDER BY starts_at,id`,[day,allowedPatients(req)])).rows : []
+    SELECT ${slotColumns} ${slotScope} AND status<>'completed' ORDER BY starts_at,id`,[day,allowedPatients(req)])).rows : []
   return {tasks,appointments,day,settings:await settings(db,req.user)}
 }
 
@@ -139,6 +159,12 @@ async function handOver(db:PoolClient,req:Request,{ownerId,targetId,tasks}:z.inf
 export function deskRouter(pool:Pool) {
   const router=Router()
   const read=requirePermission('core.patients.read')
+  router.get('/desk/overview',read,async(req,res)=>{
+    z.strictObject({}).parse(req.query)
+    const data=await snapshotTransaction(pool,db=>readOverview(db,req))
+    await checkReadSession(pool,req)
+    res.json(data)
+  })
   router.get('/desk',read,async(req,res)=>{
     const {ownerId}=z.strictObject({ownerId:identifier.optional()}).parse(req.query)
     const owner=ownerId ?? req.user.id

@@ -8,7 +8,7 @@ Labels konfiguriert. In Dokploy keine zusätzlichen Domain-Router erzeugen.
 
 - https://openhealth.whatifthis.works/ liefert die deutsche Website.
 - https://docs.openhealth.whatifthis.works/ liefert die englische Dokumentation.
-- https://demo.openhealth.whatifthis.works/ öffnet den Kalender mit erfundenen Daten.
+- https://demo.openhealth.whatifthis.works/ öffnet die Startseite mit erfundenen Terminen und Aufgaben.
 
 Drei DNS-A-Einträge ohne Proxy auf den Dokploy-Server setzen. Vor dem ersten
 Aufruf HTTPS prüfen. Caddy liefert alle drei Angebote
@@ -30,6 +30,6 @@ Die statische Demo bindet sie nicht ein. Die bisherigen Dienste für Praxis,
 Anmeldung und Datenbanken werden für die öffentlichen Seiten nicht mehr benötigt.
 
 Nach dem Deployment die Website, die direkte Doku-URL
-`/api/reference/pilot/previewManifest/` und den Kalender auf der Demo-Domain
-prüfen. Die Demo muss ohne Konto starten. Unter `/api/v1/me`, `/admin/` und
+`/api/reference/pilot/previewManifest/` sowie Tagesplan, Aufgaben und Kalender auf der Demo-Domain
+prüfen. Die Demo muss ohne Konto starten und darf keine Schreibaktionen anbieten. Unter `/api/v1/me`, `/admin/` und
 `/realms/openhealth/` darf keine Anwendung erreichbar sein.

@@ -53,6 +53,7 @@ test('Tastatur · Sprung, Navigation, Palette, Patientenakte und Dialogrückkehr
   try {
     await page.goto(origin)
     await page.getByRole('navigation',{name:'Hauptnavigation'}).waitFor()
+    await page.getByRole('main',{name:'Startseite',exact:true}).waitFor()
     await press('Tab','.skip-content')
     await snap('sprung')
     await press('Enter','#workspace-content')
@@ -83,7 +84,8 @@ test('Tastatur · Sprung, Navigation, Palette, Patientenakte und Dialogrückkehr
     await press('Escape','.profile')
     await press('Escape','.side-toggle')
     await press('Enter','aside nav [aria-current]')
-    await press('ArrowDown','aside nav button:nth-child(2)')
+    await press('ArrowDown','aside nav button:text-is("Kalender")')
+    await press('ArrowDown','aside nav button:text-is("Patienten")')
     await snap('navigation')
     await press('Enter','#workspace-content')
     await page.getByRole('heading',{name:'Patienten',exact:true}).waitFor()

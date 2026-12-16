@@ -68,7 +68,7 @@ test('Maja · Ausdruck, später Portalbeitrag, Antwort, lokales Diktat, Aktenwec
       }})
     })
     await page.goto(origin)
-    await button('Neuer Termin').waitFor()
+    await page.getByRole('main',{name:'Startseite',exact:true}).waitFor()
     await open()
     await panel.locator('summary').click()
     await button('Neue Fassung prüfen',panel).click()

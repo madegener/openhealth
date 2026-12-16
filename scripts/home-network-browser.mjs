@@ -29,7 +29,7 @@ test('OpenHealth Network · von der privaten Woche über die Patienten-App zur n
     const here=name=>button(name,cabinet)
     const check=()=>modal.getByRole('checkbox').check()
     await page.goto(origin)
-    await button('Neuer Termin').waitFor()
+    await page.getByRole('main',{name:'Startseite',exact:true}).waitFor()
     await page.keyboard.press('Control+k')
     await modal.locator('input').fill('Testfall')
     await modal.getByRole('option').filter({hasText:'05.06.1996'}).click()

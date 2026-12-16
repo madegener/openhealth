@@ -27,7 +27,7 @@ async function press(page,locator,key='Enter') {
   await page.keyboard.press(key)
 }
 async function open(page) {
-  await see(btn(page,'Neuer Termin'))
+  await see(page.getByRole('main',{name:'Startseite',exact:true}))
   await page.keyboard.press('Control+k')
   const palette=page.getByRole('dialog',{name:'Suche und Befehle'})
   await see(palette)

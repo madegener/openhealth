@@ -4,16 +4,15 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ChevronDown, Download, Search, X } from 'lucide-react'
 import roadmap from '@/content/roadmap.json'
-import { current, edition } from '@/content/release'
+import { current, edition, labSteps } from '@/content/release'
 
 const { groups, history, version, schema } = roadmap
-const labSteps = groups.flatMap(group => group.steps.filter(step => step.lab))
 
 const chapters = [
   ['stand', '0.1–1.5', 'Entwicklungsstand'],
   ['v1-6', '1.6–4.0', 'Praxisalltag und Einrichtung'],
   ['v5-0', '4.1–9.0', 'Module und Zusammenarbeit'],
-  ['v10-0', '9.1–13.0', 'Wechsel und Abrechnung'],
+  ['v10-0', '9.1–13.0', 'Landesmodule und Abrechnung'],
   ['v14-0', '13.1–16.0', 'Versorgung und Zugang'],
   ['v17-0', '16.1–19.0', 'Betrieb und Qualität'],
   ['v20-0', '19.1–20.0', 'Praxisübergabe und Archiv'],
@@ -128,10 +127,12 @@ export default function Timeline() {
                 {query ? 'Bisherige Meilensteine' : 'Was du heute testen kannst'}
                 <ChevronDown aria-hidden="true" />
               </h2>
-              {!query && <span className="rm-overview">Verfolge drei offene Fragen vom Entlassungsbericht bis zur Rückmeldung an Lea. Die Erprobung mit echten Einrichtungen steht aus.</span>}
+              {!query && <span className="rm-overview">Noras Physiotherapie umfasst sechs Sitzungen und 180 Minuten. Was unterscheidet den deutschen Beleg von dem der erfundenen Insel Auen?</span>}
             </summary>
             <div className="rm-history">
-              <p>Im Quellstand {version} mit Schema {schema} kannst du {labSteps.length} Schritte bis {labSteps.at(-1)?.version} im Labor erproben. Die Freigabe für echte Patientendaten steht aus. Hier siehst du die bisherigen Meilensteine bis 1.5.</p>
+              <p>Im Quellstand {version} mit Schema {schema} kannst du {labSteps.length} Schritte bis {labSteps.at(-1)?.version} im Labor erproben. Die Freigabe für echte Patientendaten steht aus.</p>
+              {!query && <Link className="text-link" href="/funktionen/#landesmodule">Noras Testbelege vergleichen <ArrowRight /></Link>}
+              {!query && <h3 className="mt-6 font-semibold">Meilensteine bis 1.5</h3>}
               <dl>
                 {past.map(item => (
                   <div key={item.label}>
@@ -151,7 +152,7 @@ export default function Timeline() {
               <summary>
                 <h2>
                   <span className="rm-label">
-                    <b>{first ? start + '–' + labEnd : 'Ziel ' + id}</b> {first ? 'Im Labor' : labEnd ? start + '–' + labEnd + ' im Labor' : 'Schritte ab ' + start}
+                    <b>{first ? start + '–' + labEnd : 'Ziel ' + id}</b> {first ? 'Im Labor' : labEnd ? start + '–' + labEnd + ' im Labor' : 'Vorschlag ab ' + start}
                   </span>
                   {title}
                   <ChevronDown aria-hidden="true" />
@@ -176,6 +177,8 @@ export default function Timeline() {
                       {step.version === '7.6' && <Link className="text-link" href="/entwickler/#regel">Abfahrtsregel im SDK prüfen <ArrowRight /></Link>}
                       {step.version === '8.1' && <Link className="text-link" href="/entwickler/#entlassung">Leas Entlassung offline durchspielen <ArrowRight /></Link>}
                       {step.version === '8.5' && <Link className="text-link" href="/entwickler/#uebersicht">Die persönliche Übersicht prüfen <ArrowRight /></Link>}
+                      {step.version === '9.1' && <Link className="text-link" href="/entwickler/#landesmodule">Noras Fall offline durchspielen <ArrowRight /></Link>}
+                      {step.version === '9.4' && <Link className="text-link" href="/entwickler/#landesmodul-sdk">Landesprofil mit dem SDK prüfen <ArrowRight /></Link>}
                       <p><strong>So prüfen wir den Nutzen</strong>{step.test}</p>
                     </div>
                   </details>

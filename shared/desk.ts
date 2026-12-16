@@ -24,6 +24,14 @@ export type DeskTask = Task & {
   handedAt:string|null
 }
 export type DeskAppointment = Pick<Appointment,'id'|'patientId'|'userId'|'status'|'start'|'end'|'room'>
+export type OverviewAppointment = DeskAppointment & Pick<Appointment,'type'>
+export type OverviewTask = Pick<DeskTask,'id'|'patientId'|'title'|'due'|'revision'>
+export type DeskOverview = {
+  day:string
+  appointments:OverviewAppointment[]
+  tasks:OverviewTask[]
+  workspace:Workspace
+}
 export interface Desk {
   tasks:DeskTask[]
   appointments:DeskAppointment[]

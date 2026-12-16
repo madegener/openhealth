@@ -15,21 +15,26 @@ export const metadata = pageMetadata('entwickler', {
   description: 'OpenHealth lokal testen, den Aufbau der REST-API kennenlernen und die Beispieldateien für ein eigenes Modul herunterladen.',
 })
 
+function Digest({ path }: { path: string }) {
+  const hash = createHash('sha256').update(readFileSync('public' + path)).digest('hex')
+  return <p>SHA-256<br /><code>{hash}</code></p>
+}
+
 function ExerciseDownload({ path, title }: { path: string; title: string }) {
   if (!existsSync('public' + path)) return null
-  const hash = createHash('sha256').update(readFileSync('public' + path)).digest('hex')
   return (
     <>
       <div className="downloads">
         <a href={path} download><Download size={18} /> {title} · ZIP</a>
       </div>
-      <p>SHA-256<br /><code>{hash}</code></p>
+      <Digest path={path} />
     </>
   )
 }
 
 export default function Entwickler() {
   const docs = process.env.OPENHEALTH_DOCS_URL
+  const kit = '/openhealth-sdk-' + roadmap.version + '.zip'
   const field = example.forms.find(form => form.id === 'runde')?.fields.find(field => field.id === 'satz')
   return (
     <>
@@ -72,13 +77,15 @@ export default function Entwickler() {
             <h2>Eine Spielrunde mit Karten</h2>
             <p>Das Logopädie-Beispiel „Sprachwerkstatt“ verbindet zwei Formulare. Zuerst wird ein Kartensatz angelegt. Jede Spielrunde verweist über das Feld „Kartensatz“ darauf.</p>
             <div className="downloads">
-              <a href={'/openhealth-sdk-' + roadmap.version + '.zip'} download><Download size={18} /> Offline-SDK {edition} · ZIP</a>
+              <a href={kit} download><Download size={18} /> Offline-SDK {edition} · ZIP</a>
               <a href="/beispiele/manifest.json" download><Download size={18} /> manifest.json</a>
               <a href="/beispiele/probe.json" download><Download size={18} /> probe.json</a>
             </div>
+            <Digest path={kit} />
           </div>
           <div>
             <Code name="manifest.json · Feld im Formular „Spielrunde“">{JSON.stringify(field, null, 2)}</Code>
+            <p>Im selben SDK kannst du auch ein <Link href="#landesmodul-sdk" className="underline underline-offset-4">Landesprofil und seine Folgefassung</Link> prüfen.</p>
             <p>Speichere beide Dateien in einem Ordner namens <code>sprachwerkstatt</code>. Das Manifest beschreibt die Felder, die Probe enthält drei gültige und drei ungültige Fälle.</p>
             <p>Entpacke das SDK und lege den Ordner <code>sprachwerkstatt</code> neben <code>sdk.cjs</code>. Mit Node.js 24 kannst du das Beispiel dort offline prüfen.</p>
             <Code>{'node sdk.cjs diagnose\nnode sdk.cjs check sprachwerkstatt\nnode sdk.cjs probe sprachwerkstatt'}</Code>
@@ -179,10 +186,10 @@ export default function Entwickler() {
         </section>
         <section className="guide" id="entlassung">
           <div>
-            <div className="eyebrow">10 &nbsp; Entlassung · {edition}</div>
+            <div className="eyebrow">10 &nbsp; Entlassung · 9.0 Alpha</div>
             <h2>Wer kümmert sich nach der Klinik um Lea?</h2>
             <p>Bei <Link href="/funktionen/#entlassung" className="underline underline-offset-4">Leas Entlassung</Link> arbeiten sechs Testeinrichtungen mit getrennten Beständen. Entpacke die ZIP-Datei. Öffne <code>entlassung.html</code> und wähle <strong>Probe beginnen</strong>. Du kannst Nachrichten im Browser weitergeben oder die Übergabe per Datei erproben.</p>
-            <ExerciseDownload path={'/openhealth-entlassung-' + roadmap.version + '.zip'} title={'Entlassung ' + edition} />
+            <ExerciseDownload path="/openhealth-entlassung-9.0.0-alpha.1.zip" title="Entlassung 9.0 Alpha" />
             <p>Verwende nur die erfundenen Testdaten. Die Nachrichten sind lesbar und unsigniert. Die Übung simuliert die Abstimmung zwischen Einrichtungen. Es werden keine echten Aufträge vergeben oder medizinischen Entscheidungen getroffen.</p>
             <p>Um einen Ausfall zu testen, wähle <strong>Verbindung unterbrechen</strong>. Bereite eine Nachricht vor und prüfe unter <strong>Postfach → Ausgang → Ausgabe prüfen</strong> den Empfänger. Wähle <strong>Ersatzweg simulieren</strong> und anschließend <strong>Wieder verbinden</strong>. Die Nachricht darf nur einmal im Eingang stehen.</p>
             <p>Für getrennte Geräte öffnest du unter <strong>Bestand wieder öffnen</strong> je eine Beispieldatei aus dem Ordner <code>Stellen</code>. Verwende das <Link href="#uebersicht" className="underline underline-offset-4">Übungskennwort</Link> aus dem nächsten Abschnitt. In der Praxis wartet die Berichtigung auf Prüfung.</p>
@@ -209,6 +216,42 @@ export default function Entwickler() {
             <p>Wechsle die Sprache von Deutsch auf Englisch. Vergleiche die Fristen, Uhrzeiten, Einheiten und Dokumentbezüge. Prüfe, ob erkennbar ist, wo eine Übersetzung fehlt.</p>
             <p>Wähle für die freiwillige Notfallübersicht einzelne Kontakte und Angaben. Vergleiche in der Vorschau die Quelle und das Prüfdatum. Solange ein Widerspruch offen ist, darf eine Planangabe nicht als bestätigt erscheinen.</p>
             <p>Speichere die Auswahl mit einem eigenen Kennwort. Öffne <code>Auszug.ohhilfe</code> in derselben Ansicht und prüfe, welche Angaben enthalten sind. Wähle <strong>Sperren</strong>. Alle persönlichen Inhalte sollen verschwinden. Papier und PDF bleiben lesbar und können veraltet sein. Die Anleitung steht in <code>docs/notfalluebersicht.md</code>.</p>
+          </div>
+        </section>
+        <section className="guide" id="landesmodule">
+          <div>
+            <div className="eyebrow">12 &nbsp; Landesmodule · {edition}</div>
+            <h2>Sechs Sitzungen und zwei Testbelege</h2>
+            <p>Wie unterscheiden sich die Belege für <Link href="/funktionen/#landesmodule" className="underline underline-offset-4">Noras Physiotherapie</Link>? Entpacke die ZIP-Datei und öffne <code>landesmodule.html</code> im Browser. Für diese Übung brauchst du keinen Praxisserver.</p>
+            <ExerciseDownload path={'/openhealth-landesmodule-' + roadmap.version + '.zip'} title={'Landesmodule ' + edition} />
+            <p>Die Insel Auen ist erfunden. Beide Profile verwenden Testregeln. Die Belege dienen ausschließlich der Übung. Für ein reales Landesprofil fehlen ein zuständiges Fachteam und eine örtliche Prüfung.</p>
+          </div>
+          <div>
+            <h3>Den Stichtag im Beleg finden</h3>
+            <ol>
+              <li>Wähle <strong>Deutschland</strong> oder <strong>Insel Auen</strong> und dann <strong>Serie planen</strong>. Wechsle zwischen Deutsch und Englisch. Das gewählte Landesprofil bleibt gleich.</li>
+              <li>Wähle <strong>Termin absagen</strong> für den 13. Januar und <strong>Ersatz einplanen</strong> für den 14. Januar 2027. Bestätige die ersten drei Sitzungen.</li>
+              <li>Wähle <strong>Regelwechsel prüfen</strong>. Kontrolliere die neuen Testcodes und die Pflegefrist. Bestätige die Prüfung, wähle <strong>Freigeben</strong> und bestätige die nächsten drei Sitzungen.</li>
+              <li>Wähle <strong>Beleg erstellen</strong>. Am 15. Januar wechselt der Code in Deutschland von DE-A zu DE-B, auf der Insel von XZ-1 zu XZ-2. Beide Belege müssen sechs Sitzungen und 180 Minuten ergeben.</li>
+              <li>Öffne nach dem ersten Beleg <strong>Vergleich → Prüfergebnis einlesen</strong>. Wähle im Ordner <code>Ergebnisse</code> immer das andere Profil. In Deutschland lädst du <code>XZ.ohvergleich</code>, auf der Insel <code>DE.ohvergleich</code>.</li>
+              <li>Wähle vor dem Schließen <strong>Stand sichern</strong>. Die Datei mit der Endung <code>.ohserie</code> lässt sich auf der Startseite der Übung wieder öffnen.</li>
+            </ol>
+          </div>
+        </section>
+        <section className="guide" id="landesmodul-sdk">
+          <div>
+            <div className="eyebrow">13 &nbsp; Pflegewechsel</div>
+            <h2>Landesprofil und Korrektur prüfen</h2>
+            <p>Team C übernimmt von Team B das Profil der Insel Auen. Es korrigiert die Beschriftung der Kennung. Prüfe, welche Version gilt, wer Rückfragen beantwortet und wie lange das Team die Fassung betreut.</p>
+            <p>Wähle nach dem Inselbeleg <strong>Pflegewechsel → Korrektur prüfen</strong>. Du kannst die eingebaute Fassung verwenden oder <code>Module/XZ-1.1.1.ohland</code> einlesen. Prüfe auch das Team und den Testschlüssel. Vergleiche nach der Freigabe den Originalbeleg mit der Vorschau.</p>
+            <p>Wähle unter <strong>Pflegewechsel</strong> nun <strong>Rückwechsel prüfen</strong> und nach deiner Prüfung <strong>Vorversion wiederherstellen</strong>. Der frühere Beleg bleibt erhalten.</p>
+          </div>
+          <div>
+            <h3>Beide Fassungen offline prüfen</h3>
+            <p>Öffne im entpackten <Link href="#module" className="underline underline-offset-4">Modul-SDK</Link> ein Terminal und führe diese Befehle mit Node.js 24 aus. Beim Vergleich gibst du zuerst die bisherige Fassung an.</p>
+            <Code>{'node sdk.cjs diagnose\nnode sdk.cjs country beispiele/country/xz-1.1.0.json\nnode sdk.cjs country beispiele/country/xz-1.1.0.json beispiele/country/xz-1.1.1.json'}</Code>
+            <p>Die Korrektur behält beide Regeln und alle fünf Prüffälle bei. Das SDK meldet den Teamwechsel unter <code>previous.teamChanged</code>. Das Schema findest du in <code>modules/country.schema.json</code>.</p>
+            <p>Im vollständigen Projekt vergleicht <code>npm run test:country-build</code> zwei getrennte Paketbauten. Den Ablauf beschreibt <code>docs/landesmodule-paketbau.md</code>.</p>
           </div>
         </section>
       </div>

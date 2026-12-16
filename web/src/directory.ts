@@ -22,7 +22,7 @@ export function useDirectory(q:string, offset=0, limit=30, enabled=true, revisio
 }
 
 // Only resolve names referenced by the displayed calendar, tasks or audit log.
-export function useLookup(ids:string[],revision=0): {data?:PatientSummary[],error?:string} {
+export function useLookup(ids:string[],revision:number|string=0): {data?:PatientSummary[],error?:string} {
   const key = [...new Set(ids)].sort().join(',')
   const [result,set] = useState<{key:string,data?:PatientSummary[],error?:string}>()
   useEffect(()=>{

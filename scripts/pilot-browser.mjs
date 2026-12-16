@@ -36,6 +36,7 @@ export async function browserTrial({pool,url,clients}) {
       page.setDefaultTimeout(7500)
       page.on('pageerror', e=>errors.push(e.message))
       await page.goto(base)
+      await action(page.getByRole('navigation',{name:'Hauptnavigation'}),'Kalender').click()
       await visible(page.locator('.event').first())
       return page
     }))

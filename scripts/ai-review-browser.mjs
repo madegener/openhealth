@@ -36,7 +36,7 @@ test('Isolierter KI-Testplatz · Original, Ton und Vorschlag vergleichen, verwer
   const press=name=>button(name).click()
   const dialog=page.getByRole('dialog')
   await page.goto(new URL(url).origin)
-  await button('Neuer Termin').waitFor()
+  await page.getByRole('main',{name:'Startseite',exact:true}).waitFor()
   await page.keyboard.press('Control+k')
   await dialog.locator('input').fill('Übungsprobe')
   await dialog.locator('button.chosen').filter({hasText:'Übungsprobe'}).waitFor()

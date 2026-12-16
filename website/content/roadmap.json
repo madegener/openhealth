@@ -1,6 +1,6 @@
 {
   "date": "16. Dezember 2026",
-  "version": "9.0.0-alpha.1",
+  "version": "10.0.0-alpha.1",
   "schema": 17,
   "history": [
     {
@@ -577,49 +577,49 @@
     {
       "id": "10.0",
       "title": "Unabhängige Landesmodule",
-      "summary": "Teams in verschiedenen Ländern können regionale Regeln unabhängig vom gemeinsamen Praxiskern pflegen.",
+      "summary": "Zwei Testpraxen vergleichen Noras Belege für Deutschland und die erfundene Insel Auen. Beide zählen sechs Sitzungen. Die Prüfung durch unabhängige Teams steht aus.",
       "steps": [
         {
           "version": "9.1",
           "title": "Zuständigkeiten",
           "action": "Für eine gemeinsam gepflegte Funktion festhalten, was der Kern, das Fachmodul und das Landesmodul verantworten.",
           "test": "Die Teams ordnen Termin, Leistungsbeleg und regionale Kennung anhand einer veröffentlichten Beispieltabelle eindeutig zu.",
-          "lab": null
+          "lab": "Der Kern verwaltet Termine und zählt bestätigte Sitzungen. Das Fachmodul erstellt den Leistungsbeleg. Das Landesmodul liefert die regionale Kennung."
         },
         {
           "version": "9.2",
           "title": "Regionale Angaben",
           "action": "Bezeichnungen, Adressformen, Zeitzone und Anzeigeformate je Profil austauschbar machen.",
           "test": "Beim Sprachwechsel bleiben Zeitpunkt, Zahlenwert und ausgewähltes Landesprofil unverändert.",
-          "lab": null
+          "lab": "Deutschland und die erfundene Insel Auen verwenden eigene Adressformen, Ortszeiten und Zahlenformate. Ein Sprachwechsel lässt das Profil und die gespeicherten Werte unverändert."
         },
         {
           "version": "9.3",
           "title": "Regeln mit Gültigkeit",
           "action": "Eine Regel mit Herkunft, Fassung, Geltungszeitraum und Prüffällen ausliefern.",
           "test": "Zwei Leistungen vor und nach einem fiktiven Stichtag verwenden jeweils die richtige Fassung, auch nach einem Update.",
-          "lab": null
+          "lab": "Für drei Sitzungen vor und drei ab dem 15. Januar 2027 gilt jeweils die Regel des Leistungstags. Jede Zeile behält Fassung und Herkunft."
         },
         {
           "version": "9.4",
           "title": "Unabhängige Entwicklung",
           "action": "Das zweite Team erstellt aus der veröffentlichten Schnittstelle ein eigenes Landesmodul ohne Zugriff auf die erste Installation.",
           "test": "Das Modul besteht die SDK-Prüfung und verändert weder Kerncode noch das deutsche Profil.",
-          "lab": null
+          "lab": "Das zweite Profil lässt sich mit dem entpackten SDK ohne die deutsche Installation prüfen."
         },
         {
           "version": "9.5",
           "title": "Unabhängiger Paketbau",
           "action": "Zwei Stellen erzeugen aus derselben veröffentlichten Quelle und festgelegten Abhängigkeiten jeweils ein Offline-Paket.",
           "test": "Die Inhaltsprüfsummen der reproduzierbaren Bestandteile stimmen überein und abweichende Bestandteile sind vor der Freigabe erklärt.",
-          "lab": null
+          "lab": "Zwei getrennte Bauverzeichnisse verwenden dieselben Quellen und festgelegten Abhängigkeiten. Die Prüfung vergleicht Inhalte und fertige Archive."
         },
         {
           "version": "9.6",
           "title": "Pflegewechsel",
           "action": "Die Zuständigkeit für ein Landesmodul samt Tests, Meldeweg und angekündigter Pflegefrist übergeben.",
           "test": "Das zweite Team liefert eine Korrektur aus, die Praxis prüft den Wechsel und kann die vorige Fassung wiederherstellen.",
-          "lab": null
+          "lab": "Team C übernimmt das Inselprofil mit Prüffällen, Meldeweg und Pflegefrist. Die Praxis prüft die Korrektur und kann zur vorherigen Fassung zurückkehren."
         }
       ],
       "goal": [

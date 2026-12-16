@@ -68,7 +68,7 @@ export default function Home() {
           <div className="paths-roadmap">
             <div>
               <h3>Was steckt in {edition}?</h3>
-              <p>Lea kommt aus der Klinik nach Hause. Wer organisiert den Pflegebesuch, wer klärt den Plan und wer meldet sich, wenn das Labor den Befund berichtigt?</p>
+              <p>Zwei Teams planen für Nora dieselben sechs Termine. Was ändert sich auf dem Beleg, wenn die Praxis auf der erfundenen Insel Auen liegt?</p>
             </div>
             <Link href="/roadmap/" className="text-link">Roadmap ansehen <ArrowRight /></Link>
           </div>

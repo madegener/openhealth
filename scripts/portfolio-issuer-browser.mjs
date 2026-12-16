@@ -26,7 +26,7 @@ test('Unterlagenmappe · Plan in der Akte prüfen, signieren und Ausgabe nach R�
   const {fingerprint}=await call(patient+'/portfolio')
   await inBrowser(url,owner,async({page,origin,button,modal,errors})=>{
     await page.goto(origin)
-    await button('Neuer Termin').waitFor()
+    await page.getByRole('main',{name:'Startseite',exact:true}).waitFor()
     await page.keyboard.press('Control+k')
     await modal.locator('input').fill('Testfall')
     await modal.getByRole('option').filter({hasText:'05.06.1996'}).click()

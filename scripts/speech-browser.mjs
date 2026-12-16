@@ -35,7 +35,7 @@ test('Paula · Fassung ändern, Rückmeldungen vergleichen, eine Übung drucken 
   const button=(name,scope=page)=>scope.getByRole('button',{name,exact:true})
   const modal=page.getByRole('dialog')
   await page.goto(new URL(url).origin)
-  await button('Neuer Termin').waitFor()
+  await page.getByRole('main',{name:'Startseite',exact:true}).waitFor()
   await page.keyboard.press('Control+k')
   await modal.locator('input').fill('Paula')
   await modal.locator('button.chosen').filter({hasText:'Paula'}).waitFor()

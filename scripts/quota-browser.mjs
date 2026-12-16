@@ -69,7 +69,7 @@ async function exercise(t,legacy) {
       return route.abort()
     })
     await page.goto(origin)
-    await see(btn(page,'Neuer Termin'))
+    await see(page.getByRole('main',{name:'Startseite',exact:true}))
     await page.keyboard.press('Control+k')
     await modal(page).locator('input').fill('Nora Beispielfall')
     await see(modal(page).locator('button.chosen').filter({hasText:'Nora Beispielfall'}))

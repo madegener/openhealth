@@ -28,7 +28,7 @@ npm run demo
 
 1. Öffne [OpenHealth auf Port 5174](http://127.0.0.1:5174/) und wähle **Mit Keycloak anmelden**.
 2. Melde dich als `admin@openhealth.local` an. Das zufällige Startkennwort steht unter `ADMIN_PASSWORD` in der automatisch erstellten Datei `.env.demo`.
-3. Öffne im Kalender einen Termin und wähle **Zur Akte**. Unter **Physiotherapie → Verordnung anlegen** kannst du [eine Serie mit sechs Einheiten planen](docs/physiotherapie.md).
+3. Öffne auf der [Startseite](docs/workspace.md#nach-der-anmeldung) eine Terminzeile oder wähle im Kalender einen Termin und **Zur Akte**. Unter **Physiotherapie → Verordnung anlegen** kannst du [eine Serie mit sechs Einheiten planen](docs/physiotherapie.md).
 
 Die [Patienten-App](http://127.0.0.1:5174/patienten-app/) hat einen eigenen Einstieg.
 Mit `npm run demo:stop` beendest du die Demo. Konten und Daten bleiben erhalten.

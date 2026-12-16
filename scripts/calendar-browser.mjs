@@ -42,6 +42,7 @@ test('Urlaub sperrt Buchungen. Empfang löst den Terminwunsch ein und verschiebt
   const see=locator=>locator.waitFor({state:'visible'})
   try {
     await page.goto(new URL(url).origin)
+    await page.getByRole('navigation',{name:'Hauptnavigation'}).getByRole('button',{name:'Kalender',exact:true}).click()
     await click('Abwesenheiten')
     await field('from').fill(start)
     await field('to').fill(start)
