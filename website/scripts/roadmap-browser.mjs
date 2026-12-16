@@ -62,6 +62,8 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
   const stand = await page.locator('#stand').innerText()
   assert.ok(stand.includes(version) && stand.includes('Schema ' + schema))
   await page.goto(site + '/entwickler/#gruppenangebot')
+  await page.locator('#gruppenangebot').waitFor()
+  await page.locator('img[src="/entwicklerin.webp"]').evaluate(image => image.decode())
   const docsBase = process.env.OPENHEALTH_DOCS_URL?.trim()
   const docs = docsBase?.startsWith('https://') ? docsBase.replace(/\/+$/, '') + '/' : 'https://docs.openhealth.whatifthis.works/'
   const docLinks = page.locator('main a[hreflang="en"]')
@@ -77,13 +79,13 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
   const kit = await page.locator('#module a[download][href$=".zip"]').getAttribute('href')
   assert.equal(kit, '/openhealth-sdk-' + version + '.zip')
   assert.ok(existsSync(output + kit))
+  await page.locator('#module summary').click()
   assert.ok((await page.locator('#module').innerText()).includes(createHash('sha256').update(readFileSync(output + kit)).digest('hex')))
   assert.ok(execFileSync('unzip', ['-Z1', output + kit], { encoding: 'utf8' }).split('\n').includes('beispiele/abfahrtsregel.json'))
   for (const file of ['manifest.json', 'probe.json']) {
     const example = execFileSync('unzip', ['-p', output + kit, 'beispiele/sprachwerkstatt/' + file])
     assert.deepEqual(example, readFileSync(output + '/beispiele/' + file), 'SDK-Beispiel weicht ab ' + file)
   }
-  assert.match(await page.locator('#regel').innerText(), /node sdk\.cjs rule beispiele\/abfahrtsregel\.json/)
   assert.equal(await page.locator('#gruppenangebot a[download]').getAttribute('href'), '/beispiele/studio.json')
   assert.equal(JSON.parse(readFileSync(output + '/beispiele/studio.json', 'utf8')).source.capacity, 6)
   for (const [id, file, detail] of [
@@ -94,11 +96,14 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
     ['landesmodule', '/openhealth-landesmodule-' + version + '.zip', 'landesmodule.html'],
   ]) {
     const exercise = page.locator('#' + id)
+    await page.goto(site + '/entwickler/#' + id)
+    await exercise.waitFor()
     assert.ok((await exercise.innerText()).includes(detail))
     assert.equal(existsSync(output + file), existsSync('public' + file))
     if (existsSync(output + file)) {
       assert.equal(await exercise.locator('a[download]').getAttribute('href'), file)
       const hash = createHash('sha256').update(readFileSync(output + file)).digest('hex')
+      await exercise.locator('summary').click()
       assert.ok((await exercise.innerText()).includes(hash))
       if (id === 'entlassung') {
         const files = execFileSync('unzip', ['-Z1', output + file], { encoding: 'utf8' }).trim().split('\n')
@@ -142,6 +147,7 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
       }
     } else assert.equal(await exercise.locator('a[download]').count(), 0)
   }
+  assert.match(await page.locator('#regel').innerText(), /node sdk\.cjs rule beispiele\/abfahrtsregel\.json/)
   const kitFiles = execFileSync('unzip', ['-Z1', output + kit], { encoding: 'utf8' }).split('\n')
   assert.ok(kitFiles.includes('modules/country.schema.json'))
   for (const country of ['de', 'xz']) {
@@ -249,7 +255,9 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
   await mobile.goto(site + '/entwickler/#home')
   assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   assert.match(await mobile.locator('#home').innerText(), /testpraxis\.html/)
+  await mobile.getByText('Eine Abholung nach einer Umbuchung planen', { exact: true }).click()
   assert.match(await mobile.locator('#haushalt').innerText(), /begleitung\.html/)
+  await mobile.getByText('Leas Entlassung aus der Klinik begleiten', { exact: true }).click()
   assert.match(await mobile.locator('#entlassung').innerText(), /entlassung\.html/)
   assert.match(await mobile.locator('#uebersicht').innerText(), /uebersicht\.html/)
   await mobile.goto(site + '/funktionen/')
@@ -286,6 +294,7 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
   assert.ok((await mobile.locator('#v8-5').innerText()).includes(discharge[4].lab))
   await mobile.locator('#v8-5 a[href="/entwickler/#uebersicht"]').click()
   await mobile.waitForURL(site + '/entwickler/#uebersicht')
+  await mobile.locator('#uebersicht').waitFor()
   assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await mobile.goto(site + '/funktionen/#landesmodule')
   await mobile.locator('#landesmodule summary').nth(1).click()
@@ -294,6 +303,7 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
   assert.ok((await mobile.locator('#v9-4').innerText()).includes(steps[3].lab))
   await mobile.locator('#v9-4 a[href="/entwickler/#landesmodul-sdk"]').click()
   await mobile.waitForURL(site + '/entwickler/#landesmodul-sdk')
+  await mobile.locator('#landesmodul-sdk').waitFor()
   assert.match(await mobile.locator('#landesmodule').innerText(), /XZ\.ohvergleich/)
   assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   const offline = await tab(720, false)
@@ -323,6 +333,7 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
   await offline.locator('#landesmodule summary').last().click()
   assert.match(await offline.locator('#landesmodule details[open]').innerText(), /Team C/)
   await offline.goto(site + '/entwickler/#landesmodule')
+  await offline.locator('#landesmodule').waitFor()
   assert.match(await offline.locator('#landesmodule').innerText(), /landesmodule\.html/)
   assert.deepEqual(errors, [])
 })

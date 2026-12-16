@@ -97,6 +97,10 @@ Style: very high quality hand-painted editorial gouache landscape, refined conte
 Constraints: art only. No UI, no lettering or text, no logo, no borders, no people, no dramatic peaks in middle, no central subject, no sunset, no harsh gradients, not a photograph.
 ```
 
+## Entwicklerseite
+
+Für den Hero der Entwicklerseite wurde `public/entwicklerin.webp` mit Imagegen erzeugt und als WebP exportiert. Die Illustration zeigt eine Entwicklerin am Laptop vor einem offenen Fenster mit Blick auf die Hügellandschaft aus `public/landschaft.webp`. Das Motiv liegt rechts, damit links Platz für die Überschrift bleibt. Auf schmalen Bildschirmen steht die Illustration unter den Doku-Links.
+
 ## Mitmachbereich
 
 Für „Gestalte OpenHealth mit.“ entstand `public/zukunftssee.webp` mit dem integrierten Imagegen-Werkzeug. Als Stilvorlage diente `public/landschaft.webp`. Das Panorama wurde für die Website in WebP konvertiert. Auf schmalen Bildschirmen zeigt der Abschnitt das gesamte Bild unter dem Text.
