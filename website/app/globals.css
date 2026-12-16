@@ -29,16 +29,16 @@ h3 { font-weight: 670; font-size: 1.35rem; letter-spacing: -.035em; line-height:
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 18px;
-  padding: 20px 4%;
+  gap: 22px;
+  padding: 32px 4%;
   background: #ffda66;
   border-bottom: 1px solid #e8bc39;
 }
-.experiment-warning p { color: var(--ink); font-size: clamp(1rem, 1.3vw, 1.125rem); line-height: 1.45; }
-.experiment-warning strong { display: block; font-size: clamp(1.125rem, 1.8vw, 1.5rem); line-height: 1.25; letter-spacing: -.025em; margin-bottom: 4px; }
+.experiment-warning p { color: var(--ink); font-size: clamp(1rem, 1.45vw, 1.25rem); line-height: 1.45; }
+.experiment-warning strong { display: block; font-size: clamp(1.375rem, 2.5vw, 2.125rem); line-height: 1.2; letter-spacing: -.025em; margin-bottom: 8px; text-wrap: balance; }
 @media (max-width: 760px) {
-  .experiment-warning { align-items: flex-start; gap: 10px; padding-block: 16px; }
-  .experiment-warning svg { width: 25px; height: 25px; }
+  .experiment-warning { align-items: flex-start; gap: 12px; padding-block: 22px; }
+  .experiment-warning svg { width: 34px; height: 34px; }
 }
 .header { position: relative; z-index: 5; background: #fff; border-bottom: 1px solid #152e5210; }
 .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }

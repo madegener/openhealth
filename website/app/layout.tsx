@@ -24,7 +24,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <a className="skip" href="#inhalt">Zum Inhalt</a>
         <aside className="experiment-warning" aria-label="Warnung">
-          <TriangleAlert size={38} aria-hidden="true" />
+          <TriangleAlert size={56} aria-hidden="true" />
           <p>
             <strong>Dies ist ein Experiment. Nicht für produktive Nutzung geeignet.</strong>{' '}
             Ziel ist es herauszufinden, wie KI &amp; Open Source auch in der Health-Software alles aufmischt.
