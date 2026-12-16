@@ -63,7 +63,7 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
   assert.ok(stand.includes(version) && stand.includes('Schema ' + schema))
   await page.goto(site + '/entwickler/#gruppenangebot')
   await page.locator('#gruppenangebot').waitFor()
-  await page.locator('img[src="/entwicklerin.webp"]').evaluate(image => image.decode())
+  await page.locator('img[src="/medikamentendrohne.webp"]').evaluate(image => image.decode())
   const docsBase = process.env.OPENHEALTH_DOCS_URL?.trim()
   const docs = docsBase?.startsWith('https://') ? docsBase.replace(/\/+$/, '') + '/' : 'https://docs.openhealth.whatifthis.works/'
   const docLinks = page.locator('main a[hreflang="en"]')

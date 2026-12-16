@@ -66,7 +66,7 @@ export default function Entwickler() {
   return (
     <>
       <div className={styles.hero}>
-        <Image className={styles.art} src="/entwicklerin.webp" alt="" width={1672} height={941} preload />
+        <Image className={styles.art} src="/medikamentendrohne.webp" alt="" width={1672} height={941} preload />
         <Intro kicker="Für Entwickler" title="Entwickle an OpenHealth mit" actions={
           <div className={styles.actions}>
             <a className="btn btn-blue" href={docs} hrefLang="en">

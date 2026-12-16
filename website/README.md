@@ -99,7 +99,15 @@ Constraints: art only. No UI, no lettering or text, no logo, no borders, no peop
 
 ## Entwicklerseite
 
-Für den Hero der Entwicklerseite wurde `public/entwicklerin.webp` mit Imagegen erzeugt und als WebP exportiert. Die Illustration zeigt eine Entwicklerin am Laptop vor einem offenen Fenster mit Blick auf die Hügellandschaft aus `public/landschaft.webp`. Das Motiv liegt rechts, damit links Platz für die Überschrift bleibt. Auf schmalen Bildschirmen steht die Illustration unter den Doku-Links.
+Die Illustration `public/medikamentendrohne.webp` zeigt eine Drohne mit Medikamentenbox über der Hügellandschaft der Startseite. Sie wurde mit dem integrierten Imagegen-Werkzeug und `public/landschaft.webp` als Vorlage erzeugt und als WebP exportiert. Auf schmalen Bildschirmen steht sie unter den Doku-Links.
+
+```text
+Create a wide 16:9 hand-painted editorial gouache illustration for the hero of the OpenHealth developer page. Use the supplied landscape as the visual reference for the scenery, light, brushwork, colours and atmosphere. Paint a fresh view over the same sunny rolling green hills with a little red-roofed village and church on a hillside to the right, dark spruce trees, hazy blue ridges and luminous clouds. Absolutely no people anywhere.
+
+The single focal point is a small, friendly white and cobalt blue civilian medical delivery quadcopter flying above the valley, seen at a three-quarter angle. A compact enclosed white pharmacy cooler with a single bold blue medical plus symbol is visibly attached just beneath its body. Four neat arms, spinning propellers with delicate translucent brushstrokes. Warm sun glints and soft blue shadows, beautifully detailed gouache on paper throughout, including the drone. The white drone silhouette reads clearly against the blue sky.
+
+Place the drone's center at 67% of frame width and 46% of frame height. Give it about 42% of the total image width including the propellers. Leave breathing room on every side, with the entire drone, package and rotors inside the middle 50% of the image height for a wide web crop. Keep the left third airy, pale, unobtrusive and low contrast. Full bleed landscape, no borders, text, letters, labels, UI, watermark, extra aircraft, human figures or faces.
+```
 
 ## Mitmachbereich
 
