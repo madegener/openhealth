@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
-import { Download, ArrowRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, Braces, Download } from 'lucide-react'
 import Link from 'next/link'
 import Code from '@/components/code'
 import { Intro, RepoLink } from '@/components/shared'
@@ -14,6 +14,27 @@ export const metadata = pageMetadata('entwickler', {
   title: 'Für Entwickler',
   description: 'OpenHealth lokal testen, den Aufbau der REST-API kennenlernen und die Beispieldateien für ein eigenes Modul herunterladen.',
 })
+
+const configuredDocs = process.env.OPENHEALTH_DOCS_URL?.trim()
+const docs = configuredDocs?.startsWith('https://')
+  ? configuredDocs.replace(/\/+$/, '') + '/'
+  : 'https://docs.openhealth.whatifthis.works/'
+
+function GuideLinks({ links }: { links: [string, string][] }) {
+  return (
+    <ul className="mt-6 grid gap-2">
+      {links.map(([path, label]) => (
+        <li key={path}>
+          <a className="inline-flex items-center gap-2 font-medium text-[#184dbd] underline-offset-4 hover:underline"
+            href={docs + path} hrefLang="en">
+            <BookOpen size={17} aria-hidden="true" />
+            <span>{label} <span className="text-sm">(EN)</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 function Digest({ path }: { path: string }) {
   const hash = createHash('sha256').update(readFileSync('public' + path)).digest('hex')
@@ -33,16 +54,23 @@ function ExerciseDownload({ path, title }: { path: string; title: string }) {
 }
 
 export default function Entwickler() {
-  const docs = process.env.OPENHEALTH_DOCS_URL
   const kit = '/openhealth-sdk-' + roadmap.version + '.zip'
   const field = example.forms.find(form => form.id === 'runde')?.fields.find(field => field.id === 'satz')
   return (
     <>
-      <Intro kicker="Für Entwickler" title="Entwickle an OpenHealth mit">
+      <Intro kicker="Für Entwickler" title="Entwickle an OpenHealth mit" actions={
+        <div className="mt-7 flex flex-wrap gap-3 max-sm:flex-col">
+          <a className="btn btn-blue" href={docs} hrefLang="en">
+            <BookOpen size={20} aria-hidden="true" /> Dokumentation (EN) <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
+          <a className="btn btn-white" href={docs + 'api/reference/'} hrefLang="en">
+            <Braces size={20} aria-hidden="true" /> API-Referenz (EN) <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        </div>
+      }>
         Erprobe die Anwendung lokal oder beginne mit einem kleinen Formular. Die Beispieldateien kannst du direkt im Texteditor öffnen.
         {' '}Die <a className="underline underline-offset-4" href={demoUrl}>Online-Demo</a> öffnet sich ohne Anmeldung im Lesemodus.
         {' '}<Link className="underline underline-offset-4" href="/datenschutz/#demo">Datenschutz in der Demo</Link>
-        {docs?.startsWith('https://') && <> <a className="underline underline-offset-4" href={docs} hrefLang="en">Zur englischen Entwicklerdokumentation</a></>}
       </Intro>
       <div className="wrap guides">
         <section className="guide" id="installation">
@@ -52,6 +80,10 @@ export default function Entwickler() {
             <p>Du brauchst eine Arbeitskopie der OpenHealth-Anwendung, Node.js 24, Docker Compose v2, OpenSSL und eine POSIX-Shell. Starte die Demo im Hauptordner der Anwendung.</p>
             <p>Falls schon eine Demo läuft, sichere zuerst Daten und Konfiguration. Prüfe den Wiederanlauf in einer leeren Testumgebung. Die Schritte für den Wechsel stehen in <code>docs/wartung.md</code>.</p>
             <RepoLink />
+            <GuideLinks links={[
+              ['start/demo/', 'Lokale Demo einrichten'],
+              ['start/development/', 'Entwicklungsumgebung aufsetzen'],
+            ]} />
           </div>
           <div>
             <Code>{'npm run demo'}</Code>
@@ -65,10 +97,15 @@ export default function Entwickler() {
             <div className="eyebrow">02 &nbsp; Architektur</div>
             <h2>Wie die Anwendung aufgebaut ist</h2>
             <p>React und TypeScript bilden die Oberfläche. Der Node.js-Server bündelt die Fachlogik hinter einer REST-API. PostgreSQL speichert die Daten, Keycloak übernimmt die Anmeldung.</p>
+            <GuideLinks links={[
+              ['architecture/', 'Eine Anfrage durch den Code verfolgen'],
+              ['api/sessions/', 'Sitzungen und Berechtigungen'],
+              ['api/writes/', 'Änderungen und Fehler behandeln'],
+            ]} />
           </div>
           <div>
             <Code name="Projektstruktur">{'web/       Oberfläche mit React und Vite\nserver/    Express und REST-API v1\nshared/    Typen und Prüfregeln\nmodules/   Fachmodule und Formulare'}</Code>
-            <p>Der Endpunkt <code>GET /api/v1/health</code> prüft die Verbindung zur Datenbank. Die Verträge für Terminserien findest du in <code>server/openapi-series.json</code>.</p>
+            <p>Der Endpunkt <code>GET /api/v1/health</code> prüft die Verbindung zur Datenbank. Die Verträge für Terminserien findest du in der <a className="underline underline-offset-4" href={docs + 'api/reference/#series'} hrefLang="en">API-Referenz für Terminserien (EN)</a> und in <code>server/openapi-series.json</code>.</p>
           </div>
         </section>
         <section className="guide" id="module">
@@ -82,6 +119,11 @@ export default function Entwickler() {
               <a href="/beispiele/probe.json" download><Download size={18} /> probe.json</a>
             </div>
             <Digest path={kit} />
+            <GuideLinks links={[
+              ['modules/quickstart/', 'Das erste Modul entwickeln'],
+              ['modules/manifest/', 'Manifest und Prüffälle nachschlagen'],
+              ['modules/lifecycle/', 'Module installieren und Zugriffe prüfen'],
+            ]} />
           </div>
           <div>
             <Code name="manifest.json · Feld im Formular „Spielrunde“">{JSON.stringify(field, null, 2)}</Code>
@@ -99,6 +141,7 @@ export default function Entwickler() {
             <div className="downloads">
               <a href="/beispiele/studio.json" download><Download size={18} /> Projekt Sprachgruppe · JSON</a>
             </div>
+            <GuideLinks links={[['modules/reservations/', 'Gruppenbuchungen und Warteliste testen']]} />
           </div>
           <div>
             <Code>{'node sdk.cjs check beispiele/gruppenangebot\nnode sdk.cjs probe beispiele/gruppenangebot'}</Code>
@@ -112,6 +155,7 @@ export default function Entwickler() {
             <h2>Welche Unterlagen kommen an?</h2>
             <p>Im <Link href="/funktionen/#praxiswechsel" className="underline underline-offset-4">Testfall mit Maja</Link> öffnest du die Mappe offline im Browser. Ein eigenes Python-Programm übernimmt die Rolle der neuen Praxis. Verwende ausschließlich erfundene Daten.</p>
             <ExerciseDownload path="/openhealth-praxiswechsel-6.0.0-alpha.1.zip" title="Praxiswechsel 6.0 Alpha" />
+            <GuideLinks links={[['api/portfolio/', 'Dokumente übergeben und den Empfang prüfen']]} />
           </div>
           <div>
             <h3>Den Empfang nachspielen</h3>
@@ -129,6 +173,7 @@ export default function Entwickler() {
             <p>Bereite mit Maja Testfall <Link href="/funktionen/#home" className="underline underline-offset-4">ihren nächsten Termin</Link> vor. Entpacke die Übung, öffne <code>unterlagen.html</code> offline und lade <code>Maja.ohmappe</code>. Das öffentliche Beispielkennwort lautet <code className="whitespace-nowrap">Maja-Testmappe-7</code>. Verwende ausschließlich erfundene Daten.</p>
             <p>Mit den drei Fragekarten aus <code>Papierprobe.pdf</code> kannst du die Auswahl auch am Tisch durchspielen.</p>
             <ExerciseDownload path="/openhealth-home-7.0.0-alpha.1.zip" title="OpenHealth Home 7.0 Alpha" />
+            <GuideLinks links={[['api/network/#rehearse-with-two-offline-practices', 'Terminfragen mit zwei Testpraxen erproben']]} />
           </div>
           <div>
             <h3>Von drei Fragen zu einer</h3>
@@ -144,6 +189,10 @@ export default function Entwickler() {
             <h2>Übergabe über die Patienten-App</h2>
             <p>Mit einer <Link href="#installation" className="underline underline-offset-4">lokalen Testinstallation</Link> kannst du auch die Praxisseite prüfen. Aktiviere die Patienten-App außerhalb der Pilotsimulation. Erstelle für diese Probe eine eigene Einladung. Die öffentlichen Codes aus der Offline-Übung gelten nur dort.</p>
             <p>Den Ablauf beschreiben <code>docs/home.md</code>, <code>docs/tagebuch.md</code> und <code>docs/praxisfragen.md</code>. Die Schnittstelle steht in <code>server/openapi-network.json</code>.</p>
+            <GuideLinks links={[
+              ['api/network/#choose-a-transfer-method', 'Terminfragen übermitteln'],
+              ['api/reference/#network', 'API-Endpunkte für Terminfragen'],
+            ]} />
           </div>
           <div>
             <h3>Vom Eingang zum Akteneintrag</h3>
@@ -225,6 +274,10 @@ export default function Entwickler() {
             <p>Wie unterscheiden sich die Belege für <Link href="/funktionen/#landesmodule" className="underline underline-offset-4">Noras Physiotherapie</Link>? Entpacke die ZIP-Datei und öffne <code>landesmodule.html</code> im Browser. Für diese Übung brauchst du keinen Praxisserver.</p>
             <ExerciseDownload path={'/openhealth-landesmodule-' + roadmap.version + '.zip'} title={'Landesmodule ' + edition} />
             <p>Die Insel Auen ist erfunden. Beide Profile verwenden Testregeln. Die Belege dienen ausschließlich der Übung. Für ein reales Landesprofil fehlen ein zuständiges Fachteam und eine örtliche Prüfung.</p>
+            <GuideLinks links={[
+              ['germany/physiotherapy/', 'Physiotherapie in Deutschland erproben'],
+              ['germany/billing/', 'Heilmittelabrechnung in Deutschland'],
+            ]} />
           </div>
           <div>
             <h3>Den Stichtag im Beleg finden</h3>
@@ -258,7 +311,10 @@ export default function Entwickler() {
       <section className="strip">
         <div className="wrap flex flex-wrap items-center justify-between gap-6">
           <h2>Du hast eine Idee für ein Modul?</h2>
-          <Link className="btn btn-ink" href="/projekt/#mitmachen">Beitrag vorbereiten <ArrowRight size={18} /></Link>
+          <div className="flex flex-wrap gap-3">
+            <Link className="btn btn-ink" href="/projekt/#mitmachen">Beitrag vorbereiten <ArrowRight size={18} /></Link>
+            <a className="btn btn-white" href={docs + 'contributing/'} hrefLang="en">Änderungen einreichen (EN) <ArrowUpRight size={17} aria-hidden="true" /></a>
+          </div>
         </div>
       </section>
     </>

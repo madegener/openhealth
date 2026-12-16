@@ -40,7 +40,7 @@ Die Datenschutzangaben beschreiben den Betrieb der Projektseite, der Dokumentati
 
 Der GitHub-Link im Header führt standardmäßig zu [whatifthisworks/openhealth](https://github.com/whatifthisworks/openhealth). Eine beim Build gesetzte GitHub-Adresse in `OPENHEALTH_REPOSITORY_URL` ersetzt dieses Ziel. Die zusätzlichen Repository-Links auf der Projekt- und Entwicklerseite erscheinen, wenn die Variable eine HTTPS-Adresse enthält.
 
-Sobald die englische Dokumentation erreichbar ist, beim Export `OPENHEALTH_DOCS_URL=https://docs.openhealth.whatifthis.works/` setzen. Auf der Entwicklerseite erscheint dann der Link zur Dokumentation. Ohne diese Variable bleibt er ausgeblendet.
+Die Entwicklerseite verlinkt auf die [englische Dokumentation](https://docs.openhealth.whatifthis.works/), die API-Referenz und einzelne Anleitungen. Eine beim Build gesetzte HTTPS-Basisadresse in `OPENHEALTH_DOCS_URL` ersetzt das Standardziel für alle Doku-Links.
 
 ## Linkvorschauen
 

@@ -62,6 +62,18 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
   const stand = await page.locator('#stand').innerText()
   assert.ok(stand.includes(version) && stand.includes('Schema ' + schema))
   await page.goto(site + '/entwickler/#gruppenangebot')
+  const docsBase = process.env.OPENHEALTH_DOCS_URL?.trim()
+  const docs = docsBase?.startsWith('https://') ? docsBase.replace(/\/+$/, '') + '/' : 'https://docs.openhealth.whatifthis.works/'
+  const docLinks = page.locator('main a[hreflang="en"]')
+  const targetsInDocs = await docLinks.evaluateAll(links => links.map(link => link.href))
+  assert.deepEqual(targetsInDocs.slice(0, 2), [docs, docs + 'api/reference/'])
+  assert.ok(targetsInDocs.every(url => url.startsWith(docs)))
+  for (const [section, path] of [
+    ['installation', 'start/demo/'], ['module', 'modules/quickstart/'], ['gruppenangebot', 'modules/reservations/'],
+    ['praxiswechsel', 'api/portfolio/'], ['terminfragen', 'api/reference/#network'],
+  ]) {
+    assert.equal(await page.locator('#' + section + ' a[href="' + docs + path + '"]').count(), 1)
+  }
   const kit = await page.locator('#module a[download][href$=".zip"]').getAttribute('href')
   assert.equal(kit, '/openhealth-sdk-' + version + '.zip')
   assert.ok(existsSync(output + kit))

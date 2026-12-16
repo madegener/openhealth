@@ -11,13 +11,16 @@ export function RepoLink() {
   return <a className="btn btn-white" href={url}><GitBranch size={18} /> Zum Repository <ArrowUpRight size={16} /></a>
 }
 
-export function Intro({ kicker, title, children }: { kicker: string; title: string; children: React.ReactNode }) {
+export function Intro({ kicker, title, children, actions }: {
+  kicker: string; title: string; children: React.ReactNode; actions?: React.ReactNode
+}) {
   return (
     <div className="intro">
       <div className="wrap">
         <div className="eyebrow">{kicker}</div>
         <h1>{title}</h1>
         <p className="lead">{children}</p>
+        {actions}
       </div>
     </div>
   )
