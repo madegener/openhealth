@@ -65,6 +65,31 @@ picker.click()
 
 Expect `equipment` and a review result. A duplicate ID can appear as a block even with HTTP 200. Review the [preview contract](/api/reference/pilot/previewManifest/) before proceeding to [installation](/modules/lifecycle/).
 
+## Count patients and appointments
+
+Use a local demo account with `core.patients.read` and `core.calendar.read`. Run this self-contained example in the browser console of the signed-in practice tab. Replace the sample date with a day from the demo calendar.
+
+```js
+const { sessionId } = await (await fetch('/api/v1/me')).json()
+if (!sessionId) throw Error('Bitte lokal anmelden')
+
+async function get(path) {
+  const res = await fetch('/api/v1/' + path, {
+    headers: { 'X-OpenHealth-Session': sessionId }
+  })
+  if (!res.ok) throw Error('HTTP ' + res.status)
+  return res
+}
+
+const tag = '2026-03-16'
+const liste = await get('patients?limit=1')
+const plan = await get(`appointments?from=${tag}&to=${tag}`)
+console.log('Patienten', liste.headers.get('X-Total-Count'))
+console.log('Termine', (await plan.json()).length)
+```
+
+The first request reads a single record and uses the `X-Total-Count` response header for the total visible to this account. The second counts appointments on the selected day, excluding cancellations. A day without visits returns zero. Compare the numbers with the practice directory and calendar. The script prints counts only.
+
 ## Check access failures
 
 A protected call without the matching session normally returns **401**. A valid session with insufficient permissions can return **403**. Some out-of-scope resources return **404**. The server checks roles, permissions, the active module and record access where applicable. A visible navigation item alone cannot establish access.

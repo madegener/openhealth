@@ -1,3 +1,4 @@
+import { walkthroughs } from './documentation'
 import { BookOpen, CalendarDays, Files, FolderLock, Globe2, Hospital, House, Layers3, Server, UsersRound, type LucideIcon } from 'lucide-react'
 
 type Shot = { name: string; alt: string }
@@ -93,7 +94,7 @@ export const groups: Group[] = [
         title: 'Die eigene Mappe offline lesen',
         text: 'Maja Testfall verwahrt signierte Textkopien aus zwei Testpraxen in einer verschlüsselten Datei. Auch wenn die Portale geschlossen sind, kann sie die Mappe lokal öffnen. In der Zeitleiste sieht sie, warum die neue Planfassung auf Übungskarte B verweist.',
         steps: ['5.1', '5.2'],
-        more: { href: '/entwickler/#praxiswechsel', label: 'Mit Testdaten ausprobieren' },
+        more: { href: walkthroughs.praxiswechsel, label: 'Mit Testdaten ausprobieren (EN)' },
         screen: { name: 'portfolio-timeline', alt: 'Zeitleiste mit den Unterlagen von Maja Testfall und den Fassungen ihres Übungsplans' },
         example: {
           heading: 'Zwei Pläne, zwei Berichte',
@@ -130,7 +131,7 @@ export const groups: Group[] = [
         title: 'Eine Woche zu Hause',
         text: 'Maja möchte ihre Übungen in den Arbeitstag einbauen. In OpenHealth Home führt sie dazu ein privates Tagebuch. Viermal hat sie geübt, einmal pausiert. Für Freitag zählt die Uhr 4.215 Schritte. Ob sie geübt hat, bleibt wie am Sonntag offen. Maja kann Messwerte selbst eintragen oder aus einer Datei einlesen. Frühere Einträge behalten die damalige Planfassung.',
         steps: ['6.1', '6.2'],
-        more: { href: '/entwickler/#home', label: 'Majas Woche offline öffnen' },
+        more: { href: walkthroughs.home, label: 'Majas Woche offline öffnen (EN)' },
         screen: { name: 'home-week', alt: 'Majas Woche mit vier Übungstagen, einer Pause und zwei Tagen ohne Eintrag' },
         example: {
           heading: 'Die Woche im Tagebuch',
@@ -167,7 +168,7 @@ export const groups: Group[] = [
         title: 'Die Abholung neu vereinbaren',
         text: 'Maja und ihr Bruder haben beide von 11 bis 12 Uhr Zeit. Diese Stunde kann Maja als Terminwunsch weitergeben. Die Praxis bietet ihr 11:30 Uhr an. Bis zur bestätigten Umbuchung bleibt der Termin um 10:30 Uhr bestehen. Für die spätere Abholung um 11 Uhr braucht Maja eine neue Zusage. Sagt ihr Bruder ab, bleibt der Praxistermin bestehen.',
         steps: ['7.3', '7.4'],
-        more: { href: '/entwickler/#haushalt', label: 'Die Umbuchung offline ausprobieren' },
+        more: { href: walkthroughs.haushalt, label: 'Die Umbuchung offline ausprobieren (EN)' },
         screen: { name: 'haushalt-termin', alt: 'Majas Terminliste mit der Abfahrt eine halbe Stunde vor dem Termin' },
         example: {
           heading: 'Nach der Umbuchung',
@@ -178,7 +179,7 @@ export const groups: Group[] = [
         title: 'Die Erinnerung vorher prüfen',
         text: 'Maja braucht eine halbe Stunde für den Weg. Die Vorschau zeigt, wann sie losfahren muss und welche Hinweise wegen einer Absage oder einer Ruhezeit entfallen. Sie kann die Regel als Vorlage mitnehmen und an drei Beispielterminen prüfen. Nach einem Gerätewechsel entscheidet sie neu, welche Lampe und welche Taste sie verwenden möchte.',
         steps: ['7.2', '7.6'],
-        more: { href: '/entwickler/#regel', label: 'Die Regel im SDK prüfen' },
+        more: { href: walkthroughs.regel, label: 'Die Regel im SDK prüfen (EN)' },
         screen: { name: 'haushalt-regel', alt: 'Vorschau der Abfahrtsregel mit Wegezeit und drei Testterminen' },
         example: {
           heading: 'Drei Testtermine',
@@ -205,7 +206,7 @@ export const groups: Group[] = [
         title: 'Wer übernimmt den ersten Besuch?',
         text: 'Die Klinik am Park verschickt drei Anfragen. Alle drei bleiben offen, auch wenn schon Empfangsbelege vorliegen. Pflege Nord hat keine Kapazität. Pflege Süd sagt für den nächsten Morgen zu. Die Klinik bestätigt den Termin. Ob der Besuch stattgefunden hat, bleibt offen.',
         steps: ['8.1', '8.2'],
-        more: { href: '/entwickler/#entlassung', label: 'Entlassung offline ausprobieren' },
+        more: { href: walkthroughs.entlassung, label: 'Entlassung offline ausprobieren (EN)' },
         screen: { name: 'entlassung-klinik', alt: 'Die Klinik hat den Besuch mit Pflege Süd vereinbart. Plan und Laborbefund sind noch offen.' },
         example: {
           heading: 'Die Klinik fragt nach',
@@ -226,7 +227,7 @@ export const groups: Group[] = [
         title: 'Bei wem kann Lea nachfragen?',
         text: 'Lea liest auf ihrem Gerät, wer sich um welche Frage kümmert. Sie wechselt zwischen Deutsch und Englisch und vergleicht Fristen, Uhrzeiten und Dokumentbezüge. Originale behalten ihre Sprache. Eine fehlende Übersetzung ist gekennzeichnet.',
         steps: ['8.6'],
-        more: { href: '/entwickler/#uebersicht', label: 'Leas Übersicht öffnen' },
+        more: { href: walkthroughs.uebersicht, label: 'Leas Übersicht öffnen (EN)' },
         screen: { name: 'entlassung-uebersicht', alt: 'Persönliche Übersicht mit den nächsten Schritten und Ansprechstellen für Lea Testfall Hafen' },
         example: {
           heading: 'Ansprechstellen für Lea',
@@ -252,7 +253,7 @@ export const groups: Group[] = [
         title: 'Was zählt als Sitzung?',
         text: 'Nora Testfall Ufer hat sechs Physiotherapietermine. Der 13. Januar fällt aus. Das Team bestätigt den Ersatz am 14. Januar. Der Kern führt die Termine. Das Fachmodul übernimmt die sechs bestätigten Sitzungen in den Beleg. Das Landesmodul liefert die regionale Kennung.',
         steps: ['9.1', '9.2'],
-        more: { href: '/entwickler/#landesmodule', label: 'Noras Fall offline ausprobieren' },
+        more: { href: walkthroughs.landesmodule, label: 'Noras Fall offline ausprobieren (EN)' },
         screen: { name: 'landesmodule-serie', alt: 'Sechs Sitzungen für Nora und ein Ersatztermin am 14. Januar' },
         example: {
           heading: 'Noras Physiotherapie im Januar 2027',
@@ -263,7 +264,7 @@ export const groups: Group[] = [
         title: 'Welche Regel gilt am Behandlungstag?',
         text: 'Am 15. Januar ändert sich die Testregel. Auf beiden Belegen stehen drei Leistungen vor dem Stichtag und drei ab diesem Tag. In Deutschland trägt Nora die Kennung DE-0042, auf der erfundenen Insel Auen XZ-0042. Beim Wechsel der Sprache bleiben Profil und Termine gleich.',
         steps: ['9.3', '9.4'],
-        more: { href: '/entwickler/#landesmodul-sdk', label: 'Profil im SDK prüfen' },
+        more: { href: walkthroughs['landesmodul-sdk'], label: 'Profil im SDK prüfen (EN)' },
         screen: { name: 'landesmodule-vergleich', alt: 'Vergleich der gemeinsamen Sitzungen und der regionalen Angaben auf den Testbelegen' },
         example: {
           heading: 'Testregeln am Stichtag',

@@ -1,3 +1,4 @@
+import { walkthroughs } from '@/content/documentation'
 import { Intro, Invitation } from '@/components/shared'
 import Link from 'next/link'
 import roadmap from '@/content/roadmap.json'
@@ -20,7 +21,7 @@ export default function Roadmap() {
         <Link className="font-semibold underline underline-offset-4" href="/vergleich/">Vergleich mit vier Praxisprogrammen</Link> im Mittelpunkt.
       </Intro>
       <noscript><style>{'.rm-search { display: none }'}</style></noscript>
-      <Timeline />
+      <Timeline walkthroughs={walkthroughs} />
       <Invitation />
     </>
   )

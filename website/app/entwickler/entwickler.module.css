@@ -16,7 +16,7 @@
 .hero :global(.intro) { background: none; padding-block: clamp(54px, 5vw, 88px); }
 .hero h1 { width: 52%; text-wrap: balance; }
 .hero :global(.lead) { width: min(48%, 490px); }
-.actions, .files, .archive, .contribute, .links {
+.actions, .archive, .contribute, .links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -57,27 +57,31 @@
 .reference h2 { font-size: 1.28rem; letter-spacing: -.025em; }
 .reference h2 span { color: var(--body); font-size: .9rem; font-weight: 500; }
 .reference .links { margin-top: 12px; }
-.examples h2 { margin-bottom: 24px; }
-.example { border-top: 1px solid var(--rule); }
-.example:last-child { border-bottom: 1px solid var(--rule); }
-.example > summary {
-  display: flex;
+.examples { margin-top: clamp(44px, 6vw, 82px); }
+.examples h2 { margin-bottom: 24px; text-wrap: balance; }
+.examples article {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: 6%;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  list-style: none;
-  padding: 20px 0;
-  cursor: pointer;
-  font-weight: 610;
-  letter-spacing: -.02em;
-  font-size: 1.12rem;
+  border-top: 1px solid var(--rule);
+  padding-block: 30px;
 }
-.example > summary::-webkit-details-marker { display: none; }
-.example > summary:hover, .example[open] > summary { color: var(--blue); }
-.example[open] > summary svg { transform: rotate(180deg); }
-.instructions { max-width: 808px; padding: 0 0 24px; }
-.instructions > p:first-child { margin-top: 0; }
-.instructions :global(.code) { margin-bottom: 14px; }
+.examples h3 { font-size: 1.32rem; line-height: 1.25; letter-spacing: -.025em; }
+.examples p { margin-block: 10px; }
+.examples .links { margin-top: 10px; }
+.examples :global(.code) pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.moved { display: none; }
+.moved:target {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 18px;
+  color: var(--blue);
+  text-decoration: underline;
+  scroll-margin-top: 82px;
+}
 .contribute { margin-top: 38px; gap: 18px 26px; }
 .contribute a:last-child { margin-left: auto; font-size: .9rem; }
 @media (max-width: 1150px) {
@@ -89,6 +93,7 @@
   .contribute a:last-child { margin-left: 0; }
 }
 @media (max-width: 950px) {
+  .examples article { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .hero { display: flex; flex-direction: column-reverse; }
   .hero :global(.intro) { padding: 36px 0 0; }
   .hero h1, .hero :global(.lead) { width: auto; }
@@ -105,5 +110,4 @@
   .actions :global(.btn) { flex: 1 1 210px; min-height: 46px; }
   .reference { padding: 20px; margin-block: 32px 42px; }
   .reference .links { display: grid; }
-  .example > summary { font-size: 1.02rem; gap: 12px; padding-block: 17px; }
 }

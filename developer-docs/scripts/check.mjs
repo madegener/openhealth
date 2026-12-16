@@ -131,6 +131,14 @@ for (const [path, html] of pages) {
   for (const [,tag,value] of html.matchAll(/<(a|img|script|link)\b[^>]*?\s(?:href|src)="([^"]*)"/g)) {
     const url = new URL(value, base + path)
     if (url.origin !== base) {
+      if (tag === 'a' && url.origin === 'https://openhealth.whatifthis.works') {
+        if (path === '/modules/reservations/' && url.pathname === '/beispiele/studio.json') continue
+        if (path === '/start/offline/') {
+          if (url.pathname === '/funktionen/' && url.hash === '#praxiswechsel') continue
+          if (/^\/beispiele\/(manifest|probe)\.json$/.test(url.pathname)) continue
+          if (/^\/openhealth-(praxiswechsel|home|haushalt|entlassung|landesmodule|sdk)-[\d.]+-alpha\.\d+\.zip$/.test(url.pathname)) continue
+        }
+      }
       if (path.startsWith('/germany/') && tag === 'a' && officialOrigins.has(url.origin)) continue
       assert.ok(url.origin === 'http://127.0.0.1:5174' || url.origin === 'http://127.0.0.1:5173', value)
       continue

@@ -1,0 +1,122 @@
+---
+title: Offline walkthroughs
+description: Trace a document, an appointment change or a correction through separate views using fictional records.
+icon: Workflow
+---
+
+Choose one exercise, extract its ZIP and open the HTML files locally. The examples use German labels. Keep each release in a separate folder. The sample passwords are public. Use the supplied fictional records only.
+
+For the optional terminal exercises, extract the [OpenHealth 10.0 Alpha SDK](https://openhealth.whatifthis.works/openhealth-sdk-10.0.0-alpha.1.zip) and run the commands from that folder with Node.js 24. This version includes the departure rule and country profiles.
+
+For a smaller example, compare the [form definitions](https://openhealth.whatifthis.works/beispiele/manifest.json) with the [test cases](https://openhealth.whatifthis.works/beispiele/probe.json) in `beispiele/sprachwerkstatt`. For group bookings, go to [two requests for the last place](/modules/reservations/).
+
+## Document handover
+
+[Download Praxiswechsel 6.0 Alpha (ZIP)](https://openhealth.whatifthis.works/openhealth-praxiswechsel-6.0.0-alpha.1.zip)
+
+<details>
+<summary>SHA-256</summary>
+
+`68d40516f163dfb43dc6d72333d04dd634a7d6a6fa71070b9ae875042f0ba631`
+
+</details>
+
+**Which documents reach the next practice?** In [Majas Mappe](https://openhealth.whatifthis.works/funktionen/#praxiswechsel), select the report and exercise plan. Keep the private note out of the selection. Save the unencrypted export as `lieferung.json`.
+
+With Python 3 and OpenSSL installed, run this from the OpenHealth repository root, using the path to your export.
+
+```sh
+python3 -B scripts/portfolio_reader.py preview lieferung.json
+```
+
+Check for the two selected items and the absence of the private note. Follow [document handover](/api/portfolio/) to review the signed copies and simulate a receipt.
+
+## Appointment question
+
+[Download OpenHealth Home 7.0 Alpha (ZIP)](https://openhealth.whatifthis.works/openhealth-home-7.0.0-alpha.1.zip)
+
+<details>
+<summary>SHA-256</summary>
+
+`cda2a68265d569a058a4004ef89ea97beba7972fa99a7806df3b7d025ba4577f`
+
+</details>
+
+**Can the wrong practice open the question?** Open `unterlagen.html` and load `Maja.ohmappe` with `Maja-Testmappe-7`. Use the West invitation and its code from `Termincodes.txt`. Select one question and save `Terminfrage.json`.
+
+Open `testpraxis.html` in a second window. [Try Nord and West](/api/network/#rehearse-with-two-offline-practices). Only West should accept the file. Submitting it twice should leave one question.
+
+### Patient app
+
+For a separate [patient app test](/api/network/#choose-a-transfer-method), issue a fresh invitation from the local test record. Transfer only `Terminfrage.json` and give the recipient the appointment code separately. See the [network operations](/api/reference/#network).
+
+## Rescheduled pickup
+
+[Download Haushalt 8.0 Alpha (ZIP)](https://openhealth.whatifthis.works/openhealth-haushalt-8.0.0-alpha.1.zip)
+
+<details>
+<summary>SHA-256</summary>
+
+`72882b48f85fa9db2921493c0e1f520d0727eb8d7c40e4f1ca0f9b23c0d07889`
+
+</details>
+
+**When should the pickup time change?** Open `unterlagen.html`, load `Maja.ohmappe` with `Maja-Testmappe-8` and choose **Haushalt → Tagesplan**.
+
+1. Apply `01-Vorschlag.json`. The appointment should remain at 10:30.
+2. Apply `02-Umbuchung.json`. The appointment moves to 11:30 and departure to 11:00.
+3. Under **Fahrt organisieren**, request the ride again. Compare the information shared with the driver in `begleitung.html` with the reminder in `anzeige.html`. Keep the folder and password on the first device.
+
+### Departure rule
+
+Use the extracted 10.0 SDK to check when the departure reminder appears. Compare the result with **Regeln → Regel prüfen** in the exercise.
+
+```sh
+node sdk.cjs rule beispiele/abfahrtsregel.json
+```
+
+## Hospital discharge
+
+[Download Entlassung 9.0 Alpha (ZIP)](https://openhealth.whatifthis.works/openhealth-entlassung-9.0.0-alpha.1.zip)
+
+<details>
+<summary>SHA-256</summary>
+
+`94493ab5b08f13ba10c0840c90914e74793df39138ace91d84fe5772292b1e75`
+
+</details>
+
+**Who has seen the correction?** Open `entlassung.html` and choose **Probe beginnen**. Take turns as the six organizations on one device. Use `docs/entlassung.md` in the archive to follow the initial request through to the correction.
+
+### Patient view
+
+Open `uebersicht.html` and load `Lea.ohsicht` with `Lea-Testuebersicht-9`. The visit is scheduled while the plan and lab result remain open. Use **Neuen Stand laden** to open these snapshots in order.
+
+1. `Lea-Abschluss.ohsicht`
+2. `Lea-Berichtigung.ohsicht`
+3. `Lea-Neupruefung.ohsicht`
+
+Compare the updated result with the original and check which tasks reopen.
+
+## Country profiles
+
+[Download Landesmodule 10.0 Alpha (ZIP)](https://openhealth.whatifthis.works/openhealth-landesmodule-10.0.0-alpha.1.zip)
+
+<details>
+<summary>SHA-256</summary>
+
+`967a9e35450168eea315b10aff49e59df3085f3f907bdee5027971253a994bfe`
+
+</details>
+
+**What changes when the same series uses a different profile?** In `landesmodule.html`, choose Germany, schedule a series, cancel one visit and book its replacement. Confirm three sessions, review and approve version 1.1.0, then confirm the other three. Create the test receipt.
+
+In **Vergleich**, load `Ergebnisse/XZ.ohvergleich` for the fictional Insel Auen. Both examples cover six sessions and 180 minutes. Compare the regional identifiers and rule versions. For the German scenario see [physiotherapy](/germany/physiotherapy/) and [billing](/germany/billing/).
+
+### Profile changes
+
+From the extracted 10.0 SDK, compare the original rules with the correction. Check which fields changed before trying the new version.
+
+```sh
+node sdk.cjs country beispiele/country/xz-1.1.0.json beispiele/country/xz-1.1.1.json
+```

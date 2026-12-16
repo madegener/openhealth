@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import type { walkthroughs as guideLinks } from '@/content/documentation'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ChevronDown, Download, Search, X } from 'lucide-react'
 import roadmap from '@/content/roadmap.json'
@@ -67,7 +68,7 @@ function ChapterLinks() {
   )
 }
 
-export default function Timeline() {
+export default function Timeline({ walkthroughs }: { walkthroughs: typeof guideLinks }) {
   const [value, setValue] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const query = value.trim().toLowerCase()
@@ -193,14 +194,14 @@ export default function Timeline() {
                     <div className="rm-copy">
                       <p>{step.action}</p>
                       {step.lab && <p><strong>In {edition} erproben</strong>{step.lab}</p>}
-                      {step.version === '5.1' && <Link className="text-link" href="/entwickler/#praxiswechsel">Praxiswechsel ausprobieren <ArrowRight /></Link>}
-                      {step.version === '6.1' && <Link className="text-link" href="/entwickler/#home">Majas Termin vorbereiten <ArrowRight /></Link>}
-                      {step.version === '7.1' && <Link className="text-link" href="/entwickler/#haushalt">Majas Abholung neu planen <ArrowRight /></Link>}
-                      {step.version === '7.6' && <Link className="text-link" href="/entwickler/#regel">Abfahrtsregel im SDK prüfen <ArrowRight /></Link>}
-                      {step.version === '8.1' && <Link className="text-link" href="/entwickler/#entlassung">Leas Entlassung offline durchspielen <ArrowRight /></Link>}
-                      {step.version === '8.5' && <Link className="text-link" href="/entwickler/#uebersicht">Die persönliche Übersicht prüfen <ArrowRight /></Link>}
-                      {step.version === '9.1' && <Link className="text-link" href="/entwickler/#landesmodule">Noras Fall offline durchspielen <ArrowRight /></Link>}
-                      {step.version === '9.4' && <Link className="text-link" href="/entwickler/#landesmodul-sdk">Landesprofil mit dem SDK prüfen <ArrowRight /></Link>}
+                      {step.version === '5.1' && <a className="text-link" href={walkthroughs.praxiswechsel} hrefLang="en">Praxiswechsel ausprobieren (EN) <ArrowRight /></a>}
+                      {step.version === '6.1' && <a className="text-link" href={walkthroughs.home} hrefLang="en">Majas Termin vorbereiten (EN) <ArrowRight /></a>}
+                      {step.version === '7.1' && <a className="text-link" href={walkthroughs.haushalt} hrefLang="en">Majas Abholung neu planen (EN) <ArrowRight /></a>}
+                      {step.version === '7.6' && <a className="text-link" href={walkthroughs.regel} hrefLang="en">Abfahrtsregel im SDK prüfen (EN) <ArrowRight /></a>}
+                      {step.version === '8.1' && <a className="text-link" href={walkthroughs.entlassung} hrefLang="en">Leas Entlassung offline durchspielen (EN) <ArrowRight /></a>}
+                      {step.version === '8.5' && <a className="text-link" href={walkthroughs.uebersicht} hrefLang="en">Die persönliche Übersicht prüfen (EN) <ArrowRight /></a>}
+                      {step.version === '9.1' && <a className="text-link" href={walkthroughs.landesmodule} hrefLang="en">Noras Fall offline durchspielen (EN) <ArrowRight /></a>}
+                      {step.version === '9.4' && <a className="text-link" href={walkthroughs['landesmodul-sdk']} hrefLang="en">Landesprofil mit dem SDK prüfen (EN) <ArrowRight /></a>}
                       <p><strong>So prüfen wir den Nutzen</strong>{step.test}</p>
                     </div>
                   </details>

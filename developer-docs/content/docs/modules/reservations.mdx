@@ -30,6 +30,8 @@ To supply a different case, copy the example to a new location, retaining the di
 
 ## Train reception in Studio
 
+[Download the sample Studio project](https://openhealth.whatifthis.works/beispiele/studio.json) to inspect its six places and waiting list. The command-line exercise above already includes the example.
+
 In **Module → OpenHealth Studio**, open **Academy**. Follow the first cancellation and replacement, switch to **Behandlung** (practitioner) and inspect the new participant's reply. Choose **Ohne Hinweise üben** for a second case without hints. **Übung zurücksetzen** restores the original exercise. The exercise only changes in-memory state.
 
 In **Entwurf** (draft), edit the lesson under **Schulungsfall und eigene Modulprobe**. Under **Prüfen & übergeben**, export `studio.json` for the next maintainer. Keep `manifest.json`, `probe.json` and optionally `lesson.json` together in the SDK module directory. The latter follows `modules/academy.schema.json`. Store the other project files separately.
