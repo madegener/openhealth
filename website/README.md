@@ -30,7 +30,11 @@ Next.js nutzt für den Produktionsbuild Webpack. Der statische Export liegt in `
 
 Impressum und Datenschutzerklärung stehen in `app/impressum/page.tsx` und `app/datenschutz/page.tsx`. Beide sind im Footer verlinkt und verwenden die Kontaktdaten aus `components/project-contact.tsx`.
 
-Die Startseite, die Entwicklerseite und der Footer verlinken die [schreibgeschützte Online-Demo](https://demo.openhealth.whatifthis.works/). Die Entwicklerseite verweist zusätzlich auf `/datenschutz/#demo`. Eine HTTPS-Adresse in `OPENHEALTH_DEMO_URL` ersetzt beim Build das Standardziel. Die Demo ist ein separater statischer Build. Das Ziel muss ohne Konto funktionieren und darf keine Eingaben speichern.
+Auf der Startseite und im Footer öffnet „Online-Demo“ die Fachbereichsauswahl. Die [schreibgeschützte Online-Demo](https://demo.openhealth.whatifthis.works/) liest den URL-Parameter `fachbereich` mit den Werten `physiotherapie`, `psychotherapie` und `hausarztpraxis`. Der Direktlink auf der Entwicklerseite startet wie jeder Aufruf ohne gültige Auswahl in der Physiotherapie. Der Fachbereich lässt sich auch in der Demo wechseln.
+
+Jeder Fachbereich enthält zehn fiktive Behandlungsverläufe mit je zwei PDF-Dokumenten und 20 weitere Ersttermine mit Aufnahmebogen. „Beispieldokumente“ öffnet die erste Akte direkt im Reiter „Dokumente“. Die Inhalte stehen in `web/src/demo-cases.ts` und `web/src/demo-intakes.ts` im Hauptprojekt. Suche und PDF-Erzeugung laufen lokal im Browser.
+
+Eine HTTPS-Adresse in `OPENHEALTH_DEMO_URL` ersetzt beim Build das Standardziel. Website und Gastdemo sind separate statische Builds. Zuerst die Demo mit `npm run build:demo` im Hauptverzeichnis bauen und `dist/public-demo/` ausliefern, anschließend den Website-Export aktualisieren. Die Demo muss ohne Konto funktionieren und darf keine Eingaben speichern.
 
 Die Datenschutzangaben beschreiben den Betrieb der Projektseite, der Dokumentation und der Online-Demo. Vor der Veröffentlichung insbesondere die tatsächlichen Löschabläufe für Protokolle, Sicherungen und E-Mails sowie mögliche Postfachweiterleitungen abgleichen. Die Datenschutzerklärung ändert keine Servereinstellungen.
 
@@ -47,6 +51,7 @@ Die JPEGs in `public/og/` sind Teil der Website. Der Build braucht dafür keinen
 ## Inhalte pflegen
 
 - `content/stand.md` enthält den Entwicklungsstand. Der Markdown-Text wird beim Build gerendert.
+- `content/comparison.ts` enthält die Produkte und Merkmale für `/vergleich/`. Bei einer Aktualisierung auch die Quellen und das Prüfdatum in `app/vergleich/page.tsx` abgleichen. Die OpenHealth-Version bezieht sich auf diesen Stichtag.
 - `content/tour.ts` definiert die Schritte. Die erste Koordinate des Markers ist der Abstand vom linken Rand in Prozent, die zweite der vom oberen Rand. Die Kennung bestimmt Bildname und URL-Fragment.
 - `content/features.ts` ordnet die Beispiele, Aufnahmen und Roadmap-Verweise der Funktionsseite nach Aufgaben. Bei neuen Laborstufen das passende Beispiel ergänzen und die Version in `steps` eintragen. Die kleinere Auswahl der Startseite steht in `components/preview.tsx`. Die übrigen Texte liegen bei den jeweiligen Seiten unter `app/`.
 - `public/screens/` enthält eigenständige Aufnahmen mit synthetischen Testfällen. Die sechs Bilder des Rundgangs stammen aus einer isolierten Physiotherapie-Probe. Die weiteren Aufnahmen stammen aus der OpenHealth-Testumgebung. Bei Aktualisierungen nur frei erfundene Daten verwenden und alle Bilddetails kontrollieren.
@@ -61,6 +66,8 @@ Die JPEGs in `public/og/` sind Teil der Website. Der Build braucht dafür keinen
 ## Roadmap aktualisieren
 
 Die [Roadmap](http://127.0.0.1:3100/roadmap/) zeigt den Entwicklungsstand und die Vorschläge bis 20.0. Die Suche läuft im Browser. Ohne JavaScript bleiben die Etappen, Prüffälle und der PDF-Download verfügbar. Einzelne Stufen lassen sich direkt verlinken, etwa über `/roadmap/#v1-8` oder `/roadmap/#v20-0`.
+
+Die fünf Ziele von 11.0 bis 15.0 greifen die offenen Punkte aus dem [Produktvergleich](http://127.0.0.1:3100/vergleich/) auf. Das optionale Feld `proposal` in `content/comparison.ts` verweist auf den passenden Schritt, etwa `13.1` für die Auswahl eines Videodienstes. Der Link lässt den aktuellen Funktionsstatus unverändert. Bei einer Umplanung die Auswahl in `app/roadmap/timeline.tsx` und die Verweise im Vergleich abgleichen. Der Browsertest prüft die fünf Ziele und alle zehn Verweise.
 
 Im vollständigen OpenHealth-Projekt nach Änderungen an `../ROADMAP.md`, `../docs/roadmap-10-20.md`, `../docs/roadmap-stand.md` oder der Projektversion in `../package.json` aus diesem Verzeichnis ausführen:
 

@@ -44,6 +44,7 @@ const previews = {
   rundgang: screen('planung', 672, 410, 76, 672 / 580),
   funktionen: screen('praxisuebersicht', 888, 244, 235, 888 / 1122),
   fachrichtungen: screen('module', 816, 244, 92, 816 / 1126),
+  vergleich: screen('kontingent-liste', 840, 0, 0, 840 / 1360),
   entwickler: modulePreview,
   roadmap: trail,
   projekt: '',

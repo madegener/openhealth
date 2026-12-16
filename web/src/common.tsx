@@ -72,6 +72,10 @@ export async function fileApi(url: string, file?: File, payload?:object, signal?
 }
 
 export async function downloadFile(url:string, payload?:object) {
+  if (import.meta.env?.MODE === 'public-demo') {
+    if (payload) throw new Error('Die Online-Demo ist schreibgeschützt.')
+    return api<Blob>(url)
+  }
   const id = sessionId
   const blob = await (await fileApi(url,undefined,payload)).blob()
   if (!id || id !== sessionId) throw new Error('Die Sitzung wurde gewechselt.')

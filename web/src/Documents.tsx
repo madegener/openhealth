@@ -1,3 +1,4 @@
+import type { DemoPreview } from './demo-data'
 import type {SearchTarget} from '../../shared/search'
 import {PageReader} from './SearchReader'
 import { useEffect, useRef, useState } from 'react'
@@ -55,7 +56,7 @@ export function Documents({patient,me,source}:{patient:Patient,me:User,source?:S
   }
   return <>
     <div className="section-head">
-      <div><h2>Dokumente</h2><small>PDF, JPEG oder PNG · bis 10 MiB je Datei</small></div>
+      <div><h2>Dokumente</h2><small>{import.meta.env.MODE === 'public-demo' ? 'Fiktive PDF-Dokumente · Nur lesen' : 'PDF, JPEG oder PNG · bis 10 MiB je Datei'}</small></div>
       {write && upload()}
     </div>
     {target && data && !match && <p role="alert">Das gesuchte Dokument ist nicht mehr in dieser Fassung freigegeben.</p>}
@@ -216,7 +217,7 @@ function History({path,close}:Pick<Props,'path'|'close'>) {
 function Preview({doc,path,close,line}:Pick<Props,'path'|'close'> & {doc:ChartDocument,line?:number}) {
   const pdf=doc.mime==='application/pdf'
   const url=path+'/preview'
-  const result=useQuery<{text:string}>(pdf?url:null)
+  const result=useQuery<{text:string,preview?:DemoPreview}>(pdf?url:null)
   const canvas=useRef<HTMLCanvasElement>(null)
   const [error,setError]=useState('')
   const [ready,setReady]=useState(false)
@@ -244,7 +245,8 @@ function Preview({doc,path,close,line}:Pick<Props,'path'|'close'> & {doc:ChartDo
   },[url,pdf,doc.mime])
   return <Modal title={pdf?'Textvorschau':'Bildvorschau'} className="document-preview" onClose={close}>
     <p>{doc.scope && 'Vertraulich · '}{doc.filename} · Version {doc.version}</p>
-    {pdf ? !result.data ? <Loading error={result.error}/> : <>
+    {pdf ? !result.data ? <Loading error={result.error}/> : import.meta.env.MODE === 'public-demo' && result.data.preview ?
+      <DemoPaper preview={result.data.preview} line={line}/> : <>
       {line && <p><b>Fundstelle · Auszug {line}</b><br/><mark>{result.data.text.split('\n')[line-1]}</mark></p>}
       <small>Auszug aus einfachen PDF-Textfeldern. Layout und Bilder fehlen.</small>
       <p className="pre">{result.data.text || 'Kein darstellbarer Text. Bitte das freigegebene Original an einem geschützten Arbeitsplatz prüfen.'}</p>
@@ -252,4 +254,19 @@ function Preview({doc,path,close,line}:Pick<Props,'path'|'close'> & {doc:ChartDo
       {!ready && <Loading error={error}/>}<canvas hidden={!ready} ref={canvas} aria-label="Dokumentvorschau"/>
     </>}
   </Modal>
+}
+
+function DemoPaper({preview,line}:{preview:DemoPreview,line?:number}) {
+  const {title,source,person,date,fields} = preview
+  const highlight = (value:string, index:number) => line === index ? <mark>{value}</mark> : value
+  return <article className="demo-paper">
+    <b>{highlight(source,2)}</b>
+    <h3>{highlight(title,1)}</h3>
+    <p>{highlight(person,3)}<span>{highlight(date,4)}</span></p>
+    <dl>{fields.map(([label,value],i)=><div key={label}>
+      <dt>{highlight(label,i+5)}</dt>
+      <dd>{highlight(value,i+5)}</dd>
+    </div>)}</dl>
+    <small>Fiktives Beispieldokument. Nicht für die Behandlung.</small>
+  </article>
 }

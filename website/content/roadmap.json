@@ -630,272 +630,272 @@
     },
     {
       "id": "11.0",
-      "title": "Wechsel aus einem Fremdsystem",
-      "summary": "Die Praxis kann laufende Behandlungen nach dem Systemwechsel fortsetzen und bei Bedarf zum Altsystem zurückkehren.",
+      "title": "Vom Termin zur Privatrechnung",
+      "summary": "Das Team übernimmt Sitzungsdaten aus dem Kalender in Anträge, Vorlagen und Privatrechnungen. Bei Teilzahlung bleibt nur der Restbetrag zur Mahnung offen.",
       "steps": [
         {
           "version": "10.1",
-          "title": "Bestand erfassen",
-          "action": "Für jede Datenart festlegen, was übernommen wird und was im lesbaren Altarchiv bleibt.",
-          "test": "Ein unbekanntes Formular erscheint mit Quelle und zuständiger Person auf der Klärungsliste.",
+          "title": "Termin und Leistung verbinden",
+          "action": "Aus dem Kalender die passende Akte öffnen, eine Sitzung bestätigen und die Leistung zur Prüfung vormerken.",
+          "test": "Zwei Personen heißen Kim Berg. Nach einer Absage rückt genau eine nach. Nur die bestätigte Sitzung der richtigen Kim erzeugt einen Leistungsvorschlag.",
           "lab": null
         },
         {
           "version": "10.2",
-          "title": "Dubletten klären",
-          "action": "Ähnliche Stammdaten zur manuellen Prüfung vorlegen.",
-          "test": "Zwei Personen namens Kim Berg bleiben getrennt, während ein bestätigter Doppeleintrag derselben Person auf eine Zielakte verweist.",
+          "title": "Therapieantrag vorbereiten",
+          "action": "Für Sam die Angaben zum PTV-Formular aus der Akte übernehmen, fehlende Felder markieren und einen prüfbaren Entwurf für PTV 2 erzeugen.",
+          "test": "Ein fehlender Pflichtwert sperrt die Ausgabe. Nach Korrektur stimmt die Vorschau mit der freigegebenen Testvorlage überein. Private Notizen fehlen.",
           "lab": null
         },
         {
           "version": "10.3",
-          "title": "Serien übertragen",
-          "action": "Verordnungen, Nachweise, Räume und künftige Termine gemeinsam abgleichen.",
-          "test": "Kims Serie zeigt drei von sechs Einheiten und eine Absage ohne Verbrauch einer Einheit.",
+          "title": "Kontingent fortschreiben",
+          "action": "Bewilligung, verbrauchte und geplante Einheiten trennen. Vor Ausschöpfung eine Wiedervorlage zum Folgeantrag anbieten.",
+          "test": "Bei sechs bewilligten und fünf bestätigten Einheiten bleibt eine frei. Zwei gleichzeitige Anfragen für die letzte Einheit führen zu einer Reservierung und einer Wiedervorlage. Eine Absage verbraucht nichts.",
           "lab": null
         },
         {
           "version": "10.4",
-          "title": "Änderungen nachziehen",
-          "action": "Seit dem ersten Abzug nur neue, geänderte oder ausdrücklich zurückgenommene Vorgänge übernehmen.",
-          "test": "Eine vierte Sitzung und ein verschobener Montagstermin erscheinen auch nach Wiederholung genau einmal.",
+          "title": "Protokoll und Brief trennen",
+          "action": "Eigene Textbausteine und Vorlagen für Sitzungsprotokoll und Bericht versionieren. Die Fachkraft wählt die freigegebenen Teile für den Brief.",
+          "test": "Der Empfang sieht den Bearbeitungsstand, aber keine Gesprächsnotizen. Eine spätere Vorlagenänderung lässt den bestätigten Brief unverändert.",
           "lab": null
         },
         {
           "version": "10.5",
-          "title": "Tagesbetrieb wechseln",
-          "action": "Nach dem letzten Abgleich allein OpenHealth für neue Eingaben verwenden.",
-          "test": "Der Empfang sieht die neue Uhrzeit und die Behandlung bestätigt die fünfte Einheit.",
+          "title": "Privatrechnung prüfen",
+          "action": "Kims bestätigte Leistung mit dem gültigen Stand der Gebührenauswahl, Faktor und Begründung in den Rechnungsentwurf übernehmen.",
+          "test": "Die Abrechnungsfachkraft rechnet einen vorab vereinbarten Satz von GOÄ- und GOP-Fällen centgenau nach. Eine doppelte Leistung und eine fehlende Begründung stoppen die Ausgabe.",
           "lab": null
         },
         {
           "version": "10.6",
-          "title": "Rückweg üben",
-          "action": "Bei Abbruch Eingaben stoppen und alle seit dem Wechsel erfassten Vorgänge mit dem Altsystem abgleichen.",
-          "test": "Die fünfte Einheit bleibt samt Nachweis erhalten und der frühere Termin bleibt frei.",
+          "title": "Offene Posten und Mahnungen",
+          "action": "Teilzahlungen und Fälligkeit im Rechnungsausgang zeigen. Für den geprüften Restbetrag einen Mahnentwurf anbieten und strittige Fälle zurückstellen.",
+          "test": "Von 120 Euro sind 80 bezahlt. Der Entwurf nennt 40 Euro. Eine weitere Zahlung oder ein Storno sperrt den bisherigen Entwurf vor der Ausgabe.",
           "lab": null
         }
       ],
       "goal": [
-        "Die fiktive Physiotherapiepraxis Am Mühlbach möchte nach dem Wechsel am Wochenende alle laufenden Serien fortsetzen. Aufbauend auf der Umzugsprobe und dem Wiederanlauf prüft das Team den gesamten Praxisbestand. Bis zum letzten Abgleich arbeitet es ausschließlich im Altsystem. Dafür braucht es einen dokumentierten Testexport des bisherigen Anbieters, stabile Quellkennungen und ein getrenntes Ersatzgerät.",
-        "Am Montag fällt das Testsystem nach der fünften Einheit aus. Zwei Teammitglieder prüfen den Rückweg anhand unabhängiger Bestandslisten. Im wieder führenden Altsystem lässt sich die sechste Einheit genau einmal abschließen. Die zweite Akte bleibt unverändert.",
-        "Anbieter und Praxis müssen die Übernahme für die eingesetzte Softwareversion prüfen. Bei einer Lücke im Änderungsverlauf bleibt das Altsystem führend."
+        "In der Psychotherapie erfasst das Team Bewilligungen von Hand. Die Privatabrechnung kennt Zahlungen und Stornos. Als Nächstes sollen Empfang, Behandlung und Abrechnung ohne erneute Eingabe zusammenarbeiten. Die Testpraxis begleitet zwei getrennte Fälle. Sam braucht einen Therapieantrag, Kim eine Privatrechnung.",
+        "Das Team bearbeitet beide Fälle in getrennten Rollen. Sams Antrag und Restkontingent stimmen mit der Kontrollliste überein. Kims Rechnung enthält genau eine Leistung, nach der letzten Zahlung ist der Saldo null. Weder der Empfang noch die Rechnung zeigen den vertraulichen Verlauf.",
+        "Das Fachteam prüft Formularfassungen und Rollen. Abrechnungsfachkraft und steuerliche Beratung prüfen Gebühren, Belege und Mahnablauf. Die Testausgaben bleiben ohne Versand und ohne echte Forderung."
       ]
     },
     {
       "id": "12.0",
-      "title": "Heilmittelabrechnung bis zum Zahlungsabgleich",
-      "summary": "Die Abrechnungsstelle sieht für jede Leistung, welche Beträge bezahlt sind und wo eine Rückfrage offen ist.",
+      "title": "KV-Abrechnung für Psychotherapie",
+      "summary": "Aus dem simulierten Quartal soll eine KVDT-Testdatei werden. Eine unabhängige Stelle prüft zehn Fälle und den Korrekturlauf.",
       "steps": [
         {
           "version": "11.1",
-          "title": "Testpaket bilden",
-          "action": "Jede Position mit der freigegebenen Leistung und der Paketfassung verknüpfen.",
-          "test": "A, B und C ergeben mit erfundenen Beträgen von 80, 45 und 25 Euro zusammen 150 Euro.",
+          "title": "Prüfumfang vereinbaren",
+          "action": "Testquartal, KV-Bereich, verfügbare EBM-Stände, Prüfverfahren und Zuständigkeit für Aktualisierungen festlegen.",
+          "test": "Ein gültiger und ein veralteter Regelstand liegen vor. Nur der zum Quartal passende Stand kann den Prüflauf beginnen.",
           "lab": null
         },
         {
           "version": "11.2",
-          "title": "Eingang abgleichen",
-          "action": "Die technische Eingangsbestätigung getrennt von der Entscheidung über einzelne Positionen anzeigen.",
-          "test": "Eine doppelte Quittung lässt alle drei Positionen offen.",
+          "title": "Abrechnungsfall anlegen",
+          "action": "Versichertenangaben, Kostenträger, Betriebsstätte und behandelnde Person einem Quartalsfall zuordnen. Fehlende Angaben im Arbeitsbereich bündeln.",
+          "test": "Ein Wechsel des Kostenträgers bleibt nachvollziehbar. Ungeklärte Angaben sperren den betroffenen Fall und führen zur passenden Eingabestelle.",
           "lab": null
         },
         {
           "version": "11.3",
-          "title": "Teilannahme prüfen",
-          "action": "Die Rückmeldung der Testannahmestelle den ursprünglichen Positionen zuordnen.",
-          "test": "A und B werden angenommen, während C wegen eines abweichenden Leistungsdatums zur Prüfung zurückkommt.",
+          "title": "Leistungen prüfen",
+          "action": "Aus bestätigten Sitzungen EBM-Leistungen vorschlagen. Zeit, Bewilligung, Kontingent und vereinbarte Ausschlüsse vor der Übernahme prüfen.",
+          "test": "Eine Sitzung ohne passende Bewilligung, eine Dublette und ein unzulässiges Ziffernpaar erscheinen getrennt. Eine Privatrechnung fehlt im KV-Bestand.",
           "lab": null
         },
         {
           "version": "11.4",
-          "title": "Korrektur vorlegen",
-          "action": "Nach Belegprüfung ausschließlich die beanstandete Position mit Korrekturgrund erneut vorlegen.",
-          "test": "Die Teststelle bestätigt C in der zweiten Fassung und eine verspätete Ablehnung der ersten bleibt im Verlauf.",
+          "title": "KVDT-Testdatei erstellen",
+          "action": "Für das festgelegte Quartal einen reproduzierbaren Export erzeugen und mit dem vorgesehenen Prüfmodul in der Testumgebung prüfen.",
+          "test": "Die Prüfstelle liest die Datei ein. Fallzahl und Leistungsmenge stimmen mit der Kontrollliste überein. Ein absichtlich falsches Feld erscheint im Prüfprotokoll.",
           "lab": null
         },
         {
           "version": "11.5",
-          "title": "Zahlungen zuordnen",
-          "action": "Simulierte Gutschriften anhand ihrer Referenzen den angenommenen Positionen zuweisen.",
-          "test": "125 Euro für A und B sowie 24 Euro für C lassen einen Euro offen.",
+          "title": "Prüfmeldung auflösen",
+          "action": "Aus dem Prüfprotokoll zum betroffenen Fall springen. Nach der Korrektur eine neue, nachvollziehbare Fassung erstellen.",
+          "test": "Der gezielte Fehler verschwindet. Die ursprüngliche Fassung bleibt lesbar und die Prüfstelle bestätigt unveränderte Werte für alle anderen Fälle.",
           "lab": null
         },
         {
           "version": "11.6",
-          "title": "Differenz klären",
-          "action": "Unklare Zahlungen getrennt halten und die Zuordnung nach Gegenprüfung dokumentieren.",
-          "test": "Ein Euro ohne Referenz bleibt ungeklärt, bis die Teststelle den Bezug zu C bestätigt.",
+          "title": "Quartal abschließen",
+          "action": "Abgleich, Freigabe und Rückmeldung der Teststelle getrennt anzeigen. Eine Korrektur nach Abschluss braucht einen dokumentierten Grund.",
+          "test": "Bei unterbrochener Übergabe bleibt der Eingang ungeklärt. Eine doppelte Quittung erzeugt keinen zweiten Abschluss. Ein Nachzügler wird einmal erfasst.",
           "lab": null
         }
       ],
       "goal": [
-        "Die Praxis möchte erkennen, welche Positionen einer Sammelabrechnung noch offen sind. Die Heilmittelprüfung liefert dafür den lokalen Ausgangspunkt. Eine Testannahmestelle und eine Abrechnungsfachkraft vereinbaren Dateifassung, Antwortmuster und fiktive Beträge für drei Positionen A, B und C. Alle Bewegungen bleiben im Testbestand.",
-        "Die Abrechnungsstelle spielt alle Antworten und Gutschriften erneut ein. Die Praxis kann jede der drei Leistungen bis zum Nachweis zurückverfolgen. Der offene Betrag bleibt null und die erste Fassung von C bleibt lesbar.",
-        "Partnerprüfung und fachliche Abnahme stehen aus. Die Probe löst weder Forderungen noch Zahlungen aus."
+        "Das Quartalslabor arbeitet mit erfundenen Gebührenpositionen. Für die Abrechnung mit der Kassenärztlichen Vereinigung (KV) soll die Praxis einen vollständigen Testfall mit einer unabhängigen Prüfstelle abgleichen. Bereits ab 10.1 klärt das Abrechnungsteam die benötigten Vorgaben, Prüfmodule und Zugänge für ein konkretes Quartal.",
+        "Von zehn synthetischen Fällen gehen acht ohne Befund durch. Das Team korrigiert zwei gezielt eingebaute Fehler. Die unabhängige Gegenprüfung bestätigt alle zehn Fälle, dieselben Leistungssummen und keine offenen Sperren. Ein erneuter Lauf mit demselben Bestand ergibt dieselben fachlichen Werte.",
+        "Ohne passende Prüfstelle bleibt der externe Nachweis offen. Die für den Einsatz nötigen KBV-Verfahren, Konformitätsbewertungen, die Pflege der Quartalsstände und die Betriebsfreigabe sind gesondert nachzuweisen. Es erfolgt keine echte Einreichung."
       ]
     },
     {
       "id": "13.0",
-      "title": "KIM mit simulierten Postfächern",
-      "summary": "Die Praxis kann Antworten dem richtigen Vorgang zuordnen, auch wenn zwei Nachrichten denselben Betreff haben.",
+      "title": "KIM und eArztbrief",
+      "summary": "Im KIM-Postfach lassen sich Testbriefe freigeben, zustellen und beantworten. Der TI-Anschluss steht aus.",
       "steps": [
         {
           "version": "12.1",
-          "title": "Eingang prüfen",
-          "action": "Eingehende Testnachrichten samt Herkunft und Anlagen zunächst getrennt von den Akten aufbewahren.",
-          "test": "Zwei Lieferungen derselben Nachricht ergeben einen Eingang, während eine veränderte Anlage unter gleicher Kennung eine Rückfrage auslöst.",
+          "title": "Testpostfächer anbinden",
+          "action": "Mit einem TI-Partner Testidentitäten, Zugangsrechte, zwei Postfächer und den Nachweis für das Primärsystem festlegen.",
+          "test": "Zwei unabhängige Testsysteme erreichen ihre Postfächer. Bei einem Ausfall bleiben Kalender und lokale Akte bedienbar.",
           "lab": null
         },
         {
           "version": "12.2",
-          "title": "Akte zuordnen",
-          "action": "Mehrdeutige Zuordnungen vor der Ablage klären und Anlagen einzeln prüfen.",
-          "test": "Der Brief zu Sam Winter bleibt bei zwei passenden Akten gesperrt, bis die Teststelle eine eindeutige Zuordnung ermöglicht.",
+          "title": "Eingang sichten",
+          "action": "Herkunft, Signaturstatus und Anlagen prüfen. Eingänge mit unklarer Zuordnung getrennt von der Akte halten.",
+          "test": "Zwei Postfächer liefern denselben Brief. Er erscheint einmal. Ein gleich benannter Anhang mit verändertem Inhalt löst eine Prüfung aus.",
           "lab": null
         },
         {
           "version": "12.3",
-          "title": "Antwort vorbereiten",
-          "action": "Eine Antwort mit Bezug zur Ausgangsnachricht und ausdrücklich ausgewählten Anlagen entwerfen.",
-          "test": "Ein vertraulicher Gesprächsvermerk fehlt in der Vorschau und im Testpaket.",
+          "title": "Akte zuordnen",
+          "action": "Die berechtigte Person prüft die Identität und übernimmt den eArztbrief mit Herkunft und Bezug zum Vorgang.",
+          "test": "Bei zwei Personen namens Sam Winter bleibt die Ablage bis zur eindeutigen Klärung gesperrt. Die zweite Akte bleibt unverändert.",
           "lab": null
         },
         {
           "version": "12.4",
-          "title": "Empfänger bestätigen",
-          "action": "Die Freigabe an Empfänger, Text und Anlagen binden.",
-          "test": "Ein Wechsel zwischen zwei ähnlich benannten Testpostfächern macht die bisherige Freigabe ungültig.",
+          "title": "Brief freigeben",
+          "action": "Aus einem geprüften Bericht den eArztbrief vorbereiten. Empfänger aus dem Verzeichnis, freigegebene Anlagen und Signatur gemeinsam prüfen.",
+          "test": "Eine interne Sitzungsnotiz fehlt im Brief. Nach Änderung von Empfänger oder Anlage braucht es eine neue Bestätigung.",
           "lab": null
         },
         {
           "version": "12.5",
-          "title": "Rückmeldung zuordnen",
-          "action": "Ausstehende Bestätigung und fachliche Antwort getrennt verfolgen.",
-          "test": "Nach einer simulierten Unterbrechung wird die verspätete Bestätigung erkannt und kein zweiter Ausgang erzeugt.",
+          "title": "Versand und Fehler klären",
+          "action": "Freigabe, Versand, technische Rückmeldung und fachliche Antwort als getrennte Ereignisse anzeigen.",
+          "test": "Der Partner empfängt den Brief, die Quittung verspätet sich. Der Status bleibt sichtbar ungeklärt. Nach Abgleich liegt genau ein Brief im Zielpostfach.",
           "lab": null
         },
         {
           "version": "12.6",
-          "title": "Verlauf archivieren",
-          "action": "Eingang, Antwort, Freigabe und Anlagen mit ihren jeweiligen Zugriffsrechten lesbar erhalten.",
-          "test": "Nach Abschalten des Testpostfachs kann die berechtigte Person den Vorgang prüfen, während dem Empfang der vertrauliche Inhalt verborgen bleibt.",
+          "title": "Antwort und Verlauf sichern",
+          "action": "Antworten über die Nachrichtenkennung mit dem Vorgang verbinden und die Zuordnung nach Wiederherstellung prüfen.",
+          "test": "Zwei Antworten mit gleichem Betreff kommen in umgekehrter Reihenfolge. Beide erreichen die richtige Akte und bleiben nach Neustart auffindbar.",
           "lab": null
         }
       ],
       "goal": [
-        "Die Praxis möchte eine Rückfrage zu einem Therapiebericht über den Dienst Kommunikation im Medizinwesen (KIM) beantworten. Die Probe verbindet das Partnerlabor mit der Dokumentprüfung. Der Partner stellt synthetische Nachrichten und erwartete Antworten für zwei simulierte Postfächer bereit. Alle Nachrichten bleiben im lokalen Testaufbau.",
-        "Zwei Rückfragen zu Sam Winter tragen denselben Betreff. Die Antworten treffen in umgekehrter Reihenfolge ein. Beide landen über ihren Nachrichtenbezug beim richtigen Vorgang. Eine Antwort ohne Bezug bleibt zur Klärung offen.",
-        "Die technische und fachliche KIM-Partnerprüfung steht aus. ePA und eRezept erfordern jeweils einen eigenen Prüfweg und eine gesonderte Freigabe."
+        "Im KIM-Labor prüfen zwei Testsysteme verschlüsselte Briefdateien, Quittungen und Antworten. Der Aktenverlauf verweist auf die zugeordnete Nachricht im geschützten Postfach. Der nächste Nachweis ist der Austausch mit einer unabhängigen Gegenstelle über Kommunikation im Medizinwesen (KIM) in der Testumgebung der Telematikinfrastruktur (TI).",
+        "Eine unabhängige Gegenstelle öffnet den synthetischen Brief, bestätigt die vereinbarten Inhalte und antwortet. Nach einem Verbindungsabbruch gleichen beide Seiten Eingänge und Ausgänge ab. Es gibt keine doppelte Zustellung, keine falsche Ablage und keine vertrauliche Zusatzanlage.",
+        "Der Austausch mit der Gegenstelle, das jeweilige Bestätigungs- und Prüfverfahren sowie der Betrieb müssen belegt sein. ePA und E-Rezept brauchen eigene Prüfungen. Die Testpostfächer bleiben vom Versorgungsnetz getrennt."
       ]
     },
     {
       "id": "14.0",
-      "title": "Gemeinsame Rehabilitationsplanung",
-      "summary": "Mehrere Fachrichtungen können Beiträge zu einem gemeinsamen Alltagsziel abstimmen und private Angaben schützen.",
+      "title": "Videosprechstunde aus dem Kalender",
+      "summary": "Im Kalender öffnet die Praxis den lokalen Videotest. Nach einem Abbruch kann sie die Sitzung fortsetzen und einmal dokumentieren.",
       "steps": [
         {
           "version": "13.1",
-          "title": "Eigenes Alltagsziel",
-          "action": "Mira beschreibt in eigenen Worten, was ihr wichtig ist und woran sie Fortschritt erkennt.",
-          "test": "Sie übernimmt „Zwei Gäste am Eingang begrüßen“ und lässt einen zweiten Vorschlag offen.",
+          "title": "Videodienst auswählen",
+          "action": "Mit einem zertifizierten Anbieter Testzugang, Schnittstelle, Datenumfang, Ausfallweg und Kündigung klären. Die Anbindung bleibt optional.",
+          "test": "Ohne eingerichteten Dienst bleibt die normale Terminplanung nutzbar. Die Testverbindung lässt sich abschalten und ihre Berechtigung entziehen.",
           "lab": null
         },
         {
           "version": "13.2",
-          "title": "Beiträge der Fachrichtungen",
-          "action": "Physiotherapie, Ergotherapie und Logopädie verknüpfen ihre Beiträge mit demselben Ziel und vereinbaren einen Auswertungstag.",
-          "test": "Mira sieht den Weg zum Eingang, das Vorbereiten der Namensschilder und die Begrüßung mit jeweils eigener Ansprechperson.",
+          "title": "Videotermin anlegen",
+          "action": "Terminart, Zeit und zuständige Fachkraft im Kalender wählen. Nur die für die Konferenz vereinbarten Angaben weitergeben.",
+          "test": "Ein wiederholter Klick legt nur einen Raum an. Weder Diagnose noch Aktennotiz stehen in Einladung, Protokoll oder Übergabe an den Dienst.",
           "lab": null
         },
         {
           "version": "13.3",
-          "title": "Private Bereiche",
-          "action": "Mira entscheidet für jede eigene Notiz, wer sie sehen darf und wie lange.",
-          "test": "Eine nur für die Ergotherapie bestimmte Skizze fehlt in der gemeinsamen Suche, im Ausdruck und nach Widerruf auch beim erneuten Abruf.",
+          "title": "Einladung und Umbuchung",
+          "action": "Den Zugang über einen geprüften Weg bereitstellen. Bei Umbuchung oder Absage die bisherige Einladung zurückziehen.",
+          "test": "Die alte Einladung öffnet keinen Raum mehr. Der neue Zugang gehört zum richtigen Termin. Eine fehlgeschlagene Sperre bleibt als Aufgabe sichtbar.",
           "lab": null
         },
         {
           "version": "13.4",
-          "title": "Aufgaben übertragen",
-          "action": "Das Team schlägt einen Wechsel der Zuständigkeit vor und hält die Annahme fest.",
-          "test": "Lehnt die Vertretung ab, bleiben die Aufgabe und ihre Frist bei der bisherigen Ansprechperson sichtbar.",
+          "title": "Sitzung starten",
+          "action": "Vor dem Beitritt Bild und Ton prüfen. Die Fachkraft ordnet die wartende Person dem Termin zu und bestätigt den Zutritt.",
+          "test": "Zwei aufeinanderfolgende Sitzungen bleiben getrennt. Ein anonymer Testgast erhält ohne Bestätigung keinen Zutritt.",
           "lab": null
         },
         {
           "version": "13.5",
-          "title": "Ziel ändern",
-          "action": "Mira prüft Änderungen im Vergleich zur letzten Vereinbarung und kann einzelne Vorschläge ablehnen.",
-          "test": "Zwei gleichzeitig bearbeitete Fassungen bleiben bis zu ihrer Entscheidung getrennt.",
+          "title": "Abbruch und Ersatzweg",
+          "action": "Einen Verbindungsabbruch sichtbar machen und Wiederaufnahme, Rückruf oder Ersatztermin anbieten.",
+          "test": "Nach einem Ausfall kann die Praxis lokal weiterarbeiten. Eine abgebrochene Verbindung erzeugt keine automatische Leistungsbuchung.",
           "lab": null
         },
         {
           "version": "13.6",
-          "title": "Gemeinsam auswerten",
-          "action": "Mira und die Beteiligten halten ihre Einschätzungen getrennt fest und vereinbaren den nächsten Schritt.",
-          "test": "Mira pausiert einen Beitrag, während die beiden anderen mit neuem Prüftermin weiterlaufen.",
+          "title": "Sitzung abschließen",
+          "action": "Gesprächsform und tatsächliche Dauer im Protokoll bestätigen. Die Leistung über den gewählten Abrechnungsweg prüfen lassen.",
+          "test": "Ein wiederaufgenommener Termin erscheint einmal in der Akte. Ein ausgefallener Termin bleibt ohne Verbrauch und ohne Abrechnungsposition.",
           "lab": null
         }
       ],
       "goal": [
-        "„Ich möchte beim Vereinsfrühstück wieder Gäste empfangen.“ Nach der Übergabe aus 9.0 plant Mira mit drei Praxen, was sie in den nächsten Wochen ausprobieren möchte. Dafür brauchen die Beteiligten eigene Testkonten, ein benanntes Behandlungsteam und getrennte Freigaben für den gemeinsamen Plan.",
-        "Nach zwei Frühstücken möchte Mira die Gäste am Tisch begrüßen. Sie bestätigt den neuen Treffpunkt und eine Kollegin übernimmt die Vorbereitung. Alle drei Praxen sehen dieselbe aktuelle Vereinbarung, die frühere Fassung und genau eine Zuständigkeit je offener Aufgabe. Miras private Notizen bleiben geschützt.",
-        "Die drei Praxen müssen die Sichtbarkeit gemeinsamer und persönlicher Angaben mit Testpersonen prüfen."
+        "Die lokale Videosprechstunde verbindet zwei Browser per WebRTC. Der Kalender widerruft veraltete Einladungen. Die Fachkraft prüft den Zutritt und bestätigt nach dem Gespräch die Dauer und den Akteneintrag. Die Probe bucht keine Leistung. Die Anbindung eines zertifizierten Anbieters bleibt offen.",
+        "Eine Testperson öffnet die Einladung am Smartphone. Nach einer Umbuchung ist der alte Zugang gesperrt. Die Fachkraft setzt die unterbrochene Sitzung fort und bestätigt sie einmal. Der Abgleich ergibt einen Termin, ein Protokoll und höchstens eine freigegebene Leistung.",
+        "Vor einem Einsatz sind Anbieterstatus, Schnittstelle, Datenschutz, fachlicher Umfang und Abrechnungsregeln zu prüfen. Die Videofunktion zeichnet keine Gespräche auf. Die optionale KI-Probe arbeitet getrennt."
       ]
     },
     {
       "id": "15.0",
-      "title": "Regionale Terminvermittlung",
-      "summary": "Wer einen passenden Termin sucht, kann ihn selbst oder mit Unterstützung in einer Praxis der Region buchen.",
+      "title": "Lokale KI für Sitzungsprotokolle",
+      "summary": "Im Akteneditor prüft die Fachkraft jede vorgeschlagene Passage am Original. Wie viel Zeit das spart, sollen zwanzig Fallpaare zeigen.",
       "steps": [
         {
           "version": "14.1",
-          "title": "Plätze anbieten",
-          "action": "Eine Praxis veröffentlicht ausgewählte Zeitfenster mit Ort, Terminart, Dauer und Ablaufzeit.",
-          "test": "Von fünf freien Zeiten erscheinen nur die zwei ausgewählten im regionalen Verzeichnis.",
+          "title": "Vergleich festlegen",
+          "action": "Mit dem Fachteam zwanzig synthetische Fälle, Pflichtangaben, kritische Fehler und den manuellen Zeitbedarf nach der Modellprobe festhalten.",
+          "test": "Zu jedem Fall liegen erwartete Aussagen und unzulässige Ergänzungen vor. Zwei Prüfende dokumentieren ihre Entscheidungen unabhängig.",
           "lab": null
         },
         {
           "version": "14.2",
-          "title": "Passende Zeiten finden",
-          "action": "Sam grenzt die Suche nach Ort, Tageszeit und stufenlosem Zugang ein.",
-          "test": "Die Suche funktioniert ohne Namen, Diagnose oder Aktennummer und kennzeichnet fehlende Angaben zum Zugang.",
+          "title": "Lokal transkribieren",
+          "action": "Die lokale Transkription mit dem persönlichen Sitzungsentwurf verbinden. Die Fachkraft prüft das Testdiktat vor der Übernahme.",
+          "test": "Ohne Internet gelingt die Transkription. Ein abgebrochenes Diktat hinterlässt weder einen Akteneintrag noch eine abrufbare Tondatei.",
           "lab": null
         },
         {
           "version": "14.3",
-          "title": "Unterstützung wählen",
-          "action": "Sam lässt sich Angebote vorlesen und prüft, welche Kontaktdaten erst bei der Buchung an die ausgewählte Praxis gehen.",
-          "test": "Beim Abbruch vor der Freigabe erhält keine Praxis Sams Kontaktdaten.",
+          "title": "Entwurf strukturieren",
+          "action": "Ein konkretes lokales Modell füllt die gewählte Vorlage aus den ausgewählten Quellen. Leere Felder und widersprüchliche Angaben bleiben sichtbar.",
+          "test": "Eine verneinte Aussage bleibt verneint. Für eine fehlende Uhrzeit erfindet das Modell keinen Wert. Die Nachbarakte trägt nichts zum Entwurf bei.",
           "lab": null
         },
         {
           "version": "14.4",
-          "title": "Platz reservieren",
-          "action": "Der Kalender der anbietenden Praxis entscheidet über konkurrierende Anfragen und vergibt eine befristete Reservierungsnummer.",
-          "test": "Bei gleichzeitiger Anfrage per Telefon und Browser erhält genau eine Person die Reservierung, die andere sieht Alternativen.",
+          "title": "Belege und Rechte prüfen",
+          "action": "Die Fachkraft prüft, korrigiert oder verwirft jede Passage an der Fundstelle. Vor Übernahme die Berechtigung erneut prüfen.",
+          "test": "Eine zurückgezogene Quelle lässt sich nicht mehr übernehmen. Ohne Bestätigung entsteht kein Eintrag. Der Empfang sieht keinen Entwurf.",
           "lab": null
         },
         {
           "version": "14.5",
-          "title": "Buchung bestätigen",
-          "action": "Sam bestätigt die Auswahl und kann bei einer unterbrochenen Verbindung den Buchungsstand erneut abrufen.",
-          "test": "Geht die Antwort verloren, liefert ein erneuter Versuch dieselbe Bestätigung für genau einen Kalendereintrag.",
+          "title": "Nutzen messen",
+          "action": "Die Bearbeitungszeit einschließlich Prüfung, Korrekturen und Wartezeit mit der manuellen Vorlage vergleichen. Kritische Fehler separat zählen.",
+          "test": "Der Median der Bearbeitungszeiten liegt mit Assistenz mindestens ein Fünftel unter dem manuellen Vergleichswert. Eine falsche Person oder erfundene Leistung stoppt die Erprobung.",
           "lab": null
         },
         {
           "version": "14.6",
-          "title": "Angebot zurückziehen",
-          "action": "Beim Rückzug eines Angebots bleiben offene Reservierungen bis zum angezeigten Ablauf gültig.",
-          "test": "Ein veraltetes Suchergebnis erlaubt keine neue Reservierung und eine bestätigte Buchung bleibt bestehen.",
+          "title": "Manuell fortsetzen",
+          "action": "Bei Modellfehler oder Ausfall die Assistenz abschalten und den bestätigten Teil im normalen Editor weiterbearbeiten.",
+          "test": "Nach dem Neustart bleiben bestätigte Passagen erhalten. Ein verspäteter Vorschlag überschreibt keine manuelle Änderung.",
           "lab": null
         }
       ],
       "goal": [
-        "Sam sucht einen freien Nachmittagstermin in der Nähe. Eine Mitarbeiterin hilft am Telefon. Drei erfundene Praxen stellen freiwillig einzelne Zeiten aus ihren lokalen Kalendern bereit. Die Vermittlung soll ohne zentrale Patientenakte auskommen. Jede Praxis entscheidet selbst, welche Angebote sie veröffentlicht und welche Buchung sie bestätigt.",
-        "Sam lässt eine Reservierung verstreichen und wählt telefonisch ein anderes Angebot. Währenddessen zieht die erste Praxis ihren Platz zurück. Nach einem Verbindungsabbruch kann Sam den bestätigten Termin wiederfinden und bei Bedarf direkt absagen. Nur die ausgewählte Praxis hat die freigegebenen Kontaktdaten erhalten.",
-        "Für die Erprobung außerhalb des Labors müssen die beteiligten Praxen Zuständigkeit, Fristen und den Umgang mit abgebrochenen Buchungen festlegen."
+        "Das Sitzungsprotokoll verbindet ein geprüftes Testdiktat und ausgewählte Notizen mit der manuellen Vorlage. Die optionale lokale KI ordnet Originalzeilen zu. Erst nach Einzelprüfung übernimmt die Fachkraft einen Abschnitt in ihren Entwurf. Die Messung an zwanzig Fallpaaren auf der Zielhardware steht aus.",
+        "Zwei Fachkräfte vergleichen alle zwanzig Protokolle mit den Quellen. Nur bei vollständigen Pflichtangaben, null kritischen Fehlern und erreichtem Zeitziel empfehlen sie eine weitere Erprobung. Andernfalls bleibt die manuelle Vorlage der Standard und jeder Fehler wird zum neuen Prüffall.",
+        "Die Messgrenzen sind Vorschläge für den Test. Modellwahl, Lizenz, Zweckbestimmung, fachliche Bewertung, Datenschutz und Betrieb auf der Zielhardware bleiben zu klären. Die Assistenz trifft keine Behandlungs- oder Abrechnungsentscheidungen."
       ]
     },
     {
@@ -1055,7 +1055,7 @@
         }
       ],
       "goal": [
-        "Zwei Praxen möchten denselben lokalen Schreibdienst mit einem anderen Modell erproben. Sie tauschen das Modellpaket und synthetische Referenzfälle aus. Aufbauend auf der Modellprobe braucht jede Praxis eigene Prüfkriterien, einen begrenzten Testarbeitsplatz und einen Rückweg zur bisherigen lokalen Schreibassistenz.",
+        "Zwei Praxen möchten denselben lokalen Schreibdienst mit einem anderen Modell erproben. Sie tauschen das Modellpaket und synthetische Referenzfälle aus. Nach der Protokollprobe aus 15.0 braucht jede Praxis eigene Prüfkriterien, einen begrenzten Testarbeitsplatz und einen Rückweg zur bisherigen lokalen Schreibassistenz.",
         "Im begrenzten Versuch ergänzt das neue Modell zu „Zeit unklar“ eine Uhrzeit. Die prüfende Person lehnt den Vorschlag ab und stoppt die weitere Verwendung. Nach dem Rückwechsel bleiben Entwürfe ihrer ursprünglichen Fassung zugeordnet. Beide Praxen prüfen die korrigierte Version mit den ergänzten Testfällen. Jede entscheidet anschließend selbst über eine erneute Freigabe.",
         "Prüfkriterien und zulässige Verwendung sind je Modellfassung und Aufgabe mit den beteiligten Praxen zu bestätigen."
       ]

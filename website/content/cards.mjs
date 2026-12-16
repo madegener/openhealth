@@ -16,6 +16,10 @@ export const cards = {
     headline: ['Fachmodule für', 'deine Praxis'],
     scene: 'Ein Blick in den Modulkatalog von OpenHealth.',
   },
+  vergleich: {
+    headline: ['Praxissoftware', 'im Vergleich'],
+    scene: 'Die Arbeitsliste für Anträge und Kontingente in OpenHealth.',
+  },
   entwickler: {
     headline: ['Ein eigenes Modul', 'entwickeln'],
     scene: 'Auszug aus der Beispieldatei für die Sprachwerkstatt.',

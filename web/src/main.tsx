@@ -1,13 +1,10 @@
 import { createRoot } from 'react-dom/client'
-import { App, Workspace } from './App'
+import { App } from './App'
 
 const root=createRoot(document.getElementById('root')!)
 if (import.meta.env.MODE === 'public-demo') {
   document.title = 'OpenHealth · Online-Demo'
-  void import('./demo').then(({guest}) => root.render(<>
-    <span className="environment test">Online-Demo · Nur lesen · Beispieldaten</span>
-    <Workspace user={guest}/>
-  </>))
+  void import('./PublicDemo').then(({PublicDemo}) => root.render(<PublicDemo/>))
 } else if (/^\/patienten-app\/?$/.test(location.pathname)) {
   void import('./PatientApp').then(({PatientApp})=>root.render(<PatientApp/>))
 } else if (/^\/terminportal\/?$/.test(location.pathname)) {

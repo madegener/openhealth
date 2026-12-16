@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight, ArrowUpRight, Building2, CalendarCheck2, CalendarDays, Check, CheckCircle2,
-  ChevronRight, Eye, EyeOff, ListChecks, LockKeyhole, Plus, RefreshCw, Search, Undo2,
+  ChevronRight, Eye, EyeOff, Files, ListChecks, LockKeyhole, Plus, RefreshCw, Search, Undo2,
   UserRoundCheck, UserRoundPlus, type LucideIcon,
 } from 'lucide-react'
 import { can } from '../../shared/access'
@@ -23,6 +23,7 @@ type Props = {
   readOnly:boolean
   add?:()=>void
   addPatient?:()=>void
+  openExample?:()=>void
   openPatient:(id:string)=>void
   openDay:(id?:string,day?:string)=>void
   tasks:()=>void
@@ -86,7 +87,8 @@ export function StartPage(props:Props) {
         <div>
           {add && <button className="btn primary" onClick={add}><Plus/>Neuer Termin</button>}
           {addPatient && <button className={'btn'+(!add?' primary':'')} onClick={addPatient}><UserRoundPlus/>Neuer Patient</button>}
-          {!add && !addPatient && <button className="btn primary" onClick={search}><Search/>{directory?'Patienten suchen':'Bereich suchen'}</button>}
+          {props.openExample && <button className="btn primary" onClick={props.openExample}><Files/>Beispieldokumente</button>}
+          {!add && !addPatient && <button className={props.openExample?'btn':'btn primary'} onClick={search}><Search/>{directory?'Patienten suchen':'Bereich suchen'}</button>}
         </div>
       </section>
       {!directory ? <Shortcuts links={links}/> : overview.error ?

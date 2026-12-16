@@ -94,7 +94,7 @@ type Editor =
   | { kind: 'import' }
   | { kind: 'search' }
 
-export function Workspace({user, session}: {user: User, session?: WorkspaceSession}) {
+export function Workspace({user, session, exampleId}: {user: User, session?: WorkspaceSession, exampleId?: string}) {
   const readOnly = !session
   const catalogRevision = session?.catalogRevision
   const calendar = can(user,'core.calendar.read')
@@ -352,6 +352,10 @@ export function Workspace({user, session}: {user: User, session?: WorkspaceSessi
       {!readOnly && <PilotBanner revision={revision} updated={()=>refreshPilot(n=>n+1)}/>}
       {page==='Startseite' && <StartPage me={me} now={now} users={users} revision={accessRevision} readOnly={readOnly}
         hideNames={hideNames} add={manage ? add : undefined} addPatient={create ? addPatient : undefined}
+        openExample={readOnly && exampleId ? () => {
+          openPatient(exampleId)
+          setTarget({ moduleId:'', documents:true })
+        } : undefined}
         openPatient={openPatient} openDay={openDay} tasks={()=>visit('Aufgaben')} search={()=>setEditor({kind:'search'})}
         links={sections.flatMap(({page,icon})=>{
           const label=quickLinks[page]

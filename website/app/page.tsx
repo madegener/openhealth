@@ -1,8 +1,9 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, CodeXml, GitPullRequest, Monitor, Puzzle, Server } from 'lucide-react'
+import { ArrowRight, CodeXml, GitPullRequest, Monitor, Puzzle, Server } from 'lucide-react'
 import Preview from '@/components/preview'
 import HeroLandscape from '@/components/hero-landscape'
-import { TourLink, Invitation } from '@/components/shared'
+import { Invitation } from '@/components/shared'
+import DemoPicker from '@/components/demo-picker'
 import { demoUrl } from '@/content/demo'
 import { edition } from '@/content/release'
 import { pageMetadata } from '@/content/social'
@@ -21,12 +22,9 @@ export default function Home() {
           <h1>Offene Praxissoftware.<br /><span>Gemeinsam entwickelt.</span></h1>
           <p>OpenHealth verbindet Terminplanung, Patientenakten und Dokumentation. Lokal betrieben und von der Community gestaltet.</p>
           <div className="actions">
-            <TourLink />
+            <DemoPicker url={demoUrl} primary />
             <Link href="/entwickler/" className="btn btn-white"><CodeXml size={21} /> Für Entwickler</Link>
           </div>
-          <a className="demo-link" href={demoUrl}>
-            Online-Demo öffnen <ArrowUpRight size={16} aria-hidden />
-          </a>
         </div>
         <Preview />
       </section>

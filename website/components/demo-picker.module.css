@@ -1,0 +1,54 @@
+.footerLink:hover { color: var(--blue); }
+.dialog {
+  margin: auto;
+  padding: 0;
+  width: min(520px, 92vw);
+  max-height: 92dvh;
+  border: 0;
+  border-radius: 22px;
+  background: white;
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 24px 80px #06183245;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop { background: #0c19378c; backdrop-filter: blur(5px); }
+body:has(.dialog[open]) { overflow: hidden; }
+.inner { padding: clamp(18px, 5vw, 32px); }
+.close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.close:hover { background: var(--pale); }
+.kicker { font-size: .9rem; font-weight: 640; color: var(--blue); margin-bottom: 8px; }
+.dialog h2 { font-size: clamp(1.45rem, 5vw, 1.95rem); }
+.options { display: grid; gap: 12px; margin: 24px 0 20px; }
+.options a {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 3vw, 16px);
+  padding: 16px clamp(10px, 3vw, 16px);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  transition: background .18s, border-color .18s;
+}
+.options a:hover, .options a:focus-visible { background: #f7faff; border-color: #9ebbfc; color: var(--blue); }
+.options a > span:first-child { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; }
+.physiotherapie { color: #1658cf; background: #e7f0ff; }
+.psychotherapie { color: #7343ae; background: #f2ebff; }
+.hausarztpraxis { color: #087c67; background: #e0f6ee; }
+.options a > svg { margin-left: auto; }
+.options strong { font-size: 1.05rem; font-weight: 650; letter-spacing: -.025em; }
+.options small, .hint { display: block; font-size: .855rem; font-weight: 450; color: var(--body); line-height: 1.45; }
+.options small { margin-top: 3px; overflow-wrap: anywhere; }
+.hint { text-align: center; text-wrap: balance; }
+@media (max-width: 380px) {
+  .options a > span:first-child { width: 34px; height: 38px; }
+  .options strong { font-size: .96rem; }
+}

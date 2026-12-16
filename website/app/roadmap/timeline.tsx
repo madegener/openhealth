@@ -12,13 +12,16 @@ const chapters = [
   ['stand', '0.1–1.5', 'Entwicklungsstand'],
   ['v1-6', '1.6–4.0', 'Praxisalltag und Einrichtung'],
   ['v5-0', '4.1–9.0', 'Module und Zusammenarbeit'],
-  ['v10-0', '9.1–13.0', 'Landesmodule und Abrechnung'],
-  ['v14-0', '13.1–16.0', 'Versorgung und Zugang'],
+  ['v10-0', '9.1–10.0', 'Landesmodule'],
+  ['v11-0', '10.1–13.0', 'Anträge, Abrechnung und KIM'],
+  ['v14-0', '13.1–16.0', 'Video, lokale KI und Zugang'],
   ['v17-0', '16.1–19.0', 'Betrieb und Qualität'],
   ['v20-0', '19.1–20.0', 'Praxisübergabe und Archiv'],
 ]
 
 const anchor = (label: string) => 'v' + label.replace('.', '-')
+const priorities = groups.filter(group => ['11.0', '12.0', '13.0', '14.0', '15.0'].includes(group.id))
+const prototypes = new Set(['13.0', '14.0', '15.0'])
 
 function search(query: string) {
   // Versions are identifiers. A query for 1.1 must not include 1.10 or 11.1.
@@ -119,6 +122,25 @@ export default function Timeline() {
       </div>
 
       <div className="rm-timeline" key={query}>
+        {!query && (
+          <section className="rm-priorities" aria-labelledby="prioritaeten">
+            <h2 id="prioritaeten">Was nach {current} Vorrang hat</h2>
+            <p>Für die Psychotherapie stehen Anträge und Abrechnung an erster Stelle.
+              Drei weitere Abläufe kannst du im neuen Quellstand mit Schema 18 bereits mit erfundenen Daten testen.</p>
+            <ol>
+              {priorities.map(({ id, title, steps }) => (
+                <li key={id}>
+                  <a href={'#' + anchor(id)}>
+                    <span>{steps[0].version}–{steps.at(-1)?.version}</span>
+                    <strong>{title}{prototypes.has(id) && <small>Im Test</small>}</strong>
+                    <ArrowRight size={17} aria-hidden />
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <p>Die Versionsnummern sind Planungsziele. Der erste Pilot bleibt auf Physiotherapie begrenzt.</p>
+          </section>
+        )}
         {past.length > 0 && (
           <details className="rm-card rm-status" id="stand" open={!!query}>
             <summary>
@@ -152,7 +174,7 @@ export default function Timeline() {
               <summary>
                 <h2>
                   <span className="rm-label">
-                    <b>{first ? start + '–' + labEnd : 'Ziel ' + id}</b> {first ? 'Im Labor' : labEnd ? start + '–' + labEnd + ' im Labor' : 'Vorschlag ab ' + start}
+                    <b>{first ? start + '–' + labEnd : 'Ziel ' + id}</b> {first ? 'Im Labor' : labEnd ? start + '–' + labEnd + ' im Labor' : prototypes.has(id) ? 'Im Test · Schema 18' : 'Vorschlag ab ' + start}
                   </span>
                   {title}
                   <ChevronDown aria-hidden="true" />
