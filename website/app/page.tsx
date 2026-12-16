@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, ChevronRight, CodeXml, GitPullRequest, Monitor, Puzzle, Server } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CodeXml, GitPullRequest, Monitor, Puzzle, Server } from 'lucide-react'
 import Preview from '@/components/preview'
 import HeroLandscape from '@/components/hero-landscape'
 import { TourLink, Invitation } from '@/components/shared'
@@ -18,9 +18,6 @@ export default function Home() {
       <section className="hero">
         <div className="hero-copy">
           <HeroLandscape />
-          <Link className="badge" href="/projekt/#stand">
-            <span className="dot" /> Open Source <span className="divider" /> {edition} <ChevronRight size={14} />
-          </Link>
           <h1>Offene Praxissoftware.<br /><span>Gemeinsam entwickelt.</span></h1>
           <p>OpenHealth verbindet Terminplanung, Patientenakten und Dokumentation. Lokal betrieben und von der Community gestaltet.</p>
           <div className="actions">
@@ -28,8 +25,7 @@ export default function Home() {
             <Link href="/entwickler/" className="btn btn-white"><CodeXml size={21} /> Für Entwickler</Link>
           </div>
           <a className="demo-link" href={demoUrl}>
-            <strong>Online-Demo öffnen <ArrowUpRight size={16} aria-hidden /></strong>
-            <span>Ohne Anmeldung · Nur lesen</span>
+            Online-Demo öffnen <ArrowUpRight size={16} aria-hidden />
           </a>
         </div>
         <Preview />
