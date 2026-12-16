@@ -20,15 +20,19 @@ function duration(n:number) {
 }
 
 export function PracticeOverview({me,modules}:{me:User,modules:ModuleInfo[]}) {
-  const [values,set]=useState(initial)
-  const [applied,show]=useState({filter:values,revision:0})
-  const allowed=modules.filter(m=>m.active && m.invoicing && m.permissions.includes('entries:read') && canBill(me,m.id))
-  const {filter}=applied
-  const bill=allowed.find(m=>m.id===filter.billing)
-  const changed=values.from!==filter.from || values.to!==filter.to || values.billing!==filter.billing
   if(!me.roles?.includes('admin') || me.coverageOnly || me.teamOnly || !can(me,'core.calendar.read') || !can(me,'core.patients.read')) {
     return <ErrorBox message="Nur für die Praxisleitung verfügbar."/>
   }
+  const allowed=modules.filter(m=>m.active && m.invoicing && m.permissions.includes('entries:read') && canBill(me,m.id))
+  return <OverviewReport allowed={allowed}/>
+}
+
+export function OverviewReport({allowed}:{allowed:ModuleInfo[]}) {
+  const [values,set]=useState(initial)
+  const [applied,show]=useState({filter:values,revision:0})
+  const {filter}=applied
+  const bill=allowed.find(m=>m.id===filter.billing)
+  const changed=values.from!==filter.from || values.to!==filter.to || values.billing!==filter.billing
   return <section className="page practice-overview">
     <div className="overview-wrap">
       <form className="overview-filters" onSubmit={event=>{

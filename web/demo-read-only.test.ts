@@ -9,6 +9,13 @@ import type { Desk, DeskOverview } from '../shared/desk'
 import type { SearchResult } from '../shared/search'
 import type { Appointment, ChartEntry, Patient, PatientPage, PatientSummary } from '../shared/types'
 import { createDemo, guest, readDemo } from './src/demo'
+import type { User } from '../shared/types'
+import type { ModuleInfo } from '../shared/modules'
+import type { PracticeReport } from '../shared/practice-overview'
+import type { LedgerRow } from '../shared/billing'
+import type { QuotaBoard } from '../shared/quota-board'
+import type { WorkItem } from '../shared/series'
+import type { DemoCase } from './src/demo-admin'
 
 const search = (q: string) => readDemo<PatientPage>('/patients/search', 'POST', { q, offset: 0, limit: 10 })
 
@@ -82,6 +89,62 @@ for (const [id, name, title, keyword] of [
   ['psychotherapie', 'Johanna Stein', 'Schlaftagebuch', 'Spaziergang um 22.45'],
   ['hausarztpraxis', 'Martin Hansen', 'Laborbefund', 'Kreatinin'],
 ] as const) {
+  test(id + ' zeigt die Verwaltung ohne Schreibrechte oder echte Sitzungen', async () => {
+    const { guest, readDemo, exampleId } = createDemo(id)
+    const users = await readDemo<User[]>('/users','GET')
+    assert.ok(users.find(member=>member.id===guest.id)?.roles?.includes('admin'))
+    assert.ok(users.some(member=>member.role==='reception' && !member.canTreat))
+    assert.ok(!guest.roles?.includes('admin') && guest.permissions?.every(key=>key.endsWith('.read')))
+    const modules = await readDemo<ModuleInfo[]>('/modules','GET')
+    const active = modules.filter(m=>m.active).map(m=>m.id)
+    assert.ok(active.includes({physiotherapie:'physiotherapy',psychotherapie:'psychotherapy',hausarztpraxis:'general-practice'}[id]))
+    assert.ok(active.includes('billing') && active.length < modules.length)
+    for (const [method,path] of [
+      ['POST','/modules/kim/deactivate'], ['POST','/modules/kim/install'], ['POST','/roles'],
+      ['POST','/users'], ['PATCH','/users/'+guest.id], ['POST','/audit/check'],
+      ['GET','/sessions'], ['POST','/kim/send'], ['POST','/modules/billing/billing'],
+    ]) await assert.rejects(readDemo(path,method,{}), /schreibgeschützt/)
+    modules[0].active = false
+    assert.ok((await readDemo<ModuleInfo[]>('/modules','GET'))[0].active)
+    assert.deepEqual(await readDemo('/users','GET'),users)
+    const records = await readDemo<DemoCase[]>('/demo/cases','GET')
+    assert.equal(records[0].patient.id,exampleId)
+    const doc = records[0].documents[0]
+    const preview = await readDemo<{text:string}>('/patients/'+exampleId+'/documents/'+doc.id+'/preview','GET')
+    assert.ok(preview.text.includes(doc.title) && preview.text.includes(name))
+    if (id==='physiotherapie') {
+      const rows = await readDemo<WorkItem[]>('/modules/physiotherapy/worklist','GET')
+      assert.equal(rows[0].patient.id,exampleId)
+      assert.ok(rows.every(r=>r.units===r.planned+r.confirmed+r.missing))
+    } else if (id==='psychotherapie') {
+      const board = await readDemo<QuotaBoard>('/modules/psychotherapy/quota-board/search','POST',{filter:'low'})
+      assert.ok(board.items.length && board.items.every(item=>item.remaining!<=2))
+      assert.equal(board.counts.low,board.items.length)
+    }
+  })
+
+  test(id + ' verknüpft Praxisübersicht, Rechnungen, Protokoll und Kalender', async () => {
+    const {readDemo,exampleId} = createDemo(id)
+    const from = monday(calendarDate())
+    const dates = 'from='+from+'&to='+plusDays(from,6)
+    const report = await readDemo<PracticeReport>('/practice/overview?'+dates+'&billing=billing','GET')
+    const appointments = await readDemo<Appointment[]>('/appointments?'+dates,'GET')
+    assert.equal(report.days.length,7)
+    assert.equal(report.totals.bookings,appointments.length)
+    assert.equal(report.totals.capacityMinutes,report.totals.freeMinutes+report.totals.occupiedMinutes)
+    const bills = await readDemo<LedgerRow[]>('/modules/billing/billing','GET')
+    assert.ok(bills.some(b=>b.balance>0) && bills.some(b=>b.status==='Bezahlt'))
+    assert.equal(report.outstanding?.cents,bills.reduce((sum,b)=>sum+b.balance,0))
+    type Log = {items:{patientId:string,id:string}[],next:string|null}
+    const first = await readDemo<Log>('/audit/search','POST',{limit:50})
+    const second = await readDemo<Log>('/audit/search','POST',{limit:50,before:first.next})
+    assert.ok(first.next && second.items.length && !second.next)
+    assert.ok(!second.items.some(e=>first.items.some(f=>e.id===f.id)))
+    const events = await readDemo<Log>('/audit/search','POST',{patientId:exampleId,action:'document.created'})
+    assert.equal(events.items.length,2)
+    assert.ok(events.items.every(event=>event.patientId===exampleId))
+  })
+
   test(id + ' verbindet Tagesplan, Akten, Suchtreffer und schreibgeschützte PDF-Dateien', async () => {
     const specialty = specialtyFrom('?fachbereich=' + id)
     assert.equal(specialty, id)

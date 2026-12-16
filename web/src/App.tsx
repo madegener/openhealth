@@ -71,15 +71,20 @@ const navigation = [
   {page: 'Pilotbetrieb', icon: ShieldCheck},
   {page: 'Einstellungen', icon: Settings2},
 ] as const
-type Page = (typeof navigation)[number]['page'] | 'Protokoll'
+type DemoSection = typeof import('./DemoPages').demoPages[number]
+type Section = (typeof navigation)[number] | DemoSection
+type Page = Section['page'] | 'Protokoll'
 const quickLinks:Partial<Record<Page,string>> = {
   Patienten:'Patientenliste', Aktensuche:'Akten durchsuchen', 'Heute in der Praxis':'Offene Vorgänge',
   Dokumenteneingang:'Dokumente zuordnen', Terminportal:'Terminanfragen', Module:'Modulverwaltung',
   Einstellungen:'Kontoeinstellungen',
 }
+const demoLinks:Partial<Record<Page,string>> = {
+  Patienten:'Patientenliste', Praxisübersicht:'Praxisübersicht', Einstellungen:'Einstellungen', Erweiterungen:'Erweiterungen',
+}
 function navigationGroup(page:Page) {
   if (['Startseite','Kalender','Patienten','Aktensuche','Aufgaben','Heute in der Praxis'].includes(page)) return ''
-  if (['Marktplatz','Module','Wartung','Generalprobe','Pilotbetrieb','Einstellungen'].includes(page)) return 'Verwaltung'
+  if (['Marktplatz','Module','Wartung','Generalprobe','Pilotbetrieb','Einstellungen','Erweiterungen','Änderungsprotokoll'].includes(page)) return 'Verwaltung'
   return 'Praxis'
 }
 const isTablet = () => window.innerWidth < 1050
@@ -94,7 +99,9 @@ type Editor =
   | { kind: 'import' }
   | { kind: 'search' }
 
-export function Workspace({user, session, exampleId}: {user: User, session?: WorkspaceSession, exampleId?: string}) {
+export function Workspace({user, session, exampleId, previews}: {
+  user: User, session?: WorkspaceSession, exampleId?: string, previews?: readonly DemoSection[],
+}) {
   const readOnly = !session
   const catalogRevision = session?.catalogRevision
   const calendar = can(user,'core.calendar.read')
@@ -167,7 +174,7 @@ export function Workspace({user, session, exampleId}: {user: User, session?: Wor
   const devices=rehearsal && directory && can(me,'core.records.write') && featureEnabled(me,'devices')
   const maintenance=rehearsal && can(me,'core.practice.manage') && featureEnabled(me,'maintenance')
   const marketplace=rehearsal && can(me,'core.modules.install') && featureEnabled(me,'marketplace')
-  const sections = navigation.filter(({page}) => {
+  const sections: Section[] = navigation.filter(({page}) => {
     if (readOnly) return ['Startseite', 'Kalender', 'Patienten', 'Aktensuche', 'Aufgaben'].includes(page)
     if (page === 'Generalprobe' || page === 'Pilotbetrieb') return rehearsal
     if (page === 'Kalender') return calendar
@@ -189,6 +196,9 @@ export function Workspace({user, session, exampleId}: {user: User, session?: Wor
     if (page === 'Module') return can(user,'core.modules.install') || can(user,'core.records.read')
     return true
   })
+  // Public previews have their own views. Never mount an administrative editor for a guest.
+  if (readOnly && previews) sections.push(...previews)
+  const Preview = readOnly && previews?.find(item => item.page === page)?.view
   const error = usersQuery.error || modulesQuery.error || practiceQuery.error
 
   function visit(next: Page, id?: string) {
@@ -349,6 +359,10 @@ export function Workspace({user, session, exampleId}: {user: User, session?: Wor
         {page === 'Patienten' && (patientId ? patient && manage : create) && <button className="btn primary" onClick={patient ? add : addPatient}><Plus/>{patient ? 'Neuer Termin' : 'Neuer Patient'}</button>}
 
       </header>
+      {Preview ? <Preview openPatient={openPatient} openDocument={(id,documentId)=>{
+        openPatient(id)
+        setSource({ kind:'document', id:documentId, revision:1, line:1 })
+      }} modules={modules} practice={practice} users={users} me={me}/> : <>
       {!readOnly && <PilotBanner revision={revision} updated={()=>refreshPilot(n=>n+1)}/>}
       {page==='Startseite' && <StartPage me={me} now={now} users={users} revision={accessRevision} readOnly={readOnly}
         hideNames={hideNames} add={manage ? add : undefined} addPatient={create ? addPatient : undefined}
@@ -358,7 +372,7 @@ export function Workspace({user, session, exampleId}: {user: User, session?: Wor
         } : undefined}
         openPatient={openPatient} openDay={openDay} tasks={()=>visit('Aufgaben')} search={()=>setEditor({kind:'search'})}
         links={sections.flatMap(({page,icon})=>{
-          const label=quickLinks[page]
+          const label=(readOnly ? demoLinks : quickLinks)[page]
           return label ? [{label,icon,open:()=>visit(page)}] : []
         })}/>}
       {page === 'Kalender' && <Calendar sites={featureEnabled(me,'sites')?practice.locations:undefined} schedule={schedule} users={users} revision={revision} edit={edit} now={now}/>}
@@ -422,6 +436,7 @@ export function Workspace({user, session, exampleId}: {user: User, session?: Wor
         }}/>
         : <div className="page"><p>Es ist kein Serienmodul aktiv.</p></div>)}
       {page === 'Module' && <Modules modules={modules} owner={owner} isAdmin={can(user,'core.modules.install')} done={done}/>}
+      </>}
     </main>
     {editor?.kind === 'appointment' && <AppointmentEditor practice={practice} draft={editor.draft} users={users} me={me}
       close={close} openPatient={openPatient} refresh={() => setRevision(n => n+1)} saved={(apt?: Appointment,message?:string) => {
@@ -436,7 +451,7 @@ export function Workspace({user, session, exampleId}: {user: User, session?: Wor
 }
 
 function Palette({directory, visit, close, add, addPatient, sections, create, manage}: {
-  sections:(typeof navigation[number])[], create:boolean, manage:boolean,
+  sections:Section[], create:boolean, manage:boolean,
   directory:boolean, visit: (page:Page,id?:string) => void, close: () => void, add: () => void, addPatient: () => void,
 }) {
   const [query, setQuery] = useState('')

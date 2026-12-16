@@ -1,11 +1,12 @@
 import { Workspace } from './App'
+import { demoPages } from './DemoPages'
 import { exampleId, guest, options, specialty } from './demo'
 import './demo.css'
 
 export function PublicDemo() {
   return <>
     <div className="environment test demo-bar">
-      <span>Online-Demo · Nur lesen<span> · Fiktive Daten</span></span>
+      <span>Online-Demo · Nur lesen<span> · Praxisleitung · Fiktive Daten</span></span>
       <select aria-label="Fachbereich wechseln" value={specialty} onChange={event => {
         const url = new URL(location.href)
         url.searchParams.set('fachbereich', event.target.value)
@@ -14,6 +15,6 @@ export function PublicDemo() {
         {options.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
       </select>
     </div>
-    <Workspace user={guest} exampleId={exampleId}/>
+    <Workspace user={guest} exampleId={exampleId} previews={demoPages}/>
   </>
 }

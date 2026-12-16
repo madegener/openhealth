@@ -3,6 +3,7 @@ import { initialFilter, type Desk, type DeskOverview } from '../../shared/desk'
 import type { SearchResult } from '../../shared/search'
 import type { Appointment, Patient, PatientPage, PatientSummary } from '../../shared/types'
 import { practices, specialtyFrom, type Specialty } from './demo-cases'
+import { catalog, demoAdmin } from './demo-admin'
 import { documentPreview, practiceData, previewLines, type DemoDocument } from './demo-data'
 
 function summary({ id, firstName, lastName, birthDate }: Patient): PatientSummary {
@@ -26,7 +27,9 @@ function directory(patients: Patient[], q: string, offset: number, limit: number
 }
 
 export function createDemo(specialty: Specialty) {
-  const { guest, users, practice, patients, entries, documents, appointments, tasks } = practiceData(specialty)
+  const data = practiceData(specialty)
+  const { guest, users, practice, patients, entries, documents, appointments, tasks } = data
+  const admin = demoAdmin(data,specialty)
   const files = new Map<string, ReturnType<typeof import('./demo-pdf').makeFile>>()
 
   // Load PDFKit only when opening a document list. Details and download share the same bytes.
@@ -92,7 +95,12 @@ export function createDemo(specialty: Specialty) {
     if (method === 'GET') {
       if (url === '/users') return users
       if (url === '/practice') return practice
-      if (url === '/modules' || url === '/appointments/absences') return []
+      if (url === '/modules') return catalog(specialty)
+      if (url === '/appointments/absences') return []
+      if (url === '/modules/billing/billing') return admin.ledger
+      if (url === '/modules/physiotherapy/worklist' && specialty === 'physiotherapie') return admin.series()
+      if (url.startsWith('/practice/overview?')) return admin.report(new URLSearchParams(url.split('?')[1]))
+      if (url === '/demo/cases') return admin.cases
       if (url === '/desk/overview') return overview()
       if (url === '/desk') {
         const { day, appointments, workspace } = overview()
@@ -128,6 +136,8 @@ export function createDemo(specialty: Specialty) {
       }
     }
     if (method === 'POST' && body && typeof body === 'object') {
+      if (url === '/audit/search') return admin.audit(body)
+      if (url === '/modules/psychotherapy/quota-board/search' && specialty === 'psychotherapie') return admin.quotas(body)
       if (url === '/patients/lookup' && 'ids' in body && Array.isArray(body.ids)) {
         const ids = new Set(body.ids)
         return patients.filter(p => ids.has(p.id)).map(summary)

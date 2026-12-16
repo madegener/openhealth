@@ -5,7 +5,7 @@ import type { User } from '../../shared/types'
 import { Actions, api, Avatar, Empty, ErrorBox, Loading, Modal, useAction, useQuery } from './common'
 import { ConfirmChange, SettingsSearch, SettingsTitle, type Saved } from './SettingsParts'
 
-type TeamProps = { actor: User, access: AccessOverview, saved: Saved, revision: number, adminUrl?: string }
+type TeamProps = { actor: User, access: AccessOverview, saved?: Saved, revision: number, adminUrl?: string }
 type Editor = { member?: User }
 const roleIds = (user: User) => user.roles ?? [user.role]
 const loginStatus = (member: User) => !member.active ? 'disabled' : !member.keycloakId ? 'pending' : 'active'
@@ -35,13 +35,13 @@ export function SettingsTeam({actor, access, saved, revision, adminUrl}: TeamPro
     if (member.temporaryPassword) reveal({
       name: member.name, login: member.loginEmail || member.email, password: member.temporaryPassword,
     })
-    saved(message)
+    saved?.(message)
   }
 
   return <>
     <SettingsTitle title="Praxisteam" subtitle={users.length + (users.length === 1 ? ' Mitglied' : ' Mitglieder') +
       ' · ' + connected + (connected === 1 ? ' aktiver Zugang' : ' aktive Zugänge')}>
-      <button className="btn primary" onClick={() => edit({})}><Plus/>Neues Mitglied</button>
+      {saved && <button className="btn primary" onClick={() => edit({})}><Plus/>Neues Mitglied</button>}
     </SettingsTitle>
     {!access.managementEnabled && <div className="settings-note">
       <LockKeyhole size={17}/>Die automatische Kontoverwaltung ist nicht eingerichtet. Teammitglieder können ohne Zugang eingeplant werden.
@@ -69,8 +69,9 @@ export function SettingsTeam({actor, access, saved, revision, adminUrl}: TeamPro
       </div>
       {selected.map(member => {
         const state = loginStatus(member)
-        return <button key={member.id} className="table-row settings-person" onClick={() => edit({member})}
-          aria-label={member.name + ' bearbeiten'}>
+        const Row = saved ? 'button' : 'div'
+        return <Row key={member.id} className="table-row settings-person" onClick={saved ? () => edit({member}) : undefined}
+          aria-label={saved ? member.name + ' bearbeiten' : undefined}>
           <span className="name"><Avatar name={member.name} size={36}/>
             <span>{member.name}{member.id === actor.id && <small className="settings-self"> (Sie)</small>}
               <small className="settings-email">{member.email}</small>
@@ -79,11 +80,11 @@ export function SettingsTeam({actor, access, saved, revision, adminUrl}: TeamPro
           <span className="settings-tags">{member.teamOnly && <span className="chip">Behandlungsteam</span>}{member.coverageOnly && <span className="chip">Vertretung</span>}{roleIds(member).map(id => <span className="chip" key={id}>
             {access.roles.find(role => role.id === id)?.name ?? id}</span>)}</span>
           <span><span className={'chip ' + statusClasses[state]}>{statusLabels[state]}</span></span>
-          <Pencil size={16}/>
-        </button>
+          {saved && <Pencil size={16}/>}
+        </Row>
       })}
     </div> : <Empty icon={UsersRound}>Keine passenden Teammitglieder gefunden.</Empty>}
-    {editor && <MemberEditor actor={actor} access={access} member={editor.member} adminUrl={adminUrl}
+    {saved && editor && <MemberEditor actor={actor} access={access} member={editor.member} adminUrl={adminUrl}
       close={() => edit(undefined)} complete={complete}/>}
     {secret && <InitialPassword {...secret} close={() => reveal(undefined)}/>}
   </>

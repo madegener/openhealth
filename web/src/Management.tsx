@@ -69,6 +69,12 @@ function ModuleCard({module:m, isAdmin, owner, done}: {module:ModuleInfo, isAdmi
     </div>
     <p>{m.description}</p>
     <div className="form-tags">{m.forms.map(f=><span className="chip" key={f.id}>{f.name}</span>)}</div>
+    {import.meta.env.MODE === 'public-demo' && <details className="demo-fields">
+      <summary>Formularfelder ansehen</summary>
+      {m.forms.map(form=><div key={form.id}><b>{form.name}</b>
+        <p>{form.fields.map(field=>field.label).join(' · ')}</p>
+      </div>)}
+    </details>}
     <div className="permissions">
       <b><ShieldCheck size={16}/>Berechtigungen</b>
       <span>{m.permissions.map(p => p === 'entries:read' ? 'Eigene Einträge lesen' : 'Eigene Einträge anlegen').join(' · ') || 'Keine'}</span>

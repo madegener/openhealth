@@ -15,6 +15,7 @@ COPY package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY tsconfig.json vite.config.ts ./
 COPY shared/ shared/
+COPY modules/ modules/
 COPY web/ web/
 RUN npm run build:demo
 

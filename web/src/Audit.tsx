@@ -159,7 +159,7 @@ function CheckLog() {
   </>
 }
 
-export function Audit({directory}:{directory:boolean}) {
+export function Audit({directory, demo = false}:{directory:boolean, demo?:boolean}) {
   const {data:team,error:teamError} = useQuery<User[]>('/users')
   const [page,go] = useState<Page>(()=>first({}))
   const [patient,pick] = useState<PatientSummary>()
@@ -186,9 +186,9 @@ export function Audit({directory}:{directory:boolean}) {
   }
   return <div className="page audit-page">
     <div className="section-head">
-      <div className="grow"><h2>Änderungen und Zugriffe</h2><small>Alle Zeiten in Berlin · Jede Einsicht wird protokolliert.</small></div>
+      <div className="grow"><h2>Änderungen und Zugriffe</h2><small>Alle Zeiten in Berlin · {demo ? 'Fiktive Ereignisse' : 'Jede Einsicht wird protokolliert.'}</small></div>
       <button className="btn square" title="Aktualisieren" aria-label="Aktualisieren" onClick={()=>go(first(page.filter))}><RefreshCw/></button>
-      <CheckLog/>
+      {!demo && <CheckLog/>}
     </div>
     <div className="audit-filters">
       <label>Ereignis<select value={page.filter.action ?? ''} onChange={e=>filter('action',e.target.value)}>

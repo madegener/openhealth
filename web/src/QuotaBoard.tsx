@@ -6,7 +6,7 @@ import {api,Avatar,Empty,err,fullName,Loading,padDate} from './common'
 import './quota-board.css'
 
 const filters:Record<QuotaBoardFilter,string>={
-  all:'Alle',due:'Fällig',today:'Heute',pending:'Antrag offen',approved:'Serie anlegen',rejected:'Abgelehnt',
+  all:'Alle',due:'Fällig',today:'Heute',pending:'Antrag offen',approved:import.meta.env?.MODE==='public-demo'?'Bewilligt ohne Serie':'Serie anlegen',rejected:'Abgelehnt',
   low:'Wenig Rest',open:'Laufend',closed:'Beendet',report:'Bericht fehlt',
 }
 const limit=30

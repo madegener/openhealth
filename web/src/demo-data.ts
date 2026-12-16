@@ -40,15 +40,21 @@ export function practiceData(specialty: Specialty, today = calendarDate()) {
   const profile = practices[specialty]
   const plan = plans[specialty]
   const practice = {
-    ...initialPractice, name: profile.name,
-    locations: [{ ...initialPractice.locations[0], rooms: profile.rooms }],
+    ...initialPractice, name: profile.name, phone: '030 0000 201',
+    email: 'empfang@' + specialty + '.example.invalid',
+    locations: [{ ...initialPractice.locations[0], address: 'Beispielallee 17, 10115 Berlin', rooms: profile.rooms }],
   }
   const users: User[] = profile.team.map((name, i) => ({
     name, id: specialty + '-' + i, email: 'team' + (i + 1) + '@example.invalid',
-    role: 'practitioner', active: true, canTreat: true,
+    role: i === 0 ? 'admin' : 'practitioner', active: true, canTreat: true,
+    roles: i === 0 ? ['admin','practitioner'] : ['practitioner'],
+    roleNames: i === 0 ? ['Praxisleitung','Behandlung'] : ['Behandlung'], keycloakId: 'demo-' + i,
   }))
-  const guest = users[0]
-  guest.permissions = ['core.calendar.read', 'core.patients.read', 'core.records.read', 'core.documents.read']
+  // The directory shows the practice owner's roles. The visitor only has read permissions.
+  const guest: User = {
+    id: users[0].id, name: users[0].name, email: users[0].email, role: 'practitioner', active: true, canTreat: true,
+    permissions: ['core.calendar.read', 'core.patients.read', 'core.records.read', 'core.documents.read'],
+  }
 
   const appointments: Appointment[] = []
   const entries: ChartEntry[] = []
@@ -138,5 +144,9 @@ export function practiceData(specialty: Specialty, today = calendarDate()) {
     due: plusDays(today, [-1, 0, 0, 2, -1][i]), done: i === 4, revision: 1, notify: i === 0,
     handedFrom: i === 1 ? users[1].name : null, handedAt: i === 1 ? plusDays(today, -1) + 'T13:00:00Z' : null,
   }))
+  users.push({
+    id: specialty + '-empfang', name: 'Elif Neumann', email: practice.email, role: 'reception',
+    roles: ['reception'], roleNames: ['Empfang'], active: true, canTreat: false, keycloakId: 'demo-empfang',
+  })
   return { guest, users, practice, patients, appointments, entries, documents, tasks }
 }
