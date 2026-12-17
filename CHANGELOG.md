@@ -1,11 +1,3 @@
-# Noch nicht veröffentlicht · Schema 18
-
-- [Heilmittel verordnen](docs/heilmittelverordnung-praxis.md) für Muster 13 in der lokalen Testpraxis mit [Prüfung der 39 Pflichtfunktionen](docs/heilmittelverordnung-abnahme.md) und [automatischen KBV- und GKV-Aktualisierungen](docs/heilmittelverordnung-updates.md). Der [Docker-Test](docs/heilmittelverordnung-docker.md) umfasst Ausfälle, Preiswechsel und Quartalsgrenzen. Die fachliche Abnahme und Zulassung stehen aus.
-- [KIM-Labor](docs/kim.md) mit Testpostfächern, Briefprüfung, verschlüsseltem Dateiaustausch, Quittungen, Antworten und Aktenbezug.
-- [Videosprechstunde](docs/video.md) mit lokalem WebRTC, Wartezimmer, widerrufbaren Einladungen und einmaliger Dokumentation eines Einzeltermins.
-- [Sitzungsprotokoll](docs/session-protocol.md) mit manueller Vorlage, optionaler lokaler Zuordnung, Fundstellen, Korrekturen und zwanzig synthetischen Testfällen.
-- Die Migration von Schema 17 erhält bestehende Akten. Bei der Wiederherstellung verfallen Videoeinladungen und der Videodienst wird abgeschaltet. Der unabhängige Archivleser unterstützt zusätzlich Schema 18.
-
 # OpenHealth 10.0.0-alpha.1
 
 16. Dezember 2026 · Entwicklungsstand für synthetische Daten.
@@ -19,6 +11,16 @@ die erwarteten Unterschiede ihrer regionalen Belege.
 
 ## Änderungen
 
+### Noch nicht veröffentlicht · Schema 18
+
+- [Heilmittel verordnen](docs/heilmittelverordnung-praxis.md) für Muster 13 in der lokalen Testpraxis mit [Prüfung der 39 Pflichtfunktionen](docs/heilmittelverordnung-abnahme.md) und [automatischen KBV- und GKV-Aktualisierungen](docs/heilmittelverordnung-updates.md). Der [Docker-Test](docs/heilmittelverordnung-docker.md) umfasst Ausfälle, Preiswechsel und Quartalsgrenzen. Die fachliche Abnahme und Zulassung stehen aus.
+- [KIM-Labor](docs/kim.md) mit Testpostfächern, Briefprüfung, verschlüsseltem Dateiaustausch, Quittungen, Antworten und Aktenbezug.
+- [Videosprechstunde](docs/video.md) mit lokalem WebRTC, Wartezimmer, widerrufbaren Einladungen und einmaliger Dokumentation eines Einzeltermins.
+- [Sitzungsprotokoll](docs/session-protocol.md) mit manueller Vorlage, optionaler lokaler Zuordnung, Fundstellen, Korrekturen und zwanzig synthetischen Testfällen.
+- Die Migration von Schema 17 erhält bestehende Akten. Bei der Wiederherstellung verfallen Videoeinladungen und der Videodienst wird abgeschaltet. Der unabhängige Archivleser unterstützt zusätzlich Schema 18.
+
+### 10.0.0-alpha.1 · Schema 17
+
 - [Landesvertrag und SDK](docs/landesmodul-sdk.md) mit zeitabhängigen
   Regeln, lokalisierten Bezeichnungen und eigenem Profil für die erfundene
   Insel Auen. Eine Sprache lässt sich unabhängig vom Profil wählen.
@@ -28,6 +30,9 @@ die erwarteten Unterschiede ihrer regionalen Belege.
   Vergleich der Archive. Musterbelege und getrennte, kleine Prüfergebnisse.
 
 ## Migration
+
+Der unveröffentlichte Entwicklungsstand migriert beim Start von Schema 17
+auf Schema 18. Die folgenden Hinweise gelten für die Basisversion 10.0.0-alpha.1.
 
 Ausgangspunkt ist 9.0.0-alpha.1 mit Schema 17 und REST-API v1.
 Es ist keine Schemaänderung erforderlich. Den [Wechsel auf 10.0](docs/wartung.md#wechsel-auf-100-alpha)
