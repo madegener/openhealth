@@ -1,6 +1,8 @@
+import { Button } from '@/components/ui/button'
+import { Form, FormActions, Label } from '@/components/ui/field'
+import { popoverStyles } from '@/components/ui/popover'
 import { SearchInput } from '@/components/ui/search-input'
 import { NativeSelect } from '@/components/ui/native-select'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {featureEnabled} from '../../shared/features'
@@ -33,7 +35,7 @@ export function PatientEditor({patient:initial, close, saved,open}: Close & {pat
   }}/>
   const cancel=()=>{if(!action.busy)close()}
   return <Modal title={patient ? 'Stammdaten bearbeiten' : 'Neuer Patient'} onClose={cancel}>
-    <form className="form-grid" inert={action.busy} onInput={e=>{if ((e.target as HTMLInputElement).name) identity.reset()}} onSubmit={action.submit(async fields => {
+    <Form layout="grid" inert={action.busy} onInput={e=>{if ((e.target as HTMLInputElement).name) identity.reset()}} onSubmit={action.submit(async fields => {
       const url = '/patients' + (patient ? '/' + patient.id : '')
       const values = Object.fromEntries(fields)
       const input = {...values,duplicateToken:identity.review?.token}
@@ -47,18 +49,18 @@ export function PatientEditor({patient:initial, close, saved,open}: Close & {pat
         compare({current:e.current as Patient,mine:{...patient,...values} as Patient})
       }
     })}>
-      <label>Vorname<Input data-focus required name="firstName" defaultValue={patient?.firstName} maxLength={100}/></label>
-      <label>Nachname<Input required name="lastName" defaultValue={patient?.lastName} maxLength={100}/></label>
-      <label>Geburtsdatum<Input type="date" name="birthDate" max={calendarDate()} required defaultValue={patient?.birthDate}/></label>
-      <label>Versicherung<Input name="insurance" list="insurance" defaultValue={patient?.insurance} maxLength={200} placeholder="Optional"/>
+      <Label>Vorname<Input data-focus required name="firstName" defaultValue={patient?.firstName} maxLength={100}/></Label>
+      <Label>Nachname<Input required name="lastName" defaultValue={patient?.lastName} maxLength={100}/></Label>
+      <Label>Geburtsdatum<Input type="date" name="birthDate" max={calendarDate()} required defaultValue={patient?.birthDate}/></Label>
+      <Label>Versicherung<Input name="insurance" list="insurance" defaultValue={patient?.insurance} maxLength={200} placeholder="Optional"/>
         <datalist id="insurance"><option>Gesetzlich</option><option>Privat</option><option>Selbstzahler</option></datalist>
-      </label>
-      <label>Telefon<Input name="phone" type="tel" defaultValue={patient?.phone} maxLength={80}/></label>
-      <label>E-Mail-Adresse<Input name="email" type="email" defaultValue={patient?.email} maxLength={254}/></label>
-      <label className="wide">Anschrift<Input name="address" defaultValue={patient?.address} maxLength={500}/></label>
+      </Label>
+      <Label>Telefon<Input name="phone" type="tel" defaultValue={patient?.phone} maxLength={80}/></Label>
+      <Label>E-Mail-Adresse<Input name="email" type="email" defaultValue={patient?.email} maxLength={254}/></Label>
+      <Label className="wide">Anschrift<Input name="address" defaultValue={patient?.address} maxLength={500}/></Label>
       <DuplicateNotice review={identity.review} open={open}/>
       <Actions onClose={cancel} action={action} label={patient ? 'Speichern' : 'Patient anlegen'}/>
-    </form>
+    </Form>
   </Modal>
 }
 
@@ -73,7 +75,7 @@ function PatientChoice({select, add}: {
   return <div className="wide patient-choice" onBlur={e => {
     if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
   }}>
-    <div><label htmlFor="find-patient">Patient</label>
+    <div><Label htmlFor="find-patient">Patient</Label>
       {add && <Button variant="link" type="button" onPress={add}><UserRoundPlus size={14}/>Neu anlegen</Button>}</div>
     <SearchInput id="find-patient" maxLength={120} placeholder="Name oder Geburtsdatum suchen" value={query} required
       onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
@@ -88,14 +90,14 @@ function PatientChoice({select, add}: {
           document.getElementById('opt-' + next)?.scrollIntoView({block:'nearest'})
         }
       }}/>
-    {open && <div className="pop-content results">
-      {matches.map((p,i) => <button type="button" key={p.id} id={'opt-' + i}
-        className={index === i ? 'chosen' : ''} onMouseDown={e => e.preventDefault()} onClick={() => select(p)}>
+    {open && <div data-slot="popover-content" className={popoverStyles + ' results'}>
+      {matches.map((p,i) => <Button variant="plain" preventFocusOnPress type="button" key={p.id} id={'opt-' + i}
+        className={index === i ? 'chosen' : ''} onPress={() => select(p)}>
         {fullName(p)} <small>{padDate(p.birthDate)}</small>
-      </button>)}
+      </Button>)}
       {error && <ErrorBox message={error}/>}
       {data && !matches.length && <small>Keine Treffer</small>}
-      {data && !matches.length && add && <button type="button" onClick={add}><UserRoundPlus/>Neuen Patienten anlegen</button>}
+      {data && !matches.length && add && <Button variant="plain" type="button" onPress={add}><UserRoundPlus/>Neuen Patienten anlegen</Button>}
     </div>}
   </div>
 }
@@ -123,12 +125,12 @@ export function AppointmentEditor(props:EditorProps) {
           <small>Abgesagt am {formatTimestamp(draft.cancelledAt)} · {users.find(u=>u.id===draft.cancelledBy)?.name || 'Ehemaliges Teammitglied'}</small>
           <p className="pre">{draft.cancellationReason}</p>
         </> : <small>Zu diesem Termin liegt eine Dokumentation vor. Die Buchung bleibt unverändert.</small>}
-        <footer className="actions">
+        <FormActions>
           {openPatient && <Button variant="link" onPress={()=>openPatient(patient.id)}>Zur Akte</Button>}
           <span className="grow"/>
           <Button variant="outline" onPress={close}>Schließen</Button>
           {draft.cancelledAt && <Button onPress={()=>replace(true)}>Ersatztermin planen</Button>}
-        </footer>
+        </FormActions>
       </div>}
     </Modal>
   }
@@ -224,7 +226,7 @@ function BookingForm({draft:initial, users, me, practice, close, saved, openPati
   const permitRemoval=draft.id && !!patient && patient.id===base.patientId
   return <>
     <Modal title={title} onClose={dismiss} className="booking-modal">
-      <form className="form-grid" onKeyDown={move} inert={action.busy} onSubmit={action.submit(save)}>
+      <Form layout="grid" onKeyDown={move} inert={action.busy} onSubmit={action.submit(save)}>
         {chosen===undefined && draft.patientId && !reference.data ? <Loading error={reference.error}/> :
         patient ? <div className="selected-patient wide">
           <Avatar name={fullName(patient)} size={40}/>
@@ -232,56 +234,56 @@ function BookingForm({draft:initial, users, me, practice, close, saved, openPati
           {openPatient && <Button type="button" variant="link" onPress={() => openPatient(patient.id)}>Zur Akte<ArrowUpRight size={14}/></Button>}
           {!fixed && <Button type="button" variant="ghost" size="icon-xs" aria-label="Patienten wechseln" onPress={()=>{setConfirm(undefined);setPatient(null)}}><X/></Button>}
         </div> : <PatientChoice select={setPatient} add={me && can(me,'core.patients.write') ? () => setNewPatient(true) : undefined}/>}
-        <label>Terminart<NativeSelect name="type" disabled={fixed} defaultValue={draft.type}>{appointmentTypes.map(t => <option key={t}>{t}</option>)}</NativeSelect></label>
-        {flexible ? <label>Planung<NativeSelect name="frequency" value={frequency} onChange={e=>setFrequency(e.target.value as Frequency)}>
+        <Label>Terminart<NativeSelect name="type" disabled={fixed} defaultValue={draft.type}>{appointmentTypes.map(t => <option key={t}>{t}</option>)}</NativeSelect></Label>
+        {flexible ? <Label>Planung<NativeSelect name="frequency" value={frequency} onChange={e=>setFrequency(e.target.value as Frequency)}>
           <option value="single">Einzeltermin</option><option value="weekly">Wöchentlich wiederholen</option>
           <option value="waiting">Warteliste</option>
-        </NativeSelect></label> :
-          <label>Status<NativeSelect name="status" disabled={!draft.id} defaultValue={draft.status}>{Object.entries(statusLabels).map(([v,label]) => <option key={v} value={v}>{label}</option>)}</NativeSelect></label>}
+        </NativeSelect></Label> :
+          <Label>Status<NativeSelect name="status" disabled={!draft.id} defaultValue={draft.status}>{Object.entries(statusLabels).map(([v,label]) => <option key={v} value={v}>{label}</option>)}</NativeSelect></Label>}
         {!initial.id && initial.replacesId && initial.seriesId && initial.date && initial.start &&
           <small className="wide booking-tip">Ersatz für {padDate(initial.date)} · {initial.start} · Serie {initial.seriesId.slice(0,8)}</small>}
         {fromList && <small className="wide booking-tip">Wunsch · {padDate(fromList.from)} – {padDate(fromList.to)} · {fromList.start} – {fromList.end} Uhr
           {fromList.duration && ' · '+fromList.duration+' Min.'}{fromList.preferredRoom && ' · '+fromList.preferredRoom}
           {fromList.preferredStaff && ' · '+(staff.find(u=>u.id===fromList.preferredStaff)?.name || 'Person inaktiv')}</small>}
-        <label>{waiting?'Frühestens':weekly?'Erster Termin':'Datum'}<Input name="date" type="date" min={fromList?.from || '0001-01-01'} max={fromList?.to || '9999-12-31'} required value={date} onChange={e=>setDate(e.target.value)}/></label>
-        {waiting && <label>Spätestens<Input name="until" type="date" required min={date} max="9999-12-31" value={until} onChange={e=>setUntil(e.target.value)}/></label>}
+        <Label>{waiting?'Frühestens':weekly?'Erster Termin':'Datum'}<Input name="date" type="date" min={fromList?.from || '0001-01-01'} max={fromList?.to || '9999-12-31'} required value={date} onChange={e=>setDate(e.target.value)}/></Label>
+        {waiting && <Label>Spätestens<Input name="until" type="date" required min={date} max="9999-12-31" value={until} onChange={e=>setUntil(e.target.value)}/></Label>}
         <div className={waiting?'wide pair':'pair'}>
-          <label>{waiting?'Wunschzeit von':'Von'}<Input name="start" type="time" required min={fromList?.start} max={fromList?.end} value={start} onChange={e => {
+          <Label>{waiting?'Wunschzeit von':'Von'}<Input name="start" type="time" required min={fromList?.start} max={fromList?.end} value={start} onChange={e => {
             const next = e.target.value
             if (next && !waiting) setEnd(clock(Math.min(1439, minutes(next) + (end > start && start ? minutes(end) - minutes(start) : 30))))
             setStart(next)
-          }}/></label>
-          <label>Bis<Input name="end" type="time" min={fromList?.start} max={fromList?.end} value={end} onChange={e => setEnd(e.target.value)} required/></label>
+          }}/></Label>
+          <Label>Bis<Input name="end" type="time" min={fromList?.start} max={fromList?.end} value={end} onChange={e => setEnd(e.target.value)} required/></Label>
         </div>
         {weekly && <>
-          <label>Anzahl der Termine<Input name="count" type="number" step={1} required min={2} max={maxBookings} value={count} onChange={e=>total(e.target.value)}/></label>
-          <label>Abstand in Wochen<Input name="intervalWeeks" type="number" step={1} required min={1} max={maxInterval} value={intervalWeeks} onChange={e=>interval(e.target.value)}/></label>
+          <Label>Anzahl der Termine<Input name="count" type="number" step={1} required min={2} max={maxBookings} value={count} onChange={e=>total(e.target.value)}/></Label>
+          <Label>Abstand in Wochen<Input name="intervalWeeks" type="number" step={1} required min={1} max={maxInterval} value={intervalWeeks} onChange={e=>interval(e.target.value)}/></Label>
           <small className="wide booking-tip" aria-live="polite">
             {preview.length>0 && preview.every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)) ? preview.map(padDate).join(' · ') : 'Bitte Terminfolge prüfen.'}
             <br/>Bei einer Überschneidung bleibt die gesamte Folge ungebucht.
           </small>
         </>}
         {waiting ? <>
-          <label>Dauer in Minuten<Input type="number" name="duration" min={1} max={1439} placeholder="Flexibel"/></label>
-          <label>Behandlung durch<NativeSelect name="preferredStaff" defaultValue="">
+          <Label>Dauer in Minuten<Input type="number" name="duration" min={1} max={1439} placeholder="Flexibel"/></Label>
+          <Label>Behandlung durch<NativeSelect name="preferredStaff" defaultValue="">
             <option value="">Freie Wahl</option>
             {staff.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}
-          </NativeSelect></label>
-          <label className="wide">Raum<Input name="preferredRoom" list="wish-rooms" maxLength={100} placeholder="Freie Wahl"/>
+          </NativeSelect></Label>
+          <Label className="wide">Raum<Input name="preferredRoom" list="wish-rooms" maxLength={100} placeholder="Freie Wahl"/>
             <datalist id="wish-rooms">{practice.locations.map(l=>l.rooms.map(r=><option key={r} value={r}>{l.name}</option>))}</datalist>
-          </label>
+          </Label>
           <small className="wide">Dauer, Person und Raum sind optional. Jede Angabe schränkt die Buchung ein. Der Wunsch reserviert keinen Platz.</small>
         </> : <>
-          <label>Behandlung durch<NativeSelect name="userId" required defaultValue={defaultStaff}>
+          <Label>Behandlung durch<NativeSelect name="userId" required defaultValue={defaultStaff}>
             {staff.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
             {!staff.some(u => u.id === defaultStaff) && <option value={defaultStaff} disabled>Inaktiv – neu wählen</option>}
-          </NativeSelect></label>
-          {sites ? <label>Standort und Raum<NativeSelect name="room" required defaultValue={draft.room ?? ''}>
+          </NativeSelect></Label>
+          {sites ? <Label>Standort und Raum<NativeSelect name="room" required defaultValue={draft.room ?? ''}>
             <option value="">Bitte auswählen</option>
             {practice.locations.map(l=><optgroup key={l.name} label={l.name}>{l.rooms.map(room=><option key={room} value={room}>{l.name} · {room}</option>)}</optgroup>)}
-          </NativeSelect></label> : <label>Raum<Input name="room" list="rooms" maxLength={100} defaultValue={draft.room} placeholder="Optional"/>
+          </NativeSelect></Label> : <Label>Raum<Input name="room" list="rooms" maxLength={100} defaultValue={draft.room} placeholder="Optional"/>
             <datalist id="rooms">{practice.locations.map(l => l.rooms.map(r => <option key={r} value={r}>{l.name}</option>))}</datalist>
-          </label>}
+          </Label>}
           {sites && !draft.id && !weekly && <div className="wide">
             <Button type="button" variant="link" isDisabled={!patient || action.busy} onPress={e=>{
               const fields=new FormData(e.target.closest('form')!)
@@ -293,10 +295,10 @@ function BookingForm({draft:initial, users, me, practice, close, saved, openPati
             }}>Nächste freie Zeit einsetzen</Button>
             <small>Ab der gewählten Uhrzeit am selben Tag · {practice.travelMinutes} Min. für Standortwechsel</small>
           </div>}
-          <label className="wide">Terminhinweis<Textarea name="notes" disabled={!patient}
+          <Label className="wide">Terminhinweis<Textarea name="notes" disabled={!patient}
             placeholder={patient ? 'Für Personen mit Kalenderzugriff sichtbar' : 'Bitte zuerst einen Patienten auswählen'}
             value={patient ? notes[patient.id] ?? '' : ''}
-            onChange={e=>{if(patient) setNotes({...notes,[patient.id]:e.target.value})}} rows={2} maxLength={2000}/></label>
+            onChange={e=>{if(patient) setNotes({...notes,[patient.id]:e.target.value})}} rows={2} maxLength={2000}/></Label>
           <small className="wide booking-keys">Alt + ← / → verschiebt um einen Tag, Alt + ↑ / ↓ um 15 Minuten.</small>
         </>}
         <Actions action={action} onClose={dismiss} label={submit}>
@@ -305,7 +307,7 @@ function BookingForm({draft:initial, users, me, practice, close, saved, openPati
             {!fixed && <Button type="button" variant="ghost" className="danger" onPress={()=>setConfirm('delete')} title="Termin löschen" aria-label="Termin löschen"><Trash2/></Button>}
           </>}
         </Actions>
-      </form>
+      </Form>
     </Modal>
     {newPatient && <PatientEditor close={() => setNewPatient(false)} saved={p => {refresh?.(); setPatient(p); setNewPatient(false)}}/>}
     {confirm && patient && <CancelBooking appointment={base as Appointment} patient={patient} remove={confirm==='delete'}
@@ -320,7 +322,7 @@ function CancelBooking({appointment:a,patient,remove,close,saved}:Close & {
   const dismiss=()=>{if(!action.busy)close()}
   const path='/appointments/'+a.id
   return <Modal title={remove?'Termin löschen?':'Termin absagen'} onClose={dismiss}>
-    <form className="form-grid" inert={action.busy} onSubmit={action.submit(async fields=>{
+    <Form layout="grid" inert={action.busy} onSubmit={action.submit(async fields=>{
       if(remove) {
         await api(path+'?revision='+a.revision,'DELETE')
         return saved()
@@ -332,9 +334,9 @@ function CancelBooking({appointment:a,patient,remove,close,saved}:Close & {
         {padDate(a.date)} · {a.start} – {a.end} · {a.type}{a.room && ' · '+a.room}
       </div>
       {remove ? <p className="wide">Nur Fehleingaben löschen. Eine reguläre Absage lässt sich mit Begründung im Terminverlauf festhalten.</p> :
-        <label className="wide">Grund der Absage<Textarea data-focus name="reason" required rows={3} maxLength={500}
-          placeholder="Für Personen mit Kalenderzugriff sichtbar"/></label>}
+        <Label className="wide">Grund der Absage<Textarea data-focus name="reason" required rows={3} maxLength={500}
+          placeholder="Für Personen mit Kalenderzugriff sichtbar"/></Label>}
       <Actions action={action} label={remove?'Löschen':'Absage bestätigen'} onClose={dismiss}/>
-    </form>
+    </Form>
   </Modal>
 }

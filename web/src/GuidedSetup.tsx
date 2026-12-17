@@ -1,3 +1,8 @@
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Label, fieldGrid } from '@/components/ui/field'
+import { NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
 import {useState} from 'react'
 import {ArrowRight,CheckCircle2,RefreshCw,TriangleAlert} from 'lucide-react'
 import type {AccessOverview} from '../../shared/access'
@@ -30,7 +35,7 @@ export function GuidedSetup(props:Props) {
   const modules=useQuery<ModuleInfo[]>('/modules',revision)
   const error=practice.error || users.error || modules.error
   if(error) return <><ErrorBox message={error}/>
-    <button className="btn" onClick={()=>props.saved('Einrichtung wird neu geladen')}>Erneut versuchen</button></>
+    <Button variant="outline" onPress={()=>props.saved('Einrichtung wird neu geladen')}>Erneut versuchen</Button></>
   if(!practice.data || !users.data || !modules.data) return <Loading/>
   return <Steps {...props} data={{practice:practice.data,users:users.data,modules:modules.data}}/>
 }
@@ -61,16 +66,16 @@ function Steps({actor,access,adminUrl,revision,saved,data}:Props & {data:Loaded}
   return <section className="guided-setup" id="setup-title">
     <SettingsTitle title="Geführte Einrichtung"
       subtitle="Gespeicherte Einstellungen bleiben erhalten. Nach einer Pause beginnt die Anleitung beim nächsten offenen Schritt.">
-      <button className="btn" onClick={()=>saved('Stand wird neu geladen')}><RefreshCw/>Stand neu laden</button>
+      <Button variant="outline" onPress={()=>saved('Stand wird neu geladen')}><RefreshCw/>Stand neu laden</Button>
     </SettingsTitle>
     <div className="setup-steps" role="group" aria-label="Einrichtungsschritte">
-      {steps.map(({id,title},i)=><button key={id} type="button" aria-current={id===step?'step':undefined} onClick={()=>go(id)}>
+      {steps.map(({id,title},i)=><Button variant="plain" key={id} type="button" aria-current={id===step?'step':undefined} onPress={()=>go(id)}>
         <b>{i+1}. {title}</b><small>{summary[id]}</small>
-      </button>)}
+      </Button>)}
     </div>
     <div className="setup-guide">
       <p>{steps[index].hint}</p>
-      {next && <button className="btn" onClick={()=>go(next.id)}>Weiter · {next.title}<ArrowRight/></button>}
+      {next && <Button variant="outline" onPress={()=>go(next.id)}>Weiter · {next.title}<ArrowRight/></Button>}
     </div>
     {step==='practice' && <PracticeSettings key={data.practice.revision} practice={data.practice} done={saved}/>}
     {step==='team' && <SettingsTeam actor={actor} access={access} saved={saved} revision={revision} adminUrl={adminUrl}/>}
@@ -112,47 +117,47 @@ function Examples({state,refresh}:{state:SetupState,refresh:()=>void}) {
     setResults(current=>({...current,[role]:checks}))
   }
   return <>
-    <section className="card form-grid">
+    <Card as="section" className={fieldGrid}>
       <h3 className="wide">Termin für Kim Beispiel · synthetische Probe</h3>
-      <label>Praxisraum<select disabled={action.busy} value={choice.room} onChange={event=>change({room:event.target.value})}>
+      <Label>Praxisraum<NativeSelect disabled={action.busy} value={choice.room} onChange={event=>change({room:event.target.value})}>
         <option value="">Raum auswählen</option>
         {state.practice.locations.map(l=><optgroup key={l.name} label={l.name}>
           {l.rooms.map(room=><option key={room}>{room}</option>)}</optgroup>)}
-      </select></label>
-      <label>Terminart<select disabled={action.busy} value={choice.type} onChange={event=>change({type:event.target.value})}>
+      </NativeSelect></Label>
+      <Label>Terminart<NativeSelect disabled={action.busy} value={choice.type} onChange={event=>change({type:event.target.value})}>
         <option value="">Terminart auswählen</option>{appointmentTypes.map(t=><option key={t}>{t}</option>)}
-      </select></label>
-      {cases.map(role=><label key={role}>Konto für {roles[role]}
-        <select disabled={action.busy} value={choice[role]} onChange={event=>change({[role]:event.target.value})}>
+      </NativeSelect></Label>
+      {cases.map(role=><Label key={role}>Konto für {roles[role]}
+        <NativeSelect disabled={action.busy} value={choice[role]} onChange={event=>change({[role]:event.target.value})}>
           <option value="">Konto auswählen</option>
           {state.users.map(u=><option key={u.id} value={u.id}>{u.name} · {u.email}{!u.active?' · Inaktiv':!u.keycloakId?' · Ohne Zugang':''}</option>)}
-        </select>
-      </label>)}
+        </NativeSelect>
+      </Label>)}
       <small className="wide">Die gewählte Terminart gilt für diese Probe. Die festen Kalenderarten bleiben unverändert.</small>
-    </section>
+    </Card>
     {action.error && <div className="settings-inline"><ErrorBox message={action.error}/>
-      <button className="btn" onClick={refresh}>Probe zurücksetzen</button></div>}
+      <Button variant="outline" onPress={refresh}>Probe zurücksetzen</Button></div>}
     <div className="setup-cases">
       {cases.map(role=>{
         const user=state.users.find(u=>u.id===choice[role])
         const items=results[role]
-        return <article className="card" key={role}>
+        return <Card as="article" key={role}>
           <h3>{roles[role]}</h3>
           <p>{role==='reception'?'Den Termin anlegen. Die Behandlungsnotiz muss für den Empfang verborgen bleiben.':
             'Den Termin für die eigene Behandlung übernehmen, die Akte öffnen und den Verlauf dokumentieren.'}</p>
           {user && <small>{user.name} · {user.roleNames?.join(' · ')}</small>}
           {(user?.coverageOnly || user?.teamOnly) && <p className="settings-note">Nur innerhalb einer gültigen Zuordnung simuliert. Den tatsächlichen Zugriff am Arbeitsplatz getrennt prüfen.</p>}
-          <button type="button" className="btn primary" disabled={!selected || action.busy}
-            onClick={()=>action.run(()=>run(role))}>{roles[role]} prüfen</button>
+          <Button type="button" isDisabled={!selected || action.busy}
+            onPress={()=>action.run(()=>run(role))}>{roles[role]} prüfen</Button>
           {items && <div role="status">
             <ul>{items.map(check=><li key={check.label} className={check.ok?'passed':'failed'}>
               {check.ok?<CheckCircle2 aria-label="Erfüllt"/>:<TriangleAlert aria-label="Offen"/>}{check.label}
             </li>)}</ul>
-            {allPassed(items)?<label className="practice-check"><input type="checkbox" disabled={action.busy}
+            {allPassed(items)?<Label className="practice-check"><NativeCheckbox disabled={action.busy}
               checked={!!confirmed[role]} onChange={event=>confirm({...confirmed,[role]:event.target.checked})}/>
-              Ergebnis für {roles[role]} geprüft</label>:<p>Abweichung bei Konten, Rechten oder Räumen klären und erneut prüfen.</p>}
+              Ergebnis für {roles[role]} geprüft</Label>:<p>Abweichung bei Konten, Rechten oder Räumen klären und erneut prüfen.</p>}
           </div>}
-        </article>
+        </Card>
       })}
     </div>
     {complete && <p className="setup-passed" role="status"><CheckCircle2/>Beide Rollenproben geprüft · {choice.type} · {choice.room}</p>}

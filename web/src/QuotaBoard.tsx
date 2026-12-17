@@ -1,5 +1,12 @@
+import { Badge } from '@/components/ui/badge'
+import { Button, Toggle } from '@/components/ui/button'
+import { Label } from '@/components/ui/field'
+import { ItemGroup } from '@/components/ui/item'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Pagination } from '@/components/ui/navigation'
+import { SearchInput } from '@/components/ui/search-input'
 import {useEffect,useState} from 'react'
-import {CalendarClock,ChevronLeft,ChevronRight,ClipboardList,LockKeyhole,RefreshCw,Search} from 'lucide-react'
+import { CalendarClock, ChevronLeft, ChevronRight, ClipboardList, LockKeyhole, RefreshCw } from 'lucide-react'
 import type {ModuleInfo} from '../../shared/modules'
 import {quotaAdminFilters,quotaClinicalFilters,quotaLowThreshold,type QuotaBoard as Board,type QuotaBoardItem,type QuotaBoardFilter} from '../../shared/quota-board'
 import {api,Avatar,Empty,err,fullName,Loading,padDate} from './common'
@@ -17,10 +24,10 @@ export function QuotaBoard({modules,open}:Props) {
   const module=modules.find(m=>m.id===picked) ?? modules[0]
   return <section className="page qb-page">
     <div className="qb-wrap">
-      {modules.length>1 && <label className="qb-select">Fachmodul
-        <select value={module.id} onChange={e=>select(e.target.value)}>
+      {modules.length>1 && <Label className="qb-select">Fachmodul
+        <NativeSelect value={module.id} onChange={e=>select(e.target.value)}>
           {modules.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}
-        </select></label>}
+        </NativeSelect></Label>}
       <Cases module={module} key={module.id+'@'+module.version} open={open}/>
     </div>
   </section>
@@ -47,15 +54,13 @@ function Cases({module,open}:{module:ModuleInfo,open:Props['open']}) {
   return <>
     <div className="qb-bar">
       <div><h2>{module.name}</h2><p>Anträge, Kontingente und Wiedervorlagen</p></div>
-      <div className="field-search"><Search/>
-        <input aria-label="Kontingente durchsuchen" type="search" autoComplete="off" maxLength={100}
+      <SearchInput aria-label="Kontingente durchsuchen" autoComplete="off" maxLength={100}
           placeholder="Name oder Verfahren …" value={q} onChange={event=>{move(0);search(event.target.value)}}/>
-      </div>
-      <button className="btn" onClick={()=>reload(n=>n+1)}><RefreshCw/>Aktualisieren</button>
+      <Button variant="outline" onPress={()=>reload(n=>n+1)}><RefreshCw/>Aktualisieren</Button>
     </div>
     <div className="qb-filters" role="group" aria-label="Kontingente filtern">
-      {allowed.map(code=><button key={code} aria-pressed={filter===code} onClick={()=>{choose(code);move(0)}}>
-        {filters[code]} <span>{data?.counts[code] ?? '…'}</span></button>)}
+      {allowed.map(code=><Toggle variant="plain" key={code} isSelected={filter===code} onPress={()=>{choose(code);move(0)}}>
+        {filters[code]} <span>{data?.counts[code] ?? '…'}</span></Toggle>)}
     </div>
     {!data ? <Loading error={response?.key===key?response.error:undefined}/> : <>
       <div className="qb-caption">
@@ -63,19 +68,19 @@ function Cases({module,open}:{module:ModuleInfo,open:Props['open']}) {
         {data.clinical ? <span>Wenig Rest · höchstens {quotaLowThreshold} Einheiten in offenen Serien</span> :
           <span><LockKeyhole size={14}/>Verwaltungsansicht · Prüftermine laut Bewilligung, unabhängig vom Verlauf</span>}
       </div>
-      {data.items.length ? <div className="list">
+      {data.items.length ? <ItemGroup>
         <div className="qb-row qb-header" aria-hidden="true">
           <span>Person</span><span>Verfahren</span><span>Stand</span><span>Einheiten</span><span>Nächste Prüfung</span>
         </div>
         {data.items.map(item=><Row key={item.rootId} item={item} today={data.today} open={()=>open(module.id,item.patient.id,item.rootId)}/>)}
-      </div> : <Empty icon={ClipboardList}>{filter==='all' && !q && !offset ?
+      </ItemGroup> : <Empty icon={ClipboardList}>{filter==='all' && !q && !offset ?
         'Noch keine Anträge oder Serien. Zum Anlegen die Patientenakte öffnen und „'+module.name+'“ wählen.' :
         'Keine Vorgänge für diese Auswahl.'}</Empty>}
-      {(offset>0 || data.total>limit) && <nav aria-label="Kontingentliste" className="directory-pages">
-        <button className="btn" disabled={!offset} onClick={()=>move(Math.max(0,offset-limit))}><ChevronLeft/>Zurück</button>
+      {(offset>0 || data.total>limit) && <Pagination aria-label="Kontingentliste">
+        <Button variant="outline" isDisabled={!offset} onPress={()=>move(Math.max(0,offset-limit))}><ChevronLeft/>Zurück</Button>
         <span>Seite {1+offset/limit} von {Math.max(1,Math.ceil(data.total/limit))}</span>
-        <button className="btn" disabled={offset+limit>=data.total} onClick={()=>move(offset+limit)}>Weiter<ChevronRight/></button>
-      </nav>}
+        <Button variant="outline" isDisabled={offset+limit>=data.total} onPress={()=>move(offset+limit)}>Weiter<ChevronRight/></Button>
+      </Pagination>}
     </>}
   </>
 }
@@ -83,12 +88,12 @@ function Cases({module,open}:{module:ModuleInfo,open:Props['open']}) {
 function Row({item:x,today,open}:{item:QuotaBoardItem,today:string,open:()=>void}) {
   const day=x.followUp ?? x.reviewOn
   const low=x.status==='Offen' && x.remaining!==undefined && x.remaining<=quotaLowThreshold
-  return <button className="qb-row qb-entry" onClick={open}>
+  return <Button variant="plain" className="qb-row qb-entry" onPress={open}>
     <span className="name"><Avatar name={fullName(x.patient)}/><span><b>{fullName(x.patient)}</b><small>{padDate(x.patient.birthDate)}</small></span></span>
     <span>{x.name}<small>{x.rootId.slice(0,8)} · {padDate(x.date)}</small></span>
-    <span><span className={'chip '+(x.stage==='Abgelehnt' || x.status==='Abgebrochen'?'orange':x.status==='Offen'?'green':'blue')}>
+    <span><Badge className={x.stage==='Abgelehnt' || x.status==='Abgebrochen'?'orange':x.status==='Offen'?'green':'blue'}>
       {x.status==='Offen'?'Laufend':x.status ?? x.stage}
-    </span>{x.reportDue && <small className="qb-notice">Bericht fehlt</small>}
+    </Badge>{x.reportDue && <small className="qb-notice">Bericht fehlt</small>}
       {x.stage==='Bewilligt' && !x.quotaId && <small>Serie anlegen</small>}</span>
     <span>{x.approved===undefined?'–':x.used===undefined?x.approved+' bewilligt':<>
       <b>{x.used} von {x.approved}</b><small className={low?'qb-notice':''}>{x.remaining} übrig · {x.sessions===1?'1 Sitzung':x.sessions+' Sitzungen'}</small>
@@ -96,5 +101,5 @@ function Row({item:x,today,open}:{item:QuotaBoardItem,today:string,open:()=>void
     <span className={day && day<=today?'qb-notice':''}>{day?<><CalendarClock size={15}/>{padDate(day)}
       <small>{day<today?'Überfällig':day===today?'Heute':x.followUp?'Wiedervorlage':'Kontingent prüfen'}</small></>:'–'}</span>
     <ChevronRight className="qb-chevron" size={16}/>
-  </button>
+  </Button>
 }

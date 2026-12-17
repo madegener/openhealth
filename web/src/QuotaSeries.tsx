@@ -1,3 +1,14 @@
+import { Alert } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { SectionHeader } from '@/components/ui/card'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Progress } from '@/components/ui/feedback'
+import { Form, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { ItemGroup } from '@/components/ui/item'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import { useEffect, useRef, useState } from 'react'
 import { QuotaDraftRecovery, useQuotaDraft } from './QuotaDraft'
 import {
@@ -146,38 +157,38 @@ function Snapshot({me,module,patient,initialCase,initialAction,clinical,picked,n
   },[ready,application,active,summary,write])
   const history={module,patient,changes,write,saved:()=>refresh(selected?.id,'Änderung gespeichert')}
   return <section className="quota-workspace">
-    <div className="section-head">
+    <SectionHeader>
       <h2>{module.name}</h2>
       <div className="record-buttons">
         {notice && <small className="quota-success" role="status"><Check size={16}/>{notice}</small>}
-        <button className="btn square" title="Aktualisieren" aria-label="Anträge aktualisieren" onClick={()=>refresh(picked)}><RefreshCw/></button>
-        {ready && write('applications') && <button className={roots.length?'btn':'btn primary'} onClick={()=>show('applications')}>
+        <Button variant="outline" className="square" title="Aktualisieren" aria-label="Anträge aktualisieren" onPress={()=>refresh(picked)}><RefreshCw/></Button>
+        {ready && write('applications') && <Button variant={roots.length?'outline':'default'} onPress={()=>show('applications')}>
           <Plus/>{actions.applications[0]}
-        </button>}
+        </Button>}
       </div>
-    </div>
+    </SectionHeader>
     {ready && picked!==undefined && !selected &&
       <p className="quota-missing" role="alert">Der gewählte Fall ist nicht verfügbar. Bitte die Zuordnung und Zugriffsrechte prüfen.</p>}
     {!ready ? <Loading error={error || changes.error}/> : !roots.length ?
       <Empty icon={ClipboardList}>Noch keine Anträge oder Serien für diese Person.</Empty> : <>
       <div className="quota-panel">
-        <label>Antrag oder Serie
-          <select aria-label="Antrag oder Serie auswählen" value={selected?.id ?? ''} onChange={e=>select(e.target.value)}>
+        <Label>Antrag oder Serie
+          <NativeSelect aria-label="Antrag oder Serie auswählen" value={selected?.id ?? ''} onChange={e=>select(e.target.value)}>
             {!selected && <option value="" disabled>Bitte auswählen</option>}
             {roots.map(entry=><option key={entry.id} value={entry.id}>
               {description(entry)} · {entry.formId==='quota' ? 'Altbestand' : applicationSummary(entry,entries).stage}
             </option>)}
-          </select>
-        </label>
+          </NativeSelect>
+        </Label>
         {application && <div>
           <small>Antragsstand vom {padDate(application.date)}</small>
-          <span className={'chip '+(application.stage==='Bewilligt'?'green':application.stage==='Abgelehnt'?'orange':'blue')}>{application.stage}</span>
+          <Badge className={application.stage==='Bewilligt'?'green':application.stage==='Abgelehnt'?'orange':'blue'}>{application.stage}</Badge>
         </div>}
         {summary && (clinical ? <div className="quota-meter">
           <div className="quota-row"><b>{summary.used} von {units(module,summary.approved)} genutzt</b>
             <small>{summary.remaining>=0 ? summary.remaining+' übrig' : -summary.remaining+' über Kontingent'}</small>
           </div>
-          <progress aria-label="Genutzte Einheiten" max={summary.approved} value={summary.used}/>
+          <Progress aria-label="Genutzte Einheiten" max={summary.approved} value={summary.used}/>
         </div> : <div><small>Bewilligt</small><b>{units(module,summary.approved)}</b>
           {quota?.values.reviewOn && <small>Prüfdatum laut Bewilligung · {padDate(String(quota.values.reviewOn))}</small>}
         </div>)}
@@ -188,10 +199,10 @@ function Snapshot({me,module,patient,initialCase,initialAction,clinical,picked,n
         <section>
           <div className="quota-row"><h3>Antrag und Kontingent</h3>
             {application && ['In Vorbereitung','Eingereicht'].includes(application.stage) && write('decision') &&
-              <button className="btn primary" onClick={()=>show('decision')}><FilePenLine/>{actions.decision[0]}</button>}
+              <Button onPress={()=>show('decision')}><FilePenLine/>{actions.decision[0]}</Button>}
             {application?.stage==='Bewilligt' && !quota && write('quota') &&
-              <button className="btn primary" onClick={()=>show('quota')}><Plus/>{actions.quota[0]}</button>}
-            {active && write('adjustment') && <button className="btn" onClick={()=>show('adjustment')}><SlidersHorizontal/>{actions.adjustment[0]}</button>}
+              <Button onPress={()=>show('quota')}><Plus/>{actions.quota[0]}</Button>}
+            {active && write('adjustment') && <Button variant="outline" onPress={()=>show('adjustment')}><SlidersHorizontal/>{actions.adjustment[0]}</Button>}
           </div>
           {quota && <small>{!application && 'Altbestand ohne Antragsbezug · '}{description(quota)}</small>}
           <History {...history} entries={record.administration}/>
@@ -203,16 +214,16 @@ function Snapshot({me,module,patient,initialCase,initialAction,clinical,picked,n
         {clinical && quota && summary && <section>
           <div className="quota-row">
             <h3><LockKeyhole size={16}/>Behandlungsverlauf</h3>
-            <span className={'chip '+(active?'blue':summary.status==='Abgeschlossen'?'green':'orange')}>{summary.status}</span>
+            <Badge className={active?'blue':summary.status==='Abgeschlossen'?'green':'orange'}>{summary.status}</Badge>
           </div>
           <small>{summary.sessions===1?'1 Sitzung':summary.sessions+' Sitzungen'} · Vertraulich</small>
           {(!active || summary.remaining<=0) && <QuotaDraftRecovery initialAction={quota.id===initialCase?initialAction:undefined} moduleId={module.id} patientId={patient.id}
             quotaId={quota.id} session={write('session')} report={!active && write('report')}/>}
           {active && <>
             <div className="quota-actions">
-              {write('session') && summary.remaining>0 && <button className="btn primary" onClick={()=>show('session')}><NotebookPen/>{actions.session[0]}</button>}
-              {write('report') && <button className="btn" onClick={()=>show('report')}><FileText/>{actions.report[0]}</button>}
-              {write('close') && record.finalReport && summary.sessions>0 && summary.remaining>=0 && <button className="btn" onClick={()=>show('finish')}><FileCheck2/>{actions.finish[0]}</button>}
+              {write('session') && summary.remaining>0 && <Button onPress={()=>show('session')}><NotebookPen/>{actions.session[0]}</Button>}
+              {write('report') && <Button variant="outline" onPress={()=>show('report')}><FileText/>{actions.report[0]}</Button>}
+              {write('close') && record.finalReport && summary.sessions>0 && summary.remaining>=0 && <Button variant="outline" onPress={()=>show('finish')}><FileCheck2/>{actions.finish[0]}</Button>}
             </div>
             {summary.remaining===0 && <p className="quota-note">Das Kontingent ist ausgeschöpft.</p>}
             {summary.remaining<0 && <p className="quota-note">Bitte die dokumentierten Einheiten mit dem Kontingent abgleichen.</p>}
@@ -220,7 +231,7 @@ function Snapshot({me,module,patient,initialCase,initialAction,clinical,picked,n
               <p className="quota-note">Für den Abschluss sind eine dokumentierte Sitzung und ein aktueller Abschlussbericht erforderlich.</p>}
           </>}
           {record.treatment.length ? <History {...history} entries={record.treatment}/> : <p className="quota-note">Noch keine Sitzungen oder Berichte.</p>}
-          {active && write('close') && <button className="link danger quota-stop" onClick={()=>show('stop')}>{actions.stop[0]}</button>}
+          {active && write('close') && <Button variant="link" className="danger quota-stop" onPress={()=>show('stop')}>{actions.stop[0]}</Button>}
         </section>}
       </div> : <p role="status">Bitte einen anderen Antrag oder eine Serie wählen.</p>}
     </>}
@@ -244,7 +255,7 @@ function EntryValues({entry,form}:{entry:ModuleEntry,form:ModuleForm}) {
 function History({entries,module,patient,write,changes,saved}:Pick<Props,'module'|'patient'> & {
   entries:ModuleEntry[], write:(form:string)=>boolean, changes:Changes, saved:()=>void
 }) {
-  return <div className="list quota-history">{entries.map(entry=>{
+  return <ItemGroup className="quota-history">{entries.map(entry=>{
     const form=module.forms.find(f=>f.id===entry.formId)!
     const {values}=entry
     const detail=values.stage ?? values.kind ?? (entry.formId==='session' ? units(module,Number(values.units ?? 1)) :
@@ -253,23 +264,23 @@ function History({entries,module,patient,write,changes,saved}:Pick<Props,'module
     const label=[form.name,detail,padDate(String(values.date))].filter(Boolean).join(' · ')
     const extra=entry.formId==='session' && [values.setting,values.duration && values.duration+' Min.'].filter(Boolean).join(' · ')
     const amendments=changes.forEntry(entry.id)
-    return <details key={entry.id}>
-      <summary>
+    return <Disclosure key={entry.id}>
+      <DisclosureTrigger>
         <span><b>{label}</b>
           {extra && <small>{extra}</small>}
           <small>{entry.authorName} · {formatTimestamp(entry.createdAt)}</small>
-          {!!amendments.length && <span className="chip blue">{amendments.length===1?'1 Änderung':amendments.length+' Änderungen'}</span>}
+          {!!amendments.length && <Badge variant="blue">{amendments.length===1?'1 Änderung':amendments.length+' Änderungen'}</Badge>}
         </span>
         <ChevronDown size={16}/>
-      </summary>
+      </DisclosureTrigger>
       <div className="quota-detail">
         <EntryValues entry={entry} form={form}/>
         {entry.formId==='report' && <small>Kennung {entry.id.slice(0,8)}</small>}
         <RecordHistory patient={patient} entry={entry} label={label} moduleId={module.id}
           changes={amendments} writable={write(entry.formId)} saved={saved}/>
       </div>
-    </details>
-  })}</div>
+    </Disclosure>
+  })}</ItemGroup>
 }
 
 function Review({record,changes,module}:Pick<Props,'module'> & {record:Case,changes:Changes}) {
@@ -277,21 +288,21 @@ function Review({record,changes,module}:Pick<Props,'module'> & {record:Case,chan
   const amended=[...administration,...treatment].filter(e=>changes.forEntry(e.id).length)
   return <section className="wide quota-review">
     {summary && <b>{summary.used} von {units(module,summary.approved)} genutzt · {summary.sessions===1?'1 Sitzung':summary.sessions+' Sitzungen'}</b>}
-    {treatment.length>0 && <details>
-      <summary>Sitzungen und Berichte ansehen</summary>
-      {treatment.map(e=><details key={e.id}>
-        <summary>{e.values.kind ?? 'Sitzung · '+units(module,Number(e.values.units ?? 1))} · {padDate(String(e.values.date))} · {e.authorName}</summary>
+    {treatment.length>0 && <Disclosure>
+      <DisclosureTrigger>Sitzungen und Berichte ansehen</DisclosureTrigger>
+      {treatment.map(e=><Disclosure key={e.id}>
+        <DisclosureTrigger>{e.values.kind ?? 'Sitzung · '+units(module,Number(e.values.units ?? 1))} · {padDate(String(e.values.date))} · {e.authorName}</DisclosureTrigger>
         <EntryValues entry={e} form={module.forms.find(form=>form.id===e.formId)!}/>
-      </details>)}
-    </details>}
-    {amended.length>0 && <details open>
-      <summary>Berichtigungen und Nachträge prüfen</summary>
+      </Disclosure>)}
+    </Disclosure>}
+    {amended.length>0 && <Disclosure open>
+      <DisclosureTrigger>Berichtigungen und Nachträge prüfen</DisclosureTrigger>
       {amended.map(e=>changes.forEntry(e.id).map(a=><div key={a.id} className="record-change">
         <small>{module.forms.find(f=>f.id===e.formId)?.name} vom {padDate(String(e.values.date))} · {a.authorName} · {formatTimestamp(a.createdAt)}</small>
         <p className="pre">{a.content}</p>
         <small>Grund · {a.reason}</small>
       </div>))}
-    </details>}
+    </Disclosure>}
   </section>
 }
 
@@ -323,7 +334,7 @@ function Editor({action,record,patient,module,changes,save,close}:Pick<Props,'mo
     close()
   }
   return <Modal title={actions[action][0]} onClose={cancel} className="quota-editor">
-    <form ref={draft.ref} className="form-grid" autoComplete="off" inert={request.busy || draft.loading}
+    <Form layout="grid" ref={draft.ref} autoComplete="off" inert={request.busy || draft.loading}
       onChange={()=>{draft.changed();mark(true);ask(false)}}
       onSubmit={request.submit(async data=>{
         const values:ModuleEntry['values']={}
@@ -346,63 +357,63 @@ function Editor({action,record,patient,module,changes,save,close}:Pick<Props,'mo
       </div>
       {draft.panel}
       {administrative && <small className="wide">Diese Angaben sind in der Verwaltung sichtbar. Bitte keine Behandlungsinhalte eintragen.</small>}
-      {action==='applications' && <label className="wide">Verfahren<input name="name" required data-focus maxLength={500}/></label>}
-      {action==='quota' && <label className="wide">Art der Therapie<input name="name" required maxLength={500} defaultValue={root?.values.name}/></label>}
+      {action==='applications' && <Label className="wide">Verfahren<Input name="name" required data-focus maxLength={500}/></Label>}
+      {action==='quota' && <Label className="wide">Art der Therapie<Input name="name" required maxLength={500} defaultValue={root?.values.name}/></Label>}
       {record && (action==='report' || end) && <Review record={record} module={module} changes={changes}/>}
-      <label className={end?'wide':''}>Datum<input type="date" name="date" required min={summary?.lastDate ?? application?.date ?? '0001-01-01'}
-        max={calendarDate()} defaultValue={calendarDate()} onChange={event=>setDay(event.target.value)}/></label>
-      {action==='applications' && <label>Bearbeitungsstand
-        <select name="stage" required onChange={event=>setStage(event.target.value)}>
+      <Label className={end?'wide':''}>Datum<Input type="date" name="date" required min={summary?.lastDate ?? application?.date ?? '0001-01-01'}
+        max={calendarDate()} defaultValue={calendarDate()} onChange={event=>setDay(event.target.value)}/></Label>
+      {action==='applications' && <Label>Bearbeitungsstand
+        <NativeSelect name="stage" required onChange={event=>setStage(event.target.value)}>
           <option>In Vorbereitung</option><option>Eingereicht</option><option>Bewilligt</option><option>Abgelehnt</option>
-        </select>
-      </label>}
-      {action==='decision' && <label>Neuer Stand
-        <select name="stage" required data-focus defaultValue={stages.length===1?stages[0]:''} onChange={event=>setStage(event.target.value)}>
+        </NativeSelect>
+      </Label>}
+      {action==='decision' && <Label>Neuer Stand
+        <NativeSelect name="stage" required data-focus defaultValue={stages.length===1?stages[0]:''} onChange={event=>setStage(event.target.value)}>
           {stages.length>1 && <option value="" disabled>Bitte wählen</option>}
           {stages.map(stage=><option key={stage}>{stage}</option>)}
-        </select>
-      </label>}
-      {action==='quota' && <label>Bewilligte Einheiten<input type="number" step={1} min={1} max={999} name="units" required data-focus/></label>}
-      {followUp && <label className="wide">Wiedervorlage (optional)
-        <input name="followUp" type="date" min={day} max="9999-12-31"/>
+        </NativeSelect>
+      </Label>}
+      {action==='quota' && <Label>Bewilligte Einheiten<Input type="number" step={1} min={1} max={999} name="units" required data-focus/></Label>}
+      {followUp && <Label className="wide">Wiedervorlage (optional)
+        <Input name="followUp" type="date" min={day} max="9999-12-31"/>
         {action==='decision' && application?.followUp && <small>Bisher {padDate(application.followUp)}. Leer lassen, um die bisherige Wiedervorlage zu beenden.</small>}
-      </label>}
-      {action==='quota' && has('reviewOn') && <label className="wide">Kontingentprüfung (optional)
-        <input name="reviewOn" type="date" min={day} max="9999-12-31"/>
-      </label>}
+      </Label>}
+      {action==='quota' && has('reviewOn') && <Label className="wide">Kontingentprüfung (optional)
+        <Input name="reviewOn" type="date" min={day} max="9999-12-31"/>
+      </Label>}
       {administrative && action!=='adjustment' &&
-        <label className="wide">Notizen (optional)<textarea name="notes" rows={3} maxLength={10000}/></label>}
+        <Label className="wide">Notizen (optional)<Textarea name="notes" rows={3} maxLength={10000}/></Label>}
       {action==='adjustment' && summary && <>
-        <label>Änderung in Einheiten<input type="number" name="delta" required data-focus value={delta}
-          min={Math.max(1,summary.used)-summary.approved} max={999-summary.approved} step={1} onChange={e=>change(e.target.value)}/></label>
+        <Label>Änderung in Einheiten<Input type="number" name="delta" required data-focus value={delta}
+          min={Math.max(1,summary.used)-summary.approved} max={999-summary.approved} step={1} onChange={e=>change(e.target.value)}/></Label>
         <small className="wide" role="status">Für Kürzungen ein Minus voranstellen. {delta && Number.isInteger(Number(delta)) &&
           'Neues Kontingent · '+units(module,summary.approved+Number(delta))}</small>
-        <label className="wide">Begründung<textarea name="reason" rows={3} maxLength={10000} required/></label>
+        <Label className="wide">Begründung<Textarea name="reason" rows={3} maxLength={10000} required/></Label>
       </>}
       {action==='session' && summary && <>
-        <label>Einheiten<input name="units" type="number" required min={1} max={summary.remaining} step={1} defaultValue={1}/></label>
-        {duration?.type==='number' && <label>Dauer in Minuten (optional)
-          <input name="duration" type="number" step={1} min={duration.min ?? 1} max={duration.max ?? 480} placeholder="1 bis 480"/>
-        </label>}
-        {setting?.type==='select' && <label>Gesprächsform (optional)
-          <select name="setting"><option value="">Keine Angabe</option>
+        <Label>Einheiten<Input name="units" type="number" required min={1} max={summary.remaining} step={1} defaultValue={1}/></Label>
+        {duration?.type==='number' && <Label>Dauer in Minuten (optional)
+          <Input name="duration" type="number" step={1} min={duration.min ?? 1} max={duration.max ?? 480} placeholder="1 bis 480"/>
+        </Label>}
+        {setting?.type==='select' && <Label>Gesprächsform (optional)
+          <NativeSelect name="setting"><option value="">Keine Angabe</option>
             {setting.options.map(option=><option key={option}>{option}</option>)}
-          </select>
-        </label>}
-        {has('goal') && <label className="wide">Sitzungsziel (optional)
-          <textarea name="goal" maxLength={10000} rows={2}/>
-        </label>}
-        {has('methods') && <label className="wide">Interventionen (optional)
-          <textarea name="methods" maxLength={10000} rows={2}/>
-        </label>}
-        <label className="wide">Sitzungsdokumentation<textarea name="report" maxLength={10000} required rows={5} data-focus/></label>
-        <label className="wide">Vereinbarungen (optional)<textarea name="next" maxLength={10000} rows={2}/></label>
+          </NativeSelect>
+        </Label>}
+        {has('goal') && <Label className="wide">Sitzungsziel (optional)
+          <Textarea name="goal" maxLength={10000} rows={2}/>
+        </Label>}
+        {has('methods') && <Label className="wide">Interventionen (optional)
+          <Textarea name="methods" maxLength={10000} rows={2}/>
+        </Label>}
+        <Label className="wide">Sitzungsdokumentation<Textarea name="report" maxLength={10000} required rows={5} data-focus/></Label>
+        <Label className="wide">Vereinbarungen (optional)<Textarea name="next" maxLength={10000} rows={2}/></Label>
       </>}
       {action==='report' && <>
-        <label>Berichtsart<select name="kind" required data-focus>
+        <Label>Berichtsart<NativeSelect name="kind" required data-focus>
           <option>Zwischenbericht</option><option>Abschlussbericht</option>
-        </select></label>
-        <label className="wide">Berichtstext<textarea name="notes" maxLength={10000} required rows={6}/></label>
+        </NativeSelect></Label>
+        <Label className="wide">Berichtstext<Textarea name="notes" maxLength={10000} required rows={6}/></Label>
       </>}
       {action==='finish' && finalReport && <div className="wide quota-review">
         <b>Abschlussbericht vom {padDate(String(finalReport.values.date))} · {finalReport.id.slice(0,8)}</b>
@@ -410,14 +421,14 @@ function Editor({action,record,patient,module,changes,save,close}:Pick<Props,'mo
         <small>{finalReport.authorName} · {formatTimestamp(finalReport.createdAt)}</small>
       </div>}
       {end && <>
-        {action==='stop' ? <label className="wide">Abbruchgrund<textarea name="reason" rows={3} required maxLength={10000}/></label> :
-          summary && summary.remaining>0 && <label className="wide">Begründung<textarea name="reason" required rows={3} maxLength={10000}
-            placeholder="Warum bleiben bewilligte Einheiten ungenutzt?"/></label>}
+        {action==='stop' ? <Label className="wide">Abbruchgrund<Textarea name="reason" rows={3} required maxLength={10000}/></Label> :
+          summary && summary.remaining>0 && <Label className="wide">Begründung<Textarea name="reason" required rows={3} maxLength={10000}
+            placeholder="Warum bleiben bewilligte Einheiten ungenutzt?"/></Label>}
         <small className="wide">Nach dem Beenden bleiben Berichtigungen und Nachträge möglich. Es wird nichts versendet.</small>
-        <label className="wide checkbox"><input type="checkbox" required/>{action==='finish'?'Bericht und Einheiten geprüft':'Abbruch geprüft'}</label>
+        <Label className="wide checkbox"><NativeCheckbox required/>{action==='finish'?'Bericht und Einheiten geprüft':'Abbruch geprüft'}</Label>
       </>}
-      {discard && <div role="alert" className="wide error">Eingaben verwerfen? Zum Verwerfen erneut abbrechen.</div>}
+      {discard && <Alert icon={false} className="wide">Eingaben verwerfen? Zum Verwerfen erneut abbrechen.</Alert>}
       <Actions action={request} label={actions[action][1]} onClose={cancel}/>
-    </form>
+    </Form>
   </Modal>
 }

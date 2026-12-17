@@ -1,3 +1,8 @@
+import { Button } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { FieldSet, Form, FormActions, Label } from '@/components/ui/field'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import {useState} from 'react'
 import {Sparkles} from 'lucide-react'
 import {FormBuilder} from './FormBuilder'
@@ -15,7 +20,7 @@ export function Blueprint(props:Props) {
   const [open,show]=useState(false)
   const title=props.kind==='form'?'Formular entwerfen':'Regel entwerfen'
   return <>
-    <button className="btn" onClick={()=>show(true)}><Sparkles size={16}/>{title}</button>
+    <Button variant="outline" onPress={()=>show(true)}><Sparkles size={16}/>{title}</Button>
     {open && <Modal title={title} className="blueprint" onClose={()=>show(false)}>
       <Compose config={props} close={()=>show(false)}/>
     </Modal>}
@@ -49,46 +54,46 @@ function Compose({config,close}:{config:Props,close:()=>void}) {
       <ErrorBox message={catalog.error}/>
       {!!eligible?.length && <section>
         <h3>Eigene Fassung anlegen</h3>
-        <label>Installiertes Formular<select value={source} disabled={action.busy} onChange={e=>pick(e.target.value)}>
+        <Label>Installiertes Formular<NativeSelect value={source} disabled={action.busy} onChange={e=>pick(e.target.value)}>
           <option value="">Vorlage auswählen</option>
           {eligible.map(m=><option key={m.id} value={m.id}>{m.name} · {m.version} · {m.id}</option>)}
-        </select></label>
+        </NativeSelect></Label>
         <small>Der Baukasten übernimmt nur den Aufbau. Antworten und Rechte bleiben im Original.</small>
-        <div className="actions"><button className="btn" disabled={!base || action.busy} onClick={()=>base && set({manifest:base})}>
-          Als Kopie bearbeiten</button></div>
+        <FormActions as="div"><Button variant="outline" isDisabled={!base || action.busy} onPress={()=>base && set({manifest:base})}>
+          Als Kopie bearbeiten</Button></FormActions>
       </section>}
     </>}
-    <form onSubmit={action.submit(async()=>{
+    <Form onSubmit={action.submit(async()=>{
       pick('')
       set(await api<Proposal>('/ai/blueprint','POST',{kind:config.kind,mode,description:text}))
     })}>
-      <fieldset disabled={action.busy}>
-        <label>Methode<select value={mode} onChange={e=>{setMode(e.target.value);set(undefined);action.clear()}}>
+      <FieldSet disabled={action.busy}>
+        <Label>Methode<NativeSelect value={mode} onChange={e=>{setMode(e.target.value);set(undefined);action.clear()}}>
           <option value="pattern">Satzmuster · ohne Modell</option>
           {ai.data?.model && <option value="model">Lokales Modell · {ai.data.model}</option>}
-        </select></label>
-        <label>Beschreibung<textarea rows={3} data-focus value={text} minLength={5} maxLength={1600} required placeholder={sample}
-          onChange={e=>{change(e.target.value);set(undefined);action.clear()}}/></label>
+        </NativeSelect></Label>
+        <Label>Beschreibung<Textarea rows={3} data-focus value={text} minLength={5} maxLength={1600} required placeholder={sample}
+          onChange={e=>{change(e.target.value);set(undefined);action.clear()}}/></Label>
         <small>{mode==='model'?'Nur die Beschreibung wird an den lokalen Modelldienst übermittelt.':
           form?'Felder durch Kommas trennen, Pflichtfelder mit * kennzeichnen.':'Verfügbare Auslöser · '+Object.values(triggers).join(' · ')}</small>
-        <div className="actions">
-          <button type="button" className="link" onClick={()=>{change(sample);set(undefined);action.clear()}}>Beispiel einsetzen</button>
+        <FormActions as="div">
+          <Button variant="link" type="button" onPress={()=>{change(sample);set(undefined);action.clear()}}>Beispiel einsetzen</Button>
           <span className="grow"/>
-          <button className="btn" disabled={action.busy}>{action.busy?'Bitte warten …':'Entwurf erzeugen'}</button>
-        </div>
-      </fieldset>
-    </form>
+          <Button variant="outline" type="submit" isDisabled={action.busy}>{action.busy?'Bitte warten …':'Entwurf erzeugen'}</Button>
+        </FormActions>
+      </FieldSet>
+    </Form>
     {proposal && 'rule' in proposal && <section>
       <h3>{proposal.rule.name}</h3>
       <p>{triggers[proposal.rule.event!]} · nach {proposal.rule.delay} Tagen · {proposal.rule.title}</p>
       <small>Die Regel ist zunächst pausiert. Zuständigkeit und Vorschau im Regeleditor prüfen.</small>
-      <details><summary>JSON anzeigen</summary><pre>{JSON.stringify(proposal.rule,null,2)}</pre></details>
+      <Disclosure><DisclosureTrigger>JSON anzeigen</DisclosureTrigger><pre>{JSON.stringify(proposal.rule,null,2)}</pre></Disclosure>
     </section>}
     <ErrorBox message={action.error}/>
-    <footer className="actions">
-      <button className="btn" onClick={close}>Verwerfen</button>
-      {proposal && <button className="btn primary" disabled={action.busy} onClick={()=>action.run(accept)}>
-        Im Regeleditor prüfen</button>}
-    </footer>
+    <FormActions>
+      <Button variant="outline" onPress={close}>Verwerfen</Button>
+      {proposal && <Button isDisabled={action.busy} onPress={()=>action.run(accept)}>
+        Im Regeleditor prüfen</Button>}
+    </FormActions>
   </div>
 }

@@ -1,3 +1,4 @@
+import { Button, Toggle } from '@/components/ui/button'
 import { useState } from 'react'
 import { CheckCircle2, GraduationCap, RotateCcw } from 'lucide-react'
 import {
@@ -39,7 +40,7 @@ function Lesson({ capacity, waitlist, lesson }: Required<Props>) {
   return <div className="oh-academy">
     <div className="academy-line">
       <h3><GraduationCap size={19}/> OpenHealth Academy</h3>
-      <button type="button" className="link" onClick={() => restart(false)}><RotateCcw size={14}/>Übung zurücksetzen</button>
+      <Button variant="link" type="button" onPress={() => restart(false)}><RotateCcw size={14}/>Übung zurücksetzen</Button>
     </div>
     <small>Nur erfundene Daten · Die Übung bleibt in diesem Fenster.</small>
     <div className="academy-case">
@@ -50,8 +51,8 @@ function Lesson({ capacity, waitlist, lesson }: Required<Props>) {
     <div className="academy-line">
       <div role="group" aria-label="Rolle im Übungsfall">
         {(['Empfang', 'Behandlung'] as const).map(item =>
-          <button type="button" key={item} className={'btn' + (role === item ? ' filtered' : '')}
-            aria-pressed={role === item} onClick={() => { switchTo(item); mark(false) }}>{item}</button>)}
+          <Toggle key={item} variant="outline" className={role === item ? 'filtered' : ''}
+            isSelected={role === item} onPress={() => { switchTo(item); mark(false) }}>{item}</Toggle>)}
       </div>
       <span>{seats.booked.length} von {capacity} belegt · {waitlist ? seats.waiting.length + ' auf der Warteliste' : 'Ohne Warteliste'}</span>
     </div>
@@ -65,19 +66,19 @@ function Lesson({ capacity, waitlist, lesson }: Required<Props>) {
         {error && <p className="danger">Das passt nicht zum Fall. Bitte erneut versuchen. Fehlversuche {mistakes}</p>}
       </>}
     </div>
-    {complete && <button type="button" className="btn primary" onClick={() => restart(true)}>
+    {complete && <Button type="button" onPress={() => restart(true)}>
       {challenge ? 'Zweiten Fall wiederholen' : 'Ohne Hinweise üben'}
-    </button>}
+    </Button>}
     {desk && phase < 2 && <div className="academy-line academy-request">
       <b>{caller} · {waitlist ? 'Warteliste' : 'Buchungsanfrage'}</b>
-      <button type="button" className="btn" aria-label={caller + ' bestätigen'} onClick={() => act('confirm', caller)}>Bestätigen</button>
+      <Button variant="outline" type="button" aria-label={caller + ' bestätigen'} onPress={() => act('confirm', caller)}>Bestätigen</Button>
     </div>}
     <ul aria-label="Übungsgruppe">
       {seats.booked.map(person => <li key={person} className="academy-line">
         <span>{person}{!desk && !complete && <small> · Rückmeldung</small>}</span>
         {complete ? <small>Gebucht</small> : desk ?
-          <button type="button" className="btn" aria-label={person + ' absagen'} onClick={() => act('cancel', person)}>Absagen</button> :
-          <button type="button" className="btn" aria-label={person + ' prüfen'} onClick={() => act('review', person)}>Prüfen</button>}
+          <Button variant="outline" type="button" aria-label={person + ' absagen'} onPress={() => act('cancel', person)}>Absagen</Button> :
+          <Button variant="outline" type="button" aria-label={person + ' prüfen'} onPress={() => act('review', person)}>Prüfen</Button>}
       </li>)}
     </ul>
   </div>

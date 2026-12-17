@@ -1,3 +1,9 @@
+import { Button } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Form, Label } from '@/components/ui/field'
+import { FileInput, Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import {useState} from 'react'
 import {ArrowDownLeft,ArrowUpRight,Download} from 'lucide-react'
 import type {Patient} from '../../shared/types'
@@ -45,17 +51,17 @@ export function ReportHandover({patient}:{patient:Patient}) {
       <p>{data.practice} · Testbetrieb mit erfundenen Daten. Identität und Gegenstelle vor jeder Übergabe separat prüfen.</p></div>
     {action.error && <ErrorBox message={action.error}/>}
     <div className="transfer-grid">
-      <form onSubmit={action.submit(async f=>review({action:'send',reportId:f.get('report'),recipient:f.get('recipient'),purpose:f.get('purpose')}))}>
+      <Form onSubmit={action.submit(async f=>review({action:'send',reportId:f.get('report'),recipient:f.get('recipient'),purpose:f.get('purpose')}))}>
         <h3>Bericht bereitstellen</h3>
         {!data.reports.length?<p>Es liegt kein freigegebener Abschlussbericht einer abgeschlossenen Serie vor.</p>:<>
-          <label>Abschlussbericht<select name="report" required>{data.reports.map(r=>
-            <option key={r.id} value={r.id}>{r.title} · {padDate(r.date)}{r.source!==r.id?' · berichtigt':''}</option>)}</select></label>
-          <label>Empfängerpraxis<input name="recipient" maxLength={100} required placeholder="Genauer Name der Gegenstelle"/></label>
-          <label>Anlass<input name="purpose" maxLength={500} required/></label>
-          <button disabled={action.busy} className="btn primary">Bericht prüfen</button>
+          <Label>Abschlussbericht<NativeSelect name="report" required>{data.reports.map(r=>
+            <option key={r.id} value={r.id}>{r.title} · {padDate(r.date)}{r.source!==r.id?' · berichtigt':''}</option>)}</NativeSelect></Label>
+          <Label>Empfängerpraxis<Input name="recipient" maxLength={100} required placeholder="Genauer Name der Gegenstelle"/></Label>
+          <Label>Anlass<Input name="purpose" maxLength={500} required/></Label>
+          <Button type="submit" isDisabled={action.busy}>Bericht prüfen</Button>
         </>}
-      </form>
-      <form autoComplete="off" onSubmit={action.submit(async f=>{
+      </Form>
+      <Form autoComplete="off" onSubmit={action.submit(async f=>{
         const file=f.get('file')
         if(!(file instanceof File) || file.size>220000) throw Error('Bitte eine Übergabedatei bis 220 KB auswählen.')
         let envelope:unknown
@@ -63,10 +69,10 @@ export function ReportHandover({patient}:{patient:Patient}) {
         await review({action:'receive',code:String(f.get('code')).trim(),file:envelope},true)
       })}>
         <h3>Datei empfangen</h3>
-        <label>Übergabedatei<input name="file" type="file" required accept=".json"/></label>
-        <label>Übergabecode<input type="password" autoComplete="off" name="code" required pattern="[0-9a-f]{64}"/></label>
-        <button disabled={action.busy} className="btn">Eingang prüfen</button>
-      </form>
+        <Label>Übergabedatei<FileInput name="file" required accept=".json"/></Label>
+        <Label>Übergabecode<Input type="password" autoComplete="off" name="code" required pattern="[0-9a-f]{64}"/></Label>
+        <Button variant="outline" type="submit" isDisabled={action.busy}>Eingang prüfen</Button>
+      </Form>
     </div>
     <h3>Verlauf · {fullName(patient)}</h3>
     {!data.items.length && <p>Noch keine Berichte übergeben oder empfangen.</p>}
@@ -74,27 +80,27 @@ export function ReportHandover({patient}:{patient:Patient}) {
       const current=data.reports.find(r=>r.id===reportId)
       const superseded=data.items.some(r=>r.packet.previous===p.id && r.packet.kind==='correction')
       const sentReceipt=data.items.some(r=>r.packet.previous===p.id && r.packet.kind==='receipt')
-      return <details key={p.id}>
-        <summary>{direction==='in'?<ArrowDownLeft/>:<ArrowUpRight/>}
-          {direction==='in'?'Eingang von '+p.sender:'Ausgabe an '+p.recipient} · {handoverKinds[p.kind]} · Fassung {p.version}{superseded?' · inzwischen berichtigt':''}</summary>
+      return <Disclosure key={p.id}>
+        <DisclosureTrigger>{direction==='in'?<ArrowDownLeft/>:<ArrowUpRight/>}
+          {direction==='in'?'Eingang von '+p.sender:'Ausgabe an '+p.recipient} · {handoverKinds[p.kind]} · Fassung {p.version}{superseded?' · inzwischen berichtigt':''}</DisclosureTrigger>
         <Message packet={p}/>
-        {direction==='out' && (!reportId || current) && <button className="btn" disabled={action.busy}
-          onClick={()=>action.run(()=>review({action:'resend',id:p.id}))}>
-          {superseded?'Frühere Fassung erneut prüfen':'Datei erneut erstellen'}</button>}
-        {current && !superseded && source!==current.source && <button className="btn" disabled={action.busy}
-          onClick={()=>action.run(()=>review({action:'send',reportId,recipient:p.recipient,purpose:p.purpose}))}>Berichtigung prüfen</button>}
+        {direction==='out' && (!reportId || current) && <Button variant="outline" isDisabled={action.busy}
+          onPress={()=>action.run(()=>review({action:'resend',id:p.id}))}>
+          {superseded?'Frühere Fassung erneut prüfen':'Datei erneut erstellen'}</Button>}
+        {current && !superseded && source!==current.source && <Button variant="outline" isDisabled={action.busy}
+          onPress={()=>action.run(()=>review({action:'send',reportId,recipient:p.recipient,purpose:p.purpose}))}>Berichtigung prüfen</Button>}
         {direction==='in' && ['report','correction','question'].includes(p.kind) && <>
-          {p.kind!=='question' && !sentReceipt && <button className="btn" disabled={action.busy} onClick={()=>action.run(()=>review({
-            action:'reply',kind:'receipt',text:'Empfang bestätigt',previous:p.id}))}>Empfang bestätigen</button>}
-          <form onSubmit={action.submit(f=>review({action:'reply',previous:p.id,kind:p.kind==='question'?'answer':'question',text:f.get('text')}))}>
-            <label>{p.kind==='question'?'Antwort':'Rückfrage'}<textarea name="text" maxLength={5000} required/></label>
-            <button disabled={action.busy} className="btn">{p.kind==='question'?'Antwort prüfen':'Rückfrage prüfen'}</button>
-          </form>
+          {p.kind!=='question' && !sentReceipt && <Button variant="outline" isDisabled={action.busy} onPress={()=>action.run(()=>review({
+            action:'reply',kind:'receipt',text:'Empfang bestätigt',previous:p.id}))}>Empfang bestätigen</Button>}
+          <Form onSubmit={action.submit(f=>review({action:'reply',previous:p.id,kind:p.kind==='question'?'answer':'question',text:f.get('text')}))}>
+            <Label>{p.kind==='question'?'Antwort':'Rückfrage'}<Textarea name="text" maxLength={5000} required/></Label>
+            <Button variant="outline" type="submit" isDisabled={action.busy}>{p.kind==='question'?'Antwort prüfen':'Rückfrage prüfen'}</Button>
+          </Form>
         </>}
-      </details>
+      </Disclosure>
     })}
     {preview && <Modal title={preview.incoming?'Eingang prüfen':'Ausgabe prüfen'} onClose={close}>
-      <form className="transfer-review" onSubmit={commit.submit(async()=>{
+      <Form className="transfer-review" onSubmit={commit.submit(async()=>{
         const saved=await api<DeliveryResult>(url+'/commit','POST',{input:preview.input,token:preview.token,confirmed:true})
         setPreview(undefined)
         setResult(saved)
@@ -102,16 +108,16 @@ export function ReportHandover({patient}:{patient:Patient}) {
       })}>
         <Message packet={preview.packet}/>
         {preview.duplicate && <p>Diese Fassung ist bereits erfasst. Sie bleibt ein einzelner Vorgang.</p>}
-        <label><input required type="checkbox"/> Person, Gegenstelle, Anlass und Inhalt geprüft</label>
+        <Label><NativeCheckbox required/> Person, Gegenstelle, Anlass und Inhalt geprüft</Label>
         {commit.error && <ErrorBox message={commit.error}/>}
-        <button className="btn primary" disabled={commit.busy}>{preview.incoming?'Eingang übernehmen':'Datei erstellen'}</button>
-      </form>
+        <Button type="submit" isDisabled={commit.busy}>{preview.incoming?'Eingang übernehmen':'Datei erstellen'}</Button>
+      </Form>
     </Modal>}
     {result && <Modal title={result.file?'Übergabe bereit':result.duplicate?'Bereits eingegangen':'Eingang übernommen'} onClose={()=>setResult(undefined)}>
       <div className="transfer-review">
         {result.file?<><p>Die Datei wurde nicht versendet. Übergabecode und Datei über getrennte, geprüfte Wege übergeben. Dieser Code wird nur hier angezeigt.</p>
-          <label>Übergabecode<input value={result.code} readOnly onFocus={e=>e.target.select()}/></label>
-          <button className="btn primary" onClick={()=>download(result)}><Download/>Datei herunterladen</button>
+          <Label>Übergabecode<Input value={result.code} readOnly onFocus={e=>e.target.select()}/></Label>
+          <Button onPress={()=>download(result)}><Download/>Datei herunterladen</Button>
         </>:<p>{result.duplicate?'Keine zweite Kopie angelegt.':'Die Übergabe ist jetzt im Verlauf sichtbar.'}</p>}
       </div>
     </Modal>}

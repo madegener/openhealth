@@ -1,3 +1,6 @@
+import { Button, Toggle } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { NativeSelect } from '@/components/ui/native-select'
 import {useEffect, useRef, useState} from 'react'
 import {ArrowRight, CalendarClock, CalendarPlus, FilePenLine, ListChecks, RefreshCw, Target} from 'lucide-react'
 import type {ModuleInfo} from '../../shared/modules'
@@ -93,33 +96,33 @@ export function Today({view,remember,open,modules,tasks}:Props) {
   if(view.order==='newest') rows.reverse()
   const retry=()=>{warn('');refresh()}
   return <div className="page today-page">
-    <section className="card today-card">
+    <Card as="section" className="today-card">
       <div className="today-head">
         <div><h2 ref={title} tabIndex={-1}>Offene Vorgänge</h2>
           {list && <small>{formatDay(list.day,{dateStyle:'full'})}</small>}</div>
-        <button className="btn" onClick={tasks}><ListChecks/>Aufgaben und Übergabe</button>
-        <button className="btn" disabled={!!busy} onClick={retry}><RefreshCw/>Aktualisieren</button>
+        <Button variant="outline" onPress={tasks}><ListChecks/>Aufgaben und Übergabe</Button>
+        <Button variant="outline" isDisabled={!!busy} onPress={retry}><RefreshCw/>Aktualisieren</Button>
       </div>
       <ErrorBox message={error}/>
-      {!list ? error ? <button className="link" onClick={retry}>Erneut versuchen</button> : <Loading/> : <>
+      {!list ? error ? <Button variant="link" onPress={retry}>Erneut versuchen</Button> : <Loading/> : <>
         <div className="today-tools">
           <div role="group" aria-label="Vorgänge filtern">
-            <button aria-pressed={view.filter==='all'} onClick={()=>remember({...view,filter:'all',focus:undefined})}>
+            <Toggle variant="plain" isSelected={view.filter==='all'} onPress={()=>remember({...view,filter:'all',focus:undefined})}>
               Alle <b>{list.failed.length?'–':list.items.length}</b>
-            </button>
-            {kinds.map(kind=><button key={kind} aria-pressed={view.filter===kind}
-              onClick={()=>remember({...view,filter:kind,focus:undefined})}>
+            </Toggle>
+            {kinds.map(kind=><Toggle variant="plain" key={kind} isSelected={view.filter===kind}
+              onPress={()=>remember({...view,filter:kind,focus:undefined})}>
               {todayActions[kind].name} <b>{list.failed.includes(kind)?'–':list.items.filter(row=>row.source===kind).length}</b>
-            </button>)}
+            </Toggle>)}
           </div>
-          <select aria-label="Reihenfolge" value={view.order} onChange={event=>remember({...view,
+          <NativeSelect aria-label="Reihenfolge" value={view.order} onChange={event=>remember({...view,
             order:event.target.value==='oldest'?'oldest':'newest',focus:undefined})}>
             <option value="oldest">Älteste zuerst</option>
             <option value="newest">Neueste zuerst</option>
-          </select>
+          </NativeSelect>
         </div>
         {list.failed.map(key=><p role="alert" key={key}>{todayActions[key].name} konnten nicht geladen werden.{' '}
-          <button className="link" onClick={retry}>Erneut versuchen</button></p>)}
+          <Button variant="link" onPress={retry}>Erneut versuchen</Button></p>)}
         {!rows.length && !list.failed.length && <p role="status">{view.filter==='all' ? 'Alles erledigt. Keine offenen Vorgänge aus den Fachmodulen.' : 'Keine offenen Vorgänge für diesen Filter.'}</p>}
         <ul ref={actions} aria-label="Offene Vorgänge">
           {rows.map((item,index)=>{
@@ -131,13 +134,13 @@ export function Today({view,remember,open,modules,tasks}:Props) {
               <div><b>{reason(item)}</b>
                 <small>{modules.find(m=>m.id===item.moduleId)?.name} · {reference} {item.reference.slice(0,8)}</small></div>
               <time dateTime={item.date}>{padDate(item.date)} {item.start && <small>{item.start} Uhr</small>}</time>
-              <button className="btn" data-item={item.id} disabled={!!busy} onClick={()=>select(item,index)}>
+              <Button variant="outline" data-item={item.id} isDisabled={!!busy} onPress={()=>select(item,index)}>
                 {busy===item.id?'Wird geprüft …':action}<ArrowRight size={16}/>
-              </button>
+              </Button>
             </li>
           })}
         </ul>
       </>}
-    </section>
+    </Card>
   </div>
 }

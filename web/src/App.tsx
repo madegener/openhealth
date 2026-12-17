@@ -1,7 +1,9 @@
+import { Button, LinkButton } from '@/components/ui/button'
+import { Command as CommandMenu } from '@/components/ui/command'
+import { Toast } from '@/components/ui/feedback'
+import { Kbd, Navigation, Sidebar } from '@/components/ui/navigation'
 import { Badge } from '@/components/ui/badge'
-import { SearchInput } from '@/components/ui/search-input'
 import { NativeSelect } from '@/components/ui/native-select'
-import { Button } from '@/components/ui/button'
 import {featureEnabled} from '../../shared/features'
 import type {TodayItem} from '../../shared/today'
 import type {TodayView} from './Today'
@@ -291,7 +293,7 @@ export function Workspace({user, session, exampleId, previews}: {
     }}>Zum Hauptinhalt</a>}
     {sidebar && <>
       <div className="scrim" aria-hidden="true" onClick={hideSidebar}/>
-      <aside id="workspace-sidebar" ref={side} aria-label="Seitenleiste" role={overlay?'dialog':undefined}
+      <Sidebar id="workspace-sidebar" ref={side} aria-label="Seitenleiste" role={overlay?'dialog':undefined}
         aria-modal={overlay||undefined} onKeyDown={event=>{
           if(!overlay || event.defaultPrevented) return
           if(event.key==='Escape') {
@@ -301,51 +303,40 @@ export function Workspace({user, session, exampleId, previews}: {
         }}>
         <div className="side-logo"><Brand/><Button variant="ghost" className="mobile-close" onPress={hideSidebar} aria-label="Menü schließen"><X/></Button></div>
         <div className="side-content">
-          <button className="searchbox" aria-keyshortcuts="Control+k Meta+k" onClick={() => setEditor({kind:'search'})}>
-            <Search/>Suchen<kbd>{navigator.platform.includes('Mac') ? <Command size={12}/> : 'Strg'} K</kbd>
-          </button>
-          <nav aria-label="Hauptnavigation" onKeyDown={event=>{
-            if(event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
-            const buttons=Array.from(event.currentTarget.querySelectorAll('button'))
-            const index=buttons.indexOf(event.target as HTMLButtonElement)
-            if(index<0) return
-            const step=event.key==='ArrowDown'?1:event.key==='ArrowUp'?-1:0
-            const dest=event.key==='Home'?0:event.key==='End'?buttons.length-1:
-              step?(index+step+buttons.length)%buttons.length:undefined
-            if(dest===undefined)return
-            event.preventDefault()
-            buttons[dest].focus()
-          }}>{sections.map(({page: label,icon:Icon},index) => {
+          <Button variant="plain" className="searchbox" aria-keyshortcuts="Control+k Meta+k" onPress={() => setEditor({kind:'search'})}>
+            <Search/>Suchen<Kbd>{navigator.platform.includes('Mac') ? <Command size={12}/> : 'Strg'} K</Kbd>
+          </Button>
+          <Navigation aria-label="Hauptnavigation" keyboard>{sections.map(({page: label,icon:Icon},index) => {
             const group=navigationGroup(label)
             return <Fragment key={label}>
               {group && sections.length>7 && (!index || group!==navigationGroup(sections[index-1].page)) &&
                 <span className="nav-section">{group}</span>}
-              <button aria-current={page === label ? 'page' : undefined} onClick={() => visit(label)}><Icon/>{label}</button>
+              <Button variant="plain" aria-current={page === label ? 'page' : undefined} onPress={() => visit(label)}><Icon/>{label}</Button>
             </Fragment>
           })}
-          </nav>
+          </Navigation>
           {page === 'Kalender' && <>
             <MiniCalendar key={schedule.date} schedule={schedule} pick={day => {schedule.setDate(day); if (isTablet()) hideSidebar()}}/>
             <Categories schedule={schedule}/>
           </>}
         </div>
         <div className="account">
-          {!session ? <a className="profile" href="https://openhealth.whatifthis.works/">
+          {!session ? <LinkButton variant="plain" className="profile" href="https://openhealth.whatifthis.works/">
             <ArrowUpRight size={18}/><span><b>Zur Projektwebsite</b><small>OpenHealth</small></span>
-          </a> : <Popover variant="unstyled" align="left" label="Benutzermenü" className="profile" button={<>
+          </LinkButton> : <Popover variant="unstyled" align="left" label="Benutzermenü" className="profile" button={<>
             <Avatar size={36} name={me.name}/><span><b>{me.name}</b><small>{me.coverageOnly ? 'Vertretung' : me.teamOnly ? 'Behandlungsteam' : me.roleNames?.join(' · ') || roles[me.role]}</small></span><ChevronDown/>
           </>}>
             {dismiss => <>
               <div className="account-email">{me.email}</div>
-              <a href={session.accountUrl} target="_blank" rel="noopener noreferrer" onClick={dismiss}><UserRoundCog/>Keycloak-Konto<ArrowUpRight/></a>
-              {audit && <button onClick={() => {dismiss(); visit('Protokoll')}}><History/>Änderungsprotokoll</button>}
-              <button onClick={session.switchUser}><UserRoundCheck/>Benutzer wechseln</button>
-              <button onClick={session.lock}><LockKeyhole/>Arbeitsplatz sperren</button>
-              <button onClick={session.logout}><LogOut/>Abmelden</button>
+              <LinkButton variant="plain" href={session.accountUrl} target="_blank" rel="noopener noreferrer" onPress={dismiss}><UserRoundCog/>Keycloak-Konto<ArrowUpRight/></LinkButton>
+              {audit && <Button variant="plain" onPress={() => {dismiss(); visit('Protokoll')}}><History/>Änderungsprotokoll</Button>}
+              <Button variant="plain" onPress={session.switchUser}><UserRoundCheck/>Benutzer wechseln</Button>
+              <Button variant="plain" onPress={session.lock}><LockKeyhole/>Arbeitsplatz sperren</Button>
+              <Button variant="plain" onPress={session.logout}><LogOut/>Abmelden</Button>
             </>}
           </Popover>}
         </div>
-      </aside>
+      </Sidebar>
     </>}
     <main ref={content} id="workspace-content" aria-label={patient ? fullName(patient) : page} tabIndex={-1} inert={overlay}>
       <header className="topbar">
@@ -354,7 +345,7 @@ export function Workspace({user, session, exampleId, previews}: {
             if(sidebar) hideSidebar()
             else {focus.current='navigation';setSidebar(true)}
           }}><PanelLeft/></Button>
-        {target?.fromToday ? <button className="breadcrumb" onClick={()=>visit('Heute in der Praxis')}>Zurück zu Heute</button> : patientId ? <button className="breadcrumb" onClick={() => visit('Patienten')}>Patienten</button> : <h1>{page}</h1>}
+        {target?.fromToday ? <Button variant="plain" className="breadcrumb" onPress={()=>visit('Heute in der Praxis')}>Zurück zu Heute</Button> : patientId ? <Button variant="plain" className="breadcrumb" onPress={() => visit('Patienten')}>Patienten</Button> : <h1>{page}</h1>}
         {patient && <><span className="slash">/</span><h1>{fullName(patient)}</h1></>}
         <span className="grow"/>
         {page==='Startseite' && <StartTools practice={practice.name} hideNames={hideNames}
@@ -459,7 +450,7 @@ export function Workspace({user, session, exampleId, previews}: {
     {editor?.kind === 'patient' && <PatientEditor open={openPatient} patient={editor.draft} close={close} saved={p => {done('Stammdaten gespeichert'); openPatient(p.id)}}/>}
     {editor?.kind === 'import' && create && <ImportPatient open={openPatient} close={close} saved={p => {done('Stammdaten importiert'); openPatient(p.id)}}/>}
     {editor?.kind === 'search' && <Palette directory={directory} sections={sections} create={create} manage={manage} close={close} visit={visit} add={add} addPatient={addPatient}/>}
-    {toast && <div role="status" className="toast"><CheckCircle2 size={17}/>{toast}</div>}
+    {toast && <Toast><CheckCircle2 size={17}/>{toast}</Toast>}
   </div>
 }
 
@@ -468,7 +459,6 @@ function Palette({directory, visit, close, add, addPatient, sections, create, ma
   directory:boolean, visit: (page:Page,id?:string) => void, close: () => void, add: () => void, addPatient: () => void,
 }) {
   const [query, setQuery] = useState('')
-  const [active, setActive] = useState(0)
   const {data,error} = useDirectory(query,0,20,directory)
   const commands = [
     ...(manage ? [{label:'Neuer Termin', icon: Plus, run: add, hint: 'Aktion'}] : []),
@@ -478,27 +468,10 @@ function Palette({directory, visit, close, add, addPatient, sections, create, ma
   const actions = [...commands,...(data?.items ?? []).map(p=>({
     label:fullName(p),icon:ContactRound,hint:padDate(p.birthDate),run:()=>visit('Patienten',p.id),
   }))]
-  useEffect(() => {document.querySelector('.palette .chosen')?.scrollIntoView({block:'nearest'})}, [active])
   return <Modal title="Suche und Befehle" onClose={close} className="palette">
-    <SearchInput type="text" data-focus maxLength={120}
-      aria-label="Patienten, Bereiche oder Aktionen suchen" role="combobox" aria-expanded="true"
-      aria-autocomplete="list" aria-controls="command-results" aria-describedby="command-help"
-      aria-activedescendant={actions[active]?'command-'+active:undefined} placeholder="Patienten, Bereiche oder Aktionen suchen …" value={query} onChange={e => {setQuery(e.target.value); setActive(0)}}
-      onKeyDown={e => {
-        if(e.nativeEvent.isComposing)return
-        if (e.key === 'Enter') {e.preventDefault(); actions[active]?.run()}
-        if (actions.length && ['ArrowDown','ArrowUp'].includes(e.key)) {
-          e.preventDefault()
-          setActive((active + (e.key === 'ArrowDown' ? 1 : -1) + actions.length) % actions.length)
-        }
-      }}/>
-    <small id="command-help">↑ ↓ auswählen · Eingabe öffnen · Esc schließen</small>
-    <div className="commands" role="listbox" aria-label="Suchergebnisse" id="command-results">
-      {actions.map(({label,icon:Icon,run,hint},idx) => <button key={idx} role="option" tabIndex={-1}
-        id={'command-'+idx} aria-selected={idx===active} className={idx === active ? 'chosen' : ''} onClick={run}>
-        <Icon/><span>{label}</span><small>{hint}</small></button>)}
-    </div>
-    {!actions.length && <p role="status">{error || (directory && !data ? 'Suche läuft …' : 'Keine Ergebnisse')}</p>}
+    <CommandMenu id="command" label="Patienten, Bereiche oder Aktionen suchen"
+      placeholder="Patienten, Bereiche oder Aktionen suchen …" help="↑ ↓ auswählen · Eingabe öffnen · Esc schließen"
+      resultsLabel="Suchergebnisse" value={query} onChange={setQuery} actions={actions}
+      empty={error || (directory && !data ? 'Suche läuft …' : 'Keine Ergebnisse')}/>
   </Modal>
 }
-

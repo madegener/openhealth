@@ -1,3 +1,9 @@
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { SectionHeader } from '@/components/ui/card'
+import { Item, ItemGroup } from '@/components/ui/item'
+import { NativeSelect } from '@/components/ui/native-select'
+import { SearchInput } from '@/components/ui/search-input'
 import { useState } from 'react'
 import {
   CalendarCheck, ChartNoAxesCombined, ChevronRight, ClipboardList, Clock3, FileText, History,
@@ -88,33 +94,33 @@ function CaseList({list,openDocument,openPatient}:Props & {list:List}) {
     [fullName(row.patient),row.title,row.topic,row.detail,row.practitioner,row.attachment?.filename].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   const [title,subtitle] = lists[list]
   return <div className="page"><div className="settings-inner">
-    <div className="section-head"><div><h2>{title}</h2><small>{subtitle}</small></div></div>
+    <SectionHeader><div><h2>{title}</h2><small>{subtitle}</small></div></SectionHeader>
     <div className="settings-tools">
-      <div className="field-search"><Search/><input type="search" aria-label={title+' durchsuchen'}
-        placeholder="Name oder Betreff" value={query} onChange={e=>search(e.target.value)}/></div>
-      <select aria-label={title+' filtern'} value={filter} onChange={e=>choose(e.target.value)}>
+      <SearchInput aria-label={title+' durchsuchen'}
+        placeholder="Name oder Betreff" value={query} onChange={e=>search(e.target.value)}/>
+      <NativeSelect aria-label={title+' filtern'} value={filter} onChange={e=>choose(e.target.value)}>
         <option value="">{list==='portal'?'Alle Anfragen':list==='documents'?'Alle Dokumenttypen':'Alle Behandelnden'}</option>
         {[...new Set(rows.map(category))].map(value=><option key={value}>{value}</option>)}
-      </select>
+      </NativeSelect>
     </div>
-    {filtered.length ? <div className="list">{filtered.map(row=>
-      <button key={row.patient.id+row.title} className="table-row demo-row" onClick={()=>
+    {filtered.length ? <ItemGroup>{filtered.map(row=>
+      <Item key={row.patient.id+row.title} className="demo-row" onPress={()=>
         list==='documents' && row.attachment ? openDocument(row.patient.id,row.attachment.id) : show(row)}>
         <span className="name"><Avatar name={fullName(row.patient)}/><b>{fullName(row.patient)}</b></span>
         <span><b>{row.title}</b><small>{row.detail}</small></span>
         <span>{row.stamp}</span>
-        <span><span className={'chip '+(row.status==='Zugeordnet'?'green':'blue')}>{row.status}</span></span>
+        <span><Badge className={row.status==='Zugeordnet'?'green':'blue'}>{row.status}</Badge></span>
         <ChevronRight size={17}/>
-      </button>)}</div> : <Empty icon={Search}>Keine passenden Einträge</Empty>}
+      </Item>)}</ItemGroup> : <Empty icon={Search}>Keine passenden Einträge</Empty>}
     {current && <Modal title={current.title} onClose={()=>show(undefined)}>
       <div className="demo-message">
         <b>{fullName(current.patient)} · {padDate(current.patient.birthDate)}</b>
         <small>{current.stamp} · {current.detail}</small>
         <p>{current.description}</p>
         <small>Behandlung · {current.practitioner}</small>
-        {current.attachment && <button className="btn" onClick={()=>openDocument(current.patient.id,current.attachment!.id)}>
-          <FileText/>{current.attachment.filename}</button>}
-        <button className="btn primary" onClick={()=>openPatient(current.patient.id)}>Patientenakte öffnen</button>
+        {current.attachment && <Button variant="outline" onPress={()=>openDocument(current.patient.id,current.attachment!.id)}>
+          <FileText/>{current.attachment.filename}</Button>}
+        <Button onPress={()=>openPatient(current.patient.id)}>Patientenakte öffnen</Button>
       </div>
     </Modal>}
   </div></div>
@@ -140,14 +146,14 @@ function DemoLedger({me,modules,openPatient}:Props) {
       {!invoice ? <Loading error={error}/> : <div className="demo-message">
         <b>{invoice.number} · {fullName(invoice.patient)}</b>
         <small>Fiktiver Beleg · {invoice.status}</small>
-        <dl className="list demo-info">
+        <ItemGroup as="dl" className="demo-info">
           <div><dt>Ausgestellt</dt><dd>{padDate(invoice.date)}</dd></div>
           <div><dt>Zahlungsziel</dt><dd>{padDate(invoice.due)}</dd></div>
           <div><dt>Gesamtbetrag</dt><dd>{euro(invoice.total)}</dd></div>
           <div><dt>Bezahlt</dt><dd>{euro(invoice.paid)}</dd></div>
           <div><dt>Offen</dt><dd><b>{euro(invoice.balance)}</b></dd></div>
-        </dl>
-        <button className="btn primary" onClick={()=>openPatient(invoice.patient.id)}>Patientenakte öffnen</button>
+        </ItemGroup>
+        <Button onPress={()=>openPatient(invoice.patient.id)}>Patientenakte öffnen</Button>
       </div>}
     </Modal>}
   </>

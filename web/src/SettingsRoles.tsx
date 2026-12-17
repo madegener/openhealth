@@ -1,5 +1,10 @@
+import { Button } from '@/components/ui/button'
+import { FieldSet, Form, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { ItemGroup } from '@/components/ui/item'
+import { Table, TableCell, TableHead, TableRow } from '@/components/ui/table'
 import { useState } from 'react'
-import { Check, Copy, LockKeyhole, Minus, Pencil, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react'
+import { Check, Copy, LockKeyhole, Minus, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react'
 import { can, canAssign, withRequirements, type AccessOverview, type AccessRole, type Permission } from '../../shared/access'
 import type { User } from '../../shared/types'
 import { Actions, api, Empty, Modal, useAction } from './common'
@@ -41,46 +46,46 @@ export function SettingsRoles({actor, access, saved}: Props) {
     <SettingsTitle title="Rollen & Rechte" subtitle={manage
       ? 'Kopieren Sie eine Standardrolle oder stellen Sie eine eigene Rolle zusammen.'
       : 'Alle Rechte der zugewiesenen Rollen gelten gemeinsam.'}>
-      {manage && <button className="btn primary" onClick={() => edit({})}><Plus/>Neue Rolle</button>}
+      {manage && <Button onPress={() => edit({})}><Plus/>Neue Rolle</Button>}
     </SettingsTitle>
     <div className="settings-tools">
-      <div className="field-search"><Search/><SettingsSearch label="Berechtigungen suchen" value={query} change={search}/></div>
+      <SettingsSearch label="Berechtigungen suchen" value={query} change={search}/>
       <small>{access.roles.length} Rollen · {access.permissions.length} Rechte</small>
     </div>
-    {rows.length ? <div className="settings-matrix list" role="region" aria-label="Berechtigungsmatrix" tabIndex={0}>
-      <table>
+    {rows.length ? <ItemGroup className="settings-matrix" role="region" aria-label="Berechtigungsmatrix" tabIndex={0}>
+      <Table>
         <thead>
-          <tr>
-            <th scope="col">Berechtigung</th>
+          <TableRow>
+            <TableHead scope="col">Berechtigung</TableHead>
             {access.roles.map(role => {
               const editable = canEditRole(actor, role)
-              return <th scope="col" key={role.id}>
+              return <TableHead scope="col" key={role.id}>
                 {role.name}
                 <small>{role.userCount} {role.userCount === 1 ? 'Mitglied' : 'Mitglieder'}</small>
                 {manage && <div>
-                  {editable ? <button className="icon tiny" aria-label={role.name + ' bearbeiten'} title="Rolle bearbeiten"
-                    onClick={() => edit({role})}><Pencil/></button>
+                  {editable ? <Button variant="ghost" size="icon-xs" aria-label={role.name + ' bearbeiten'} title="Rolle bearbeiten"
+                    onPress={() => edit({role})}><Pencil/></Button>
                     : <span className="settings-lock" title={role.builtIn ? 'Standardrolle' : 'Geschützte Rolle'}><LockKeyhole size={13}/></span>}
-                  {canAssign(actor, role.permissions) && <button className="icon tiny" aria-label={role.name + ' kopieren'} title="Als neue Rolle kopieren"
-                    onClick={() => edit({copy: role})}><Copy/></button>}
+                  {canAssign(actor, role.permissions) && <Button variant="ghost" size="icon-xs" aria-label={role.name + ' kopieren'} title="Als neue Rolle kopieren"
+                    onPress={() => edit({copy: role})}><Copy/></Button>}
                 </div>}
-              </th>
+              </TableHead>
             })}
-          </tr>
+          </TableRow>
         </thead>
         {rows.map(([group, list]) => <tbody key={group}>
-          <tr className="settings-group"><th scope="rowgroup">{group}</th><td colSpan={access.roles.length}/></tr>
-          {list.map(permission => <tr key={permission.id}>
-            <th scope="row" title={permission.id}>{permission.name}</th>
-            {access.roles.map(role => <td key={role.id}>
+          <TableRow className="settings-group"><TableHead scope="rowgroup">{group}</TableHead><TableCell colSpan={access.roles.length}/></TableRow>
+          {list.map(permission => <TableRow key={permission.id}>
+            <TableHead scope="row" title={permission.id}>{permission.name}</TableHead>
+            {access.roles.map(role => <TableCell key={role.id}>
               {role.permissions.includes(permission.id)
                 ? <Check className="settings-yes" size={17} aria-label="Erlaubt" role="img"/>
                 : <Minus size={14} aria-label="Kein Zugriff" role="img"/>}
-            </td>)}
-          </tr>)}
+            </TableCell>)}
+          </TableRow>)}
         </tbody>)}
-      </table>
-    </div> : <Empty icon={ShieldCheck}>Keine passende Berechtigung gefunden.</Empty>}
+      </Table>
+    </ItemGroup> : <Empty icon={ShieldCheck}>Keine passende Berechtigung gefunden.</Empty>}
     {draft && <RoleEditor actor={actor} access={access} {...draft} close={() => edit(undefined)}
       saved={message => { edit(undefined); saved(message) }}/>}
   </>
@@ -100,38 +105,38 @@ function RoleEditor({actor, access, saved, role, copy, close}: Props & RoleDraft
   const dirty = role && [...checked].sort().join() !== [...role.permissions].sort().join()
   return <>
     <Modal title={role ? 'Rolle bearbeiten' : 'Neue Rolle'} className="settings-dialog settings-role" onClose={cancel}>
-      <form className="form-grid" onSubmit={action.submit(async () => {
+      <Form layout="grid" onSubmit={action.submit(async () => {
         if (!checked.length) throw new Error('Bitte wählen Sie mindestens ein Recht aus.')
         await api(path, role ? 'PATCH' : 'POST', {name: name.trim(), permissions: checked})
         saved(role ? 'Rolle gespeichert' : 'Rolle angelegt')
       })}>
-        <label className="wide">Name der Rolle
-          <input required data-focus maxLength={80} value={name} onChange={event => rename(event.target.value)} placeholder="z. B. Praxisorganisation"/>
-        </label>
+        <Label className="wide">Name der Rolle
+          <Input required data-focus maxLength={80} value={name} onChange={event => rename(event.target.value)} placeholder="z. B. Praxisorganisation"/>
+        </Label>
         <div className="wide settings-tools">
-          <div className="field-search"><Search/><SettingsSearch label="Berechtigungen suchen" value={filter} change={search}/></div>
+          <SettingsSearch label="Berechtigungen suchen" value={filter} change={search}/>
           <small aria-live="polite">{checked.length} ausgewählt</small>
         </div>
         <div className="wide settings-choices">
-          {byGroup.map(([group, list]) => <fieldset className="settings-choice" key={group}>
+          {byGroup.map(([group, list]) => <FieldSet className="settings-choice" key={group}>
             <legend>{group}</legend>
-            {list.map(permission => <label key={permission.id} className="checkbox" title={permission.id}>
-              <input type="checkbox" checked={checked.includes(permission.id)}
+            {list.map(permission => <Label key={permission.id} className="checkbox" title={permission.id}>
+              <NativeCheckbox checked={checked.includes(permission.id)}
                 onChange={event => select(setPermission(checked, permission.id, event.target.checked, permissions))}/>
               <span>{permission.name}
                 {permission.requires.length > 0 && <small>Benötigt {permission.requires.map(id => permissions.find(p => p.id === id)?.name ?? id).join(', ')}</small>}
               </span>
-            </label>)}
-          </fieldset>)}
+            </Label>)}
+          </FieldSet>)}
           {!byGroup.length && <Empty icon={ShieldCheck}>Keine passende Berechtigung gefunden.</Empty>}
         </div>
         <small className="wide">Benötigte Rechte werden mit ausgewählt. Wenn Sie ein benötigtes Recht abwählen, entfallen auch die davon abhängigen Rechte.</small>
         {role && role.userCount > 0 && dirty && <small className="wide settings-note">Die Änderung beendet die Sitzungen der betroffenen Teammitglieder.</small>}
         <Actions action={action} onClose={cancel} label={role ? 'Speichern' : 'Rolle anlegen'}>
-          {role && <button className="icon danger" type="button" aria-label="Rolle löschen" disabled={role.userCount > 0 || action.busy}
-            title={role.userCount > 0 ? 'Zuerst alle Zuweisungen entfernen' : 'Rolle löschen'} onClick={() => remove(true)}><Trash2/></button>}
+          {role && <Button variant="ghost" className="danger" type="button" aria-label="Rolle löschen" isDisabled={role.userCount > 0 || action.busy}
+            title={role.userCount > 0 ? 'Zuerst alle Zuweisungen entfernen' : 'Rolle löschen'} onPress={() => remove(true)}><Trash2/></Button>}
         </Actions>
-      </form>
+      </Form>
     </Modal>
     {deleting && role && <ConfirmChange title="Rolle löschen?" label="Löschen" close={() => remove(false)} confirm={async () => {
       await api(path, 'DELETE')

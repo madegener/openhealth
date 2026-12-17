@@ -1,3 +1,9 @@
+import { Badge } from '@/components/ui/badge'
+import { Button, Toggle } from '@/components/ui/button'
+import { Form, Label } from '@/components/ui/field'
+import { NativeCheckbox } from '@/components/ui/input'
+import { ItemGroup } from '@/components/ui/item'
+import { NativeSelect } from '@/components/ui/native-select'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRightLeft, Bell, CalendarDays, Check, Circle, CircleCheck, RefreshCw, Save, UserPlus } from 'lucide-react'
 import { can } from '../../shared/access'
@@ -39,13 +45,13 @@ export function TaskDesk(props:Props) {
   return <section className="desk" aria-label="Persönliche Aufgaben">
     {(canDelegate || done || query.error) && <div className="desk-top">
       {canDelegate ?
-        <label>Zuständigkeit<select value={ownerId} onChange={e=>setChosen(e.target.value)}>
+        <Label>Zuständigkeit<NativeSelect value={ownerId} onChange={e=>setChosen(e.target.value)}>
           <option value={me.id}>Meine Aufgaben</option>
           <optgroup label="Übergabe bei Abwesenheit">{users.filter(u=>u.id!==me.id).map(u=>
             <option key={u.id} value={u.id}>{u.name} · {u.email}{u.active?'':' · Inaktiv'}</option>)}</optgroup>
-        </select></label> :
+        </NativeSelect></Label> :
         <h3>{done?'Erledigte Aufgaben':'Meine Aufgaben'}</h3>}
-      {(done || ownerId!==me.id || query.error) && <button className="btn" onClick={reload}><RefreshCw size={16}/>Aktualisieren</button>}
+      {(done || ownerId!==me.id || query.error) && <Button variant="outline" onPress={reload}><RefreshCw size={16}/>Aktualisieren</Button>}
     </div>}
     {!query.data?<Loading error={query.error}/>:
       <DeskContent key={ownerId+String(done)} {...props} data={query.data} ownerId={ownerId} reload={reload} revision={revision}/>}
@@ -110,19 +116,19 @@ function DeskContent({me,users,ownerId,done,data,reload,revision,openPatient,ope
   const lookup=useLookup([...visible.map(t=>t.patientId),...(calendar ? slots.map(s=>s.patientId):[])],revision)
   const names=new Map(lookup.data?.map(p=>[p.id,fullName(p)+' · '+padDate(p.birthDate)]))
   const person=(id:string)=>names.has(id)
-    ? <button className="link desk-person" onClick={()=>openPatient(id)}>{names.get(id)}</button>
+    ? <Button variant="link" className="desk-person" onPress={()=>openPatient(id)}>{names.get(id)}</Button>
     : <small>{lookup.data || lookup.error?'Zuordnung prüfen':'Wird geladen …'}</small>
   const available=visible.every(t=>names.has(t.patientId))
   return <>
     {own && !done && <div className="desk-profile">
       <div className="desk-switch" role="group" aria-label="Arbeitsbereich">
         {(Object.keys(workspaces) as Workspace[]).filter(key=>key==='reception' || can(me,'core.records.read')).map(key=>
-          <button key={key} aria-pressed={workspace===key} onClick={()=>modify(settings.filters[key],key)}>{workspaces[key]}</button>)}
+          <Toggle variant="plain" key={key} isSelected={workspace===key} onPress={()=>modify(settings.filters[key],key)}>{workspaces[key]}</Toggle>)}
       </div>
       <span className="grow"/>
-      <button className="btn" onClick={reload}><RefreshCw size={16}/>Aktualisieren</button>
-      {calendar && <button className="btn" onClick={()=>openCalendar(treatment?me.id:undefined)}><CalendarDays size={16}/>Tageskalender</button>}
-      {!treatment && addPatient && <button className="btn primary" onClick={addPatient}><UserPlus size={16}/>Patient aufnehmen</button>}
+      <Button variant="outline" onPress={reload}><RefreshCw size={16}/>Aktualisieren</Button>
+      {calendar && <Button variant="outline" onPress={()=>openCalendar(treatment?me.id:undefined)}><CalendarDays size={16}/>Tageskalender</Button>}
+      {!treatment && addPatient && <Button onPress={addPatient}><UserPlus size={16}/>Patient aufnehmen</Button>}
     </div>}
     {!own && <p className="desk-note">Für die Übergabe bei Abwesenheit sehen Sie nur die offenen Aufgaben dieses Kontos.</p>}
     {alerts>0 && <p role="status" className="workflow-alert"><Bell size={16}/>
@@ -130,23 +136,23 @@ function DeskContent({me,users,ownerId,done,data,reload,revision,openPatient,ope
     </p>}
     {!done && <div className="desk-stats" role="group" aria-label="Schnellfilter">
       {(['all','overdue','today','next'] as const).map(deadline=>
-        <button key={deadline} aria-pressed={filter.deadline===deadline} onClick={()=>modify({...filter,deadline})}>
+        <Toggle variant="plain" key={deadline} isSelected={filter.deadline===deadline} onPress={()=>modify({...filter,deadline})}>
           <b>{tasks.filter(t=>matches(t,deadline)).length}</b>
           {deadline==='all'?'Insgesamt offen':deadlines[deadline]}
-        </button>)}
+        </Toggle>)}
     </div>}
     <div className="desk-filters">
-      <label>Auslöser<select value={filter.event} onChange={e=>modify({...filter,event:e.target.value as DeskFilter['event']})}>
+      <Label>Auslöser<NativeSelect value={filter.event} onChange={e=>modify({...filter,event:e.target.value as DeskFilter['event']})}>
         <option value="all">Alle Ereignisse</option>
         {Object.entries(taskEvents).filter(([id])=>can(me,taskRight[id as TaskEvent])).map(([id,name])=>
           <option key={id} value={id}>{name}</option>)}
-      </select></label>
-      <label className="desk-check"><input type="checkbox" checked={filter.incoming}
-        onChange={e=>modify({...filter,incoming:e.target.checked})}/>Nur übernommene</label>
-      <button className="link" onClick={()=>modify(initialFilter)}>Filter zurücksetzen</button>
+      </NativeSelect></Label>
+      <Label className="desk-check"><NativeCheckbox checked={filter.incoming}
+        onChange={e=>modify({...filter,incoming:e.target.checked})}/>Nur übernommene</Label>
+      <Button variant="link" onPress={()=>modify(initialFilter)}>Filter zurücksetzen</Button>
       {own && !done && !readOnly && <>
-        <button className="btn" disabled={action.busy || !dirty || refreshed} onClick={save}><Save size={16}/>Filter speichern</button>
-        {(dirty || refreshed) && <button className="link" onClick={restore}>Gespeicherte Ansicht laden</button>}
+        <Button variant="outline" isDisabled={action.busy || !dirty || refreshed} onPress={save}><Save size={16}/>Filter speichern</Button>
+        {(dirty || refreshed) && <Button variant="link" onPress={restore}>Gespeicherte Ansicht laden</Button>}
       </>}
     </div>
     {refreshed && <p className="desk-note">Die gespeicherte Ansicht wurde geändert. Bitte laden Sie die gespeicherte Ansicht.</p>}
@@ -157,20 +163,20 @@ function DeskContent({me,users,ownerId,done,data,reload,revision,openPatient,ope
         <div className="desk-heading">
           <h3 tabIndex={-1} ref={result} aria-live="polite">{visible.length} von {tasks.length} Aufgaben</h3>
           {!readOnly && !done && visible.length>0 && <>
-            <button className="link" disabled={!available || visible.length>handoverLimit} onClick={()=>{
+            <Button variant="link" isDisabled={!available || visible.length>handoverLimit} onPress={()=>{
               select(selected.length===visible.length ? []:visible)
-            }}>{selected.length===visible.length?'Auswahl aufheben':'Alle auswählen'}</button>
-            <button className="btn" disabled={action.busy || !selected.length || stale || !selected.every(t=>names.has(t.patientId))}
-              onClick={()=>show(true)}><ArrowRightLeft size={16}/>Übergeben{selected.length?' ('+selected.length+')':''}</button>
+            }}>{selected.length===visible.length?'Auswahl aufheben':'Alle auswählen'}</Button>
+            <Button variant="outline" isDisabled={action.busy || !selected.length || stale || !selected.every(t=>names.has(t.patientId))}
+              onPress={()=>show(true)}><ArrowRightLeft size={16}/>Übergeben{selected.length?' ('+selected.length+')':''}</Button>
           </>}
         </div>
-        {stale && <p className="desk-note">Die Auswahl ist veraltet. <button className="link" onClick={()=>select([])}>Auswahl aufheben</button></p>}
+        {stale && <p className="desk-note">Die Auswahl ist veraltet. <Button variant="link" onPress={()=>select([])}>Auswahl aufheben</Button></p>}
         {!readOnly && visible.length>handoverLimit && !done && <small>Pro Übergabe sind bis zu {handoverLimit} Aufgaben möglich.</small>}
         {!visible.length ? <Empty icon={CircleCheck}>{tasks.length?'Keine Aufgaben für diese Filter.':done?'Noch keine erledigten Aufgaben.':'Keine offenen Aufgaben.'}</Empty>:
-          <div className="list">{visible.map(t=>{
+          <ItemGroup>{visible.map(t=>{
             const checked=selected.some(row=>row.id===t.id)
             return <div key={t.id} className="task-row" role="group" aria-label={t.title}>
-              {!readOnly && !done && <input type="checkbox" aria-label={'Für Übergabe auswählen · '+t.title+' · '+(names.get(t.patientId) ?? '')}
+              {!readOnly && !done && <NativeCheckbox aria-label={'Für Übergabe auswählen · '+t.title+' · '+(names.get(t.patientId) ?? '')}
                 checked={checked} disabled={!names.has(t.patientId) || !checked && selected.length>=handoverLimit}
                 onChange={()=>choose(t)}/>}
               <div className="grow">
@@ -178,23 +184,23 @@ function DeskContent({me,users,ownerId,done,data,reload,revision,openPatient,ope
                 {person(t.patientId)}
                 {t.handedAt && <small>Übernommen von {t.handedFrom} · {formatTimestamp(t.handedAt)}</small>}
               </div>
-              <span className={'chip '+(!done && t.due<day?'overdue':'')}>{!done && t.due<day?'Überfällig · ':''}{padDate(t.due)}</span>
-              {own && !readOnly && <button className="btn" disabled={action.busy || !!selected.length || !names.has(t.patientId)}
-                onClick={()=>action.run(async()=>{
+              <Badge className={!done && t.due<day?'overdue':''}>{!done && t.due<day?'Überfällig · ':''}{padDate(t.due)}</Badge>
+              {own && !readOnly && <Button variant="outline" isDisabled={action.busy || !!selected.length || !names.has(t.patientId)}
+                onPress={()=>action.run(async()=>{
                   await api('/tasks/'+t.id,'PATCH',{done:!done,revision:t.revision})
                   completed(done?'Aufgabe wieder geöffnet.':'Aufgabe erledigt.')
                 })}>
                 {done?<Circle size={16}/>:<Check size={16}/>}{done?'Wieder öffnen':'Erledigen'}
-              </button>}
+              </Button>}
             </div>
-          })}</div>}
+          })}</ItemGroup>}
       </section>
       {calendar && <section className="desk-day">
         <h3>{treatment?'Meine Behandlungen':'Termine der Praxis'}</h3>
         <small>{formatDay(day,{weekday:'long',day:'numeric',month:'long'})} · {slots.filter(s=>s.status==='arrived').length} eingetroffen</small>
         {!slots.length?<p>Keine weiteren Termine.</p>:slots.map(slot=><div key={slot.id}>
           <b>{slot.start} – {slot.end}</b>
-          <span className={'chip '+slot.status}>{statusLabels[slot.status]}</span>
+          <Badge className={slot.status}>{statusLabels[slot.status]}</Badge>
           {person(slot.patientId)}
           <small>{[slot.room,!treatment && users.find(u=>u.id===slot.userId)?.name].filter(Boolean).join(' · ')}</small>
         </div>)}
@@ -211,7 +217,7 @@ export function Handover({ownerId,users,selected,names,completed,close}:{
   const recipients=users.filter(u=>u.active && u.id!==ownerId && u.keycloakId!==null &&
     (!u.permissions || (can(u,'core.patients.read') && selected.every(t=>can(u,taskRight[t.event])))))
   return <Modal title="Aufgaben übergeben" onClose={close}>
-    <form className="form-grid desk-dialog" onSubmit={action.submit(async fields=>{
+    <Form layout="grid" className="desk-dialog" onSubmit={action.submit(async fields=>{
       const targetId=fields.get('targetId')
       const tasks=selected.map(({id,revision})=>({id,revision}))
       await api('/desk/handover','POST',{ownerId,targetId,tasks})
@@ -220,12 +226,12 @@ export function Handover({ownerId,users,selected,names,completed,close}:{
       <p className="wide">Bisher zuständig ist <b>{users.find(u=>u.id===ownerId)?.name}</b>. Die Zuständigkeit wechselt sofort.
         Das Zielkonto benötigt bereits alle Zugriffsrechte. Neue Aufgaben folgen weiterhin der bisherigen Regel.</p>
       <ul className="wide">{selected.map(t=><li key={t.id}><b>{t.title}</b> · {padDate(t.due)}<small>{names.get(t.patientId)}</small></li>)}</ul>
-      <label className="wide">Übergeben an<select name="targetId" data-focus required defaultValue="">
+      <Label className="wide">Übergeben an<NativeSelect name="targetId" data-focus required defaultValue="">
         <option value="" disabled>Teammitglied wählen</option>
         {recipients.map(u=><option key={u.id} value={u.id}>{u.name} · {u.email}</option>)}
-      </select></label>
+      </NativeSelect></Label>
       {!recipients.length && <p className="wide">Kein weiteres verknüpftes Konto mit passenden Rechten verfügbar.</p>}
       <Actions action={action} onClose={close} label="Übergabe bestätigen"/>
-    </form>
+    </Form>
   </Modal>
 }

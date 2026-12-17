@@ -1,3 +1,9 @@
+import { Button } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Form, FormActions, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import { useEffect, useRef, useState } from 'react'
 import { Archive, FilePenLine, FileText } from 'lucide-react'
 import {omittedItems,type CopyPreview} from '../../shared/records'
@@ -54,11 +60,11 @@ export function RecordHistory({entry,label,changes,writable,saved,moduleId,patie
       <p className="pre">{a.content}</p>
       <small>Grund · {a.reason}</small>
     </div>)}
-    {writable && <button className="link amend-link" type="button" onClick={()=>edit(true)}>
+    {writable && <Button variant="link" className="amend-link" type="button" onPress={()=>edit(true)}>
       <FilePenLine size={14}/>Berichtigen oder ergänzen
-    </button>}
+    </Button>}
     {editing && <Modal title="Eintrag berichtigen oder ergänzen" onClose={cancel}>
-      <form className="form-grid" onChange={()=>{mark(true);ask(false)}} onSubmit={action.submit(async data=>{
+      <Form layout="grid" onChange={()=>{mark(true);ask(false)}} onSubmit={action.submit(async data=>{
         await api('/patients/'+patient.id+'/amendments','POST',{
           entryId:entry.id,moduleId,kind:data.get('kind'),reason:data.get('reason'),content:data.get('content'),
         })
@@ -70,15 +76,15 @@ export function RecordHistory({entry,label,changes,writable,saved,moduleId,patie
           <strong>{label}</strong>
           <small>{formatTimestamp(entry.createdAt)} · {entry.authorName}</small>
         </div>
-        <label className="wide">Art der Änderung
-          <select name="kind" disabled={action.busy}><option value="correction">Berichtigung</option><option value="addendum">Nachtrag</option></select>
-        </label>
-        <label className="wide">Grund<input name="reason" data-focus required maxLength={500} disabled={action.busy}/></label>
-        <label className="wide">Neuer Text<textarea name="content" rows={6} required maxLength={30000} disabled={action.busy}/></label>
+        <Label className="wide">Art der Änderung
+          <NativeSelect name="kind" disabled={action.busy}><option value="correction">Berichtigung</option><option value="addendum">Nachtrag</option></NativeSelect>
+        </Label>
+        <Label className="wide">Grund<Input name="reason" data-focus required maxLength={500} disabled={action.busy}/></Label>
+        <Label className="wide">Neuer Text<Textarea name="content" rows={6} required maxLength={30000} disabled={action.busy}/></Label>
         <small className="wide">Das Original und frühere Änderungen bleiben sichtbar. Die Ergänzung wird mit Ihrem Namen und der aktuellen Uhrzeit verknüpft.</small>
         {discard && <div role="alert" className="wide">Eingaben verwerfen? Zum Verwerfen erneut abbrechen.</div>}
         <Actions action={action} onClose={cancel} label="Änderung speichern"/>
-      </form>
+      </Form>
     </Modal>}
   </>
 }
@@ -86,7 +92,7 @@ export function RecordHistory({entry,label,changes,writable,saved,moduleId,patie
 export function ArchiveButton({patient}:{patient:Patient}) {
   const [active,show] = useState(false)
   return <>
-    <button className="btn" type="button" onClick={()=>show(true)}><Archive/>Aktenkopie</button>
+    <Button variant="outline" type="button" onPress={()=>show(true)}><Archive/>Aktenkopie</Button>
     {active && <CopyDialog patient={patient} close={()=>show(false)}/>}
   </>
 }
@@ -122,9 +128,9 @@ function CopyDialog({patient,close}:{patient:Patient,close:()=>void}) {
   const changed=reviewed && (['id','firstName','lastName','birthDate'] as const).some(k=>reviewed[k]!==patient[k])
   return <Modal title="Aktenkopie prüfen" className="copy-dialog" onClose={cancel}>
     {reviewed && <div className="name"><FileText size={18}/>{fullName(reviewed)} · {padDate(reviewed.birthDate)}</div>}
-    {!preview ? <><Loading error={error}/>{error && <button className="btn" onClick={reload}>Erneut prüfen</button>}</> :
+    {!preview ? <><Loading error={error}/>{error && <Button variant="outline" onPress={reload}>Erneut prüfen</Button>}</> :
       changed ? <ErrorBox message="Die Stammdaten haben sich geändert. Bitte die Akte schließen, erneut öffnen und die Identität prüfen."/> :
-      <form className="form-grid" onSubmit={action.submit(async fields=>{
+      <Form layout="grid" onSubmit={action.submit(async fields=>{
         const file=await downloadFile(path,{token:preview.token,omit,identityChecked:fields.has('identity'),
           thirdPartyChecked:fields.has('thirdParty'),storageChecked:fields.has('storage')})
         if(!live.current) return
@@ -137,29 +143,29 @@ function CopyDialog({patient,close}:{patient:Patient,close:()=>void}) {
           <small>Name und Geburtsdatum bleiben enthalten. Abgewählte Einträge entfallen mit allen Nachträgen. Module werden zusammen ausgegeben.</small>
           {preview.items.some(i=>i.key.startsWith('extension/')) && <p>Freigaben und Schriftwechsel einzeln prüfen. Das Abwählen einer Quelle entfernt auch abhängige Positionen. Nach dem erneuten Einschließen der Quelle diese Positionen einzeln auswählen.</p>}
           {revision>0 && preview.items.length>0 && <p>Beim erneuten Laden wurden alle Positionen abgewählt. Bitte den Umfang neu festlegen.{' '}
-            <button type="button" className="link" disabled={action.busy || !omit.length} onClick={()=>select([])}>Alle auswählen</button></p>}
+            <Button variant="link" type="button" isDisabled={action.busy || !omit.length} onPress={()=>select([])}>Alle auswählen</Button></p>}
         </div>
         {!!preview.items.length && <div className="wide copy-items">
           {preview.items.map(item=><div key={item.key}>
-            <input type="checkbox" checked={!omit.includes(item.key)} disabled={action.busy || item.requires?.some(key=>omit.includes(key))} aria-label={item.label+' einschließen'}
+            <NativeCheckbox checked={!omit.includes(item.key)} disabled={action.busy || item.requires?.some(key=>omit.includes(key))} aria-label={item.label+' einschließen'}
               onChange={e=>select(e.target.checked?omit.filter(v=>v!==item.key):omittedItems(preview.items,[...omit,item.key]))}/>
-            <details><summary>{item.label}</summary>
+            <Disclosure><DisclosureTrigger>{item.label}</DisclosureTrigger>
               {item.requires?.map(key=><small key={key}>Benötigt · {preview.items.find(i=>i.key===key)?.label}<br/></small>)}
-              <p className="pre">{item.detail}</p></details>
+              <p className="pre">{item.detail}</p></Disclosure>
           </div>)}
         </div>}
         <div key={JSON.stringify(omit)} className="wide copy-checks">
-          <label className="practice-check"><input type="checkbox" required name="identity" disabled={action.busy}/>Identität und Berechtigung geprüft</label>
-          <label className="practice-check"><input type="checkbox" required name="thirdParty" disabled={action.busy}/>Auswahl, Anlagen und Rechte Dritter geprüft</label>
-          <label className="practice-check"><input type="checkbox" required name="storage" disabled={action.busy}/>Geschützten Speicherort für unverschlüsselte ZIP-Datei gewählt</label>
+          <Label className="practice-check"><NativeCheckbox required name="identity" disabled={action.busy}/>Identität und Berechtigung geprüft</Label>
+          <Label className="practice-check"><NativeCheckbox required name="thirdParty" disabled={action.busy}/>Auswahl, Anlagen und Rechte Dritter geprüft</Label>
+          <Label className="practice-check"><NativeCheckbox required name="storage" disabled={action.busy}/>Geschützten Speicherort für unverschlüsselte ZIP-Datei gewählt</Label>
         </div>
         <ErrorBox message={action.error}/>
-        <footer className="actions">
-          {action.error && <button type="button" className="link" onClick={reload}>Erneut prüfen</button>}
+        <FormActions>
+          {action.error && <Button variant="link" type="button" onPress={reload}>Erneut prüfen</Button>}
           <span className="grow"/>
-          <button type="button" className="btn" onClick={cancel}>Abbrechen</button>
-          <button className="btn primary" disabled={action.busy}>{omit.length?'Teilkopie herunterladen':'ZIP herunterladen'}</button>
-        </footer>
-      </form>}
+          <Button variant="outline" type="button" onPress={cancel}>Abbrechen</Button>
+          <Button type="submit" isDisabled={action.busy}>{omit.length?'Teilkopie herunterladen':'ZIP herunterladen'}</Button>
+        </FormActions>
+      </Form>}
   </Modal>
 }

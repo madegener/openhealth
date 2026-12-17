@@ -1,3 +1,9 @@
+import { Button, LinkButton } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Form, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import {useEffect,useRef,useState} from 'react'
 import {Printer} from 'lucide-react'
 import {calendarDate,plusDays} from '../../shared/dates'
@@ -51,7 +57,7 @@ function Review({item,props,close,saved}:{item:Dialog,props:Props,close:()=>void
   const fields=item.action==='release'?item.plan.values:item.release
   const today=calendarDate()
   return <Modal title={title} onClose={cancel}>
-    <form className="exercise-form" onSubmit={action.submit(async data=>{
+    <Form className="exercise-form" onSubmit={action.submit(async data=>{
       if (item.action==='release') {
         const {code}=await api<{code?:string}>(path,'POST',{action:item.action,planId:item.plan.id,
           previous:item.previous,expires:data.get('expires'),portal,confirmed:true})
@@ -76,26 +82,26 @@ function Review({item,props,close,saved}:{item:Dialog,props:Props,close:()=>void
         {fields.frequency && <div>{fields.frequency}</div>}
       </div>
       {item.action==='release' && <>
-        <label>Gültig bis einschließlich<input data-focus required name="expires" type="date" defaultValue={plusDays(today,14)} min={today} max={plusDays(today,90)}/></label>
-        <label className="checkbox"><input type="checkbox" checked={portal} onChange={e=>setPortal(e.target.checked)}/>Zusätzlich im Übungsportal freigeben</label>
+        <Label>Gültig bis einschließlich<Input data-focus required name="expires" type="date" defaultValue={plusDays(today,14)} min={today} max={plusDays(today,90)}/></Label>
+        <Label className="checkbox"><NativeCheckbox checked={portal} onChange={e=>setPortal(e.target.checked)}/>Zusätzlich im Übungsportal freigeben</Label>
         <small>{portal?'Jede Person mit dem Code kann diesen Plan und die zugehörigen Portalnachrichten sehen. Code nur persönlich weitergeben.':'Nur der Ausdruck ist vorgesehen.'}
           {portal && props.patientApp && ' Der Code erlaubt auch die befristete Weitergabe des Plans an eine Bezugsperson.'}
           {props.patientApp && ' Für die persönliche Mappe prüft und bestätigt die Praxisleitung die Ausgabe gesondert.'}
           {item.previous && ' Diese Freigabe ersetzt die bisherige Fassung. Der bisherige Code bleibt für Rückfragen gültig.'}</small>
       </>}
-      {item.action==='feedback' && <label>Art der telefonischen Mitteilung<select name="kind">
-        <option value="feedback">Rückmeldung</option><option value="question">Frage</option></select></label>}
+      {item.action==='feedback' && <Label>Art der telefonischen Mitteilung<NativeSelect name="kind">
+        <option value="feedback">Rückmeldung</option><option value="question">Frage</option></NativeSelect></Label>}
       {item.action==='answer' && <>
         <div className="pre">{item.message.text}</div>
         <strong>{item.message.origin==='portal'?'Die Antwort ist über den zugehörigen Code bei gültigem Zugang sichtbar.':'Telefonische Antwort intern festhalten.'}</strong>
       </>}
-      {(item.action==='feedback' || item.action==='answer') && <label>{item.action==='answer'?'Antwort':'Mitteilung'}
-        <textarea data-focus required rows={3} maxLength={2000} name="text"/></label>}
-      <label className="checkbox"><input type="checkbox" required/>
-        {item.action==='withdraw'?'Ausgabe und Portalzugang für diese Fassung sperren':'Person, Fassung und Inhalt geprüft'}</label>
+      {(item.action==='feedback' || item.action==='answer') && <Label>{item.action==='answer'?'Antwort':'Mitteilung'}
+        <Textarea data-focus required rows={3} maxLength={2000} name="text"/></Label>}
+      <Label className="checkbox"><NativeCheckbox required/>
+        {item.action==='withdraw'?'Ausgabe und Portalzugang für diese Fassung sperren':'Person, Fassung und Inhalt geprüft'}</Label>
       {item.action==='withdraw' && <small>Bereits ausgehändigte Kopien und Ausdrucke verbleiben beim Empfänger.</small>}
       <Actions onClose={cancel} action={action} label={title}/>
-    </form>
+    </Form>
   </Modal>
 }
 
@@ -118,14 +124,14 @@ export function SeriesExercises(props:Props) {
     return ()=>clearTimeout(timeout)
   },[code])
   if (!plan) return null
-  return <details className="series-extension series-exercises" onToggle={e=>expand(e.currentTarget.open)}>
-    <summary>Planfreigabe und Rückfragen</summary>
+  return <Disclosure className="series-extension series-exercises" onToggle={e=>expand(e.currentTarget.open)}>
+    <DisclosureTrigger>Planfreigabe und Rückfragen</DisclosureTrigger>
     {expanded && <div className="exercise-form">
       <ErrorBox message={error}/>
       <div className="series-row-actions">
         {data && canRelease && record.summary.status==='Offen' && !(current?.planId===plan.id && ['current','amended'].includes(current.status)) &&
-          <button className="btn primary" onClick={()=>open({action:'release',plan,previous:current?.id??null})}>Neue Fassung prüfen</button>}
-        <button className="btn" onClick={refresh}>Freigaben aktualisieren</button>
+          <Button onPress={()=>open({action:'release',plan,previous:current?.id??null})}>Neue Fassung prüfen</Button>}
+        <Button variant="outline" onPress={refresh}>Freigaben aktualisieren</Button>
       </div>
       {data && !current && <small>Der Plan ist bisher nur in der Akte sichtbar.</small>}
       {data?.releases.map(r=><article className="exercise-paper" key={r.id}>
@@ -134,15 +140,15 @@ export function SeriesExercises(props:Props) {
         <div className="pre">{r.exercises}</div>
         {r.frequency && <div>{r.frequency}</div>}
         {writable && <div className="series-row-actions">
-          {r.status==='current' && <button className="btn" onClick={()=>open({action:'print',release:r})}><Printer/>{labels.print}</button>}
-          <button className="btn" onClick={()=>open({action:'feedback',release:r})}>Telefonische Rückmeldung</button>
-          {(r.status==='current' || r.status==='replaced') && <button className="btn" onClick={()=>open({action:'withdraw',release:r})}>{labels.withdraw}</button>}
+          {r.status==='current' && <Button variant="outline" onPress={()=>open({action:'print',release:r})}><Printer/>{labels.print}</Button>}
+          <Button variant="outline" onPress={()=>open({action:'feedback',release:r})}>Telefonische Rückmeldung</Button>
+          {(r.status==='current' || r.status==='replaced') && <Button variant="outline" onPress={()=>open({action:'withdraw',release:r})}>{labels.withdraw}</Button>}
         </div>}
         {r.feedback.map(f=><div className="exercise-message" key={f.id}>
           <small>{f.kind==='question'?'Frage':'Rückmeldung'} · {f.origin==='portal'?'Portal':'Telefon'} · {formatTimestamp(f.at)}</small>
           <div className="pre">{f.text}</div>
           {f.answer?<div className="pre"><b>Antwort</b> · {f.answer}</div>:
-            writable && <button className="btn" onClick={()=>open({action:'answer',release:r,message:f})}>Antworten</button>}
+            writable && <Button variant="outline" onPress={()=>open({action:'answer',release:r,message:f})}>Antworten</Button>}
         </div>)}
       </article>)}
     </div>}
@@ -151,11 +157,11 @@ export function SeriesExercises(props:Props) {
       <div className="exercise-form">
         <strong>{fullName(props.patient)} · {padDate(props.patient.birthDate)}</strong>
         <p>Den Code persönlich aushändigen. Er ist nur in diesem Fenster für zwei Minuten sichtbar.</p>
-        <a href="/uebungen/" target="_blank" rel="noreferrer">Übungsportal öffnen</a>
+        <LinkButton variant="plain" href="/uebungen/" target="_blank" rel="noreferrer">Übungsportal öffnen</LinkButton>
         {props.patientApp && <small>Alternativ im getrennten Browser die Patienten-App unter {location.origin}/patienten-app/ öffnen.</small>}
-        <label>Zugangscode<input data-focus readOnly value={code} onFocus={e=>e.target.select()}/></label>
-        <button className="btn primary" onClick={()=>setCode('')}>Code schließen</button>
+        <Label>Zugangscode<Input data-focus readOnly value={code} onFocus={e=>e.target.select()}/></Label>
+        <Button onPress={()=>setCode('')}>Code schließen</Button>
       </div>
     </Modal>}
-  </details>
+  </Disclosure>
 }

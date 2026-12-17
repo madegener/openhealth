@@ -1,3 +1,8 @@
+import { Button } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Label } from '@/components/ui/field'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import {useEffect,useRef,useState} from 'react'
 import {can} from '../../shared/access'
 import type {ExerciseSheet,VoicePreview,VoiceTask} from '../../shared/exercises'
@@ -84,26 +89,26 @@ function Commands({path,record,me,writable,revision,refresh}:Props) {
       <div className="pre">{review.content}</div>
       <small>Zwei Minuten gültig. Beim Schließen der Akte verfällt die Aktion.</small>
       <div className="series-row-actions">
-        <button className="btn primary" disabled={busy} onClick={()=>run(()=>confirm(review))}>{labels[review.kind]}</button>
-        <button className="btn" disabled={busy} onClick={()=>{
+        <Button isDisabled={busy} onPress={()=>run(()=>confirm(review))}>{labels[review.kind]}</Button>
+        <Button variant="outline" isDisabled={busy} onPress={()=>{
           discard(review.ticket)
           pending.current=undefined
           setReview(undefined)
-        }}>Verwerfen</button>
+        }}>Verwerfen</Button>
       </div>
     </div>:<>
       <small>Gültige Befehle · {[featureEnabled(me,'exercises') && 'Plan anzeigen',writable && 'Nachtrag …',writable && 'Aufgabe …'].filter(Boolean).join(' · ')}</small>
-      {writable && !!record.sessions.length && <label>Sitzung für Nachtrag oder Aufgabe
-        <select value={sessionId??''} disabled={busy || dictating} onChange={e=>choose(e.target.value)}>
+      {writable && !!record.sessions.length && <Label>Sitzung für Nachtrag oder Aufgabe
+        <NativeSelect value={sessionId??''} disabled={busy || dictating} onChange={e=>choose(e.target.value)}>
           {record.sessions.map(s=><option key={s.id} value={s.id}>{padDate(String(s.values.date))} · {s.authorName} · {s.id.slice(0,8)}</option>)}
-        </select>
-      </label>}
-      <label>Befehl und Inhalt<textarea rows={2} placeholder="Befehl eintippen oder Diktat prüfen" disabled={busy || dictating}
-        value={text} maxLength={2000} onChange={e=>{clear();notify('');show(undefined);change(e.target.value)}}/></label>
+        </NativeSelect>
+      </Label>}
+      <Label>Befehl und Inhalt<Textarea rows={2} placeholder="Befehl eintippen oder Diktat prüfen" disabled={busy || dictating}
+        value={text} maxLength={2000} onChange={e=>{clear();notify('');show(undefined);change(e.target.value)}}/></Label>
       <div className="series-row-actions">
         {ai?.whisper && <Dictation patient={record.series.patientId} disabled={busy || !!text.trim()} lock={lock}
           reset={()=>{clear();notify('');show(undefined)}} accept={value=>{change(value);notify('Transkript vor der Vorschau prüfen.')}}/>}
-        <button className="btn" disabled={busy || dictating || !text.trim()} onClick={()=>run(preview)}>Befehl prüfen</button>
+        <Button variant="outline" isDisabled={busy || dictating || !text.trim()} onPress={()=>run(preview)}>Befehl prüfen</Button>
       </div>
     </>}
     {sheet && <div className="exercise-paper"><strong>Freigegebene Fassung {sheet.version} · {padDate(sheet.date)}</strong>
@@ -118,8 +123,8 @@ function Commands({path,record,me,writable,revision,refresh}:Props) {
 export function SeriesVoice(props:Props) {
   const [open,toggle]=useState(false)
   if (!props.writable && !featureEnabled(props.me,'exercises')) return null
-  return <details className="series-extension series-voice" onToggle={e=>toggle(e.currentTarget.open)}>
-    <summary>Sprachsteuerung und persönliche Aufgaben</summary>
+  return <Disclosure className="series-extension series-voice" onToggle={e=>toggle(e.currentTarget.open)}>
+    <DisclosureTrigger>Sprachsteuerung und persönliche Aufgaben</DisclosureTrigger>
     {open && <Commands {...props}/>}
-  </details>
+  </Disclosure>
 }

@@ -1,5 +1,12 @@
+import { Button, Toggle } from '@/components/ui/button'
+import { Card, SectionHeader } from '@/components/ui/card'
+import { Form, Label } from '@/components/ui/field'
+import { FileInput, Input, NativeCheckbox } from '@/components/ui/input'
+import { ItemGroup } from '@/components/ui/item'
+import { NativeSelect } from '@/components/ui/native-select'
+import { SearchInput } from '@/components/ui/search-input'
 import {useEffect,useRef,useState} from 'react'
-import {FileUp,Files,Search} from 'lucide-react'
+import { FileUp, Files } from 'lucide-react'
 import {can} from '../../shared/access'
 import {documentExtensions,type DocumentIntake,type IntakeResult} from '../../shared/documents'
 import type {PatientSummary,User} from '../../shared/types'
@@ -35,30 +42,30 @@ export function DocumentInbox({me,open}:Props) {
   }
   if(!can(me,'core.documents.write')) return <ErrorBox message="Kein Zugriff auf den Dokumenteneingang."/>
   return <section className="page doc-inbox">
-    <header className="section-head">
+    <SectionHeader as="header">
       <div><h2>Dokumenteneingang</h2><small>PDF, JPEG oder PNG · bis {maxBatch} Dateien · je 10 MiB</small></div>
-      {items.length ? <button className="btn" disabled={busy} onClick={()=>{setItems([]);select(0)}}>Lokale Liste leeren</button> :
-        <label className="btn primary file-button"><FileUp/>Dateien auswählen
-          <input type="file" multiple disabled={busy} accept={documentExtensions} onChange={event=>{
+      {items.length ? <Button variant="outline" isDisabled={busy} onPress={()=>{setItems([]);select(0)}}>Lokale Liste leeren</Button> :
+        <Label button="default" className="file-button"><FileUp/>Dateien auswählen
+          <FileInput multiple disabled={busy} accept={documentExtensions} onChange={event=>{
             const files=Array.from(event.currentTarget.files??[])
             event.currentTarget.value=''
             if(files.length) void load(files)
           }}/>
-        </label>}
-    </header>
+        </Label>}
+    </SectionHeader>
     <ErrorBox message={error}/>
     {!item ? busy ? <Loading/> : <Empty icon={Files}>Dateien zuerst lokal sichten. Jede Zuordnung einzeln bestätigen.</Empty> :
       <>
         <p className="doc-notice" role="status">{pending} von {items.length} offen. Beim Verlassen entfällt die lokale Liste. Bereits hochgeladene Dokumente bleiben in der Akte.</p>
         <div className="intake-layout">
-          <div className="list intake-list" aria-label="Lokaler Stapel">
-            {items.map((entry,i)=><button key={i} type="button" aria-pressed={i===selected}
-              disabled={busy} onClick={()=>select(i)}>
+          <ItemGroup className="intake-list" aria-label="Lokaler Stapel">
+            {items.map((entry,i)=><Toggle variant="plain" key={i} isSelected={i===selected}
+              isDisabled={busy} onPress={()=>select(i)}>
               <b>{i+1}. {entry.file.name}</b>
               <small>{status(entry)} · {Math.ceil(entry.file.size/1024)} KiB</small>
-            </button>)}
-          </div>
-          <article className="card" key={selected}>
+            </Toggle>)}
+          </ItemGroup>
+          <Card as="article" key={selected}>
             <h3>{selected+1}. {item.file.name}</h3>
             {item.problem ? <ErrorBox message={item.problem}/> :
               item.duplicateOf!==undefined ? <p>Doppelt im Stapel. Der Inhalt ist identisch mit Datei {item.duplicateOf+1}. Nur die erste Datei kann zugeordnet werden.</p> :
@@ -67,13 +74,13 @@ export function DocumentInbox({me,open}:Props) {
                 {'person' in decision ? <>
                   <p>{decision.state==='Doppelt in Akte'?'Diese Datei ist dort bereits vorhanden. Es wurde nichts hochgeladen.':
                     'Die Datei bleibt bis zur gesonderten Prüfung gesperrt.'}</p>
-                  <button className="btn" onClick={()=>open(decision.person.id)}>Zur Prüfung</button>
+                  <Button variant="outline" onPress={()=>open(decision.person.id)}>Zur Prüfung</Button>
                 </> : <p>Nur lokal zurückgestellt. Es wurde nichts hochgeladen.</p>}
                 {(!('person' in decision) || decision.state==='Doppelt in Akte') &&
-                  <button className="btn" onClick={()=>decide()}>Erneut prüfen</button>}
+                  <Button variant="outline" onPress={()=>decide()}>Erneut prüfen</Button>}
               </div> :
               <Assign item={item} me={me} busy={busy} lock={lock} decide={decide}/>}
-          </article>
+          </Card>
         </div>
       </>}
   </section>
@@ -142,34 +149,34 @@ function Assign({item,me,busy,lock,decide}:{item:Item,me:User,busy:boolean,lock:
     </div>
     <div className="intake-hold">
       <b>Lokal zurückstellen</b>
-      <button className="btn" disabled={busy} onClick={()=>decide({state:'Unklar'})}>Unklar</button>
-      <button className="btn" disabled={busy} onClick={()=>decide({state:'Unleserlich'})}>Unleserlich</button>
+      <Button variant="outline" isDisabled={busy} onPress={()=>decide({state:'Unklar'})}>Unklar</Button>
+      <Button variant="outline" isDisabled={busy} onPress={()=>decide({state:'Unleserlich'})}>Unleserlich</Button>
     </div>
     {!target ? <>
-      <label className="field-search"><Search/><input aria-label="Akte suchen" type="search" autoComplete="off"
-        placeholder="Akte suchen" value={q} maxLength={120} onChange={e=>query(e.target.value)}/></label>
+      <SearchInput aria-label="Akte suchen" autoComplete="off"
+        placeholder="Akte suchen" value={q} maxLength={120} onChange={e=>query(e.target.value)}/>
       {q.trim() && (!data ? <Loading error={searchError}/> : <>
         <div className="coverage-results">{data.items.map(p=>
-          <button type="button" key={p.id} onClick={()=>choose(p)}>{person(p)}</button>)}</div>
+          <Button variant="plain" type="button" key={p.id} onPress={()=>choose(p)}>{person(p)}</Button>)}</div>
         {!data.total && <small>Keine passende Akte gefunden.</small>}
         {data.total>data.items.length && <small>Weitere Treffer vorhanden. Bitte die Suche eingrenzen.</small>}
       </>)}
-    </> : <form className="form-grid" autoComplete="off" onSubmit={event=>{event.preventDefault();void submit()}}>
+    </> : <Form layout="grid" autoComplete="off" onSubmit={event=>{event.preventDefault();void submit()}}>
       <div className="wide intake-hold"><b>{person(target)}</b>
-        <button type="button" disabled={busy} className="btn" onClick={reset}>Akte ändern</button></div>
-      <label>Geburtsdatum laut Original
-        <input required disabled={busy} type="date" value={birthday} onChange={e=>{enter(e.target.value);confirm(false)}}/></label>
-      <label>Dokumentbereich
-        <select required disabled={busy} value={scope} onChange={e=>{setScope(e.target.value);confirm(false)}}>
+        <Button variant="outline" type="button" isDisabled={busy} onPress={reset}>Akte ändern</Button></div>
+      <Label>Geburtsdatum laut Original
+        <Input required disabled={busy} type="date" value={birthday} onChange={e=>{enter(e.target.value);confirm(false)}}/></Label>
+      <Label>Dokumentbereich
+        <NativeSelect required disabled={busy} value={scope} onChange={e=>{setScope(e.target.value);confirm(false)}}>
           <option value="">Bitte auswählen</option><option value="general">Allgemeine Dokumente</option>
           {privateWrite && <option value="confidential">Vertraulich</option>}
-        </select></label>
+        </NativeSelect></Label>
       {!privateWrite && <small className="wide">Vertrauliche Unterlagen zurückstellen. Dafür fehlen die gesonderten Rechte.</small>}
       {mismatch && <div className="wide" role="alert">Das Geburtsdatum passt nicht zur Akte.</div>}
-      <label className="wide practice-check"><input type="checkbox" checked={confirmed} disabled={!ready || busy}
-        onChange={e=>confirm(e.target.checked)}/>Alle Seiten sind lesbar. Name, Geburtsdatum und Bereich stimmen mit dem Original überein.</label>
+      <Label className="wide practice-check"><NativeCheckbox checked={confirmed} disabled={!ready || busy}
+        onChange={e=>confirm(e.target.checked)}/>Alle Seiten sind lesbar. Name, Geburtsdatum und Bereich stimmen mit dem Original überein.</Label>
       {error && <div className="wide"><ErrorBox message={error}/></div>}
-      <button className="wide btn primary" disabled={!ready || !confirmed || busy}>In Quarantäne aufnehmen</button>
-    </form>}
+      <Button type="submit" className="wide" isDisabled={!ready || !confirmed || busy}>In Quarantäne aufnehmen</Button>
+    </Form>}
   </>
 }

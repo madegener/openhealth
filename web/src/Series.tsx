@@ -1,3 +1,10 @@
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { SectionHeader } from '@/components/ui/card'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Label } from '@/components/ui/field'
+import { ItemGroup } from '@/components/ui/item'
+import { NativeSelect } from '@/components/ui/native-select'
 import { useEffect, useRef, useState } from 'react'
 import {
   CalendarPlus, Check, ChevronDown, ClipboardList, FileCheck2, FilePenLine, FileText,
@@ -101,32 +108,32 @@ function SeriesRecord({module,me,patient,initialId,replacementId,practice,users,
     setEditor({action,record})
   }
   return <section className="series">
-    <div className="section-head">
+    <SectionHeader>
       <h2>{module.name}</h2>
       <div className="record-buttons">
         {message && <small className="series-success" role="status"><Check size={16}/>{message}</small>}
-        <button className="btn square" title="Aktualisieren" aria-label="Serie aktualisieren" onClick={()=>{notify('');refresh()}}><RefreshCw/></button>
-        {data && intake && <button className={'btn'+(record?'':' primary')} onClick={()=>show({form:'series'})}>
+        <Button variant="outline" className="square" title="Aktualisieren" aria-label="Serie aktualisieren" onPress={()=>{notify('');refresh()}}><RefreshCw/></Button>
+        {data && intake && <Button variant={record ? 'outline' : 'default'} onPress={()=>show({form:'series'})}>
           <Plus/>Verordnung anlegen
-        </button>}
+        </Button>}
       </div>
-    </div>
+    </SectionHeader>
     {!data ? <Loading error={error}/> : !orders.length ? <Empty icon={ClipboardList}>Noch keine Verordnung für diese Person.</Empty> :
       <>
         <div className="series-order">
           <div className="series-overview">
-            <label>Verordnung
-              <select aria-label="Verordnung auswählen" value={selected?.id ?? ''} onChange={event=>{select(event.target.value);notify('')}}>
+            <Label>Verordnung
+              <NativeSelect aria-label="Verordnung auswählen" value={selected?.id ?? ''} onChange={event=>{select(event.target.value);notify('')}}>
                 {!selected && <option value="" disabled>Bitte Verordnung wählen</option>}
                 {orders.map(s=><option key={s.id} value={s.id}>
                   {s.values.title} · {padDate(String(s.values.prescribed))} · {s.values.number ? s.values.number+' · ' : ''}{s.id.slice(0,8)}{closed.has(s.id)?' · Beendet':''}
                 </option>)}
-              </select>
-            </label>
+              </NativeSelect>
+            </Label>
             {record && <>
               <div><small>Leistung</small><b>{record.series.values.treatment}</b></div>
               {data.clinical ? <Progress item={record.summary}/> : <div><small>Verordnet</small><b>{record.summary.units} Einheiten</b></div>}
-              <span className={'chip '+(active?'blue':record.summary.status==='Abgeschlossen'?'green':'')}>{record.summary.status}</span>
+              <Badge className={active?'blue':record.summary.status==='Abgeschlossen'?'green':''}>{record.summary.status}</Badge>
             </>}
           </div>
           {record && <>
@@ -141,11 +148,11 @@ function SeriesRecord({module,me,patient,initialId,replacementId,practice,users,
         </div>
         {record ? <>
           {data.clinical && active && <div className="series-toolbar">
-            {manage && write('session') && <button className="btn primary" onClick={()=>show({form:'session'})}><NotebookPen/>Sitzung dokumentieren</button>}
-            {write('plan') && <button className="btn" onClick={()=>show({form:'plan'})}><ListChecks/>Übungsplan</button>}
-            {write('interim') && <button className="btn" onClick={()=>show({form:'interim'})}><FilePenLine/>Zwischenbefund</button>}
-            {write('report') && <button className="btn" onClick={()=>show({form:'report'})}><FileText/>Bericht</button>}
-            {write('close') && <button className="btn" onClick={()=>show({form:'finish'})}><FileCheck2/>Serie abschließen</button>}
+            {manage && write('session') && <Button onPress={()=>show({form:'session'})}><NotebookPen/>Sitzung dokumentieren</Button>}
+            {write('plan') && <Button variant="outline" onPress={()=>show({form:'plan'})}><ListChecks/>Übungsplan</Button>}
+            {write('interim') && <Button variant="outline" onPress={()=>show({form:'interim'})}><FilePenLine/>Zwischenbefund</Button>}
+            {write('report') && <Button variant="outline" onPress={()=>show({form:'report'})}><FileText/>Bericht</Button>}
+            {write('close') && <Button variant="outline" onPress={()=>show({form:'finish'})}><FileCheck2/>Serie abschließen</Button>}
           </div>}
           {data.clinical && featureEnabled(me,'exercises') && <SeriesExercises key={'exercises/'+record.series.id}
             path={path+'/series/'+record.series.id+'/exercises'} record={record} patient={patient}
@@ -159,7 +166,7 @@ function SeriesRecord({module,me,patient,initialId,replacementId,practice,users,
             {data.clinical && <History record={record} module={module} patient={patient} revision={revision}
               show={show} write={write} manage={manage} saved={()=>saved('Änderung gespeichert',record.series.id)}/>}
           </div>
-          {active && write('close') && <button className="link danger series-stop" onClick={()=>show({form:'stop'})}>Serie abbrechen</button>}
+          {active && write('close') && <Button variant="link" className="danger series-stop" onPress={()=>show({form:'stop'})}>Serie abbrechen</Button>}
         </> : <p role="status" className="hint">Die ausgewählte Verordnung ist noch nicht verfügbar. Bitte aktualisieren.</p>}
       </>}
     {dialog?.form==='booking' && target && <SeriesBooking practice={practice} patient={patient} users={users}
@@ -181,10 +188,10 @@ function Appointments({record,users,plan,show,write,manage,clinical}:Controls & 
   return <section>
     <div className="series-tools">
       <h3>Termine <small>({appointments.length})</small></h3>
-      {plan && <button className={'btn'+(clinical?'':' primary')} onClick={()=>show({form:'booking'})}><CalendarPlus/>Termine planen</button>}
+      {plan && <Button variant={clinical ? 'outline' : 'default'} onPress={()=>show({form:'booking'})}><CalendarPlus/>Termine planen</Button>}
     </div>
     {!appointments.length ? <Empty icon={CalendarPlus}>Noch keine Termine geplant.</Empty> :
-      <ol className="list series-appointments">{appointments.map(a=>{
+      <ItemGroup as="ol" className="series-appointments">{appointments.map(a=>{
         const linked=links.get(a.id)
         const extra=a.replacesId && byId.get(a.replacesId)
         const replacement=replaces.get(a.id)
@@ -197,27 +204,27 @@ function Appointments({record,users,plan,show,write,manage,clinical}:Controls & 
         return <li key={a.id} className={a.cancelledAt?'series-cancelled':''}>
           <div className="series-tools">
             <b>{appointmentLabel(a)}</b>
-            <span className={'chip '+tone}>{status}</span>
+            <Badge className={tone}>{status}</Badge>
           </div>
           <small>{staff.get(a.userId) ?? 'Ehemaliges Teammitglied'}{a.room?' · '+a.room:''}</small>
           {extra && <small className="series-reference"><Repeat2 size={14}/>Ersatz für {appointmentLabel(extra)}</small>}
-          {a.cancelledAt && <details>
-            <summary>Absage vom {formatTimestamp(a.cancelledAt)}</summary>
+          {a.cancelledAt && <Disclosure>
+            <DisclosureTrigger>Absage vom {formatTimestamp(a.cancelledAt)}</DisclosureTrigger>
             <p className="pre">{a.cancellationReason}</p>
             {replacement && <small>Ersatz am {appointmentLabel(replacement)}</small>}
-          </details>}
+          </Disclosure>}
           <div className="series-row-actions">
             {available && manage && write('session') && summary.status==='Offen' &&
-              <button className="link" onClick={()=>show({form:'session',appointment:a})}>Dokumentieren</button>}
-            {plan && editable && <button className="link" onClick={()=>show({form:'booking',appointment:a})}>Bearbeiten</button>}
-            {plan && a.cancelledAt && !replacement && <button className="link" onClick={()=>show({form:'booking',replaces:a})}>Ersatztermin</button>}
-            {linked && <button className="link" onClick={()=>{
+              <Button variant="link" onPress={()=>show({form:'session',appointment:a})}>Dokumentieren</Button>}
+            {plan && editable && <Button variant="link" onPress={()=>show({form:'booking',appointment:a})}>Bearbeiten</Button>}
+            {plan && a.cancelledAt && !replacement && <Button variant="link" onPress={()=>show({form:'booking',replaces:a})}>Ersatztermin</Button>}
+            {linked && <Button variant="link" onPress={()=>{
               const element=document.getElementById('series-'+linked.id) as HTMLDetailsElement|null
               if(element){element.open=true;element.querySelector('summary')?.focus()}
-            }}>Zur Sitzung</button>}
+            }}>Zur Sitzung</Button>}
           </div>
         </li>
-      })}</ol>}
+      })}</ItemGroup>}
   </section>
 }
 
@@ -242,7 +249,7 @@ function History({record,module,patient,revision,show,write,manage,saved}:Histor
   }
   return <section>
     <div className="series-tools"><h3>Verlauf</h3><small>{summary.confirmed} bestätigt · {summary.planned} offen</small></div>
-    {!changes.data ? <Loading error={changes.error}/> : <div className="list series-history">
+    {!changes.data ? <Loading error={changes.error}/> : <ItemGroup className="series-history">
       {entries.map((e,index)=>{
         const form=forms.get(e.formId)!
         const proof=proofs.get(e.id)
@@ -253,18 +260,18 @@ function History({record,module,patient,revision,show,write,manage,saved}:Histor
         const date=e.values.date || e.values.prescribed
         const dateText=date?padDate(String(date)):formatTimestamp(e.createdAt)
         const amendments=changes.forEntry(e.id).length+(proof?changes.forEntry(proof.id).length:0)
-        return <details key={e.id} id={'series-'+e.id} open={index===0 || missed}>
-          <summary>
+        return <Disclosure key={e.id} id={'series-'+e.id} open={index===0 || missed}>
+          <DisclosureTrigger>
             <span>
               <b>{form.id==='close'?e.values.kind:form.name} · {appointment?appointmentLabel(appointment):dateText}</b>
               <small>{e.authorName} · {formatTimestamp(e.createdAt)}</small>
               {(evidence || amendments>0) && <span className="series-badges">
-                {evidence && <span className={'chip '+(evidence==='Bestätigt'?'green':'orange')}>{evidence}</span>}
-                {amendments>0 && <span className="chip blue">{amendments===1?'1 Änderung':amendments+' Änderungen'}</span>}
+                {evidence && <Badge className={evidence==='Bestätigt'?'green':'orange'}>{evidence}</Badge>}
+                {amendments>0 && <Badge variant="blue">{amendments===1?'1 Änderung':amendments+' Änderungen'}</Badge>}
               </span>}
             </span>
             <ChevronDown size={16}/>
-          </summary>
+          </DisclosureTrigger>
           <div className="series-detail">
             <dl>{form.fields.map(field=>{
               const value=e.values[field.id]
@@ -279,11 +286,11 @@ function History({record,module,patient,revision,show,write,manage,saved}:Histor
               {history(proof)}
             </div>}
             {missed && editable && write('proof') && (!!e.values.appointment || manage) && <div>
-              <button className="btn" onClick={()=>show({form:'proof',session:e})}>Nachweis ergänzen</button>
+              <Button variant="outline" onPress={()=>show({form:'proof',session:e})}>Nachweis ergänzen</Button>
             </div>}
           </div>
-        </details>
+        </Disclosure>
       })}
-    </div>}
+    </ItemGroup>}
   </section>
 }

@@ -26,6 +26,9 @@ import toggleGroupCode from './examples/toggle-group?raw'
 import logo from '../public/openhealth.svg'
 import '@/tailwind.css'
 import '@/styles.css'
+import '@/calendar.css'
+import { patterns, samples } from './patterns'
+import { Label } from '@/components/ui/field'
 import './catalog.css'
 
 const docs = 'https://docs.openhealth.whatifthis.works/'
@@ -33,6 +36,7 @@ const source = 'https://github.com/whatifthisworks/openhealth/tree/main/web/src/
 const groups = {
   Components: { Button: MousePointerClick, LinkButton: ExternalLink, Input: TextCursorInput, Textarea: LetterText,
     SearchInput: Search, NativeSelect: ListFilter, Checkbox: SquareCheck, ToggleGroup: Columns3 },
+  ...patterns,
   Overlays: { Dialog: PanelTop, Popover: SquareMenu },
   Feedback: { Avatar: CircleUserRound, Badge: BadgeCheck, Alert: CircleAlert, Empty: UserRoundSearch, Loading: Hourglass, Spinner: LoaderCircle },
   Foundations: { Colors: Palette, Typography: Type },
@@ -182,18 +186,20 @@ import { ArrowUpRight } from 'lucide-react'
           <LinkButton variant="outline" href={source}>Source code</LinkButton>
         </Example>
         <Example name="Input" description="Label each field and choose the native input type that matches the value."
-          code={`import { Input } from '@/components/ui/input'
+          code={`import { Label } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
 
-<label>Room<Input placeholder="e.g. Studio 2" autoComplete="off"/></label>
-<label>Start time<Input type="time" defaultValue="09:30"/></label>`}>
-          <label>Room<Input placeholder="e.g. Studio 2" autoComplete="off"/></label>
-          <label>Start time<Input type="time" defaultValue="09:30"/></label>
+<Label>Room<Input placeholder="e.g. Studio 2" autoComplete="off"/></Label>
+<Label>Start time<Input type="time" defaultValue="09:30"/></Label>`}>
+          <Label>Room<Input placeholder="e.g. Studio 2" autoComplete="off"/></Label>
+          <Label>Start time<Input type="time" defaultValue="09:30"/></Label>
         </Example>
         <Example name="Textarea" description="Allow multiple lines for longer notes. Use fictional examples only."
-          code={`import { Textarea } from '@/components/ui/textarea'
+          code={`import { Label } from '@/components/ui/field'
+import { Textarea } from '@/components/ui/textarea'
 
-<label>Equipment<Textarea rows={3} defaultValue="Two exercise mats and a balance ball."/></label>`}>
-          <label>Equipment<Textarea rows={3} defaultValue="Two exercise mats and a balance ball."/></label>
+<Label>Equipment<Textarea rows={3} defaultValue="Two exercise mats and a balance ball."/></Label>`}>
+          <Label>Equipment<Textarea rows={3} defaultValue="Two exercise mats and a balance ball."/></Label>
         </Example>
         <Example name="SearchInput" description="Give search a clear accessible name. Try typing a room name, then clear the field."
           code={`import { SearchInput } from '@/components/ui/search-input'
@@ -202,17 +208,18 @@ import { ArrowUpRight } from 'lucide-react'
           <SearchInput aria-label="Search rooms" placeholder="Search rooms…"/>
         </Example>
         <Example name="NativeSelect" description="Use a native list for short, fixed choices and the device’s own mobile picker."
-          code={`import { NativeSelect } from '@/components/ui/native-select'
+          code={`import { Label } from '@/components/ui/field'
+import { NativeSelect } from '@/components/ui/native-select'
 
-<label>Location
+<Label>Location
   <NativeSelect defaultValue="north">
     <option value="north">North</option>
     <option value="south">South</option>
   </NativeSelect>
-</label>`}>
-          <label>Location<NativeSelect defaultValue="north">
+</Label>`}>
+          <Label>Location<NativeSelect defaultValue="north">
             <option value="north">North</option><option value="south">South</option>
-          </NativeSelect></label>
+          </NativeSelect></Label>
         </Example>
         <Example name="Checkbox" description="Toggle each appointment type independently. Press Space to change the focused option."
           code={`import { Checkbox } from '@/components/ui/checkbox'
@@ -227,6 +234,8 @@ import { ArrowUpRight } from 'lucide-react'
         <Example name="ToggleGroup" description="Choose one calendar view. Use the arrow keys to move between options." code={toggleGroupCode}>
           <CalendarView/>
         </Example>
+        {samples.map(({ Component, ...example }) =>
+          <Example key={example.name} {...example}><Component/></Example>)}
         <Example name="Dialog" description="Keep focus inside a task. Press Escape to close the dialog and return to the button." code={dialogCode}>
           <RoomDetails/>
         </Example>

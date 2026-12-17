@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { Button } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { FieldGroup, FieldSet, Label } from '@/components/ui/field'
+import { FileInput } from '@/components/ui/input'
 import {useState} from 'react'
 import {useFieldArray,useFormContext} from 'react-hook-form'
 import {assignProof,preflight,type Folder,type Entry,type Point} from '../../shared/germany-lab'
@@ -19,9 +23,9 @@ function Risks({disabled}:{disabled:boolean}){
   const name='entries.M3.review.risks'
   const {fields,append,remove}=useFieldArray({control,name})
   return <>
-    {fields.map((field,i)=><fieldset key={field.id} disabled={disabled} className="studio-source studio-example">
+    {fields.map((field,i)=><FieldSet key={field.id} disabled={disabled} className="studio-source studio-example">
       <legend>Risiko {i+1}</legend>
-      <div className="form-grid">
+      <FieldGroup>
         <FormField label="Gefährdung" maxLength={240} {...register(`${name}.${i}.hazard` as const)}/>
         <FormField label="Schutzmaßnahme" maxLength={240} {...register(`${name}.${i}.control` as const)}/>
         <FormField label="Test-ID" maxLength={240} {...register(`${name}.${i}.test` as const)}/>
@@ -30,11 +34,11 @@ function Risks({disabled}:{disabled:boolean}){
         </FormField>
         <FormField label="Restrisiko" maxLength={240} {...register(`${name}.${i}.residual` as const)}/>
         <FormField label="Verantwortlich" maxLength={240} {...register(`${name}.${i}.owner` as const)}/>
-      </div>
-      <button type="button" className="btn" onClick={()=>{if(confirm('Risiko '+(i+1)+' entfernen?'))remove(i)}}>Risiko {i+1} entfernen</button>
-    </fieldset>)}
-    <button type="button" className="btn" disabled={disabled||fields.length>=25}
-      onClick={()=>append({hazard:'',control:'',test:'',result:'',owner:'',residual:''})}>Risiko ergänzen</button>
+      </FieldGroup>
+      <Button variant="outline" type="button" onPress={()=>{if(confirm('Risiko '+(i+1)+' entfernen?'))remove(i)}}>Risiko {i+1} entfernen</Button>
+    </FieldSet>)}
+    <Button variant="outline" type="button" isDisabled={disabled||fields.length>=25}
+      onPress={()=>append({hazard:'',control:'',test:'',result:'',owner:'',residual:''})}>Risiko ergänzen</Button>
   </>
 }
 
@@ -57,14 +61,14 @@ export function GermanyReview({folder,id,go,update,wait}:{folder:Folder,id:Revie
     }catch(error){notify(error instanceof Error?error.message:'Datei konnte nicht geprüft werden.')}
     finally{wait(false)}
   }
-  return <details className="de-review">
-    <summary>Vorprüfung und Entwürfe · {issues.length?issues.length+' Hinweise':'Regeln im Test erfüllt'} · {missing.length} Belege fehlen</summary>
+  return <Disclosure className="de-review">
+    <DisclosureTrigger>Vorprüfung und Entwürfe · {issues.length?issues.length+' Hinweise':'Regeln im Test erfüllt'} · {missing.length} Belege fehlen</DisclosureTrigger>
     <div className="studio-source">
       {!!prerequisites[id]?.length&&<div className="studio-row">
         <strong>Bezug prüfen</strong>
-        {prerequisites[id]!.map(p=><button type="button" key={p} className="btn" onClick={()=>go(p)}>Zu {p}</button>)}
+        {prerequisites[id]!.map(p=><Button variant="outline" type="button" key={p} onPress={()=>go(p)}>Zu {p}</Button>)}
       </div>}
-      <div className="form-grid">
+      <FieldGroup>
         {Object.entries(extraFields[id]).map(([key,f])=>{
           const attrs=register(`entries.${id}.review.fields.${key}` as const)
           const common={label:f.label,disabled:!!blocker,error:checked?invalid[key]:undefined}
@@ -72,22 +76,22 @@ export function GermanyReview({folder,id,go,update,wait}:{folder:Folder,id:Revie
             <option value="">Bitte auswählen</option>{f.options.map(o=><option key={o}>{o}</option>)}
           </FormField>:<FormField key={key} {...attrs} {...common} type={f.date?'date':'text'} maxLength={240}/>
         })}
-      </div>
+      </FieldGroup>
       {id==='M3'&&<Risks disabled={!!blocker}/>}
       {notes.map(note=><div className="studio-banner" key={note}>{note}</div>)}
       {issues.length?<div>
         <strong>Vor der Belegzuordnung</strong>
         <ul>{[...new Set(issues)].map(issue=><li key={issue}>{issue}</li>)}</ul>
-        <button type="button" className="btn" onClick={()=>show(true)}>Fehlende Prüffelder markieren</button>
+        <Button variant="outline" type="button" onPress={()=>show(true)}>Fehlende Prüffelder markieren</Button>
       </div>:<strong>Interne Regeln im Test erfüllt. Externe Entscheidung ausstehend.</strong>}
       <div className="studio-row">
-        {drafts.map(d=><button className="btn" key={d.name} type="button"
-          onClick={()=>saveFile(new Blob([d.text],{type:'text/plain;charset=utf-8'}),'DE-'+d.name+'.txt')}>
-          Entwurf {d.name} laden</button>)}
+        {drafts.map(d=><Button variant="outline" key={d.name} type="button"
+          onPress={()=>saveFile(new Blob([d.text],{type:'text/plain;charset=utf-8'}),'DE-'+d.name+'.txt')}>
+          Entwurf {d.name} laden</Button>)}
       </div>
       <small>Bearbeitbare Textdateien mit Testwerten. Vor einer Anfrage unabhängig prüfen. Kein Versand.</small>
-      <details>
-        <summary>Einzelbelege · {Object.keys(roles).length-missing.length} von {Object.keys(roles).length} zugeordnet</summary>
+      <Disclosure>
+        <DisclosureTrigger>Einzelbelege · {Object.keys(roles).length-missing.length} von {Object.keys(roles).length} zugeordnet</DisclosureTrigger>
         <div className="studio-source">
           <small>Je Rolle eine eigene Testdatei. Nur der SHA-256-Wert bleibt in der Mappe. Inhalt, Herkunft und Signatur bleiben ungeprüft.</small>
           {Object.entries(roles).map(([role,label])=>{
@@ -96,21 +100,21 @@ export function GermanyReview({folder,id,go,update,wait}:{folder:Folder,id:Revie
               <strong>{label}</strong>
               {hash&&<small>SHA-256 · {hash}</small>}
               <div className="studio-row">
-                {issues.length?<small>Vorprüfung abschließen</small>:<label className="btn file-button">{hash?'Vergleichen':'Zuordnen'}
-                  <input type="file" aria-label={(hash?'Vergleichen · ':'Zuordnen · ')+label} onChange={e=>{
+                {issues.length?<small>Vorprüfung abschließen</small>:<Label button="outline" className="file-button">{hash?'Vergleichen':'Zuordnen'}
+                  <FileInput aria-label={(hash?'Vergleichen · ':'Zuordnen · ')+label} onChange={e=>{
                     const file=e.target.files?.[0]
                     e.target.value=''
                     if(file)void checkFile(file,role,hash)
                   }}/>
-                </label>}
-                {hash&&<button type="button" className="btn" aria-label={'Lösen · '+label}
-                  onClick={()=>{update(assignProof(folder,id,role));notify('')}}>Lösen</button>}
+                </Label>}
+                {hash&&<Button variant="outline" type="button" aria-label={'Lösen · '+label}
+                  onPress={()=>{update(assignProof(folder,id,role));notify('')}}>Lösen</Button>}
               </div>
             </div>
           })}
           <div role="status">{message}</div>
         </div>
-      </details>
+      </Disclosure>
     </div>
-  </details>
+  </Disclosure>
 }

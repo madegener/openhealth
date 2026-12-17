@@ -7,6 +7,6 @@ const badgeVariants = cva(
   { variants: { variant: { default: '', blue: 'blue', green: 'green', violet: 'violet', orange: 'orange', pink: 'pink', red: 'red' } } },
 )
 
-export function Badge({ variant = 'default', className, ...props }: ComponentProps<'span'> & VariantProps<typeof badgeVariants>) {
-  return <span data-slot="badge" data-variant={variant} className={cn(badgeVariants({variant}), className)} {...props}/>
+export function Badge({ variant = 'default', as: Tag = 'span', className, ...props }: ComponentProps<'span'> & { as?: 'span' | 'code' } & VariantProps<typeof badgeVariants>) {
+  return <Tag data-slot="badge" data-variant={variant} className={cn(badgeVariants({variant}), className)} {...props}/>
 }

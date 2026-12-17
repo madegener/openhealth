@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/button'
+import { Form, FormActions, Label } from '@/components/ui/field'
+import { NativeCheckbox } from '@/components/ui/input'
 import {useEffect,useRef,useState} from 'react'
 import {TabletSmartphone} from 'lucide-react'
 import type {Patient} from '../../shared/types'
@@ -14,7 +17,7 @@ type Status={status:'waiting'|'started'}|{status:'submitted',values:Contacts}
 export function TabletTransfer({patient,saved}:{patient:Patient,saved:()=>void}) {
   const [show,toggle]=useState(false)
   return <>
-    <button className="btn" onClick={()=>toggle(true)}><TabletSmartphone/>Tablet-Aufnahme</button>
+    <Button variant="outline" onPress={()=>toggle(true)}><TabletSmartphone/>Tablet-Aufnahme</Button>
     {show && <Transfer key={patient.id} patient={patient} close={()=>toggle(false)} saved={saved}/>}
   </>
 }
@@ -80,7 +83,7 @@ function Transfer({patient,close,saved}:{patient:Patient,close:()=>void,saved:()
     <ErrorBox message={action.error || notice}/>
     {!ticket ? <>
       <p className="hint">Auf einem getrennten Tablet ohne Praxisanmeldung die Seite <b>{location.origin}/aufnahme/</b> öffnen. Der leere Kontaktbogen gilt zehn Minuten. Ein neuer Code beendet den bisherigen Bogen dieses Arbeitsplatzes.</p>
-      <button className="btn primary" disabled={action.busy} onClick={()=>action.run(async()=>{
+      <Button isDisabled={action.busy} onPress={()=>action.run(async()=>{
         setNotice('')
         check(undefined)
         const now=performance.now()
@@ -88,18 +91,18 @@ function Transfer({patient,close,saved}:{patient:Patient,close:()=>void,saved:()
         deadline.current=now+next.remaining
         active.current=next.id
         issue(next)
-      })}>Einmalcode erstellen</button>
+      })}>Einmalcode erstellen</Button>
     </> : !values ? <>
       <p className="hint">Code am Tablet einmalig eingeben. Dieses Fenster bis zur Prüfung geöffnet lassen.</p>
       {state?.status==='started' ? <p>Bogen wird ausgefüllt.</p> : <strong className="tablet-code">{ticket.code.match(/.{4}/g)?.join(' ')}</strong>}
       {state?.status==='waiting' && <p>Noch keine Abgabe.</p>}
-      <footer className="actions"><button type="button" className="btn" disabled={action.busy} onClick={dismiss}>Abbrechen</button>
-        <button className="btn primary" disabled={action.busy} onClick={()=>action.run(async()=>{
+      <FormActions><Button variant="outline" type="button" isDisabled={action.busy} onPress={dismiss}>Abbrechen</Button>
+        <Button isDisabled={action.busy} onPress={()=>action.run(async()=>{
           const next=await api<Status>(url)
           if(active.current===ticket.id && performance.now()<deadline.current) check(next)
-        })}>Abgabe prüfen</button></footer>
+        })}>Abgabe prüfen</Button></FormActions>
     </> : !match ? <p role="alert">Name oder Geburtsdatum weichen ab. Keine Übernahme möglich. Bitte die Zuordnung am Empfang klären.</p> :
-      <form onSubmit={action.submit(async data=>{
+      <Form onSubmit={action.submit(async data=>{
         const fields=changed.filter(key=>data.has(key))
         if(!fields.length) throw new Error('Bitte eine Änderung auswählen.')
         if(active.current!==ticket.id || performance.now()>=deadline.current) throw new Error('Der Bogen ist abgelaufen.')
@@ -112,11 +115,11 @@ function Transfer({patient,close,saved}:{patient:Patient,close:()=>void,saved:()
         } finally {applying.current=false}
       })}>
         <p className="hint">{changed.length?'Nur geprüfte Angaben auswählen.':'Keine geänderten Kontaktangaben.'}</p>
-        {changed.map(key=><label key={key} className="practice-check"><input name={key} type="checkbox"/>
-          {fields[key]} · {patient[key]||'Leer'} → {values[key]}</label>)}
-        {!!changed.length && <label className="practice-check"><input type="checkbox" required/>Identität und Auswahl geprüft</label>}
-        <footer className="actions"><button type="button" className="btn" disabled={action.busy} onClick={dismiss}>Verwerfen</button>
-          {!!changed.length && <button className="btn primary" disabled={action.busy}>Auswahl übernehmen</button>}</footer>
-      </form>}
+        {changed.map(key=><Label key={key} className="practice-check"><NativeCheckbox name={key}/>
+          {fields[key]} · {patient[key]||'Leer'} → {values[key]}</Label>)}
+        {!!changed.length && <Label className="practice-check"><NativeCheckbox required/>Identität und Auswahl geprüft</Label>}
+        <FormActions><Button variant="outline" type="button" isDisabled={action.busy} onPress={dismiss}>Verwerfen</Button>
+          {!!changed.length && <Button type="submit" isDisabled={action.busy}>Auswahl übernehmen</Button>}</FormActions>
+      </Form>}
   </Modal>
 }

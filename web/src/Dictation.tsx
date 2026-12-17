@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/field'
+import { FileInput } from '@/components/ui/input'
 import {useEffect,useRef,useState} from 'react'
 import {FileVolume2,Mic,Square} from 'lucide-react'
 import {ErrorBox,err,fileApi} from './common'
@@ -183,29 +186,29 @@ export function Dictation({patient,disabled,lock,reset,accept}:Props) {
   return <>
     <ErrorBox message={error}/>
     {!phase?<>
-      {supported && <button className="btn" type="button" disabled={disabled} onClick={record}><Mic/>Diktat aufnehmen</button>}
-      <label className="btn file-button"><FileVolume2/>WAV lokal transkribieren
-        <input type="file" accept=".wav" disabled={disabled} onChange={e=>{
+      {supported && <Button variant="outline" type="button" isDisabled={disabled} onPress={record}><Mic/>Diktat aufnehmen</Button>}
+      <Label button="outline" className="file-button"><FileVolume2/>WAV lokal transkribieren
+        <FileInput accept=".wav" disabled={disabled} onChange={e=>{
           const file=e.target.files?.[0]
           e.target.value=''
           if (file && !current.current && !disabled) void transcribe(file,begin('sending'))
         }}/>
-      </label>
+      </Label>
     </>:<div className="dictation-controls">
       <strong role="status" className={phase==='recording'?'recording':''}>
         {phase==='requesting'?'Warten auf Mikrofonfreigabe …':phase==='sending'?'Lokale Transkription läuft …':
           phase==='recording'?'Mikrofon aktiv · '+seconds+' von '+limit+' s':'Mikrofon aus · '+seconds+' s aufgenommen'}
       </strong>
-      {phase==='recording' && <button className="btn" onClick={()=>{if(current.current) stop(current.current)}}><Square/>Stoppen</button>}
-      {phase==='ready' && <button className="btn primary" onClick={()=>{
+      {phase==='recording' && <Button variant="outline" onPress={()=>{if(current.current) stop(current.current)}}><Square/>Stoppen</Button>}
+      {phase==='ready' && <Button onPress={()=>{
         const job=current.current
         if (!job?.samples || job.phase!=='ready') return
         const file=wave(job.samples,job.size)
         job.samples.fill(0)
         job.samples=undefined
         void transcribe(file,job)
-      }}>Lokal transkribieren</button>}
-      <button className="btn" onClick={()=>discard()}>{phase==='sending'?'Transkription abbrechen':'Aufnahme verwerfen'}</button>
+      }}>Lokal transkribieren</Button>}
+      <Button variant="outline" onPress={()=>discard()}>{phase==='sending'?'Transkription abbrechen':'Aufnahme verwerfen'}</Button>
     </div>}
   </>
 }

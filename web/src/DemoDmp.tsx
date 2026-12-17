@@ -1,3 +1,5 @@
+import { FieldGroup, Label } from '@/components/ui/field'
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import programs from '../../shared/dmp-sources.json'
 import { variant } from '../../shared/dmp'
@@ -37,19 +39,19 @@ export function DemoDmp() {
   ]
   return <div className="page"><div className="settings-inner">
     <SettingsTitle title="Dokumentationsbögen" subtitle="Fiktive Auszüge zum Vergleichen · schreibgeschützt · kein Versand"/>
-    <div className="form-grid">
-      <label>Programm<select value={id} onChange={e=>{choose(e.target.value);show(0)}}>
+    <FieldGroup>
+      <Label>Programm<NativeSelect value={id} onChange={e=>{choose(e.target.value);show(0)}}>
         {programs.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
-      </select></label>
-      <label>Bogen<select value={index} onChange={e=>show(Number(e.target.value))}>
+      </NativeSelect></Label>
+      <Label>Bogen<NativeSelect value={index} onChange={e=>show(Number(e.target.value))}>
         {forms.map((code,i)=><option key={code} value={i}>{variant(code)}</option>)}
-      </select></label>
+      </NativeSelect></Label>
       <article className="wide demo-paper" aria-live="polite">
         <h3>{program.name}</h3>
         <p><b>{variant(forms[index])}</b><span>{id} · Schnittstelle {program.version}</span></p>
         <dl>{rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         <small>Frei erfundene Beispiele. Die technische XML-Prüfung erfolgt separat im lokalen OpenHealth Studio.</small>
       </article>
-    </div>
+    </FieldGroup>
   </div></div>
 }

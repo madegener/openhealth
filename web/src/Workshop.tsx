@@ -1,3 +1,6 @@
+import { Button, Toggle } from '@/components/ui/button'
+import { Form, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
 import {useState} from 'react'
 import {ArrowUpRight,Check,ChevronRight,Circle,Monitor,Plus,RotateCw,Tablet} from 'lucide-react'
 import {sameBuild,type Build,type Finding,type RehearsalRun,type RunState} from '../../shared/rehearsal'
@@ -36,21 +39,21 @@ export function Workshop({run,current,create,update,openCase,record,follow}:Prop
       <h2>Praxisablauf erproben</h2>
       <p>Zwei Personen durchlaufen den Fall unabhängig. Je Gerät gibt es eine eigene Übungsakte. Dauer und Bedienaktionen selbst zählen. Keine echten Daten eintragen.</p>
       {!active ? <div className="rh-blockers">Zuerst Physiotherapie 1.1.0 unter Module aktivieren.</div> :
-        !run ? <button className="btn primary" onClick={create}><Plus/>Durchlauf anlegen</button> :
+        !run ? <Button onPress={create}><Plus/>Durchlauf anlegen</Button> :
         !valid ? <div className="rh-blockers">Software oder Module wurden geändert. Bitte einen neuen Durchlauf anlegen.</div> : null}
       <div role="group" aria-label="Gerät der Übung" className="ws-devices">
         {(['desktop','tablet'] as const).map(d=>{
           const c=run?.cases?.find(x=>x.device===d)
-          return <button key={d} disabled={action.busy} aria-pressed={device===d} onClick={()=>{action.clear();select(d)}}>
-            {d==='desktop'?<Monitor/>:<Tablet/>}<span>{devices[d]}<small>{c ? reviewed(c)?'Bestätigt':c.observer+' · in Arbeit':'Noch offen'}</small></span></button>
+          return <Toggle variant="plain" key={d} isDisabled={action.busy} isSelected={device===d} onPress={()=>{action.clear();select(d)}}>
+            {d==='desktop'?<Monitor/>:<Tablet/>}<span>{devices[d]}<small>{c ? reviewed(c)?'Bestätigt':c.observer+' · in Arbeit':'Noch offen'}</small></span></Toggle>
         })}
       </div>
       {item ? <>
         <div className="rh-bar">
           <div><h3>Maja {caseName(item.patientId)}</h3><p>{item.observer} · Beginn {formatTimestamp(item.startedAt)}</p></div>
           <div className="rh-tools">
-            <button className="btn" onClick={reload} disabled={action.busy}><RotateCw/>Stand prüfen</button>
-            {valid && item.live && <button className="btn primary" onClick={()=>openCase(item.patientId,item.live?.seriesId)}>Übungsakte öffnen<ArrowUpRight/></button>}
+            <Button variant="outline" onPress={reload} isDisabled={action.busy}><RotateCw/>Stand prüfen</Button>
+            {valid && item.live && <Button onPress={()=>openCase(item.patientId,item.live?.seriesId)}>Übungsakte öffnen<ArrowUpRight/></Button>}
           </div>
         </div>
         {item.live ? <div className="ws-progress" role="status"><b>{item.live.confirmed} von 6 bestätigt</b>
@@ -58,10 +61,10 @@ export function Workshop({run,current,create,update,openCase,record,follow}:Prop
           <p>Aktueller Abgleich nicht verfügbar. Modul und Rechte prüfen.</p>}
         {item.review && <p className={complete?'rh-note':'rh-blockers'}>{complete?'Bestätigt':'Seit Bestätigung verändert oder nicht prüfbar'} · {formatTimestamp(item.review.at)} · {item.review.minutes} Minuten · {item.review.actions} Aktionen</p>}
         {valid && <div className="rh-tools">
-          {!complete && <button className="btn" disabled={!ready(item)||action.busy} onClick={()=>{action.clear();show('review')}}>Ergebnis bestätigen</button>}
-          <button className="btn" onClick={()=>record(device)}><Plus/>Abweichung erfassen</button>
+          {!complete && <Button variant="outline" isDisabled={!ready(item)||action.busy} onPress={()=>{action.clear();show('review')}}>Ergebnis bestätigen</Button>}
+          <Button variant="outline" onPress={()=>record(device)}><Plus/>Abweichung erfassen</Button>
         </div>}
-      </> : valid && active && <button className="btn primary" onClick={()=>{action.clear();show('prepare')}}><Plus/>Übungsakte anlegen</button>}
+      </> : valid && active && <Button onPress={()=>{action.clear();show('prepare')}}><Plus/>Übungsakte anlegen</Button>}
       {!dialog && <ErrorBox message={action.error}/>}
     </section>
     <div className="ws-columns">
@@ -79,27 +82,27 @@ export function Workshop({run,current,create,update,openCase,record,follow}:Prop
       </section>
       <section className="rh-detail"><h2>Häufigste Abweichungen</h2>
         <p>Die drei häufigsten Beobachtungen werden als Nachtests übernommen. Alle Befunde bleiben unter „Befunde“ erhalten.</p>
-        {top.map(f=><button className="rh-row" key={f.id} onClick={()=>follow(f)}>
+        {top.map(f=><Button variant="plain" className="rh-row" key={f.id} onPress={()=>follow(f)}>
           <span>{f.observed.occurrences} × {f.title}<small>{devices[f.observed.device]} · {steps[f.observed.step][0]}</small>
-            <small>{f.observed.expected}</small><small>{f.date?'Erfolgreich geprüft':'Nachtest offen'}</small></span><ChevronRight/></button>)}
+            <small>{f.observed.expected}</small><small>{f.date?'Erfolgreich geprüft':'Nachtest offen'}</small></span><ChevronRight/></Button>)}
         {!top.length && <p className="rh-note">Keine Beobachtungen erfasst.</p>}
       </section>
     </div>
     {dialog && <Modal title={dialog==='prepare'?'Übungsakte · '+devices[device]:'Ergebnis · '+devices[device]} onClose={close} className="rh-modal">
-      <form autoComplete="off" onSubmit={save}>
+      <Form autoComplete="off" onSubmit={save}>
         {dialog==='prepare'?<>
           <p>Eine neue Akte mit der Kontrollserie B wird dauerhaft in diesem Testbestand gespeichert. Die Verordnung A legt der Empfang selbst an.</p>
-          <label>Prüfkürzel<input name="observer" data-focus required pattern="[A-Za-z0-9\-]{2,16}" maxLength={16} placeholder="z. B. P01"/></label>
-          <label className="checkbox"><input type="checkbox" name="synthetic" required/>Ich arbeite ausschließlich im synthetischen Testbestand.</label>
+          <Label>Prüfkürzel<Input name="observer" data-focus required pattern="[A-Za-z0-9\-]{2,16}" maxLength={16} placeholder="z. B. P01"/></Label>
+          <Label className="checkbox"><NativeCheckbox name="synthetic" required/>Ich arbeite ausschließlich im synthetischen Testbestand.</Label>
         </>:<>
           <p>{item?.observer} · Die Werte stammen aus der Beobachtung des Teams. Die Bestätigung gilt für den aktuell geprüften Stand.</p>
-          <label>Dauer in Minuten<input data-focus required type="number" min={1} max={1440} name="minutes"/></label>
-          <label>Anzahl der Bedienaktionen<input required type="number" min={1} max={9999} name="actions"/></label>
-          <label className="checkbox"><input name="independent" type="checkbox" required/>Die Prüfung wurde unabhängig durchgeführt.</label>
-          <label className="checkbox"><input name="confirmed" type="checkbox" required/>Original, Nachtrag, Zählung, Zugriffsentzug und lokale Verarbeitung wurden geprüft.</label>
+          <Label>Dauer in Minuten<Input data-focus required type="number" min={1} max={1440} name="minutes"/></Label>
+          <Label>Anzahl der Bedienaktionen<Input required type="number" min={1} max={9999} name="actions"/></Label>
+          <Label className="checkbox"><NativeCheckbox name="independent" required/>Die Prüfung wurde unabhängig durchgeführt.</Label>
+          <Label className="checkbox"><NativeCheckbox name="confirmed" required/>Original, Nachtrag, Zählung, Zugriffsentzug und lokale Verarbeitung wurden geprüft.</Label>
         </>}
         <Actions action={action} onClose={close} label={dialog==='prepare'?'Testakte erstellen':'Bestätigung speichern'}/>
-      </form>
+      </Form>
     </Modal>}
   </div>
 }

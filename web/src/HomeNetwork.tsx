@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Form, Label } from '@/components/ui/field'
+import { FileInput, Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import {useEffect,useRef,useState} from 'react'
 import {CalendarDays,Check,Download,FilePenLine,MailPlus,RefreshCw,Reply,Upload} from 'lucide-react'
 import type {Patient} from '../../shared/types'
@@ -28,15 +35,15 @@ function Correspondence({incoming}:{incoming:NonNullable<NetworkThread['incoming
     <section>
       <small>Eingang · {formatTimestamp(receivedAt)} Uhr · {via==='manual'?'Datei':'Patienten-App'}</small>
       <p>{question}</p>
-      {!doc?<small>Ohne Anlage</small>:<details>
-        <summary>Anlage · {doc.title} · Fassung {doc.version}</summary>
+      {!doc?<small>Ohne Anlage</small>:<Disclosure>
+        <DisclosureTrigger>Anlage · {doc.title} · Fassung {doc.version}</DisclosureTrigger>
         <p>{doc.source} · {doc.author} · {formatTimestamp(doc.createdAt)} Uhr</p>
         <p>{doc.subject.name} · {padDate(doc.subject.birthDate)}</p>
         <p>{doc.body}</p>
         {doc.reason && <p>Änderungsgrund · {doc.reason}</p>}
         <small>Signatur mit dem mitgelieferten Schlüssel geprüft. Herkunft und Aktualität separat abgleichen.
           SHA-256 des Schlüssels</small><code>{attachment.fingerprint}</code>
-      </details>}
+      </Disclosure>}
     </section>
     {answer && <section><small>Antwort der Praxis · {formatTimestamp(answer.at)} Uhr</small>
       <p>{answer.text}</p>
@@ -110,9 +117,9 @@ export function HomeNetwork({patient}:{patient:Patient}) {
     <div className="network-head">
       <div><h2>Terminfragen</h2><p>{data.practice} · Nur für erfundene Daten</p></div>
       <div className="network-actions">
-        <button className="btn" disabled={action.busy} onClick={()=>{action.clear();setMessage('');refresh()}}><RefreshCw/>Aktualisieren</button>
-        <button className="btn primary" disabled={!data.slots.length || action.busy}
-          onClick={()=>open({kind:'invite'})}><MailPlus/>Einladung ausstellen</button>
+        <Button variant="outline" isDisabled={action.busy} onPress={()=>{action.clear();setMessage('');refresh()}}><RefreshCw/>Aktualisieren</Button>
+        <Button isDisabled={!data.slots.length || action.busy}
+          onPress={()=>open({kind:'invite'})}><MailPlus/>Einladung ausstellen</Button>
       </div>
     </div>
     <div className="network-hint">
@@ -127,7 +134,7 @@ export function HomeNetwork({patient}:{patient:Patient}) {
     {data.threads.map(thread=>{
       const {id,incoming,status,expires}=thread
       const active=status==='active'
-      return <article key={id} className="card network-thread">
+      return <Card as="article" key={id} className="network-thread">
         <header className="network-head">
           <div><h3>{stamp(thread)}</h3>
             <small>{active?'Zugang bis '+formatTimestamp(expires)+' Uhr':states[status]} · {id.slice(0,8)}</small></div>
@@ -135,58 +142,58 @@ export function HomeNetwork({patient}:{patient:Patient}) {
         </header>
         {incoming && <Correspondence incoming={incoming}/>}
         {active && <div className="network-actions">
-          {!incoming?<button className="btn" disabled={action.busy} onClick={()=>open({kind:'import',thread})}><Upload/>Frage aus Datei</button>:
+          {!incoming?<Button variant="outline" isDisabled={action.busy} onPress={()=>open({kind:'import',thread})}><Upload/>Frage aus Datei</Button>:
             <>
-              {!incoming.answer?<button className="btn primary" disabled={action.busy} onClick={()=>open({kind:'answer',thread})}><Reply/>Antwort verfassen</button>:
-                !incoming.recorded && <button className="btn primary" disabled={action.busy} onClick={()=>open({kind:'note',thread})}><FilePenLine/>Gespräch dokumentieren</button>}
-              <button className="btn" disabled={action.busy} onClick={()=>action.run(()=>receipt(thread))}>
-                <Download/>{incoming.answer?'Antwort laden':'Eingangsbeleg laden'}</button>
+              {!incoming.answer?<Button isDisabled={action.busy} onPress={()=>open({kind:'answer',thread})}><Reply/>Antwort verfassen</Button>:
+                !incoming.recorded && <Button isDisabled={action.busy} onPress={()=>open({kind:'note',thread})}><FilePenLine/>Gespräch dokumentieren</Button>}
+              <Button variant="outline" isDisabled={action.busy} onPress={()=>action.run(()=>receipt(thread))}>
+                <Download/>{incoming.answer?'Antwort laden':'Eingangsbeleg laden'}</Button>
             </>}
-          <button className="btn" disabled={action.busy} onClick={()=>open({kind:'withdraw',thread})}>Einladung widerrufen</button>
+          <Button variant="outline" isDisabled={action.busy} onPress={()=>open({kind:'withdraw',thread})}>Einladung widerrufen</Button>
         </div>}
-      </article>
+      </Card>
     })}
     {dialog && <Modal title={titles[dialog.kind]} onClose={close} className="network-dialog">
       <p><strong>{fullName(patient)} · {padDate(patient.birthDate)}</strong><br/>
         {data.practice}{choice && ' · '+stamp(choice)}</p>
       {dialog.kind==='issued'?<div className="network-form">
         <h3>{stamp(dialog.ticket)}</h3>
-        <button className="btn" onClick={()=>download(dialog.ticket,'Einladung')}><Download/>Einladung laden</button>
-        <label>Einmal angezeigter Termincode<input readOnly spellCheck={false} autoComplete="off"
-          value={dialog.code} onFocus={e=>e.target.select()}/></label>
+        <Button variant="outline" onPress={()=>download(dialog.ticket,'Einladung')}><Download/>Einladung laden</Button>
+        <Label>Einmal angezeigter Termincode<Input readOnly spellCheck={false} autoComplete="off"
+          value={dialog.code} onFocus={e=>e.target.select()}/></Label>
         <p>Den Code getrennt von der Einladungsdatei persönlich übergeben. Er gehört nur in OpenHealth Home.
           Bei Verlust die Einladung widerrufen und neu ausstellen.</p>
         <small>Portal für die verschlüsselte Frage · {location.origin}/patienten-app/</small>
-        <button className="btn primary" onClick={close}>Code ausblenden</button>
-      </div>:<form className="network-form" autoComplete="off" onSubmit={action.submit(save)}
+        <Button onPress={close}>Code ausblenden</Button>
+      </div>:<Form className="network-form" autoComplete="off" onSubmit={action.submit(save)}
         onChange={event=>{
           const approval=event.currentTarget.querySelector<HTMLInputElement>('[name=confirmed]')
           if(approval && !approval.isSameNode(event.target)) approval.checked=false
         }}>
         {dialog.kind==='invite' && <>
-          <label>Offener Termin<select required name="appointment" defaultValue="" data-focus>
+          <Label>Offener Termin<NativeSelect required name="appointment" defaultValue="" data-focus>
             <option value="" disabled>Termin auswählen</option>
             {data.slots.map(slot=><option key={slot.id} value={slot.id}>{stamp(slot)} · Zugang bis {formatTimestamp(slot.expires)} Uhr</option>)}
-          </select></label>
+          </NativeSelect></Label>
           <p>Die Einladungsdatei enthält Praxis, Datum, Uhrzeit und Ablauf. Der getrennte Termincode wird einmal angezeigt.</p>
         </>}
-        {dialog.kind==='import' && <label>Verschlüsselte Terminfrage
-          <input required type="file" accept=".json,application/json" name="file"/></label>}
+        {dialog.kind==='import' && <Label>Verschlüsselte Terminfrage
+          <FileInput required accept=".json,application/json" name="file"/></Label>}
         {dialog.kind==='withdraw' && <p>Die Person kann weder eine Frage einreichen noch eine Antwort erneut abrufen.
           Bereits empfangene Inhalte und ausgehändigte Dateien bleiben erhalten.</p>}
         {choice?.incoming && <Correspondence incoming={choice.incoming}/>}
         {dialog.kind==='answer' && <>
-          <label>Antwort der Praxis<textarea required rows={4} maxLength={2000} name="text" data-focus/></label>
-          <label>Vereinbarter nächster Schritt (optional)<textarea rows={2} maxLength={500} name="nextStep"/></label>
+          <Label>Antwort der Praxis<Textarea required rows={4} maxLength={2000} name="text" data-focus/></Label>
+          <Label>Vereinbarter nächster Schritt (optional)<Textarea rows={2} maxLength={500} name="nextStep"/></Label>
           <p>Beide Angaben sind nach der Freigabe über den verschlüsselten Beleg abrufbar. Der Übungsplan bleibt unverändert.</p>
         </>}
-        {dialog.kind==='note' && <label>Eigene Gesprächsnotiz für die Akte<textarea required rows={6} maxLength={30000} name="content" data-focus/></label>}
-        <label className="checkbox"><input type="checkbox" required name="confirmed"/>
+        {dialog.kind==='note' && <Label>Eigene Gesprächsnotiz für die Akte<Textarea required rows={6} maxLength={30000} name="content" data-focus/></Label>}
+        <Label className="checkbox"><NativeCheckbox required name="confirmed"/>
           {{invite:'Person, Termin und getrennten Übergabeweg geprüft',withdraw:'Zugang jetzt beenden',
             import:'Person und ausgewählte Einladung abgeglichen',answer:'Antwort und Empfänger geprüft, Angaben zur Weitergabe freigegeben',
-            note:'Gespräch und Zuordnung fachlich geprüft. Nur die eigene Notiz in die Akte übernehmen.'}[dialog.kind]}</label>
+            note:'Gespräch und Zuordnung fachlich geprüft. Nur die eigene Notiz in die Akte übernehmen.'}[dialog.kind]}</Label>
         <Actions action={action} onClose={close} label={submit[dialog.kind]}/>
-      </form>}
+      </Form>}
     </Modal>}
   </section>
 }

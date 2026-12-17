@@ -1,15 +1,23 @@
 import {createHash} from 'node:crypto'
 import {writeFileSync} from 'node:fs'
 import {build} from 'esbuild'
+import {build as buildStyles} from 'vite'
+import tailwindcss from '@tailwindcss/vite'
 
 export async function offlineLab(title,destination,contents) {
+  // Keep the self-contained page on the same prefixed Tailwind theme as the app.
+  const {output}=await buildStyles({
+    configFile:false, publicDir:false, logLevel:'error', plugins:[tailwindcss()],
+    build:{write:false, rollupOptions:{input:'web/src/tailwind.css'}},
+  })
+  const utilities=output.find(asset=>asset.fileName.endsWith('.css')).source
   const result=await build({
     stdin:{contents, resolveDir:process.cwd(),loader:'tsx'},
     bundle:true,write:false,outfile:'lab.js',format:'iife',jsx:'automatic',minify:true,target:'es2022',
     loader:{'.woff2':'dataurl'},define:{'process.env.NODE_ENV':'"production"'}
   })
   const script=result.outputFiles.find(f=>f.path.endsWith('.js')).text.replace(/<\/script/gi,'<\\/script')
-  const css=result.outputFiles.find(f=>f.path.endsWith('.css')).text
+  const css=utilities+'\n'+result.outputFiles.find(f=>f.path.endsWith('.css')).text
   const sha=createHash('sha256').update(script).digest('base64')
   const page='<!doctype html><html lang="de"><head><meta charset="utf-8">'+
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-'+sha+

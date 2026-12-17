@@ -1,6 +1,11 @@
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Form, Label } from '@/components/ui/field'
+import { FileInput } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
 import { DuplicateNotice, useIdentityCheck } from './Identity'
 import { useState } from 'react'
-import { ArrowDownToLine, FileInput, FileOutput } from 'lucide-react'
+import { ArrowDownToLine, FileInput as FileInputIcon, FileOutput } from 'lucide-react'
 import type { NewPatient, Patient } from '../../shared/types'
 import { Actions, api, ErrorBox, fullName, Modal, padDate, saveFile, useAction } from './common'
 
@@ -10,7 +15,7 @@ export function ImportPatient({saved,close,open}:{open:(id:string)=>void,saved:(
   const action = useAction()
   const cancel = ()=>{if (!action.busy) close()}
   return <Modal title="Stammdaten importieren" onClose={cancel}>
-    <form className="form-grid" inert={action.busy} onSubmit={action.submit(async fields=>{
+    <Form layout="grid" inert={action.busy} onSubmit={action.submit(async fields=>{
       if (patient) {
         try { saved(await api<Patient>('/patients','POST',{...patient,duplicateToken:identity.review?.token})) }
         catch(e) { if (!identity.check(e)) throw e }
@@ -27,15 +32,15 @@ export function ImportPatient({saved,close,open}:{open:(id:string)=>void,saved:(
       }
       setPatient(await api<NewPatient>('/patients/import/preview','POST',{format,data}))
     })}>
-      {!patient?<><label className="wide">Datenformat<select name="format"><option value="fhir">FHIR R4 · Patient (JSON)</option><option value="gdt">GDT 2.1 · Stammdaten (6301)</option></select></label>
-        <label className="wide">Datei<input type="file" accept=".json,.gdt,.GDT" name="file" required/></label>
+      {!patient?<><Label className="wide">Datenformat<NativeSelect name="format"><option value="fhir">FHIR R4 · Patient (JSON)</option><option value="gdt">GDT 2.1 · Stammdaten (6301)</option></NativeSelect></Label>
+        <Label className="wide">Datei<FileInput accept=".json,.gdt,.GDT" name="file" required/></Label>
         <small className="wide">Der Import umfasst die unterstützten Stammdaten einer einzelnen Person. Die Vorschau verändert keine Daten.</small></>:
-        <><section className="wide card"><h3>{patient.firstName} {patient.lastName}</h3><p>Geboren am {padDate(patient.birthDate)}</p>
-          <p>{patient.address}</p><p>{patient.phone} {patient.email}</p><p>{patient.insurance}</p></section>
+        <><Card as="section" className="wide"><h3>{patient.firstName} {patient.lastName}</h3><p>Geboren am {padDate(patient.birthDate)}</p>
+          <p>{patient.address}</p><p>{patient.phone} {patient.email}</p><p>{patient.insurance}</p></Card>
           <p className="wide">Bitte prüfen Sie, ob diese Person bereits angelegt ist. Beim Import entsteht ein neuer Datensatz.</p></>}
       <DuplicateNotice review={identity.review} open={open}/>
-      <Actions action={action} onClose={cancel} label={patient?'Patient anlegen':'Vorschau anzeigen'}><FileInput size={19}/></Actions>
-    </form>
+      <Actions action={action} onClose={cancel} label={patient?'Patient anlegen':'Vorschau anzeigen'}><FileInputIcon size={19}/></Actions>
+    </Form>
   </Modal>
 }
 
@@ -55,13 +60,13 @@ export function Exchange({patient}: {patient:Patient}) {
       set(false)
     })
   }
-  return <><button className="btn" onClick={()=>set(true)}><FileOutput/>Export</button>
+  return <><Button variant="outline" onPress={()=>set(true)}><FileOutput/>Export</Button>
     {show && <Modal title="Stammdaten exportieren" onClose={()=>set(false)}>
       <h3>{fullName(patient)} · {padDate(patient.birthDate)}</h3>
       <p className="hint">Nur für lokale Tests. Die heruntergeladene Datei enthält unverschlüsselte Stammdaten.</p>
       <div className="record-buttons">
-        <button className="btn" disabled={action.busy} onClick={()=>run('fhir')}><ArrowDownToLine/>FHIR R4 · JSON</button>
-        <button className="btn" disabled={action.busy} onClick={()=>run('gdt')}><ArrowDownToLine/>GDT 2.1 · 6301</button>
+        <Button variant="outline" isDisabled={action.busy} onPress={()=>run('fhir')}><ArrowDownToLine/>FHIR R4 · JSON</Button>
+        <Button variant="outline" isDisabled={action.busy} onPress={()=>run('gdt')}><ArrowDownToLine/>GDT 2.1 · 6301</Button>
       </div>
       <ErrorBox message={action.error}/>
     </Modal>}

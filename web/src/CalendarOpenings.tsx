@@ -1,3 +1,7 @@
+import { Button } from '@/components/ui/button'
+import { Form, Label } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
 import {useState} from 'react'
 import {CalendarSearch} from 'lucide-react'
 import type {Patient,User} from '../../shared/types'
@@ -11,7 +15,7 @@ const path='/appointments/waitlist/openings'
 function Phone({patientId}:{patientId:string}) {
   const [open,show]=useState(false)
   const {data,error}=useQuery<Patient>(open?'/patients/'+patientId:null)
-  if(!open) return <button className="link" onClick={()=>show(true)}>Telefonnummer anzeigen</button>
+  if(!open) return <Button variant="link" onPress={()=>show(true)}>Telefonnummer anzeigen</Button>
   return data?<span>{data.phone||'Keine Nummer hinterlegt'}</span>:<Loading error={error}/>
 }
 
@@ -41,17 +45,17 @@ export function CalendarOpenings({date,users,close,back,refresh}:{
   return <Modal title="Lücken aus Absagen" onClose={()=>{if(!action.busy)close()}} className="planning-dialog">
     <div className="opening-controls" inert={action.busy}>
       <div className="planning-head">
-        <button className="link" onClick={back}>Zur Warteliste</button>
-        <button className="btn" onClick={reset}>Neu laden</button>
+        <Button variant="link" onPress={back}>Zur Warteliste</Button>
+        <Button variant="outline" onPress={reset}>Neu laden</Button>
       </div>
-      <label>31 Tage ab<input type="date" min={calendarDate()} max="9999-12-31" value={from}
-        onChange={e=>{setFrom(e.target.value);reset()}}/></label>
+      <Label>31 Tage ab<Input type="date" min={calendarDate()} max="9999-12-31" value={from}
+        onChange={e=>{setFrom(e.target.value);reset()}}/></Label>
       {!valid?<small>Datum ab heute wählen.</small>:!list.data?<Loading error={list.error}/>:!list.data.length?
         <Empty icon={CalendarSearch}>Keine vollständig freien Absagen in diesem Zeitraum.</Empty>:
-        <label>Freier Platz<select value={id} onChange={e=>{action.clear();change({});setNotice('');select(e.target.value)}}>
+        <Label>Freier Platz<NativeSelect value={id} onChange={e=>{action.clear();change({});setNotice('');select(e.target.value)}}>
           <option value="">Platz auswählen</option>
           {list.data.map(o=><option key={o.id} value={o.id}>{padDate(o.date)} · {o.start} – {o.end} · {staff(o)} · {o.room||'Ohne Raum'}</option>)}
-        </select></label>}
+        </NativeSelect></Label>}
       <small>Rückrufe erfolgen persönlich. Erst die Buchung reserviert den Platz.</small>
     </div>
     <div role="status">{notice}</div>
@@ -72,25 +76,25 @@ export function CalendarOpenings({date,users,close,back,refresh}:{
             {person && <Phone patientId={person.id}/>}
             {lastCall && <strong>{callbackOutcomes[lastCall.outcome]} · {formatTimestamp(lastCall.createdAt)}</strong>}
           </div>
-          {person && <form className="opening-actions" aria-label={'Rückruf für '+fullName(person)} key={previous}
+          {person && <Form className="opening-actions" aria-label={'Rückruf für '+fullName(person)} key={previous}
             onSubmit={action.submit(async form=>{
               await api(route+'/callback','POST',{waitlistId:wish.id,previous,outcome:form.get('outcome')})
               reload(n=>n+1)
               setNotice('Rückruf gespeichert.')
             })}>
-            <select name="outcome" aria-label="Rückrufergebnis" required defaultValue=""
+            <NativeSelect name="outcome" aria-label="Rückrufergebnis" required defaultValue=""
               onChange={event=>{if(previous) change({...pending,[previous]:!!event.target.value})}}>
               <option value="">Ergebnis wählen</option>
               {Object.entries(callbackOutcomes).map(([v,label])=><option value={v} key={v}>{label}</option>)}
-            </select>
-            <button className="btn">Rückruf festhalten</button>
-            {lastCall?.outcome==='accepted' && <button className="btn primary" disabled={pending[lastCall.id]} type="button" onClick={()=>action.run(async()=>{
+            </NativeSelect>
+            <Button variant="outline" type="submit">Rückruf festhalten</Button>
+            {lastCall?.outcome==='accepted' && <Button isDisabled={pending[lastCall.id]} type="button" onPress={()=>action.run(async()=>{
               await api(route+'/book','POST',{waitlistId:wish.id,previous,confirmed:true})
               reset()
               setNotice('Gebucht für '+fullName(person)+' · '+padDate(o.date)+' · '+start+' – '+end)
               refresh()
-            })}>Verbindlich buchen</button>}
-          </form>}
+            })}>Verbindlich buchen</Button>}
+          </Form>}
         </li>
       })}</ul>)}
   </Modal>

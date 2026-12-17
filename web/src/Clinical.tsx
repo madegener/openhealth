@@ -1,10 +1,19 @@
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, SectionHeader } from '@/components/ui/card'
+import { Form, FormActions, Label } from '@/components/ui/field'
+import { FileInput, Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { SearchInput } from '@/components/ui/search-input'
+import { Spinner } from '@/components/ui/spinner'
+import { Textarea } from '@/components/ui/textarea'
 import type {SearchTarget} from '../../shared/search'
 import { ReportAssistant } from './ReportAssistant'
 import type { ProtocolAcceptance } from '../../shared/session-protocol'
 import type { ReportPassage } from '../../shared/ai-report'
 import { berlinTime, fromBerlin } from '../../shared/records'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { CircleCheck, ClipboardList, FileVolume2, LoaderCircle, LockKeyhole, Plus, Search, Sparkles } from 'lucide-react'
+import { CircleCheck, ClipboardList, FileVolume2, LockKeyhole, Plus, Sparkles } from 'lucide-react'
 import type { ChartEntry, Patient, User } from '../../shared/types'
 import type { Draft, Practice } from '../../shared/practice'
 import { can } from '../../shared/access'
@@ -35,24 +44,24 @@ export function Chart({patient,me,practice,source}: RecordProps & {practice:Prac
     ...changes.forEntry(e.id).flatMap(a=>[a.reason,a.content,a.authorName])]
     .join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   return <>
-    <div className="section-head">
+    <SectionHeader>
       <h2>Verlauf</h2>
-      <div className="field-search"><Search/><input aria-label="Akte durchsuchen" type="search" value={query} onChange={e=>search(e.target.value)} placeholder="Verlauf durchsuchen …"/></div>
+      <SearchInput aria-label="Akte durchsuchen" value={query} onChange={e=>search(e.target.value)} placeholder="Verlauf durchsuchen …"/>
       {can(me,'core.export.run') && can(me,'core.documents.read') && can(me,'core.calendar.read') && <ArchiveButton patient={patient}/>}
-      {writable && <button className="btn primary" onClick={()=>setEditor(true)}><Plus/>{draft.data?.title || draft.data?.content || draft.data?.treatedAt?'Entwurf öffnen':'Neuer Eintrag'}</button>}
-    </div>
+      {writable && <Button onPress={()=>setEditor(true)}><Plus/>{draft.data?.title || draft.data?.content || draft.data?.treatedAt?'Entwurf öffnen':'Neuer Eintrag'}</Button>}
+    </SectionHeader>
     <ErrorBox message={draft.error}/>
     {!matches || !changes.data ? <Loading error={error || changes.error}/> : !matches.length ? <Empty icon={ClipboardList}>{query?'Keine passenden Einträge.':'Noch keine Akteneinträge.'}</Empty> :
-      <div className="record-timeline">{matches.map(e=><article key={e.id} id={'record-'+e.id} tabIndex={-1}
-        className={'card'+(source?.id===e.id?' search-source':'')}>
-        <div className="entry-meta"><span className="chip green">Freigegeben</span>
+      <div className="record-timeline">{matches.map(e=><Card as="article" key={e.id} id={'record-'+e.id} tabIndex={-1}
+        className={source?.id===e.id?'search-source':''}>
+        <div className="entry-meta"><Badge variant="green">Freigegeben</Badge>
           <small>{e.treatedAt ? 'Behandlung am '+formatTimestamp(e.treatedAt) : 'Ohne Behandlungszeit'}</small></div>
         <h3>{e.title}</h3>
         <small>Erfasst am {formatTimestamp(e.createdAt)} · {e.authorName}</small>
         <p className="pre">{e.content}</p>
         <RecordHistory patient={patient} entry={e} label={e.title} changes={changes.forEntry(e.id)} sourceId={source?.id}
           writable={writable} saved={()=>bump(n=>n+1)}/>
-      </article>)}</div>}
+      </Card>)}</div>}
     {editor && <DraftLoader patient={patient} me={me} path={path} practice={practice} close={()=>{setEditor(false);bump(n=>n+1)}}/>}
   </>
 }
@@ -146,31 +155,31 @@ function NoteEditor({patient,me,path,practice,initial,close}: EditorProps & {ini
   }
   const hasText = !!(title||content||treated)
   return <Modal title="Akteneintrag" className="note-editor" onClose={()=>!busy && keep()}>
-    <form className="form-grid" onSubmit={action.submit(async()=>{
+    <Form layout="grid" onSubmit={action.submit(async()=>{
       if (stale || busy || proposal || report || protocol) return
       await flush()
       await save(path+'/entries','POST',{title,content,treatedAt:treated?fromBerlin(treated):undefined,draftRevision:rev.current})
       close()
     })}>
       <div className="wide name"><Avatar name={fullName(patient)}/>{fullName(patient)} · {padDate(patient.birthDate)}</div>
-      <label>Titel<input data-focus required readOnly={stale} disabled={busy} value={title} onChange={e=>setTitle(e.target.value)} maxLength={200}/></label>
-      <label>Vorlage<select value="" disabled={busy || stale} onChange={e=>{
+      <Label>Titel<Input data-focus required readOnly={stale} disabled={busy} value={title} onChange={e=>setTitle(e.target.value)} maxLength={200}/></Label>
+      <Label>Vorlage<NativeSelect value="" disabled={busy || stale} onChange={e=>{
         if (!e.target.value) return
         const template=practice.templates[Number(e.target.value)]
         if (!title) setTitle(template.name)
         setContent(v=>[v,template.text].filter(Boolean).join('\n\n').slice(0,30000))
       }}><option value="">Textbaustein einfügen …</option>
-        {practice.templates.map((t,i)=><option key={i} value={i}>{t.name}</option>)}</select></label>
-      <label className="wide">Behandlungszeit · Berlin (optional)
-        <input type="datetime-local" value={treated} disabled={busy || stale}
+        {practice.templates.map((t,i)=><option key={i} value={i}>{t.name}</option>)}</NativeSelect></Label>
+      <Label className="wide">Behandlungszeit · Berlin (optional)
+        <Input type="datetime-local" value={treated} disabled={busy || stale}
           onChange={e=>setTreated(e.target.value)}/>
-      </label>
-      <label className="wide">Dokumentation<textarea required readOnly={stale} disabled={busy} rows={8} maxLength={30000} value={content} onChange={e=>setContent(e.target.value)}/></label>
+      </Label>
+      <Label className="wide">Dokumentation<Textarea required readOnly={stale} disabled={busy} rows={8} maxLength={30000} value={content} onChange={e=>setContent(e.target.value)}/></Label>
       <small className="wide note-status"><LockKeyhole size={14}/>{stale ? 'Lokale Fassung' : saving || 'Persönlicher Entwurf'} · Nur für Sie sichtbar</small>
       {!stale && !proposal && !report && <div className="wide record-buttons">
-        <button type="button" className="btn" disabled={busy} aria-expanded={protocol} onClick={()=>setProtocol(!protocol)}>
+        <Button variant="outline" type="button" isDisabled={busy} aria-expanded={protocol} onPress={()=>setProtocol(!protocol)}>
           <ClipboardList/>{protocol?'Protokoll schließen':'Sitzungsprotokoll'}
-        </button>
+        </Button>
       </div>}
       {!stale && protocol && <Suspense fallback={<Loading/>}><SessionProtocol path={path} ai={ai.data} disabled={busy} content={content}
         accept={acceptPassage} append={text=>{
@@ -179,20 +188,20 @@ function NoteEditor({patient,me,path,practice,initial,close}: EditorProps & {ini
         }}/></Suspense>}
       {!stale && !protocol && (ai.data?.model || ai.data?.whisper) && <section className="wide suggestion">
         <div className="record-buttons">
-          {ai.data?.model && !proposal && <button type="button" className="btn" disabled={busy} aria-expanded={report}
-            onClick={()=>setReport(!report)}><Sparkles/>{report?'Berichtshilfe schließen':'Bericht mit Fundstellen'}</button>}
-          {ai.data?.model && !report && <button type="button" className="btn" disabled={!content.trim() || busy} onClick={()=>assistant.run(async()=>{
+          {ai.data?.model && !proposal && <Button variant="outline" type="button" isDisabled={busy} aria-expanded={report}
+            onPress={()=>setReport(!report)}><Sparkles/>{report?'Berichtshilfe schließen':'Bericht mit Fundstellen'}</Button>}
+          {ai.data?.model && !report && <Button variant="outline" type="button" isDisabled={!content.trim() || busy} onPress={()=>assistant.run(async()=>{
             suggest({source:content,text:(await api<{text:string}>(path+'/ai/draft','POST',{text:content})).text})
-          })}><Sparkles/>Text strukturieren</button>}
-          {ai.data?.whisper && !report && <label className="btn file-button"><FileVolume2/>Diktat importieren<input type="file" disabled={busy} accept=".wav" onChange={e=>{
+          })}><Sparkles/>Text strukturieren</Button>}
+          {ai.data?.whisper && !report && <Label button="outline" className="file-button"><FileVolume2/>Diktat importieren<FileInput disabled={busy} accept=".wav" onChange={e=>{
             const file=e.target.files?.[0];e.target.value=''
             if (file) void assistant.run(async()=>{
               if (file.size>maxFile) throw new Error('Das Diktat darf höchstens 10 MB umfassen.')
               const transcript = await (await fileApi(path+'/ai/transcribe',file)).json()
               suggest({source:content,text:transcript.text,audio:file})
             })
-          }}/></label>}
-          {assistant.busy && <LoaderCircle className="spin"/>}
+          }}/></Label>}
+          {assistant.busy && <Spinner/>}
         </div>
         <small>Lokale Verarbeitung · {ai.data.model || 'Whisper'} · {report?'Nur geprüfte Passagen übernehmen. Zum Freigeben die Berichtshilfe schließen.':'Nur den aktuellen Text, ausgewählte Quellen oder eine WAV-Datei übermitteln.'}</small>
         {report && <ReportAssistant path={path} documents={can(me,'core.documents.read')} disabled={busy} accept={acceptPassage}/>}
@@ -207,33 +216,33 @@ function NoteEditor({patient,me,path,practice,initial,close}: EditorProps & {ini
           </div>
           {content!==proposal.source && <p role="status">Der Entwurf wurde inzwischen geändert. Vor dem Ersetzen einen neuen Vorschlag anfordern.</p>}
           <div className="record-buttons">
-            <button type="button" className="btn" disabled={busy} onClick={()=>suggest(undefined)}>Verwerfen</button>
-            <button type="button" className="btn" disabled={busy || content.length+proposal.text.length+2>30000}
-              onClick={()=>{setContent([content,proposal.text].filter(Boolean).join('\n\n'));suggest(undefined)}}>Anhängen</button>
-            <button type="button" className="btn" disabled={busy || content!==proposal.source || proposal.text.length>30000}
-              onClick={()=>{setContent(proposal.text);suggest(undefined)}}>Text ersetzen</button>
+            <Button variant="outline" type="button" isDisabled={busy} onPress={()=>suggest(undefined)}>Verwerfen</Button>
+            <Button variant="outline" type="button" isDisabled={busy || content.length+proposal.text.length+2>30000}
+              onPress={()=>{setContent([content,proposal.text].filter(Boolean).join('\n\n'));suggest(undefined)}}>Anhängen</Button>
+            <Button variant="outline" type="button" isDisabled={busy || content!==proposal.source || proposal.text.length>30000}
+              onPress={()=>{setContent(proposal.text);suggest(undefined)}}>Text ersetzen</Button>
           </div>
         </>}
       </section>}
       {!stale && <small className="wide">Mit der Freigabe werden Verfasser und Erfassungszeit gespeichert. Änderungen sind danach als Berichtigung oder Nachtrag möglich.</small>}
       <ErrorBox message={problem || action.error}/>
-      {stale ? <footer className="actions">
-        {leave && <button className="btn" type="button" onClick={()=>askLeave(false)}>Zurück</button>}
-        <button type="button" className="btn danger" disabled={busy} onClick={()=>leave ? close() : askLeave(true)}>
+      {stale ? <FormActions>
+        {leave && <Button variant="outline" type="button" onPress={()=>askLeave(false)}>Zurück</Button>}
+        <Button variant="outline" type="button" className="danger" isDisabled={busy} onPress={()=>leave ? close() : askLeave(true)}>
           {leave?'Lokale Eingabe verwerfen':'Ohne Speichern schließen'}
-        </button>
-      </footer> : <footer className="actions">
-        {hasText && <button className="link danger" type="button" disabled={busy} onClick={()=> {
+        </Button>
+      </FormActions> : <FormActions>
+        {hasText && <Button variant="link" className="danger" type="button" isDisabled={busy} onPress={()=> {
           if (!discard) return confirm(true)
           void action.run(async()=>{
             clearTimeout(timer.current); await pending.current
             await save(path+'/draft','PUT',{title:'',content:'',revision:rev.current});close()
           })
-        }}>{discard?'Wirklich verwerfen?':'Entwurf verwerfen'}</button>}
+        }}>{discard?'Wirklich verwerfen?':'Entwurf verwerfen'}</Button>}
         <span className="grow"/>
-        <button type="button" className="btn" onClick={keep} disabled={busy}>Schließen</button>
-        <button className="btn primary" disabled={busy || !!proposal || report || protocol}><CircleCheck/>Eintrag freigeben</button>
-      </footer>}
-    </form>
+        <Button variant="outline" type="button" onPress={keep} isDisabled={busy}>Schließen</Button>
+        <Button type="submit" isDisabled={busy || !!proposal || report || protocol}><CircleCheck/>Eintrag freigeben</Button>
+      </FormActions>}
+    </Form>
   </Modal>
 }

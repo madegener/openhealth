@@ -1,3 +1,11 @@
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import { Download, FilePenLine, ReceiptText, RotateCcw, WalletCards } from 'lucide-react'
 import { euro, invoiceRevision, methods, type Draft, type Invoice, type InvoiceData, type Payment } from '../../shared/billing'
 import { calendarDate } from '../../shared/dates'
@@ -23,13 +31,13 @@ const titles = {
 export function BillStatus({record}:{record:Draft|Invoice}) {
   const tone=record.status==='Bezahlt'?'green':record.status==='Teilbezahlt'?'blue':
     record.status==='Erstattung offen' || record.status==='Offen'?'orange':''
-  return <span className={'chip '+tone}>{record.status}</span>
+  return <Badge className={tone}>{record.status}</Badge>
 }
 
 function BillSummary({data,review=false}:{data:InvoiceData,review?:boolean}) {
   return <div className="bill-summary">
-    <details open={review}>
-      <summary>Rechnungsdaten</summary>
+    <Disclosure open={review}>
+      <DisclosureTrigger>Rechnungsdaten</DisclosureTrigger>
       <dl className="bill-info">
         <div><dt>Empfänger</dt><dd>{data.recipient}<br/>{data.recipientAddress}</dd></div>
         <div><dt>Rechnungssteller</dt><dd>{data.issuer}<br/>{data.issuerAddress}<br/>{data.taxId}</dd></div>
@@ -38,7 +46,7 @@ function BillSummary({data,review=false}:{data:InvoiceData,review?:boolean}) {
         <div className="wide"><dt>Zahlungshinweise</dt><dd>{data.terms}</dd></div>
         {data.note && <div className="wide"><dt>Rechnungstext</dt><dd>{data.note}</dd></div>}
       </dl>
-    </details>
+    </Disclosure>
     <FeeAdvisories items={data.items}/>
     <div className="bill-table" role="table" aria-label="Rechnungspositionen">
       <div role="row" className="bill-tr bill-heading">
@@ -111,22 +119,22 @@ export function BookingDialog({patient,booking,save,close}:{
         Die Gegenbuchung beträgt {euro(-payment.amount)}. Der ursprüngliche Eintrag bleibt erhalten.</p>}
     </div>}
     {money && <>
-      <label>Betrag (€)<input name="amount" inputMode="decimal" defaultValue={decimal(amount)} required data-focus/></label>
-      <label>Buchungsdatum<input name="date" type="date" required min={earliest} max={today} defaultValue={today}/></label>
-      <label>Zahlungsart<select name="method">{methods.map(m=><option key={m}>{m}</option>)}</select></label>
-      <label>Referenz (optional)<input name="reference" maxLength={120}/></label>
+      <Label>Betrag (€)<Input name="amount" inputMode="decimal" defaultValue={decimal(amount)} required data-focus/></Label>
+      <Label>Buchungsdatum<Input name="date" type="date" required min={earliest} max={today} defaultValue={today}/></Label>
+      <Label>Zahlungsart<NativeSelect name="method">{methods.map(m=><option key={m}>{m}</option>)}</NativeSelect></Label>
+      <Label>Referenz (optional)<Input name="reference" maxLength={120}/></Label>
     </>}
-    {['correct','cancel','refund'].includes(action) && <label className="wide">Begründung
-      <textarea name="reason" maxLength={600} required rows={3} data-focus={!money || undefined}/></label>}
+    {['correct','cancel','refund'].includes(action) && <Label className="wide">Begründung
+      <Textarea name="reason" maxLength={600} required rows={3} data-focus={!money || undefined}/></Label>}
     {(money || payment || action==='cancel') && <small className="wide">
       {action==='pay'?'Die Referenz erscheint':action==='refund'?'Referenz und Begründung erscheinen':'Die Begründung erscheint'} auf dem PDF-Beleg.
       {' '}Die Buchung wird lokal dokumentiert und löst keine Banktransaktion aus.
     </small>}
-    <label className="checkbox wide"><input type="checkbox" required/>
+    <Label className="checkbox wide"><NativeCheckbox required/>
       {action==='issue'?'Empfänger, Leistungen, Gebühren, Steuerangaben und Betrag geprüft':
         action==='discard'?'Diesen Entwurf verwerfen':action==='cancel'?'Storno und Zahlungsstand geprüft':
         action==='correct'?'Gegenbuchung geprüft':'Betrag und Zahlungsweg geprüft'}
-    </label>
+    </Label>
   </BillingDialog>
 }
 
@@ -139,11 +147,11 @@ export function RecordDetails({record,write,edit,book,download,busy}:{
   const cancellation=invoice?.cancellation
   const active=draft?.status==='Entwurf'
   const corrected=new Set(invoice?.payments.map(p=>p.corrects))
-  return <article className="card bill-detail">
+  return <Card as="article" className="bill-detail">
     <header className="bill-row">
       <h3>{invoice?.number ?? 'Entwurf · Version '+draft!.revision}</h3>
       <BillStatus record={record}/>
-      {invoice?.overdue && <span className="chip orange">Überfällig</span>}
+      {invoice?.overdue && <Badge variant="orange">Überfällig</Badge>}
       <span className="grow"/>
       <b>{euro(record.data.total)}</b>
     </header>
@@ -159,21 +167,21 @@ export function RecordDetails({record,write,edit,book,download,busy}:{
     </div>}
     <div className="bill-row bill-actions">
       {draft && active && <>
-        {write('invoice') && <button className="btn primary" onClick={()=>book({action:'issue',draft})}><ReceiptText/>Rechnung ausstellen</button>}
+        {write('invoice') && <Button onPress={()=>book({action:'issue',draft})}><ReceiptText/>Rechnung ausstellen</Button>}
         {write('draft') && <>
-          <button className="btn" onClick={edit}><FilePenLine/>Entwurf bearbeiten</button>
-          <button className="link danger" onClick={()=>book({action:'discard',draft})}>Entwurf verwerfen</button>
+          <Button variant="outline" onPress={edit}><FilePenLine/>Entwurf bearbeiten</Button>
+          <Button variant="link" className="danger" onPress={()=>book({action:'discard',draft})}>Entwurf verwerfen</Button>
         </>}
       </>}
       {invoice && <>
-        {write('payment') && invoice.balance!==0 && <button className="btn primary"
-          onClick={()=>book({action:cancellation?'refund':'pay',invoice})}><WalletCards/>{cancellation?'Erstattung erfassen':'Zahlung erfassen'}</button>}
+        {write('payment') && invoice.balance!==0 && <Button
+          onPress={()=>book({action:cancellation?'refund':'pay',invoice})}><WalletCards/>{cancellation?'Erstattung erfassen':'Zahlung erfassen'}</Button>}
         {download && <>
-          <button className="btn" disabled={busy} onClick={()=>download(invoice.id,invoice.number)}><Download/>Rechnung als PDF</button>
-          {cancellation && <button className="btn" disabled={busy} onClick={()=>download(cancellation.id,cancellation.number)}><Download/>Storno als PDF</button>}
+          <Button variant="outline" isDisabled={busy} onPress={()=>download(invoice.id,invoice.number)}><Download/>Rechnung als PDF</Button>
+          {cancellation && <Button variant="outline" isDisabled={busy} onPress={()=>download(cancellation.id,cancellation.number)}><Download/>Storno als PDF</Button>}
         </>}
-        {cancellation && write('draft') && <button className="btn" onClick={edit}><RotateCcw/>Neu berechnen</button>}
-        {!cancellation && write('cancellation') && <button className="link danger" onClick={()=>book({action:'cancel',invoice})}>Rechnung stornieren</button>}
+        {cancellation && write('draft') && <Button variant="outline" onPress={edit}><RotateCcw/>Neu berechnen</Button>}
+        {!cancellation && write('cancellation') && <Button variant="link" className="danger" onPress={()=>book({action:'cancel',invoice})}>Rechnung stornieren</Button>}
       </>}
     </div>
     {invoice && invoice.payments.length>0 && <section className="bill-transactions">
@@ -184,7 +192,7 @@ export function RecordDetails({record,write,edit,book,download,busy}:{
         return <div className="bill-payment" key={p.id}>
           <div className="bill-row">
             <b>{p.kind}</b>
-            {reversed && <span className="chip">Korrigiert</span>}
+            {reversed && <Badge>Korrigiert</Badge>}
             <small>{padDate(p.date)} · {p.method} · {p.authorName}</small>
             <span className="grow"/>
             <b>{euro(p.amount)}</b>
@@ -192,15 +200,15 @@ export function RecordDetails({record,write,edit,book,download,busy}:{
           <small>Beleg {p.id.slice(0,8)}{p.corrects && ' · Zu Beleg '+p.corrects.slice(0,8)}{p.reference && ' · '+p.reference}</small>
           {p.reason && <p className="pre">{p.reason}</p>}
           <div className="bill-row">
-            {download && <button className="link" disabled={busy} onClick={()=>download(p.id,'Beleg-'+p.id.slice(0,8))}>Beleg als PDF</button>}
+            {download && <Button variant="link" isDisabled={busy} onPress={()=>download(p.id,'Beleg-'+p.id.slice(0,8))}>Beleg als PDF</Button>}
             {!reversed && !p.corrects && write('payment') && (remaining<0 || remaining>invoice.data.total
               ? <small>Für eine Korrektur zuerst die davon abhängige Buchung korrigieren.</small>
-              : <button className="link" onClick={()=>book({action:'correct',invoice,payment:p})}>Buchung korrigieren</button>)}
+              : <Button variant="link" onPress={()=>book({action:'correct',invoice,payment:p})}>Buchung korrigieren</Button>)}
           </div>
         </div>
       })}
     </section>}
     <BillSummary data={record.data}/>
     {invoice && download && <small>Heruntergeladene PDFs sind unverschlüsselt.</small>}
-  </article>
+  </Card>
 }

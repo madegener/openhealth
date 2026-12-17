@@ -1,3 +1,7 @@
+import { Button } from '@/components/ui/button'
+import { Form, Label } from '@/components/ui/field'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import {useEffect,useRef,useState} from 'react'
 import {OctagonPause} from 'lucide-react'
 import {incidentKinds,type PilotStatus} from '../../shared/pilot'
@@ -41,21 +45,21 @@ export function PilotBanner({revision,updated}:{revision:number,updated:()=>void
   return <div className={'pilot-banner'+(paused||error?' stop':'')}>
     <span role="status">{error?'Pilotstatus unklar · Ersatzverfahren prüfen':paused?
       'Pilot angehalten · Ersatzverfahren verwenden':'Pilotsimulation · Nur Testdaten'}</span>
-    <button className="btn" onClick={()=>{action.clear();edit(run.id)}}><OctagonPause/>
-      {paused?'Vorfall melden':'Pilot anhalten'}</button>
+    <Button variant="outline" onPress={()=>{action.clear();edit(run.id)}}><OctagonPause/>
+      {paused?'Vorfall melden':'Pilot anhalten'}</Button>
     {open && <Modal title="Sofort anhalten" onClose={close}>
-      <form autoComplete="off" onSubmit={action.submit(async f=>{
+      <Form autoComplete="off" onSubmit={action.submit(async f=>{
         await api('/pilots/'+open+'/stop','POST',{reason:f.get('reason'),note:f.get('note')})
         edit('');tick(n=>n+1)
       })}>
         <p>Die Simulation wird für das gesamte Team angehalten. Ersatzverfahren verwenden und Praxisleitung informieren.</p>
-        <label>Anlass<select name="reason" data-focus required defaultValue="">
+        <Label>Anlass<NativeSelect name="reason" data-focus required defaultValue="">
           <option value="" disabled>Bitte wählen</option>
           {Object.entries(incidentKinds).filter(([id])=>id!=='recovery').map(([id,title])=><option key={id} value={id}>{title}</option>)}
-        </select></label>
-        <label>Hinweis ohne Patientenangaben<textarea name="note" maxLength={1000} required/></label>
+        </NativeSelect></Label>
+        <Label>Hinweis ohne Patientenangaben<Textarea name="note" maxLength={1000} required/></Label>
         <Actions action={action} onClose={close} label="Jetzt anhalten"/>
-      </form>
+      </Form>
     </Modal>}
   </div>
 }

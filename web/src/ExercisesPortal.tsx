@@ -1,3 +1,9 @@
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Form, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import type {ExerciseView} from '../../shared/exercises'
 import {Brand,ErrorBox,formatTimestamp,padDate} from './common'
@@ -73,18 +79,18 @@ export function PersonalPlan({sharing}:{sharing?:(code:string)=>ReactNode}) {
       }
     } finally {if (generation.current===current) wait(false)}
   }
-  return <section className="card exercise-form">
+  return <Card as="section" className="exercise-form">
       {!sharing && <Brand/>}
       <h1>Mein Übungsplan</h1>
       <ErrorBox message={error}/>
-      {!view?<form key={formKey} className="exercise-form" autoComplete="off" onSubmit={e=>{
+      {!view?<Form key={formKey} className="exercise-form" autoComplete="off" onSubmit={e=>{
         e.preventDefault()
         void load(String(new FormData(e.currentTarget).get('code')).trim())
       }}>
-        <label>Persönlicher Zugangscode<input required name="code" type="password" autoComplete="off" maxLength={40} disabled={busy}/></label>
-        <button className="btn primary" disabled={busy}>Plan öffnen</button>
+        <Label>Persönlicher Zugangscode<Input required name="code" type="password" autoComplete="off" maxLength={40} disabled={busy}/></Label>
+        <Button type="submit" isDisabled={busy}>Plan öffnen</Button>
         <small>Der Code gilt nur für die ausgehändigte Fassung. Bitte vertraulich behandeln.</small>
-      </form>:<>
+      </Form>:<>
         <div className="exercise-paper">
           <strong>Fassung {view.version} vom {padDate(view.date)}</strong>
           {view.status==='current'?<>
@@ -101,20 +107,20 @@ export function PersonalPlan({sharing}:{sharing?:(code:string)=>ReactNode}) {
           {message.answer && <div className="pre"><b>Antwort der Praxis</b> · {message.answer}</div>}
         </article>)}
         {sent && <small role="status">Die Mitteilung ist eingegangen.</small>}
-        <form key={formKey} className="exercise-form" autoComplete="off" onSubmit={e=>{
+        <Form key={formKey} className="exercise-form" autoComplete="off" onSubmit={e=>{
           e.preventDefault()
           void load(token.current,new FormData(e.currentTarget))
         }}>
-          <label>Mitteilung zu Fassung {view.version}<select name="kind" disabled={busy}>
+          <Label>Mitteilung zu Fassung {view.version}<NativeSelect name="kind" disabled={busy}>
             <option value="question">Frage</option><option value="feedback">Rückmeldung</option>
-          </select></label>
-          <label>Text an das Team<textarea required rows={3} name="text" maxLength={2000} disabled={busy}/></label>
-          <label className="checkbox"><input type="checkbox" required disabled={busy}/>Wer den Code hat, kann meine Mitteilung und die Antwort lesen.</label>
-          <button className="btn primary" disabled={busy}>Mitteilung senden</button>
-        </form>
-        <button className="btn" disabled={busy} onClick={()=>load(token.current)}>Antworten aktualisieren</button>
-        <button className="btn" onClick={close}>Zugang schließen</button>
+          </NativeSelect></Label>
+          <Label>Text an das Team<Textarea required rows={3} name="text" maxLength={2000} disabled={busy}/></Label>
+          <Label className="checkbox"><NativeCheckbox required disabled={busy}/>Wer den Code hat, kann meine Mitteilung und die Antwort lesen.</Label>
+          <Button type="submit" isDisabled={busy}>Mitteilung senden</Button>
+        </Form>
+        <Button variant="outline" isDisabled={busy} onPress={()=>load(token.current)}>Antworten aktualisieren</Button>
+        <Button variant="outline" onPress={close}>Zugang schließen</Button>
         <small>Die Ansicht schließt fünf Minuten nach dem letzten Abruf.</small>
       </>}
-    </section>
+    </Card>
 }

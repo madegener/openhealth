@@ -1,6 +1,10 @@
-import { Badge } from '@/components/ui/badge'
+import { Button, Toggle } from '@/components/ui/button'
+import { ButtonGroup } from '@/components/ui/button-group'
+import { Card, SectionHeader } from '@/components/ui/card'
+import { Item, ItemGroup } from '@/components/ui/item'
+import { Pagination } from '@/components/ui/navigation'
 import { SearchInput } from '@/components/ui/search-input'
-import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import type {SearchTarget} from '../../shared/search'
 import {featureEnabled} from '../../shared/features'
 import { TabletTransfer } from './TabletTransfer'
@@ -36,24 +40,24 @@ export function Patients({filter,setFilter,revision,open,add}: {
   const size=30
   const {data,error}=useDirectory(q,offset,size,true,revision)
   return <div className="page">
-    <div className="section-head">
+    <SectionHeader>
       <SearchInput aria-label="Patienten durchsuchen" maxLength={120} value={q}
         onChange={e=>setFilter({q:e.target.value,offset:0})} placeholder="Name, Geburtsdatum, E-Mail, Telefon …"/>
       {data && <small aria-live="polite">{data.total} {data.total===1 ? 'Patient' : 'Patienten'}</small>}
-    </div>
-    {!data ? <Loading error={error}/> : data.items.length ? <div className="list">
-      <div className="table-row directory heading"><span>Name</span><span>Geburtsdatum</span></div>
-      {data.items.map(p=><button className="table-row directory" key={p.id} onClick={()=>open(p.id)}>
+    </SectionHeader>
+    {!data ? <Loading error={error}/> : data.items.length ? <ItemGroup>
+      <Item className="directory heading"><span>Name</span><span>Geburtsdatum</span></Item>
+      {data.items.map(p=><Item className="directory" key={p.id} onPress={()=>open(p.id)}>
         <span className="name"><Avatar name={fullName(p)}/>{fullName(p)}</span><span>{padDate(p.birthDate)}</span>
         <ChevronRight size={16}/>
-      </button>)}
-    </div> : <Empty icon={UsersRound}>{q ? 'Keine passenden Patienten gefunden.' : 'Noch keine Patienten angelegt.'}
+      </Item>)}
+    </ItemGroup> : <Empty icon={UsersRound}>{q ? 'Keine passenden Patienten gefunden.' : 'Noch keine Patienten angelegt.'}
       {add && <Button variant="outline" onPress={add}><Plus/>Neuer Patient</Button>}</Empty>}
-    {data && (offset>0 || data.total>size) && <nav className="directory-pages" aria-label="Patientenliste">
+    {data && (offset>0 || data.total>size) && <Pagination aria-label="Patientenliste">
       <Button variant="outline" isDisabled={!offset} onPress={()=>setFilter({q,offset:Math.max(0,offset-size)})}>Zurück</Button>
       <small>{offset+1}–{offset+data.items.length} von {data.total}</small>
       <Button variant="outline" isDisabled={offset+size>=data.total} onPress={()=>setFilter({q,offset:offset+size})}>Weiter</Button>
-    </nav>}
+    </Pagination>}
   </div>
 }
 
@@ -90,8 +94,8 @@ export function RecordView({patient:p, modules, me, practice, editPatient, edit,
   const series=current?.series && appointments && (can(me,current.id+'.series.schedule')
     || current.forms.every(f=>can(me,formPermission(current.id,f.id,'read'))))
   return <div className="page record">
-    <section className="card">
-      <div className="section-head">
+    <Card as="section">
+      <SectionHeader>
         <div className="name"><Avatar name={fullName(p)} size={50}/><div><h2>{fullName(p)}</h2><small>Geboren am {padDate(p.birthDate)}</small></div></div>
         <div className="record-buttons">
           {kim && <Suspense fallback={null}><KimFiledLetters patientId={p.id}/></Suspense>}
@@ -99,25 +103,25 @@ export function RecordView({patient:p, modules, me, practice, editPatient, edit,
           {can(me,'core.patients.write') && <TabletTransfer patient={p} saved={refresh}/>}
           {can(me,'core.patients.write') && <Button variant="outline" onPress={editPatient}><Pencil/>Stammdaten</Button>}
         </div>
-      </div>
+      </SectionHeader>
       <dl className="patient-details">
         {Object.entries({Telefon:p.phone, 'E-Mail':p.email, Anschrift:p.address, Versicherung:p.insurance}).map(([label, text]) =>
           <div key={label}><dt>{label}</dt><dd>{text || '–'}</dd></div>)}
       </dl>
-    </section>
-    <div className="tabs record-tabs" role="group" aria-label="Bereiche der Patientenakte">
-      {clinical && <button aria-pressed={tab === 'chart'} onClick={() => setTab('chart')}>Patientenakte</button>}
-      {can(me,'core.documents.read') && <button aria-pressed={tab === 'docs'} onClick={()=>setTab('docs')}>Dokumente</button>}
-      {appointments && <button aria-pressed={tab === 'appointments'} onClick={() => setTab('appointments')}>Termine</button>}
-      {network && <button aria-pressed={tab==='network'} onClick={()=>setTab('network')}>Terminfragen</button>}
-      {owner && <button aria-pressed={tab === 'links'} onClick={()=>setTab('links')}>Aktenzuordnung</button>}
-      {handover && <button aria-pressed={tab === 'handover'} onClick={()=>setTab('handover')}>Berichtsübergabe</button>}
-      {portfolio && <button aria-pressed={tab === 'portfolio'} onClick={()=>setTab('portfolio')}>Unterlagenmappe</button>}
-      {archived.length>0 && <button aria-pressed={tab==='archive'} onClick={()=>setTab('archive')}>Modularchiv</button>}
+    </Card>
+    <ButtonGroup className="record-tabs" aria-label="Bereiche der Patientenakte">
+      {clinical && <Toggle variant="plain" isSelected={tab === 'chart'} onPress={() => setTab('chart')}>Patientenakte</Toggle>}
+      {can(me,'core.documents.read') && <Toggle variant="plain" isSelected={tab === 'docs'} onPress={()=>setTab('docs')}>Dokumente</Toggle>}
+      {appointments && <Toggle variant="plain" isSelected={tab === 'appointments'} onPress={() => setTab('appointments')}>Termine</Toggle>}
+      {network && <Toggle variant="plain" isSelected={tab==='network'} onPress={()=>setTab('network')}>Terminfragen</Toggle>}
+      {owner && <Toggle variant="plain" isSelected={tab === 'links'} onPress={()=>setTab('links')}>Aktenzuordnung</Toggle>}
+      {handover && <Toggle variant="plain" isSelected={tab === 'handover'} onPress={()=>setTab('handover')}>Berichtsübergabe</Toggle>}
+      {portfolio && <Toggle variant="plain" isSelected={tab === 'portfolio'} onPress={()=>setTab('portfolio')}>Unterlagenmappe</Toggle>}
+      {archived.length>0 && <Toggle variant="plain" isSelected={tab==='archive'} onPress={()=>setTab('archive')}>Modularchiv</Toggle>}
       {active.length>0 && <div role="group" aria-label="Aktive Module" className={active.length>3?'record-modules':'record-inline'}>
-        {active.map(m => <button key={m.id} aria-pressed={current === m} onClick={() => setTab('ext-' + m.id)}>{m.name}</button>)}
+        {active.map(m => <Toggle variant="plain" key={m.id} isSelected={current === m} onPress={() => setTab('ext-' + m.id)}>{m.name}</Toggle>)}
       </div>}
-    </div>
+    </ButtonGroup>
     {tab==='handover' && handover && <Suspense fallback={<Loading/>}><ReportHandover key={p.id} patient={p}/></Suspense>}
     {tab==='portfolio' && portfolio && <Suspense fallback={<Loading/>}><PortfolioIssuer key={p.id} patient={p}/></Suspense>}
     {tab==='network' && network && <Suspense fallback={<Loading/>}><HomeNetwork key={p.id+'/'+p.revision} patient={p}/></Suspense>}
@@ -147,9 +151,9 @@ function PatientAppointments({patient,edit,revision}: Pick<RecordProps,'patient'
   const {data,error} = useQuery<Appointment[]>('/patients/' + patient.id + '/appointments', revision)
   if (!data) return <Loading error={error}/>
   if (!data.length) return <Empty icon={CalendarDays}>Noch keine Termine vorhanden.</Empty>
-  return <div className="list">{data.map(apt => <button className="table-row appts" key={apt.id} onClick={() => edit(apt)}>
+  return <ItemGroup>{data.map(apt => <Item className="appts" key={apt.id} onPress={() => edit(apt)}>
     <span className="name">{padDate(apt.date)}</span><span>{apt.start} – {apt.end}</span>
     <span><Badge variant={tone(apt.type)}>{apt.type}</Badge></span><span>{apt.cancelledAt?'Abgesagt':statusLabels[apt.status]}</span><ChevronRight size={16}/>
-  </button>)}</div>
+  </Item>)}</ItemGroup>
 }
 

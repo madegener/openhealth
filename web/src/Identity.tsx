@@ -1,3 +1,9 @@
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, SectionHeader } from '@/components/ui/card'
+import { Form, FormActions, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import {useState} from 'react'
 import {Link2, TriangleAlert} from 'lucide-react'
 import type {Patient} from '../../shared/types'
@@ -29,11 +35,11 @@ export function DuplicateNotice({review,open}:{review?:DuplicateReview,open?:(id
     {review.matches.map(p=><div key={p.id} className="identity-row">
       <span>{fullName(p)} · {padDate(p.birthDate)}</span>
       {open && (target?.review===review && target.id===p.id ? <>
-        <button className="link" type="button" onClick={()=>pick(undefined)}>Zurück</button>
-        <button className="link danger" type="button" onClick={()=>open(p.id)}>Eingaben verwerfen und öffnen</button>
-      </> : <button className="link" type="button" onClick={()=>pick({id:p.id,review})}>Bestehende Person öffnen</button>)}
+        <Button variant="link" type="button" onPress={()=>pick(undefined)}>Zurück</Button>
+        <Button variant="link" className="danger" type="button" onPress={()=>open(p.id)}>Eingaben verwerfen und öffnen</Button>
+      </> : <Button variant="link" type="button" onPress={()=>pick({id:p.id,review})}>Bestehende Person öffnen</Button>)}
     </div>)}
-    <label className="practice-check"><input type="checkbox" required/>Geprüft, es handelt sich um eine andere Person</label>
+    <Label className="practice-check"><NativeCheckbox required/>Geprüft, es handelt sich um eine andere Person</Label>
   </section>
 }
 
@@ -43,22 +49,22 @@ export function LinkedRecords({patient,open}:Props) {
   const [show,set]=useState<'new'|PatientLink>()
   const {data,error}=useQuery<PatientLink[]>('/patients/'+patient.id+'/links',revision)
   return <>
-    <div className="section-head">
+    <SectionHeader>
       <h2>Aktenzuordnung</h2>
-      <button className="btn" onClick={()=>set('new')}><Link2/>Akte verknüpfen</button>
-    </div>
+      <Button variant="outline" onPress={()=>set('new')}><Link2/>Akte verknüpfen</Button>
+    </SectionHeader>
     <p className="hint">Nur für die Praxisleitung. Eine Zuordnung hilft beim Wechsel zwischen doppelt angelegten Akten. Beide Akten, Zugriffsrechte und Kopien bleiben getrennt.</p>
     {!data ? <Loading error={error}/> : !data.length ? <small>Keine Verknüpfungen vorhanden.</small> : data.map(l=>
-      <article key={l.id} className="card">
+      <Card as="article" key={l.id}>
         <div className="identity-row">
-          <button className="link" onClick={()=>open(l.other.id)}>{fullName(l.other)} · {padDate(l.other.birthDate)}</button>
-          <span className="chip">{l.removedAt?'Aufgehoben':l.primaryId===patient.id?'Weitere Akte':'Führende Akte'}</span>
+          <Button variant="link" onPress={()=>open(l.other.id)}>{fullName(l.other)} · {padDate(l.other.birthDate)}</Button>
+          <Badge>{l.removedAt?'Aufgehoben':l.primaryId===patient.id?'Weitere Akte':'Führende Akte'}</Badge>
         </div>
         <p className="pre">{l.reason}</p>
         <small>{l.createdBy} · {formatTimestamp(l.createdAt)}</small>
         {l.removedAt ? <p className="pre">Aufgehoben von {l.removedBy} am {formatTimestamp(l.removedAt)} · {l.removalReason}</p> :
-          <div className="actions"><button className="btn" onClick={()=>set(l)}>Verknüpfung aufheben</button></div>}
-      </article>)}
+          <FormActions as="div"><Button variant="outline" onPress={()=>set(l)}>Verknüpfung aufheben</Button></FormActions>}
+      </Card>)}
     {show && <LinkEditor patient={patient} link={show==='new'?undefined:show} close={()=>set(undefined)}
       done={()=>{set(undefined);bump(n=>n+1)}}/>}
   </>
@@ -74,7 +80,7 @@ function LinkEditor({patient,link,close,done}:{patient:Patient,link?:PatientLink
   const cancel=()=>{if(!action.busy)close()}
   const title=link?'Verknüpfung aufheben':'Akte verknüpfen'
   return <Modal title={title} onClose={cancel}>
-    <form className="form-grid" onSubmit={action.submit(async form=>{
+    <Form layout="grid" onSubmit={action.submit(async form=>{
       const reason=form.get('reason')
       if(link) await api(path+'/'+link.id,'DELETE',{reason})
       else {
@@ -88,21 +94,21 @@ function LinkEditor({patient,link,close,done}:{patient:Patient,link?:PatientLink
           <Summary person={patient} title="Führende Akte"/>
           {id ? <>
             {other.data?<Summary person={other.data} title="Weitere Akte"/>:<Loading error={other.error}/>}
-            <button type="button" className="link" onClick={()=>choose(undefined)}>Auswahl ändern</button>
+            <Button variant="link" type="button" onPress={()=>choose(undefined)}>Auswahl ändern</Button>
           </> : <>
-            <label>Weitere Akte suchen<input data-focus type="search" autoComplete="off" value={q} maxLength={120} onChange={e=>setQ(e.target.value)}/></label>
+            <Label>Weitere Akte suchen<Input data-focus type="search" autoComplete="off" value={q} maxLength={120} onChange={e=>setQ(e.target.value)}/></Label>
             <ErrorBox message={directory.error}/>
             {directory.data?.items.filter(p=>p.id!==patient.id).map(p=>
-              <button type="button" key={p.id} className="identity-result" onClick={()=>choose(p.id)}>{fullName(p)} · {padDate(p.birthDate)}</button>)}
+              <Button variant="plain" type="button" key={p.id} className="identity-result" onPress={()=>choose(p.id)}>{fullName(p)} · {padDate(p.birthDate)}</Button>)}
             {directory.data && !directory.data.items.some(p=>p.id!==patient.id) && <small>Keine weitere Person gefunden.</small>}
           </>}
         </div>}
       {(link || other.data) && <>
-        <label className="wide">Begründung<textarea required name="reason" minLength={8} maxLength={500} rows={2}/></label>
-        {!link && <label className="wide practice-check"><input required type="checkbox"/>Beide Akten geprüft, dieselbe Person bestätigt</label>}
+        <Label className="wide">Begründung<Textarea required name="reason" minLength={8} maxLength={500} rows={2}/></Label>
+        {!link && <Label className="wide practice-check"><NativeCheckbox required/>Beide Akten geprüft, dieselbe Person bestätigt</Label>}
         <Actions action={action} onClose={cancel} label={title}/>
       </>}
-    </form>
+    </Form>
   </Modal>
 }
 

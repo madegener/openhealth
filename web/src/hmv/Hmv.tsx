@@ -1,3 +1,11 @@
+import { Button } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Progress } from '@/components/ui/feedback'
+import { FormActions, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Navigation } from '@/components/ui/navigation'
+import { Textarea } from '@/components/ui/textarea'
 import {useEffect,useRef,useState} from 'react'
 import {BarChart3,ClipboardPlus,History,Settings2,Copy,ShieldCheck,ArrowRight} from 'lucide-react'
 import {can} from '../../../shared/access'
@@ -54,7 +62,7 @@ function Comparison({state}:{state:RecordState}) {
     {Object.entries(data.versions).map(([k,v])=><small key={k}>{k} · {v}</small>)}
     {o.date.slice(0,7)!=='2027-01'?<div className="hm-inset">
       Kein freigegebener Vergleichsbestand für {padDate(o.date)}.
-      <button className="btn" onClick={()=>update({...o,date:'2027-01-01'})}>Zum 01.01.2027</button></div>:
+      <Button variant="outline" onPress={()=>update({...o,date:'2027-01-01'})}>Zum 01.01.2027</Button></div>:
       <><Editor data={data} o={o} update={update} result={result} state={isolated} write={false} prices/>
       <b>{[result.receipt.bvb&&'BVB',result.receipt.lhm&&'LHM',money(result.receipt.cents)].filter(Boolean).join(' · ')}</b>
       {result.messages.map((m,n)=><p key={n}>{m.rule} · {m.text}</p>)}</>}
@@ -156,14 +164,14 @@ function Workspace({me,initial,fixed,path}:{me:User,initial:RecordState,fixed?:C
     <h3>Neue Preise · {data.priceSource}</h3>
     <p>Es gibt eigene Preise. Sollen die neuen Preise die bisherigen Änderungen ersetzen?</p>
     <div className="hm-buttons">
-      <button className="btn" onClick={()=>{settings({rates:prefs.rates});ask(false)}}>Eigene Preise behalten</button>
-      <button className="btn" onClick={()=>{settings({rates:{}});ask(false)}}>Mit neuen Preisen überschreiben</button>
+      <Button variant="outline" onPress={()=>{settings({rates:prefs.rates});ask(false)}}>Eigene Preise behalten</Button>
+      <Button variant="outline" onPress={()=>{settings({rates:{}});ask(false)}}>Mit neuen Preisen überschreiben</Button>
     </div></section></div>
   const issue=()=>save({action:'issue',order:o,confirmed:true,acceptWarnings:true},'Testverordnung ausgestellt. Der Beleg ist jetzt abrufbar.')
   return <div className="hm" ref={top}>
     <div className="hm-header"><div><h2>Heilmittel verordnen</h2><small>Muster 13 · {data.profile} {automatic&&ready&&<>· {padDate(data.validFrom!)} bis {padDate(data.validUntil!)}</>} · Nur Testdaten</small></div>
-      <nav aria-label="Heilmittel verordnen">{tabs.map(([name,Icon])=>name==='Statistik'&&!canDo('statistics.read')?null:
-        <button key={name} aria-label={name} aria-current={tab===name?'page':undefined} onClick={()=>{go(name);notify('')}}><Icon size={16}/>{name}{name==='Neu'&&dirty?' •':''}</button>)}</nav>
+      <Navigation aria-label="Heilmittel verordnen">{tabs.map(([name,Icon])=>name==='Statistik'&&!canDo('statistics.read')?null:
+        <Button variant="plain" key={name} aria-label={name} aria-current={tab===name?'page':undefined} onPress={()=>{go(name);notify('')}}><Icon size={16}/>{name}{name==='Neu'&&dirty?' •':''}</Button>)}</Navigation>
     </div>
     {status?.ok===false&&<p role="alert" className="hm-inset">
       Die letzte Aktualisierung ist fehlgeschlagen. Nur bereits geprüfte Zeiträume sind verfügbar.
@@ -174,22 +182,22 @@ function Workspace({me,initial,fixed,path}:{me:User,initial:RecordState,fixed?:C
     {!dialog&&<ErrorBox message={action.error}/>}
     {tab==='Neu'&&<>
       <div className="hm-buttons hm-tools">
-        {last&&<button className="btn" onClick={()=>reuse(last)}><Copy size={16}/> Letzte übernehmen · {last.order.group}</button>}
-        {state.draft&&<button className="link" onClick={()=>open(state.draft!)}>Entwurf öffnen</button>}
-        <button className="link" onClick={()=>open(newOrder())}>Neu beginnen</button>
+        {last&&<Button variant="outline" onPress={()=>reuse(last)}><Copy size={16}/> Letzte übernehmen · {last.order.group}</Button>}
+        {state.draft&&<Button variant="link" onPress={()=>open(state.draft!)}>Entwurf öffnen</Button>}
+        <Button variant="link" onPress={()=>open(newOrder())}>Neu beginnen</Button>
         {ready&&(!p.card.Versicherten_ID||state.manual)&&canDo('prepare.write')&&
-          <button className="link" onClick={()=>show('manual')}>Testpersonalien bearbeiten</button>}
-        {state.draft&&canDo('prepare.write')&&<button className="link danger" onClick={()=>{plan(undefined);show('reset')}}>Entwurf löschen</button>}
+          <Button variant="link" onPress={()=>show('manual')}>Testpersonalien bearbeiten</Button>}
+        {state.draft&&canDo('prepare.write')&&<Button variant="link" className="danger" onPress={()=>{plan(undefined);show('reset')}}>Entwurf löschen</Button>}
       </div>
       {!ready?<section className="hm-flow">
-        <label>Ausstellungsdatum<input type="date" value={o.date} onChange={e=>{
+        <Label>Ausstellungsdatum<Input type="date" value={o.date} onChange={e=>{
           if(e.target.value) change({...o,date:e.target.value,blank:null})
-        }}/></label>
+        }}/></Label>
         <div role="status">{missing}</div>
         <div className="hm-buttons">
-          {status?.releases.map(r=><button key={r.hash} className="btn"
-            onClick={()=>change({...o,date:r.from,blank:null})}>{padDate(r.from)} bis {padDate(r.until)}</button>)}
-          <button className="link" onClick={retry}>Stände neu laden</button>
+          {status?.releases.map(r=><Button variant="outline" key={r.hash}
+            onPress={()=>change({...o,date:r.from,blank:null})}>{padDate(r.from)} bis {padDate(r.until)}</Button>)}
+          <Button variant="link" onPress={retry}>Stände neu laden</Button>
         </div>
       </section>:<div className="hm-layout">
         <Editor data={data} state={state} o={o} update={change} prices={prefs.prices} result={r} write={can(me,'core.records.write')}
@@ -198,28 +206,28 @@ function Workspace({me,initial,fixed,path}:{me:User,initial:RecordState,fixed?:C
           <div className="hm-person"><div className="hm-row"><ShieldCheck size={18}/><b>Prüfung</b><span>{o.group||'Muster 13'}</span></div>
             <strong>{p.first} {p.last}</strong><small>{padDate(p.birth)} · {i.person.card.Bedruckungsname||p.card.Name||'Keine VSD'} · {p.card.SKT4124||p.card.Versicherten_ID}</small>
             {proofValid(p,o.date)?<small>Testnachweis vom {padDate(p.proof!)}</small>:(p.card.Versicherten_ID||p.card.SKT4124)&&canDo('prepare.write')&&
-              <button className="link" disabled={action.busy||!validOn(data,o.date)} onClick={()=>
+              <Button variant="link" isDisabled={action.busy||!validOn(data,o.date)} onPress={()=>
                 {if(state.manual?.type!=='KVK'||!['Vorname','Nachname','Strasse','Ort'].some(k=>p.card[k])||
                 window.confirm('Eigene Namens- oder Adressangaben bleiben beim erneuten Einlesen erhalten. Nachweis erfassen?'))
-                save({action:'proof',date:o.date},'Testnachweis in der Akte erfasst.')}}>Test-VSD für dieses Quartal einlesen</button>}
+                save({action:'proof',date:o.date},'Testnachweis in der Akte erfasst.')}}>Test-VSD für dieses Quartal einlesen</Button>}
           </div>
           <div className="hm-totals" aria-live="polite">
             <div className="hm-row"><strong>{o.blank?'Blankoverordnung':i.qty+' Einheiten'}</strong>
               {!o.blank&&prefs.prices&&<b>{money(i.cents)}</b>}</div>
             {!o.blank&&r.orient&&<>{(r.used.length?r.used:[{id:'',total:0}]).map((c,n)=><div key={c.id}>
               <small>Fall {n+1} · {c.total+i.qty} von {r.orient} zur Orientierung</small>
-              <progress max={r.orient!} value={c.total+i.qty}/></div>)}</>}
+              <Progress aria-label={'Fall '+(n+1)+' · Orientierungsmenge'} max={r.orient!} value={c.total+i.qty}/></div>)}</>}
             {(i.bvb||i.lhm||i.approval)&&<div className="hm-tags">{i.bvb&&<b>BVB</b>}{i.lhm&&<b>LHM</b>}{i.approval&&<b>Individuell genehmigt</b>}</div>}
           </div>
           <div className="hm-messages" aria-live="polite">
-            {issues.map((m,n)=><button key={n} className={'hm-'+m.level} onClick={()=>jump(m.field)}>
-              <b>{{warn:'Hinweis',block:'Gesperrt',correct:'Korrigieren',info:'Info'}[m.level]} · {m.rule}</b>{m.text}</button>)}
+            {issues.map((m,n)=><Button variant="plain" key={n} className={'hm-'+m.level} onPress={()=>jump(m.field)}>
+              <b>{{warn:'Hinweis',block:'Gesperrt',correct:'Korrigieren',info:'Info'}[m.level]} · {m.rule}</b>{m.text}</Button>)}
             {!issues.length&&<p className="hm-ok">{!dirty&&!o.group?'Mit einem ICD-Code oder der Diagnosegruppe beginnen.':'Keine offenen Hinweise'}</p>}
           </div>
           <div className="hm-foot">
-            {canDo('prescription.write')&&<button className="btn primary" disabled={r.blocked||action.busy} onClick={()=>show('confirm')}>Vorschau prüfen <ArrowRight size={16}/></button>}
-            {canDo('prepare.write')&&<button className="btn" disabled={action.busy||!orderSchema.safeParse(o).success} onClick={()=>
-              save({action:'prepare',order:o},'Entwurf in dieser Akte gespeichert.')}>Entwurf speichern</button>}
+            {canDo('prescription.write')&&<Button isDisabled={r.blocked||action.busy} onPress={()=>show('confirm')}>Vorschau prüfen <ArrowRight size={16}/></Button>}
+            {canDo('prepare.write')&&<Button variant="outline" isDisabled={action.busy||!orderSchema.safeParse(o).success} onPress={()=>
+              save({action:'prepare',order:o},'Entwurf in dieser Akte gespeichert.')}>Entwurf speichern</Button>}
             {dirty&&<small>Ungespeichert · vor Aktenwechsel sichern</small>}
           </div>
         </div>
@@ -227,55 +235,55 @@ function Workspace({me,initial,fixed,path}:{me:User,initial:RecordState,fixed?:C
     </>}
     {tab==='Verlauf'&&<div className="hm-flow">
       <section><div className="hm-row"><h3>Verordnungen · {state.history.length}</h3>
-        <button className="btn" onClick={()=>open(newOrder())}>Neue Verordnung</button></div>
+        <Button variant="outline" onPress={()=>open(newOrder())}>Neue Verordnung</Button></div>
         {!state.history.length&&<p>Noch keine Testverordnungen.</p>}
         {state.history.map(item=><div key={item.id} className="hm-history">
           <b>{padDate(item.order.date)} · {item.order.group} · {item.order.codes.filter(Boolean).join(' / ')}</b>
           <p>{item.order.blank?'BLANKOVERORDNUNG':item.lines.map(l=>l.qty+' × '+l.title).join(' · ')}</p>
           <small>{item.author} {prefs.prices&&money(item.cents)} {item.canceled&&' · Storniert am '+padDate(item.canceled)}</small>
-          <div className="hm-buttons"><button className="link" onClick={()=>{view(item);show('detail')}}>Details</button>
-            <button className="btn" onClick={()=>reuse(item)}><Copy size={15}/> Übernehmen</button>
+          <div className="hm-buttons"><Button variant="link" onPress={()=>{view(item);show('detail')}}>Details</Button>
+            <Button variant="outline" onPress={()=>reuse(item)}><Copy size={15}/> Übernehmen</Button>
             {!item.canceled&&<>
               <FileButton item={item}/>
-              {canDo('cancel.write')&&<button className="link danger" onClick={()=>{view(item);show('cancel')}}>Stornieren</button>}</>}
+              {canDo('cancel.write')&&<Button variant="link" className="danger" onPress={()=>{view(item);show('cancel')}}>Stornieren</Button>}</>}
           </div></div>)}
       </section>
       <section><h3>Altverordnungen vor Oktober 2020</h3>
-        {state.legacy?.map((a,n)=><details key={n}><summary>{padDate(a.date)} · {a.source}</summary>
-          <p style={{whiteSpace:'pre-wrap'}}>{a.content}</p></details>)}
-        {canDo('prescription.write')&&<details><summary>Altbeleg dokumentieren</summary>
-          <label>Datum des Altbelegs<input type="date" value={legacy.date} min={p.birth} max="2020-09-30"
-            onChange={e=>archive({...legacy,date:e.target.value})}/></label>
-          <label>Quelle<input maxLength={120} value={legacy.source} onChange={e=>archive({...legacy,source:e.target.value})}/></label>
-          <label>Dokumentation des Altbelegs<textarea maxLength={7000} value={legacy.content} onChange={e=>archive({...legacy,content:e.target.value})}/></label>
-          <button className="btn" disabled={action.busy||!legacy.source.trim()||!legacy.content.trim()||!legacy.date||legacy.date>= '2020-10-01'||legacy.date<p.birth}
-            onClick={()=>save({action:'legacy',legacy},'Altbeleg archiviert.')}>Als Altbeleg archivieren</button>
-        </details>}</section>
+        {state.legacy?.map((a,n)=><Disclosure key={n}><DisclosureTrigger>{padDate(a.date)} · {a.source}</DisclosureTrigger>
+          <p style={{whiteSpace:'pre-wrap'}}>{a.content}</p></Disclosure>)}
+        {canDo('prescription.write')&&<Disclosure><DisclosureTrigger>Altbeleg dokumentieren</DisclosureTrigger>
+          <Label>Datum des Altbelegs<Input type="date" value={legacy.date} min={p.birth} max="2020-09-30"
+            onChange={e=>archive({...legacy,date:e.target.value})}/></Label>
+          <Label>Quelle<Input maxLength={120} value={legacy.source} onChange={e=>archive({...legacy,source:e.target.value})}/></Label>
+          <Label>Dokumentation des Altbelegs<Textarea maxLength={7000} value={legacy.content} onChange={e=>archive({...legacy,content:e.target.value})}/></Label>
+          <Button variant="outline" isDisabled={action.busy||!legacy.source.trim()||!legacy.content.trim()||!legacy.date||legacy.date>= '2020-10-01'||legacy.date<p.birth}
+            onPress={()=>save({action:'legacy',legacy},'Altbeleg archiviert.')}>Als Altbeleg archivieren</Button>
+        </Disclosure>}</section>
       <section><h3>Genehmigungen</h3>{state.approvals.map(a=><div key={a.id} className="hm-row">
         {a.group} · {a.codes.join(', ')} · {a.until?'bis '+padDate(a.until):'unbefristet'}
          · {a.carrier} · {ready?approvalStatus(a,p,o.date,data)||'gültig':'Stand fehlt'}
-        {ready&&canDo('approval.write')&&<button className="link" onClick={()=>approvalDialog(a)}>Bearbeiten</button>}</div>)}
-        {ready&&canDo('approval.write')&&<button className="link" onClick={()=>approvalDialog()}>Genehmigung erfassen</button>}</section>
+        {ready&&canDo('approval.write')&&<Button variant="link" onPress={()=>approvalDialog(a)}>Bearbeiten</Button>}</div>)}
+        {ready&&canDo('approval.write')&&<Button variant="link" onPress={()=>approvalDialog()}>Genehmigung erfassen</Button>}</section>
     </div>}
     {tab==='Statistik'&&<Statistics pid={p.id} allow={canDo('export.read')}/>}
     {tab==='Vorgaben'&&<div className="hm-flow">{ready&&<section><h3>Persönliche Vorgaben für neue Verordnungen</h3>
-      <label>Bereich<select value={prefs.area} onChange={e=>settings({area:+e.target.value})}><option value="-1">Offen</option>
-        {areas.map((a,n)=><option value={n} key={a}>{a}</option>)}</select></label>
-      <label>Hausbesuch<select value={String(prefs.visit)} onChange={e=>settings({visit:e.target.value==='null'?null:e.target.value==='true'})}>
-        <option value="null">Offen</option><option value="true">Ja</option><option value="false">Nein</option></select></label>
-      <label className="hm-check"><input type="checkbox" checked={prefs.report} onChange={e=>settings({report:e.target.checked})}/>Therapiebericht anfordern</label>
+      <Label>Bereich<NativeSelect value={prefs.area} onChange={e=>settings({area:+e.target.value})}><option value="-1">Offen</option>
+        {areas.map((a,n)=><option value={n} key={a}>{a}</option>)}</NativeSelect></Label>
+      <Label>Hausbesuch<NativeSelect value={String(prefs.visit)} onChange={e=>settings({visit:e.target.value==='null'?null:e.target.value==='true'})}>
+        <option value="null">Offen</option><option value="true">Ja</option><option value="false">Nein</option></NativeSelect></Label>
+      <Label className="hm-check"><NativeCheckbox checked={prefs.report} onChange={e=>settings({report:e.target.checked})}/>Therapiebericht anfordern</Label>
       <small>Gilt für dieses Konto in diesem Browser.</small></section>}
       {ready&&<section><h3>Preise · {data.priceSource}</h3>
-        <label className="hm-check"><input type="checkbox" checked={prefs.prices} onChange={e=>settings({prices:e.target.checked})}/>Preise bei der Verordnung anzeigen</label>
-        <div className="hm-grid"><label>Position<select value={position} onChange={e=>choose(e.target.value)}>
-          {Object.keys(data.prices).map(k=><option key={k}>{k}</option>)}</select></label>
-          <label>Eigener Preis in Cent<input type="number" min={0} max={999999} value={price} onChange={e=>settings({rates:{...prefs.rates,[position]:+e.target.value}})}/></label></div>
-        <button className="link" onClick={()=>{if(window.confirm('Alle eigenen Preise durch die Preise des Katalogs ersetzen?'))settings({rates:{}})}}>Prüfpreise wiederherstellen</button>
+        <Label className="hm-check"><NativeCheckbox checked={prefs.prices} onChange={e=>settings({prices:e.target.checked})}/>Preise bei der Verordnung anzeigen</Label>
+        <div className="hm-grid"><Label>Position<NativeSelect value={position} onChange={e=>choose(e.target.value)}>
+          {Object.keys(data.prices).map(k=><option key={k}>{k}</option>)}</NativeSelect></Label>
+          <Label>Eigener Preis in Cent<Input type="number" min={0} max={999999} value={price} onChange={e=>settings({rates:{...prefs.rates,[position]:+e.target.value}})}/></Label></div>
+        <Button variant="link" onPress={()=>{if(window.confirm('Alle eigenen Preise durch die Preise des Katalogs ersetzen?'))settings({rates:{}})}}>Prüfpreise wiederherstellen</Button>
       </section>}
       {automatic&&<section><h3>Automatische Aktualisierung</h3>
         <p>{status?.checkedAt?'Zuletzt erfolgreich geprüft am '+new Date(status.checkedAt).toLocaleString('de-DE',{timeZone:'Europe/Berlin'}):'Noch keine erfolgreiche Prüfung.'}</p>
         {status?.releases.map(r=><div key={r.hash}>{padDate(r.from)} bis {padDate(r.until)}</div>)}
-        <button className="link" onClick={retry}>Stände neu laden</button>
+        <Button variant="link" onPress={retry}>Stände neu laden</Button>
       </section>}
       <section><h3>Lokale Unterlagen</h3>
         <small>{automatic?'KBV- und GKV-Stammdaten zum Ausstellungsdatum. Die PDF-Unterlagen sind feste Referenzen.':data.validFrom?'Stichtagsprofil · Januar 2027 · nur Testausstellungen':'Prüfdateien mit historischen Gültigkeitszeiträumen. Nur zur Erprobung.'}</small>
@@ -284,8 +292,8 @@ function Workspace({me,initial,fixed,path}:{me:User,initial:RecordState,fixed?:C
           const title=['Heilmittel-Richtlinie ab 05.08.2025','Heilmittel-Richtlinie ab 01.01.2027','Diagnoseliste BVB und LHM','Besondere Verordnungsbedarfe · Anhang 1 ab Seite 16'][n]
           const load=()=>downloadFile('/modules/hmv/references/'+file)
           return <div key={file} className="hm-row">
-            <button className="link" onClick={()=>action.run(async()=>saveFile(await load(),file))}>{title} · PDF</button>
-            <button className="btn" aria-label={title+' anzeigen'} onClick={()=>{
+            <Button variant="link" onPress={()=>action.run(async()=>saveFile(await load(),file))}>{title} · PDF</Button>
+            <Button variant="outline" aria-label={title+' anzeigen'} onPress={()=>{
               const viewer=window.open('about:blank','_blank')
               if(viewer) viewer.opener=null
               void action.run(async()=>{
@@ -297,11 +305,11 @@ function Workspace({me,initial,fixed,path}:{me:User,initial:RecordState,fixed?:C
                   setTimeout(()=>URL.revokeObjectURL(href),60000)
                 } catch(e) {viewer?.close();throw e}
               })
-            }}>Anzeigen</button>
+            }}>Anzeigen</Button>
           </div>
         })}
       </section>
-      <section><button className="btn" aria-expanded={comparison} onClick={()=>compare(!comparison)}>Regulären Katalog für Januar 2027 vergleichen</button>
+      <section><Button variant="outline" aria-expanded={comparison} onPress={()=>compare(!comparison)}>Regulären Katalog für Januar 2027 vergleichen</Button>
         {comparison&&<Comparison state={state}/>}</section></div>}
     {dialog&&(ready||!['confirm','manual','approval'].includes(dialog))&&<Modal className="hm-modal" title={{manual:'Testpersonalien ohne eGK',confirm:'Vorschau · Muster 13',approval:'Individuelle Genehmigung',cancel:'Ganze Verordnung stornieren?',detail:'Verordnungsdetails',reset:'Eingaben verwerfen?'}[dialog]} onClose={close}>
       {dialog==='manual'&&<ManualForm initial={state.manual} busy={action.busy}
@@ -310,14 +318,14 @@ function Workspace({me,initial,fixed,path}:{me:User,initial:RecordState,fixed?:C
         save={v=>save({action:'approval',approval:v,target:approval?.id},'Genehmigung gespeichert.')}/>}
       {dialog==='confirm'&&<><Detail item={i} prices={prefs.prices}/>
         {!orderSchema.safeParse(o).success&&<ErrorBox message="Eingaben prüfen. Nur ganze Einheiten und positive Frequenzen mit höchstens einer Nachkommastelle."/>}
-        <footer className="actions"><button className="btn" onClick={close}>Ändern</button>
-          <button className="btn primary" disabled={action.busy||!orderSchema.safeParse(o).success||r.blocked} onClick={issue}>
-            {i.warnings.length?'Trotz Hinweisen ausstellen':'Testverordnung ausstellen'}</button></footer></>}
+        <FormActions><Button variant="outline" onPress={close}>Ändern</Button>
+          <Button isDisabled={action.busy||!orderSchema.safeParse(o).success||r.blocked} onPress={issue}>
+            {i.warnings.length?'Trotz Hinweisen ausstellen':'Testverordnung ausstellen'}</Button></FormActions></>}
       {current&&(dialog==='detail'||dialog==='cancel')&&<><Detail item={current}/>
-        {dialog==='cancel'&&<button className="btn danger" disabled={action.busy} onClick={()=>
-          save({action:'cancel',target:current.id},'Storniert. Der Beleg bleibt im Verlauf.')}>Storno bestätigen</button>}</>}
-      {dialog==='reset'&&<div className="hm-buttons"><button className="btn" onClick={close}>Zurück</button>
-        <button className="btn danger" onClick={()=>next?open(next,true):save({action:'prepare',order:null},'Entwurf gelöscht.')}>Verwerfen</button></div>}
+        {dialog==='cancel'&&<Button variant="outline" className="danger" isDisabled={action.busy} onPress={()=>
+          save({action:'cancel',target:current.id},'Storniert. Der Beleg bleibt im Verlauf.')}>Storno bestätigen</Button>}</>}
+      {dialog==='reset'&&<div className="hm-buttons"><Button variant="outline" onPress={close}>Zurück</Button>
+        <Button variant="outline" className="danger" onPress={()=>next?open(next,true):save({action:'prepare',order:null},'Entwurf gelöscht.')}>Verwerfen</Button></div>}
       <ErrorBox message={action.error}/>
     </Modal>}
   </div>

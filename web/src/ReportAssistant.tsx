@@ -1,5 +1,10 @@
+import { Button } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { FieldSet, Label } from '@/components/ui/field'
+import { NativeCheckbox } from '@/components/ui/input'
+import { Spinner } from '@/components/ui/spinner'
+import { Textarea } from '@/components/ui/textarea'
 import {useEffect,useRef,useState} from 'react'
-import {LoaderCircle} from 'lucide-react'
 import type {ReportPassage,ReportResult,ReportSource} from '../../shared/ai-report'
 import type {ChartDocument} from '../../shared/documents'
 import type {ChartEntry} from '../../shared/types'
@@ -23,15 +28,15 @@ function Review({label,result,accept,disabled}:Result & Pick<Props,'accept'|'dis
   return <article>
     <strong>{label}</strong>
     <p className="pre" tabIndex={0}>{text}</p>
-    <details>
-      <summary>Fundstelle öffnen</summary>
+    <Disclosure>
+      <DisclosureTrigger>Fundstelle öffnen</DisclosureTrigger>
       <p className="pre" tabIndex={0}>{original.slice(0,start)}<mark>{quote}</mark>{original.slice(start+quote.length)}</p>
-      {!accepted && <label className="report-option"><input type="checkbox" checked={checked} disabled={disabled || action.busy}
-        onChange={event=>check(event.target.checked)}/>Passage am Original geprüft</label>}
-    </details>
+      {!accepted && <Label className="report-option"><NativeCheckbox checked={checked} disabled={disabled || action.busy}
+        onChange={event=>check(event.target.checked)}/>Passage am Original geprüft</Label>}
+    </Disclosure>
     {accepted ? <small role="status">Im persönlichen Entwurf angehängt</small> :
-      <button className="btn" type="button" disabled={!checked || disabled || action.busy}
-        onClick={()=>action.run(async()=>{await accept(result);finish(true)})}>Passage anhängen</button>}
+      <Button variant="outline" type="button" isDisabled={!checked || disabled || action.busy}
+        onPress={()=>action.run(async()=>{await accept(result);finish(true)})}>Passage anhängen</Button>}
     <ErrorBox message={action.error}/>
   </article>
 }
@@ -76,32 +81,32 @@ export function ReportAssistant({path,documents,disabled,accept}:Props) {
   return <section className="report-assistant" aria-label="Bericht mit Fundstellen">
     <h3>Bericht mit Fundstellen</h3>
     {!results.length && !working ? <>
-      <label>Eigene Notiz für den Vorschlag
-        <textarea value={note} rows={3} maxLength={6000} disabled={disabled} onChange={e=>{setNote(e.target.value);confirm(false)}}/>
-      </label>
+      <Label>Eigene Notiz für den Vorschlag
+        <Textarea value={note} rows={3} maxLength={6000} disabled={disabled} onChange={e=>{setNote(e.target.value);confirm(false)}}/>
+      </Label>
       <small>Diese Notiz bleibt nur bis zum Schließen sichtbar. Die Dokumentation oben wird separat gesichert.</small>
       <ErrorBox message={entries.error || docs.error}/>
-      <fieldset><legend>Freigegebene Quellen · bis zu drei wählen</legend>
+      <FieldSet><legend>Freigegebene Quellen · bis zu drei wählen</legend>
         {!options.length && <small>{!entries.data || (documents && !docs.data)?'Quellen werden geladen …':'Keine passenden Quellen vorhanden.'}</small>}
         {options.map(({label,source})=>{
           if (source.kind==='note') return null
           const checked=selection.includes(source.id)
-          return <label className="report-option" key={source.id}>
-            <input type="checkbox" checked={checked} disabled={disabled || (!checked && selection.length>=3)}
+          return <Label className="report-option" key={source.id}>
+            <NativeCheckbox checked={checked} disabled={disabled || (!checked && selection.length>=3)}
               onChange={()=>{select(checked?selection.filter(id=>id!==source.id):[...selection,source.id]);confirm(false)}}/>{label}
-          </label>
+          </Label>
         })}
-      </fieldset>
-      <label className="report-option"><input type="checkbox" checked={confirmed} disabled={disabled || !sources.length}
-        onChange={e=>confirm(e.target.checked)}/>Notiz und ausgewählte Quellen einschließlich Nachträgen einzeln an das lokale Modell senden</label>
-      <button type="button" className="btn" disabled={!sources.length || !confirmed || disabled} onClick={()=>void generate()}>Bericht entwerfen</button>
+      </FieldSet>
+      <Label className="report-option"><NativeCheckbox checked={confirmed} disabled={disabled || !sources.length}
+        onChange={e=>confirm(e.target.checked)}/>Notiz und ausgewählte Quellen einschließlich Nachträgen einzeln an das lokale Modell senden</Label>
+      <Button variant="outline" type="button" isDisabled={!sources.length || !confirmed || disabled} onPress={()=>void generate()}>Bericht entwerfen</Button>
     </> : <>
       <small>Modellvorschläge können falsch sein. Jeden Absatz mit der markierten Stelle, dem gesamten Eintrag und etwaigen Berichtigungen vergleichen. PDF-Auszüge können unvollständig sein.</small>
       {results.map((row,index)=><Review key={index} {...row} accept={accept} disabled={disabled || working}/>)}
       {working ? <div className="record-buttons">
-        <span role="status"><LoaderCircle className="spin" size={15}/> Quellen werden verarbeitet …</span>
-        <button type="button" className="btn" onClick={()=>pending.current?.abort()}>Anfrage stoppen</button>
-      </div> : <button type="button" disabled={disabled} className="btn" onClick={()=>{setResults([]);confirm(false)}}>Quellen neu wählen</button>}
+        <span role="status"><Spinner size={15}/> Quellen werden verarbeitet …</span>
+        <Button variant="outline" type="button" onPress={()=>pending.current?.abort()}>Anfrage stoppen</Button>
+      </div> : <Button variant="outline" type="button" isDisabled={disabled} onPress={()=>{setResults([]);confirm(false)}}>Quellen neu wählen</Button>}
     </>}
   </section>
 }

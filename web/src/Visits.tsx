@@ -1,3 +1,10 @@
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, SectionHeader } from '@/components/ui/card'
+import { FieldSet, Form, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import {useEffect,useRef,useState} from 'react'
 import {CarFront,CheckCircle2,LockKeyhole,MapPin,RefreshCw,ShieldCheck,WifiOff} from 'lucide-react'
 import {can} from '../../shared/access'
@@ -61,16 +68,16 @@ function Day({lock,refresh,me}:Props) {
   }
   return <section className="page visits">
     <div className="visits-wrap">
-      <div className="section-head">
+      <SectionHeader>
         <div><h2>{bundle?'Unterwegs':review?'Abgleich':'Meine Tagesroute'}</h2><small>Physiotherapie · Labor mit Testdaten</small></div>
         <div className="visits-tools">
-          {bundle || review ? <button className="btn" onClick={back}>Zur Route</button> : <>
-            <label>Besuchstag<input type="date" value={date} onChange={e=>choose(e.target.value)}/></label>
-            <button type="button" className="btn" onClick={back}><RefreshCw/>Aktualisieren</button>
+          {bundle || review ? <Button variant="outline" onPress={back}>Zur Route</Button> : <>
+            <Label>Besuchstag<Input type="date" value={date} onChange={e=>choose(e.target.value)}/></Label>
+            <Button variant="outline" type="button" onPress={back}><RefreshCw/>Aktualisieren</Button>
           </>}
-          <button type="button" className="btn" onClick={lock}><LockKeyhole/>Tablet sperren</button>
+          <Button variant="outline" type="button" onPress={lock}><LockKeyhole/>Tablet sperren</Button>
         </div>
-      </div>
+      </SectionHeader>
       {offline && <div className="visits-warning" role="status"><WifiOff/>Offline · Nur mitgenommene Inhalte nutzen. Nach der Rückkehr abgleichen.</div>}
       {bundle ? <>
         <p className="visits-warning">Nur in diesem Tab bis höchstens {new Date(bundle.expires).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr.
@@ -112,35 +119,35 @@ function Plan({date,open,review,update,canPlan}:{date:string,open:(b:Bundle)=>vo
   }
   return <>
     <p className="visits-help">Für Hausbesuche zuerst die Wegezeit vor oder nach dem Termin reservieren. Nur heutige, ausdrücklich ausgewählte Besuche und Unterlagen mitnehmen.</p>
-    {data.items.map(stop=><article className="card" key={stop.id}>
+    {data.items.map(stop=><Card as="article" key={stop.id}>
       <Stop stop={stop}/>
-      {stop.pending ? <button className="btn primary" disabled={action.busy} onClick={()=>action.run(async()=>{
+      {stop.pending ? <Button isDisabled={action.busy} onPress={()=>action.run(async()=>{
         review(await api<VisitResult>(endpoint(stop.id)+'/resume','POST',{}))
-      })}>Gespeicherten Entwurf abgleichen</button> :
-        stop.documented ? <span className="chip green">Dokumentiert</span> : <>
+      })}>Gespeicherten Entwurf abgleichen</Button> :
+        stop.documented ? <Badge variant="green">Dokumentiert</Badge> : <>
           {canPlan && <Travel stop={stop} update={update} disabled={action.busy}/>}
           {!!(stop.before || stop.after) && date===calendarDate() && <div className="visits-pick">
-            <label className="checkbox"><input type="checkbox" checked={!!choice[stop.id]} disabled={action.busy}
-              onChange={e=>set(stop.id,e.target.checked?[]:undefined)}/>Diesen Besuch mitnehmen</label>
-            {choice[stop.id] && <fieldset disabled={action.busy}>
+            <Label className="checkbox"><NativeCheckbox checked={!!choice[stop.id]} disabled={action.busy}
+              onChange={e=>set(stop.id,e.target.checked?[]:undefined)}/>Diesen Besuch mitnehmen</Label>
+            {choice[stop.id] && <FieldSet disabled={action.busy}>
               <legend>Zusätzlich zu Name, Geburtsdatum und Termin</legend>
-              {visitFields.map(field=><label key={field} className="checkbox">
-                <input type="checkbox" checked={choice[stop.id].includes(field)} onChange={e=>set(stop.id,e.target.checked?
+              {visitFields.map(field=><Label key={field} className="checkbox">
+                <NativeCheckbox checked={choice[stop.id].includes(field)} onChange={e=>set(stop.id,e.target.checked?
                   [...choice[stop.id],field]:choice[stop.id].filter(i=>i!==field))}/>{visitLabels[field]}
-              </label>)}
-            </fieldset>}
+              </Label>)}
+            </FieldSet>}
           </div>}
         </>}
-    </article>)}
-    {selected.length>0 && <section className="card">
+    </Card>)}
+    {selected.length>0 && <Card as="section">
       <h3>Tagesausschnitt · {selected.length} ausgewählt</h3>
       <p className="visits-help">Höchstens {visitMinutes} Minuten im geöffneten Tab, längstens bis zur Sitzungs- oder Zugriffsgrenze.
         Bei Inaktivität, Wechsel in den Hintergrund oder Sperre endet die lokale Ansicht.
         Unabgeglichene Eingaben gehen verloren. Bei eingeschränkten Konten kann bereits der Verbindungsverlust sperren.</p>
-      <label className="checkbox"><input type="checkbox" checked={confirmed} disabled={action.busy}
-        onChange={e=>confirm(e.target.checked)}/>Personen, Termine und mitgenommene Unterlagen geprüft</label>
-      <button className="btn primary" disabled={!confirmed || action.busy} onClick={()=>action.run(take)}>Tagesausschnitt öffnen</button>
-    </section>}
+      <Label className="checkbox"><NativeCheckbox checked={confirmed} disabled={action.busy}
+        onChange={e=>confirm(e.target.checked)}/>Personen, Termine und mitgenommene Unterlagen geprüft</Label>
+      <Button isDisabled={!confirmed || action.busy} onPress={()=>action.run(take)}>Tagesausschnitt öffnen</Button>
+    </Card>}
     <ErrorBox message={action.error}/>
   </>
 }
@@ -161,17 +168,17 @@ function Travel({stop,update,disabled}:{stop:VisitStop,update:()=>void,disabled:
     update()
   }
   return <>
-    <form className="visits-tools" onSubmit={action.submit(async form=>{
+    <Form className="visits-tools" onSubmit={action.submit(async form=>{
       const before=Number(form.get('before')),after=Number(form.get('after'))
       if(!before && !after) throw Error('Mindestens einen Weg in Minuten angeben.')
       await save(before,after)
     })}>
-      <label>Anfahrt in Min.<input type="number" name="before" required min={0} max={240} defaultValue={stop.before} disabled={busy}/></label>
-      <label>Rückweg in Min.<input type="number" name="after" required min={0} max={240} defaultValue={stop.after} disabled={busy}/></label>
-      <button className="btn" disabled={busy}><CarFront/>Wegezeit reservieren</button>
-      {!!(stop.before || stop.after) && <button className="btn" disabled={busy} type="button"
-        onClick={()=>action.run(()=>save(0,0))}>Wegezeit freigeben</button>}
-    </form>
+      <Label>Anfahrt in Min.<Input type="number" name="before" required min={0} max={240} defaultValue={stop.before} disabled={busy}/></Label>
+      <Label>Rückweg in Min.<Input type="number" name="after" required min={0} max={240} defaultValue={stop.after} disabled={busy}/></Label>
+      <Button variant="outline" type="submit" isDisabled={busy}><CarFront/>Wegezeit reservieren</Button>
+      {!!(stop.before || stop.after) && <Button variant="outline" isDisabled={busy} type="button"
+        onPress={()=>action.run(()=>save(0,0))}>Wegezeit freigeben</Button>}
+    </Form>
     <ErrorBox message={action.error}/>
   </>
 }
@@ -188,26 +195,26 @@ function MobileVisit({packet,refresh}:{packet:VisitPacket,refresh:()=>void}) {
   const [result,display]=useState<VisitResult>()
   const action=useAction()
   if(result) return <Review initial={result} refresh={refresh}/>
-  return <article className="card">
+  return <Card as="article">
     <Stop stop={packet.stop}/>
     <Contents items={packet.content}/>
     <h3>Unbestätigter Entwurf · nur auf diesem Gerät</h3>
-    <form className="form-grid" onSubmit={action.submit(async()=>{
+    <Form layout="grid" onSubmit={action.submit(async()=>{
       display(await api<VisitResult>(endpoint(packet.stop.id)+'/review','POST',{receipt:packet.receipt,...draft},AbortSignal.timeout(10000)))
     })}>
-      <label className="wide">Behandlungsverlauf<textarea required rows={4} disabled={action.busy} value={draft.notes} autoComplete="off"
-        maxLength={8000} onChange={e=>set({...draft,notes:e.target.value})}/></label>
-      <label className="wide">Übungen für zu Hause<textarea disabled={action.busy} rows={2} value={draft.exercises} autoComplete="off"
-        maxLength={8000} onChange={e=>set({...draft,exercises:e.target.value})}/></label>
-      <label>Leistungsnachweis<select value={draft.evidence} disabled={action.busy}
+      <Label className="wide">Behandlungsverlauf<Textarea required rows={4} disabled={action.busy} value={draft.notes} autoComplete="off"
+        maxLength={8000} onChange={e=>set({...draft,notes:e.target.value})}/></Label>
+      <Label className="wide">Übungen für zu Hause<Textarea disabled={action.busy} rows={2} value={draft.exercises} autoComplete="off"
+        maxLength={8000} onChange={e=>set({...draft,exercises:e.target.value})}/></Label>
+      <Label>Leistungsnachweis<NativeSelect value={draft.evidence} disabled={action.busy}
         onChange={e=>set({...draft,evidence:e.target.value as VisitDraft['evidence']})}>
         <option>Offen</option><option>Bestätigt</option>
-      </select></label>
+      </NativeSelect></Label>
       <small>Erst beim Abgleich wird der Entwurf verschlüsselt auf dem Praxisserver gespeichert. Die Sitzung danach getrennt bestätigen.</small>
       <ErrorBox message={action.error}/>
-      <button className="btn primary wide" disabled={action.busy || !draft.notes.trim()}>Entwurf mit Praxisserver abgleichen</button>
-    </form>
-  </article>
+      <Button type="submit" className="wide" isDisabled={action.busy || !draft.notes.trim()}>Entwurf mit Praxisserver abgleichen</Button>
+    </Form>
+  </Card>
 }
 
 function Review({initial,refresh}:{initial:VisitResult,refresh:()=>void}) {
@@ -215,8 +222,8 @@ function Review({initial,refresh}:{initial:VisitResult,refresh:()=>void}) {
   const [checked,confirm]=useState(false)
   const [discarded,discard]=useState(false)
   const action=useAction()
-  if(discarded) return <article className="card" role="status">Entwurf verworfen.</article>
-  if(result.state==='applied') return <article className="card visits-success" role="status"><CheckCircle2/>Sitzung übernommen · {result.sessionId.slice(0,8)}</article>
+  if(discarded) return <Card as="article" role="status">Entwurf verworfen.</Card>
+  if(result.state==='applied') return <Card as="article" className="visits-success" role="status"><CheckCircle2/>Sitzung übernommen · {result.sessionId.slice(0,8)}</Card>
   const path=endpoint(result.stop.id)
   async function decide(kind:'apply'|'rebase'|'discard'|'resume') {
     if(result.state==='applied') return
@@ -228,7 +235,7 @@ function Review({initial,refresh}:{initial:VisitResult,refresh:()=>void}) {
     confirm(false)
     if(kind==='apply' || kind==='discard') refresh()
   }
-  return <article className="card">
+  return <Card as="article">
     <Stop stop={result.stop}/>
     <h3>{result.state==='conflict'?'Konflikt · Klärung erforderlich':'Abgleich ohne Abweichung'}</h3>
     {result.changes.length>0 && <div className="visits-warning" role="alert">
@@ -239,18 +246,18 @@ function Review({initial,refresh}:{initial:VisitResult,refresh:()=>void}) {
     <p className="visits-help">Gespeicherter Entwurf · Nachweis {result.draft.evidence}</p>
     <p className="visits-text">{result.draft.notes}</p>
     {result.draft.exercises && <p className="visits-text">{result.draft.exercises}</p>}
-    <label className="checkbox"><input type="checkbox" checked={checked} disabled={action.busy} onChange={e=>confirm(e.target.checked)}/>
-      Identität, aktuellen Stand, Entwurf und Nachweis geprüft</label>
+    <Label className="checkbox"><NativeCheckbox checked={checked} disabled={action.busy} onChange={e=>confirm(e.target.checked)}/>
+      Identität, aktuellen Stand, Entwurf und Nachweis geprüft</Label>
     <div className="visits-tools">
-      {result.state==='ready' && <button className="btn primary" disabled={!checked || action.busy}
-        onClick={()=>action.run(()=>decide('apply'))}><ShieldCheck/>Sitzung verbindlich übernehmen</button>}
-      {result.token && <button className="btn primary" disabled={!checked || action.busy}
-        onClick={()=>action.run(()=>decide('rebase'))}>Geänderten Stand für erneute Prüfung übernehmen</button>}
-      <button type="button" className="btn" disabled={action.busy} onClick={()=>action.run(()=>decide('resume'))}>Erneut abgleichen</button>
-      <button type="button" className="btn" disabled={action.busy} onClick={()=>{
+      {result.state==='ready' && <Button isDisabled={!checked || action.busy}
+        onPress={()=>action.run(()=>decide('apply'))}><ShieldCheck/>Sitzung verbindlich übernehmen</Button>}
+      {result.token && <Button isDisabled={!checked || action.busy}
+        onPress={()=>action.run(()=>decide('rebase'))}>Geänderten Stand für erneute Prüfung übernehmen</Button>}
+      <Button variant="outline" type="button" isDisabled={action.busy} onPress={()=>action.run(()=>decide('resume'))}>Erneut abgleichen</Button>
+      <Button variant="outline" type="button" isDisabled={action.busy} onPress={()=>{
         if(window.confirm('Gespeicherten Entwurf ohne Übernahme verwerfen?')) void action.run(()=>decide('discard'))
-      }}>Entwurf verwerfen</button>
+      }}>Entwurf verwerfen</Button>
     </div>
     <ErrorBox message={action.error}/>
-  </article>
+  </Card>
 }

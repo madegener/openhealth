@@ -1,8 +1,17 @@
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, SectionHeader } from '@/components/ui/card'
+import { FieldGroup, Form, FormActions, Label } from '@/components/ui/field'
+import { FileInput, Input, NativeCheckbox } from '@/components/ui/input'
+import { ItemGroup } from '@/components/ui/item'
+import { NativeSelect } from '@/components/ui/native-select'
+import { SearchInput } from '@/components/ui/search-input'
+import { Spinner } from '@/components/ui/spinner'
 import type { DemoPreview } from './demo-data'
 import type {SearchTarget} from '../../shared/search'
 import {PageReader} from './SearchReader'
 import { useEffect, useRef, useState } from 'react'
-import { Download, Eye, FileText, FileUp, LoaderCircle, Search, X } from 'lucide-react'
+import { Download, Eye, FileText, FileUp, X } from 'lucide-react'
 import type { Patient, PatientSummary, User } from '../../shared/types'
 import {maxDocumentBytes as maxFile,documentExtensions as accept} from '../../shared/documents'
 import type { ChartDocument, DocumentEvent, DocumentReview, DocumentTransfer } from '../../shared/documents'
@@ -46,49 +55,49 @@ export function Documents({patient,me,source}:{patient:Patient,me:User,source?:S
   const close=()=>open(undefined)
   function saved(){close();bump(n=>n+1)}
   function upload(previous?:ChartDocument) {
-    return <label className={'btn file-button'+(previous?'':' primary')}><FileUp/>{previous?'Neue Version':'Hochladen'}
-      <input type="file" accept={accept} onChange={event=>{
+    return <Label button={previous ? 'outline' : 'default'} className="file-button"><FileUp/>{previous?'Neue Version':'Hochladen'}
+      <FileInput accept={accept} onChange={event=>{
         const file=event.target.files?.[0]
         if (file) open({mode:'upload',file,previous})
         event.target.value=''
       }}/>
-    </label>
+    </Label>
   }
   return <>
-    <div className="section-head">
+    <SectionHeader>
       <div><h2>Dokumente</h2><small>{import.meta.env.MODE === 'public-demo' ? 'Fiktive PDF-Dokumente · Nur lesen' : 'PDF, JPEG oder PNG · bis 10 MiB je Datei'}</small></div>
       {write && upload()}
-    </div>
+    </SectionHeader>
     {target && data && !match && <p role="alert">Das gesuchte Dokument ist nicht mehr in dieser Fassung freigegeben.</p>}
     <ErrorBox message={action.error}/>
     {queue>0 && <div role="status" className="doc-notice">{queue===1?'Eine Datei benötigt':queue+' Dateien benötigen'} eine Prüfung. Bis zur Entscheidung bleibt die Aktenkopie gesperrt.</div>}
     {!data ? <Loading error={error}/> : !data.length ? <Empty icon={FileText}>Noch keine Dokumente abgelegt.</Empty> :
-      <div className="list">{data.map(d=><div key={d.id} id={'document-'+d.id} tabIndex={-1}
+      <ItemGroup>{data.map(d=><div key={d.id} id={'document-'+d.id} tabIndex={-1}
         className={'task-row document-row'+(d===match?' search-source':'')}>
         <FileText size={20}/><div className="grow">
-          <b>{d.filename}</b> {d.scope && <span className="chip">Vertraulich</span>}
+          <b>{d.filename}</b> {d.scope && <Badge>Vertraulich</Badge>}
           <small>Version {d.version} · {formatTimestamp(d.createdAt)} · {d.authorName}</small>
           <small>{d.source} · {Math.ceil(d.bytes/1024)} KiB</small>
         </div>
-        <span className={'chip doc-'+d.state}>{states[d.state]}</span>
+        <Badge className={'doc-'+d.state}>{states[d.state]}</Badge>
         <div className="record-buttons">
-          <button type="button" className={'btn'+(openReview(d)?' primary':'')} onClick={()=>open({mode:'details',doc:d})}>
+          <Button type="button" variant={openReview(d) ? 'default' : 'outline'} onPress={()=>open({mode:'details',doc:d})}>
             {openReview(d)?'Prüfen':'Details'}
-          </button>
+          </Button>
           {d.state==='released' && <>
-            {can(me,'core.ai.use') && <button type="button" className="btn" onClick={()=>open({mode:'ocr',doc:d})}>Texterkennung</button>}
-            <button type="button" className="btn" onClick={()=>open({mode:'preview',doc:d})}><Eye/>Vorschau</button>
-            <button type="button" className="btn" disabled={action.busy} onClick={()=>action.run(async()=>{
+            {can(me,'core.ai.use') && <Button variant="outline" type="button" onPress={()=>open({mode:'ocr',doc:d})}>Texterkennung</Button>}
+            <Button variant="outline" type="button" onPress={()=>open({mode:'preview',doc:d})}><Eye/>Vorschau</Button>
+            <Button variant="outline" type="button" isDisabled={action.busy} onPress={()=>action.run(async()=>{
               saveFile(await downloadFile(path+'/'+d.id),d.filename)
-            })}><Download/>Herunterladen</button>
+            })}><Download/>Herunterladen</Button>
           </>}
         </div>
-      </div>)}</div>}
+      </div>)}</ItemGroup>}
     {dialog?.mode==='upload' && <Upload confidential={confidential} patient={patient} path={path} file={dialog.file} previous={dialog.previous} close={close} saved={saved}/>}
     {doc && dialog?.mode==='details' && <Details patient={patient} doc={doc} path={item} close={close} saved={saved}>
-      {owner && <button className="btn" type="button" onClick={()=>open({mode:'history',doc})}>Verlauf</button>}
+      {owner && <Button variant="outline" type="button" onPress={()=>open({mode:'history',doc})}>Verlauf</Button>}
       {owner && ['pending','released'].includes(doc.state) &&
-        <button className="btn" type="button" onClick={()=>open({mode:'reassign',doc})}>Zuordnung ändern</button>}
+        <Button variant="outline" type="button" onPress={()=>open({mode:'reassign',doc})}>Zuordnung ändern</Button>}
       {write && (!doc.scope || confidential) && !openReview(doc) && !data?.some(d=>d.seriesId===doc.seriesId && d.version>doc.version) && upload(doc)}
     </Details>}
     {doc && dialog?.mode==='ocr' && <PageReader patientId={patient.id} doc={doc} close={close}/>}
@@ -106,25 +115,25 @@ function Upload({patient,path,file,previous,close,saved,confidential}:Props & {f
   const cancel=()=>{if(!action.busy)close()}
   const problem=!file.size?'Die Datei ist leer.':file.size>maxFile?'Die Datei ist größer als 10 MiB.':''
   return <Modal title={previous?'Neue Version aufnehmen':'Dokument aufnehmen'} onClose={cancel}>
-    <div className="form-grid document-dialog">
-      <section className="card wide"><b>{person(patient)}</b><p>{file.name} · {Math.ceil(file.size/1024)} KiB</p>
-        {previous && <small>Neue Version zu {previous.filename} · Version {previous.version}</small>}</section>
-      {confidential && !previous ? <label className="wide">Dokumentbereich
-        <select value={scope} onChange={event=>setScope(event.target.value)}>
+    <FieldGroup className="document-dialog">
+      <Card as="section" className="wide"><b>{person(patient)}</b><p>{file.name} · {Math.ceil(file.size/1024)} KiB</p>
+        {previous && <small>Neue Version zu {previous.filename} · Version {previous.version}</small>}</Card>
+      {confidential && !previous ? <Label className="wide">Dokumentbereich
+        <NativeSelect value={scope} onChange={event=>setScope(event.target.value)}>
           <option value="general">Allgemeine Dokumente</option>
           <option value="confidential">Vertraulich</option>
-        </select>
-      </label> : <strong className="wide">{scope==='confidential'?'Vertraulich':'Allgemeine Dokumente'}</strong>}
+        </NativeSelect>
+      </Label> : <strong className="wide">{scope==='confidential'?'Vertraulich':'Allgemeine Dokumente'}</strong>}
       <small className="wide">{scope==='confidential'?'Nur mit gesonderter Berechtigung sichtbar. Allgemeine Dokumentenregeln sind ausgesetzt.':
         'Alle mit Dokumentenleserecht für diese Akte sehen die freigegebene Datei. Keine vertraulichen Unterlagen hier ablegen.'} Der Bereich gilt für alle Versionen.</small>
       <p className="wide">Diese Datei wird lokal geprüft. Vorschau, Download und Ausgabe sind erst nach gesonderter Freigabe möglich.</p>
       <ErrorBox message={problem||action.error}/>
-      <footer className="actions"><span className="grow"/><button className="btn" disabled={action.busy} onClick={cancel}>Abbrechen</button>
-        <button className="btn primary" disabled={action.busy || !!problem} onClick={()=>action.run(async()=>{
+      <FormActions><span className="grow"/><Button variant="outline" isDisabled={action.busy} onPress={cancel}>Abbrechen</Button>
+        <Button isDisabled={action.busy || !!problem} onPress={()=>action.run(async()=>{
           await fileApi(path+'?scope='+scope+(previous?'&previousId='+previous.id:''),file)
           saved()
-        })}>{action.busy && <LoaderCircle className="spin"/>}In Quarantäne aufnehmen</button></footer>
-    </div>
+        })}>{action.busy && <Spinner/>}In Quarantäne aufnehmen</Button></FormActions>
+    </FieldGroup>
   </Modal>
 }
 
@@ -133,33 +142,33 @@ function Details({patient,doc,path,close,saved,children}:Props & {doc:ChartDocum
   const cancel=()=>{if(!action.busy)close()}
   const [reject,setReject]=useState(doc.state==='blocked')
   return <Modal title={openReview(doc)?'Dokument prüfen':'Dokumentdetails'} onClose={cancel}>
-    <form className="form-grid document-dialog" onSubmit={action.submit(async form=>{
+    <Form layout="grid" className="document-dialog" onSubmit={action.submit(async form=>{
       const body:DocumentReview=reject ? {decision:'reject',revision:doc.revision,reason:String(form.get('reason'))} :
         {decision:'release',revision:doc.revision,source:String(form.get('source')),confirmed:true}
       await api(path+'/review','POST',body)
       saved()
     })}>
-      <section className="wide card"><b>{person(patient)}</b>
+      <Card as="section" className="wide"><b>{person(patient)}</b>
         <p>{doc.scope && 'Vertraulich · '}{doc.filename} · Version {doc.version} · {states[doc.state]}</p>
         <small>{doc.source} · {doc.mime} · {doc.bytes.toLocaleString('de-DE')} Byte</small>
         {doc.reviewedAt && <small>Geprüft von {doc.reviewer} am {formatTimestamp(doc.reviewedAt)}</small>}
         <small>SHA-256</small><code>{doc.sha256}</code>
-      </section>
+      </Card>
       <ErrorBox message={doc.issue||undefined}/>
       <div className="wide record-buttons">{children}</div>
       {openReview(doc) && <>
         {doc.state==='pending' && <p className="wide">Die lokale Formatprüfung war unauffällig. Sie ersetzt keinen Virenscan. Vor der Freigabe Original und Zuordnung am Eingang prüfen.</p>}
-        {reject ? <label className="wide">Grund der Zurückweisung<input required name="reason" maxLength={500}/></label> : <>
-          <label className="wide">Quelle<input data-focus required name="source" placeholder="z. B. Arztbrief per Post" maxLength={200}/></label>
-          <label className="wide practice-check"><input type="checkbox" required/>Original und Patientenzuordnung geprüft</label>
+        {reject ? <Label className="wide">Grund der Zurückweisung<Input required name="reason" maxLength={500}/></Label> : <>
+          <Label className="wide">Quelle<Input data-focus required name="source" placeholder="z. B. Arztbrief per Post" maxLength={200}/></Label>
+          <Label className="wide practice-check"><NativeCheckbox required/>Original und Patientenzuordnung geprüft</Label>
         </>}
         <Actions action={action} onClose={cancel} label={reject?'Zurückweisen':'Freigeben'}>
-          {doc.state==='pending' && <button className="link" type="button" disabled={action.busy} onClick={()=>setReject(!reject)}>
+          {doc.state==='pending' && <Button variant="link" type="button" isDisabled={action.busy} onPress={()=>setReject(!reject)}>
             {reject?'Zur Freigabe':'Zurückweisen …'}
-          </button>}
+          </Button>}
         </Actions>
       </>}
-    </form>
+    </Form>
   </Modal>
 }
 
@@ -170,30 +179,30 @@ function Reassign({patient,doc,path,close,saved}:Props & {doc:ChartDocument}) {
   const action=useAction()
   const cancel=()=>{if(!action.busy)close()}
   return <Modal title="Zuordnung ändern" onClose={cancel}>
-    <form className="form-grid document-dialog" onSubmit={action.submit(async form=>{
+    <Form layout="grid" className="document-dialog" onSubmit={action.submit(async form=>{
       if(!target) throw new Error('Bitte die neue Akte auswählen.')
       const body:DocumentTransfer={revision:doc.revision,patientId:target.id,reason:String(form.get('reason')),confirmed:true}
       await api(path+'/reassign','POST',body)
       saved()
     })}>
-      <div className="wide card"><b>{person(patient)}</b><p>{doc.scope && 'Vertraulich · '}{doc.filename} · Version {doc.version}</p></div>
+      <Card className="wide"><b>{person(patient)}</b><p>{doc.scope && 'Vertraulich · '}{doc.filename} · Version {doc.version}</p></Card>
       <p className="wide">Nur diese Version wechselt die Akte. Sie beginnt dort als neue Datei in Quarantäne und muss erneut freigegeben werden.</p>
       {target ? <div className="wide name"><b className="grow">{person(target)}</b>
-        <button type="button" className="icon" aria-label="Andere Akte auswählen" onClick={()=>pick(undefined)}><X/></button>
+        <Button variant="ghost" type="button" aria-label="Andere Akte auswählen" onPress={()=>pick(undefined)}><X/></Button>
       </div> : <div className="wide">
-        <div className="field-search"><Search/><input autoComplete="off" type="search" aria-label="Neue Akte suchen" data-focus
-          placeholder="Neue Akte suchen" value={query} onChange={e=>search(e.target.value)}/></div>
+        <SearchInput autoComplete="off" aria-label="Neue Akte suchen" data-focus
+          placeholder="Neue Akte suchen" value={query} onChange={e=>search(e.target.value)}/>
         <ErrorBox message={error}/>
         <div className="coverage-results">
           {data?.items.filter(p=>p.id!==patient.id).map(p=>
-            <button key={p.id} type="button" onClick={()=>pick(p)}>{person(p)}</button>)}
+            <Button variant="plain" key={p.id} type="button" onPress={()=>pick(p)}>{person(p)}</Button>)}
         </div>
         {data && !data.items.some(p=>p.id!==patient.id) && <small>Keine andere Akte gefunden.</small>}
       </div>}
-      <label className="wide">Begründung<input required name="reason" maxLength={500}/></label>
-      {target && <label key={target.id} className="wide practice-check"><input type="checkbox" required/>Beide Akten und Zuordnung geprüft</label>}
+      <Label className="wide">Begründung<Input required name="reason" maxLength={500}/></Label>
+      {target && <Label key={target.id} className="wide practice-check"><NativeCheckbox required/>Beide Akten und Zuordnung geprüft</Label>}
       <Actions action={action} label="Zuordnung bestätigen" onClose={cancel}/>
-    </form>
+    </Form>
   </Modal>
 }
 
@@ -203,14 +212,14 @@ function History({path,close}:Pick<Props,'path'|'close'>) {
   const label=(id:string)=>{const p=people.data?.find(p=>p.id===id);return p?person(p):'…'}
   return <Modal title="Prüfverlauf" onClose={close}>
     {!data ? <Loading error={error}/> : !data.length ? <p>Es liegt noch keine Entscheidung vor.</p> :
-      <div className="form-grid document-dialog"><ErrorBox message={people.error}/>
-        {data.map(d=><div className="card wide" key={d.id}>
+      <FieldGroup className="document-dialog"><ErrorBox message={people.error}/>
+        {data.map(d=><Card className="wide" key={d.id}>
           <b>{decisions[d.action]} · {d.authorName}</b>
           <small>{formatTimestamp(d.createdAt)} · {d.source}</small>
           <p>{label(d.patientId)}{d.nextPatientId && ' → '+label(d.nextPatientId)}</p>
           {d.reason && <small>Grund · {d.reason}</small>}
-        </div>)}
-      </div>}
+        </Card>)}
+      </FieldGroup>}
   </Modal>
 }
 

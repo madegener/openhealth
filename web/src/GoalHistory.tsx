@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/field'
+import { NativeSelect } from '@/components/ui/native-select'
 import {ArrowLeft, ArrowRight, CalendarClock, RefreshCw} from 'lucide-react'
 import {calendarDate} from '../../shared/dates'
 import {goalDue,goalSummaries,type GoalSummary} from '../../shared/goals'
@@ -26,36 +29,36 @@ export function GoalHistory({entries,labels,selected,select,edit,writable,amende
   if (!items.length && !selected) return null
   const today=calendarDate()
   function original(entry:ModuleEntry) {
-    return <button type="button" className="link" onClick={()=>document.getElementById('module-entry-'+entry.id)?.focus()}>
+    return <Button variant="link" type="button" onPress={()=>document.getElementById('module-entry-'+entry.id)?.focus()}>
       {labels.get(entry.id)}{amended(entry.id) && ' · Nachtrag beachten'}
-    </button>
+    </Button>
   }
   function actions(context:GoalSummary) {
     if (context.closed) return null
     const {goal,latestSession,latestEvaluation}=context
     const start=(form:string,values:ModuleEntry['values'])=>edit({form,values,context})
     return <div className="module-buttons">
-      {writable('session') && <button className="btn" onClick={()=>start('session',{goal:goal.id})}>Maßnahme</button>}
-      {latestSession && writable('evaluation') && <button className={'btn'+(latestEvaluation?'':' primary')}
-        onClick={()=>start('evaluation',{session:latestSession.id})}>Zielabgleich</button>}
-      {latestEvaluation && writable('goal') && <button className="btn"
-        onClick={()=>start('goal',{assessment:goal.values.assessment,previous:goal.id})}>Ziel ändern oder fortführen</button>}
-      {latestEvaluation && writable('report') && <button className="btn"
-        onClick={()=>start('report',{evaluation:latestEvaluation.id})}>Ergotherapiebericht</button>}
+      {writable('session') && <Button variant="outline" onPress={()=>start('session',{goal:goal.id})}>Maßnahme</Button>}
+      {latestSession && writable('evaluation') && <Button variant={latestEvaluation ? 'outline' : 'default'}
+        onPress={()=>start('evaluation',{session:latestSession.id})}>Zielabgleich</Button>}
+      {latestEvaluation && writable('goal') && <Button variant="outline"
+        onPress={()=>start('goal',{assessment:goal.values.assessment,previous:goal.id})}>Ziel ändern oder fortführen</Button>}
+      {latestEvaluation && writable('report') && <Button variant="outline"
+        onPress={()=>start('report',{evaluation:latestEvaluation.id})}>Ergotherapiebericht</Button>}
     </div>
   }
   return <section className="goal-history" aria-label="Zielverlauf">
     <div className="goal-picker">
-      <label>Zielverlauf
-        <select value={state?.goal.id??''} onChange={event=>select(event.target.value)}>
+      <Label>Zielverlauf
+        <NativeSelect value={state?.goal.id??''} onChange={event=>select(event.target.value)}>
           {!state && <option value="" disabled>Ziel wählen</option>}
           {items.map(item=><option key={item.goal.id} value={item.goal.id}>
             {labels.get(item.goal.id)} · {states[item.status]}{item.legacy?' · Vorgänger ungeklärt':''}
             {goalDue(item,today)?' · Fällig':''}
           </option>)}
-        </select>
-      </label>
-      {refresh && <button className="btn" onClick={refresh}><RefreshCw/>Neu laden</button>}
+        </NativeSelect>
+      </Label>
+      {refresh && <Button variant="outline" onPress={refresh}><RefreshCw/>Neu laden</Button>}
     </div>
     {!state ? <p role="alert">Das gewählte Ziel ist in dieser Akte nicht verfügbar.</p> : <>
       {state.assessment && <div>Alltagsbefund · {original(state.assessment)}</div>}
@@ -65,15 +68,15 @@ export function GoalHistory({entries,labels,selected,select,edit,writable,amende
           <small>Bisheriges Ziel · {date(state.previous)}</small>
           <strong>{state.previous.values.title}</strong>
           <p>{state.previous.values.criterion}</p>
-          <button type="button" className="link" onClick={()=>select(state.previous!.id)}><ArrowLeft size={15}/>Zum Vorgänger</button>
+          <Button variant="link" type="button" onPress={()=>select(state.previous!.id)}><ArrowLeft size={15}/>Zum Vorgänger</Button>
         </div>}
         <div>
           <small>{state.goal.values.kind} · {states[state.status]} · {date(state.goal)}</small>
           <strong>{state.goal.values.title}</strong>
           <p>{state.goal.values.criterion}</p>
-          {state.successor && <button type="button" className="link" onClick={()=>select(state.successor!.id)}>
+          {state.successor && <Button variant="link" type="button" onPress={()=>select(state.successor!.id)}>
             Zum Nachfolger <ArrowRight size={15}/>
-          </button>}
+          </Button>}
         </div>
         <div className={goalDue(state,today)?'goal-warning':''}>
           <small><CalendarClock size={15}/> Auswertung am</small>

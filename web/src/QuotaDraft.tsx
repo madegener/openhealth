@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {LockKeyhole} from 'lucide-react'
 import {api,err,ErrorBox,formatTimestamp,useAction,useQuery} from './common'
@@ -115,10 +117,10 @@ export function useQuotaDraft(module:string,patient:string,parent:string|undefin
       <ErrorBox message={problem}/>
       {confirm && <div className="qd-choices">
         <b>Entwurf beim Schließen behalten?</b>
-        <button type="button" className="btn" onClick={()=>void finish(true)}>Behalten und schließen</button>
-        <button type="button" className="link danger" onClick={()=>void finish(false)}>Entwurf verwerfen</button>
-        <button type="button" className="link" onClick={()=>ask(undefined)}>Weiterbearbeiten</button>
-        {problem && <button className="link danger" type="button" onClick={confirm}>Ohne Speichern schließen</button>}
+        <Button variant="outline" type="button" onPress={()=>void finish(true)}>Behalten und schließen</Button>
+        <Button variant="link" type="button" className="danger" onPress={()=>void finish(false)}>Entwurf verwerfen</Button>
+        <Button variant="link" type="button" onPress={()=>ask(undefined)}>Weiterbearbeiten</Button>
+        {problem && <Button variant="link" className="danger" type="button" onPress={confirm}>Ohne Speichern schließen</Button>}
       </div>}
     </div>}
 }
@@ -132,16 +134,16 @@ function Recovery({url,title,expanded}:{url:string,title:string,expanded:boolean
   if(!data?.values || deleted) return null
   const labels:Values={date:'Datum',units:'Einheiten',report:'Dokumentation',next:'Vereinbarungen',goal:'Ziel',
     methods:'Interventionen',duration:'Minuten',setting:'Gesprächsform',kind:'Berichtsart',notes:'Bericht'}
-  return <details className="qd-status" open={expanded}>
-    <summary>Privater Entwurf · {title} · {formatTimestamp(data.updatedAt!)}</summary>
+  return <Disclosure className="qd-status" open={expanded}>
+    <DisclosureTrigger>Privater Entwurf · {title} · {formatTimestamp(data.updatedAt!)}</DisclosureTrigger>
     <p>Dieser Entwurf wurde nicht übernommen. Bitte vor dem Verwerfen den Verlauf prüfen.</p>
     {Object.entries(data.values).map(([field,text])=>text && <p key={field} className="pre"><b>{labels[field] ?? field}</b> · {text}</p>)}
     <ErrorBox message={action.error}/>
-    <button className="link danger" disabled={action.busy} onClick={()=>{
+    <Button variant="link" className="danger" isDisabled={action.busy} onPress={()=>{
       if(!ask) return confirm(true)
       void action.run(async()=>{await api(url,'PUT',{revision:data.revision,values:null});hide(true)})
-    }}>{ask?'Verwerfen bestätigen':'Entwurf verwerfen'}</button>
-  </details>
+    }}>{ask?'Verwerfen bestätigen':'Entwurf verwerfen'}</Button>
+  </Disclosure>
 }
 type RecoveryProps={moduleId:string,patientId:string,quotaId:string,session:boolean,report:boolean,initialAction?:'session'|'report'|'decision'}
 export function QuotaDraftRecovery({moduleId,patientId,quotaId,session,report,initialAction}:RecoveryProps) {

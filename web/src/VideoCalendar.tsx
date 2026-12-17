@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { Button } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Label } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
 import {useState} from 'react'
 import {Video} from 'lucide-react'
 import {can} from '../../shared/access'
@@ -12,7 +17,7 @@ export function VideoCalendar(props:Props) {
   const [open,show]=useState(false)
   if(!can(props.me,'core.records.write') || !can(props.me,'core.calendar.manage')) return null
   return <>
-    <button className="btn square" title="Videosprechstunde" aria-label="Videosprechstunde" onClick={()=>show(true)}><Video/></button>
+    <Button variant="outline" className="square" title="Videosprechstunde" aria-label="Videosprechstunde" onPress={()=>show(true)}><Video/></Button>
     {open && <Modal title="Videosprechstunde" className="video-modal" onClose={()=>show(false)}>
       <VideoDesk {...props} edit={slot=>{show(false);props.edit(slot)}}/>
     </Modal>}
@@ -39,21 +44,21 @@ function VideoDesk({me,date,refresh,edit}:Props) {
     <p className="video-info">Lokaler WebRTC-Test · Nur Beispieldaten. Keine Aufzeichnung und kein externer Dienst.</p>
     {!enabled && <p>Die Praxisleitung kann den Testdienst aktivieren. Dann können Behandelnde Gäste zu eigenen Einzelterminen einladen.</p>}
     {enabled && <>
-      <label>Tag<input type="date" value={day} onChange={event=>{changeDay(event.target.value);select('')}}/></label>
+      <Label>Tag<Input type="date" value={day} onChange={event=>{changeDay(event.target.value);select('')}}/></Label>
       {day && (!own || !names.data ? <Loading error={appointments.error||names.error}/> :
         !own.length ? <p>Keine offenen eigenen Einzeltermine an diesem Tag. Bitte einen Termin im Kalender anlegen oder einen anderen Tag wählen.</p> :
-        <label>Eigener Termin<select value={selected} onChange={e=>select(e.target.value)}>
+        <Label>Eigener Termin<NativeSelect value={selected} onChange={e=>select(e.target.value)}>
           <option value="">Termin auswählen</option>
           {own.map(a=><option key={a.id} value={a.id}>{a.start}–{a.end} · {fullName(names.data?.find(p=>p.id===a.patientId))} · {a.type}</option>)}
-        </select></label>)}
+        </NativeSelect></Label>)}
       {slot && <VideoRoom key={slot.id} slot={slot} refresh={refresh} reschedule={()=>edit(slot)}/>}
     </>}
     {can(me,'core.practice.manage') && (enabled ?
-      <details className="video-disable"><summary>Testdienst verwalten</summary>
+      <Disclosure className="video-disable"><DisclosureTrigger>Testdienst verwalten</DisclosureTrigger>
         <p>Das Abschalten sperrt alle Einladungen der Praxis und beendet die laufenden Verbindungen.</p>
-        <button className="btn danger" disabled={action.busy} onClick={toggle}>Testdienst abschalten</button>
-      </details> :
-      <button className="btn primary" disabled={action.busy} onClick={toggle}>Testdienst aktivieren</button>)}
+        <Button variant="outline" className="danger" isDisabled={action.busy} onPress={toggle}>Testdienst abschalten</Button>
+      </Disclosure> :
+      <Button isDisabled={action.busy} onPress={toggle}>Testdienst aktivieren</Button>)}
     <ErrorBox message={action.error}/>
   </div>
 }

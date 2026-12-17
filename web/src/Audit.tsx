@@ -1,3 +1,12 @@
+import { Alert } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { SectionHeader } from '@/components/ui/card'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Label } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Item, ItemGroup, rowStyles } from '@/components/ui/item'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Pagination } from '@/components/ui/navigation'
 import { useEffect, useState } from 'react'
 import { History, RefreshCw, ShieldCheck, UserRoundSearch, X } from 'lucide-react'
 import type { PatientSummary, User } from '../../shared/types'
@@ -144,10 +153,10 @@ function PickPatient({select,close}:{select:(p:PatientSummary)=>void,close:()=>v
   const [query,search] = useState('')
   const {data,error} = useDirectory(query,0,10)
   return <Modal title="Protokoll nach Patient filtern" onClose={close}>
-    <input type="search" data-focus autoComplete="off" placeholder="Name oder Geburtsdatum"
+    <Input type="search" data-focus autoComplete="off" placeholder="Name oder Geburtsdatum"
       aria-label="Patient suchen" value={query} onChange={event=>search(event.target.value)}/>
     {!data ? <Loading error={error}/> : <div className="audit-choices">
-      {data.items.map(p=><button type="button" className="btn" key={p.id} onClick={()=>select(p)}>{person(p)}</button>)}
+      {data.items.map(p=><Button variant="outline" type="button" key={p.id} onPress={()=>select(p)}>{person(p)}</Button>)}
       <small>{data.total>10 ? 'Die ersten 10 Treffer. Suche verfeinern.' : !data.total ? 'Keine Treffer' : ''}</small>
     </div>}
   </Modal>
@@ -157,17 +166,17 @@ function CheckLog() {
   const check = useAction()
   const [result,display] = useState<Check>()
   return <>
-    <button className="btn" disabled={check.busy} onClick={()=>check.run(async()=>{
+    <Button variant="outline" isDisabled={check.busy} onPress={()=>check.run(async()=>{
       display(undefined)
       display(await api<Check>('/audit/check','POST',{}))
-    })}><ShieldCheck/>{check.busy ? 'Prüfung läuft …' : 'Integrität prüfen'}</button>
+    })}><ShieldCheck/>{check.busy ? 'Prüfung läuft …' : 'Integrität prüfen'}</Button>
     <ErrorBox message={check.error}/>
     {result && (result.ok ?
-      <details className="audit-result">
-        <summary>Prüfung ohne Abweichung · {result.checked} Ereignisse</summary>
+      <Disclosure className="audit-result">
+        <DisclosureTrigger>Prüfung ohne Abweichung · {result.checked} Ereignisse</DisclosureTrigger>
         <small>Prüfwert bis Position {result.checked} · <code>{result.digest}</code></small>
-      </details> :
-      <p className="error" role="alert">Abweichung ab Position {result.at}. Bitte die Praxisleitung informieren und das Protokoll mit einer gesicherten Kopie vergleichen.</p>)}
+      </Disclosure> :
+      <Alert as="p" icon={false}>Abweichung ab Position {result.at}. Bitte die Praxisleitung informieren und das Protokoll mit einer gesicherten Kopie vergleichen.</Alert>)}
   </>
 }
 
@@ -197,54 +206,54 @@ export function Audit({directory, demo = false}:{directory:boolean, demo?:boolea
     go(first({...page.filter,[key]:value || undefined}))
   }
   return <div className="page audit-page">
-    <div className="section-head">
+    <SectionHeader>
       <div className="grow"><h2>Änderungen und Zugriffe</h2><small>Alle Zeiten in Berlin · {demo ? 'Fiktive Ereignisse' : 'Jede Einsicht wird protokolliert.'}</small></div>
-      <button className="btn square" title="Aktualisieren" aria-label="Aktualisieren" onClick={()=>go(first(page.filter))}><RefreshCw/></button>
+      <Button variant="outline" className="square" title="Aktualisieren" aria-label="Aktualisieren" onPress={()=>go(first(page.filter))}><RefreshCw/></Button>
       {!demo && <CheckLog/>}
-    </div>
+    </SectionHeader>
     <div className="audit-filters">
-      <label>Ereignis<select value={page.filter.action ?? ''} onChange={e=>filter('action',e.target.value)}>
+      <Label>Ereignis<NativeSelect value={page.filter.action ?? ''} onChange={e=>filter('action',e.target.value)}>
         <option value="">Alle Ereignisse</option>
         {actions.map(([key,label])=><option key={key} value={key}>{label}</option>)}
-      </select></label>
-      <label>Teammitglied<select value={page.filter.userId ?? ''} onChange={e=>filter('userId',e.target.value)}>
+      </NativeSelect></Label>
+      <Label>Teammitglied<NativeSelect value={page.filter.userId ?? ''} onChange={e=>filter('userId',e.target.value)}>
         <option value="">Alle Personen</option>
         {team?.map(u=><option key={u.id} value={u.id}>{u.name}{u.active?'':' (inaktiv)'}</option>)}
-      </select></label>
-      <label>Von<input type="date" min="0001-01-01" max="9999-12-31" value={page.filter.from ?? ''} onChange={e=>filter('from',e.target.value)}/></label>
-      <label>Bis<input type="date" min="0001-01-01" max="9999-12-31" value={page.filter.to ?? ''} onChange={e=>filter('to',e.target.value)}/></label>
+      </NativeSelect></Label>
+      <Label>Von<Input type="date" min="0001-01-01" max="9999-12-31" value={page.filter.from ?? ''} onChange={e=>filter('from',e.target.value)}/></Label>
+      <Label>Bis<Input type="date" min="0001-01-01" max="9999-12-31" value={page.filter.to ?? ''} onChange={e=>filter('to',e.target.value)}/></Label>
     </div>
     <div className="audit-tools">
-      {directory && <button className={'btn'+(patient?' filtered':'')} onClick={()=>open(true)}>
+      {directory && <Button variant="outline" className={patient ? 'filtered' : ''} onPress={()=>open(true)}>
         <UserRoundSearch/>{patient ? person(patient) : 'Patient auswählen'}
-      </button>}
-      {patient && <button className="icon" aria-label="Patientenfilter entfernen" onClick={()=>select()}><X/></button>}
-      {Object.values(page.filter).some(Boolean) && <button className="link" onClick={()=>{pick(undefined);go(first({}))}}>Filter zurücksetzen</button>}
+      </Button>}
+      {patient && <Button variant="ghost" aria-label="Patientenfilter entfernen" onPress={()=>select()}><X/></Button>}
+      {Object.values(page.filter).some(Boolean) && <Button variant="link" onPress={()=>{pick(undefined);go(first({}))}}>Filter zurücksetzen</Button>}
     </div>
     <ErrorBox message={teamError || error}/>
     {choosing && <PickPatient select={select} close={()=>open(false)}/>}
     {!data ? <Loading error={result?.error}/> : !data.items.length ? <Empty icon={History}>Keine passenden Ereignisse</Empty> : <>
-      <div className="list">
-        <div className="table-row log heading"><span>Zeitpunkt</span><span>Teammitglied</span><span>Ereignis</span><span>Bezug</span></div>
+      <ItemGroup>
+        <Item className="log heading"><span>Zeitpunkt</span><span>Teammitglied</span><span>Ereignis</span><span>Bezug</span></Item>
         {data.items.map(entry=>{
           const p = patients?.find(p=>p.id===entry.patientId)
-          return <details key={entry.id} className="audit-item">
-            <summary className="table-row log"><small>{formatTimestamp(entry.createdAt)}</small><span>{entry.userName}</span>
+          return <Disclosure key={entry.id} className="audit-item">
+            <DisclosureTrigger className={rowStyles + ' log'}><small>{formatTimestamp(entry.createdAt)}</small><span>{entry.userName}</span>
               <b>{labels[entry.action] ?? entry.action}</b>
               <span>{entry.patientId ? p ? person(p) : 'Patient' : entry.action.startsWith('module.') ? entry.entityId : '–'}</span>
-            </summary>
+            </DisclosureTrigger>
             <small>Position {entry.position} · Ereignis {entry.id} · {entry.action}{entry.entityId ? ' · Objekt '+entry.entityId : ''}</small>
-          </details>
+          </Disclosure>
         })}
-      </div>
-      <nav className="directory-pages" aria-label="Protokollseiten">
-        <button className="btn" disabled={!page.back.length} onClick={()=>go({...page,before:page.back.at(-1),back:page.back.slice(0,-1)})}>Zurück</button>
+      </ItemGroup>
+      <Pagination aria-label="Protokollseiten">
+        <Button variant="outline" isDisabled={!page.back.length} onPress={()=>go({...page,before:page.back.at(-1),back:page.back.slice(0,-1)})}>Zurück</Button>
         <small aria-live="polite">Seite {page.back.length+1} · {data.items.length} Ereignisse</small>
-        <button className="btn" disabled={!data.next} onClick={()=>{
+        <Button variant="outline" isDisabled={!data.next} onPress={()=>{
           const anchor = page.before ?? String(BigInt(data.items[0].position)+1n)
           if (data.next) go({...page,before:data.next,back:[...page.back,anchor]})
-        }}>Weiter</button>
-      </nav>
+        }}>Weiter</Button>
+      </Pagination>
     </>}
   </div>
 }

@@ -1,3 +1,8 @@
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Form, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
 import {useState} from 'react'
 import {CalendarOff, ListOrdered, Plus} from 'lucide-react'
 import {can} from '../../shared/access'
@@ -22,11 +27,11 @@ export function CalendarPlanning(props:PlanningProps) {
   const [dialog,open]=useState<'wait'|'absences'>()
   const close=()=>open(undefined)
   return <>
-    {can(props.me,'core.calendar.manage') && <button className="btn planning-btn" aria-label="Warteliste"
-      title="Warteliste" onClick={()=>open('wait')}><ListOrdered/><span>Warteliste</span></button>}
-    <button className="btn planning-btn" aria-label="Abwesenheiten" title="Abwesenheiten" onClick={()=>open('absences')}>
+    {can(props.me,'core.calendar.manage') && <Button variant="outline" className="planning-btn" aria-label="Warteliste"
+      title="Warteliste" onPress={()=>open('wait')}><ListOrdered/><span>Warteliste</span></Button>}
+    <Button variant="outline" className="planning-btn" aria-label="Abwesenheiten" title="Abwesenheiten" onPress={()=>open('absences')}>
       <CalendarOff/><span>Abwesenheiten</span>
-    </button>
+    </Button>
     {dialog==='wait' && <Waitlist {...props} close={close}/>}
     {dialog==='absences' && <Absences {...props} close={close}/>}
   </>
@@ -49,8 +54,8 @@ function Waitlist({date,staffId,close,edit,users,refresh}:DialogProps) {
     back={()=>{show(false);reload(n=>n+1)}}/>
   return <Modal title="Warteliste" onClose={()=>{if(!action.busy)close()}} className="planning-dialog">
     <div className="planning-head">
-      <button className="btn" disabled={action.busy} onClick={()=>show(true)}>Lücken aus Absagen</button>
-      <button className="btn primary" disabled={action.busy} onClick={()=>{close();edit({date,addWait:true})}}><Plus/>Wunsch aufnehmen</button>
+      <Button variant="outline" isDisabled={action.busy} onPress={()=>show(true)}>Lücken aus Absagen</Button>
+      <Button isDisabled={action.busy} onPress={()=>{close();edit({date,addWait:true})}}><Plus/>Wunsch aufnehmen</Button>
     </div>
     <small>Nach Ende des Wunschzeitraums sortiert</small>
     <ErrorBox message={action.error}/>
@@ -66,10 +71,10 @@ function Waitlist({date,staffId,close,edit,users,refresh}:DialogProps) {
             <small>{padDate(w.from)} – {padDate(w.to)} · {w.start} – {w.end} Uhr</small>
             <small>{w.duration?w.duration+' Min.':'Flexible Dauer'} · {w.preferredRoom||'Raum frei wählbar'} · {w.preferredStaff
               ? users.find(u=>u.id===w.preferredStaff)?.name || 'Person inaktiv' : 'Person frei wählbar'}</small>
-            {past && <span className="chip orange">Wunschzeitraum abgelaufen</span>}
+            {past && <Badge variant="orange">Wunschzeitraum abgelaufen</Badge>}
           </div>
           <div className="planning-options">
-            <button type="button" className="btn" disabled={action.busy || !person || past} onClick={()=>book(w)}>Termin buchen</button>
+            <Button variant="outline" type="button" isDisabled={action.busy || !person || past} onPress={()=>book(w)}>Termin buchen</Button>
             <Remove active={removing===w.id} disabled={action.busy} select={value=>remove(value?w.id:'')}
               confirm={()=>action.run(async()=>{
                 await api(waiting+'/'+w.id,'DELETE')
@@ -85,9 +90,9 @@ function Remove({active,disabled,select,confirm}:{
   active:boolean,disabled:boolean,select:(value:boolean)=>void,confirm:()=>void,
 }) {
   return active ? <>
-    <button className="link" disabled={disabled} onClick={()=>select(false)}>Zurück</button>
-    <button className="link danger" disabled={disabled} onClick={confirm}>Jetzt entfernen</button>
-  </> : <button className="link danger" disabled={disabled} onClick={()=>select(true)}>Entfernen</button>
+    <Button variant="link" isDisabled={disabled} onPress={()=>select(false)}>Zurück</Button>
+    <Button variant="link" className="danger" isDisabled={disabled} onPress={confirm}>Jetzt entfernen</Button>
+  </> : <Button variant="link" className="danger" isDisabled={disabled} onPress={()=>select(true)}>Entfernen</Button>
 }
 
 function Absences({users,me,date,staffId,close,refresh}:DialogProps) {
@@ -107,25 +112,25 @@ function Absences({users,me,date,staffId,close,refresh}:DialogProps) {
     refresh()
   }
   return <Modal title="Abwesenheiten" className="planning-dialog" onClose={()=>{if(!action.busy)close()}}>
-    {writable && <form className="form-grid" inert={action.busy} onSubmit={action.submit(async form=>{
+    {writable && <Form layout="grid" inert={action.busy} onSubmit={action.submit(async form=>{
       await api(absences,'POST',{userId:form.get('userId'),from,to})
       if(to<calendarDate()) show(true)
       update()
     })}>
-      <label className="wide">Behandlung durch<select data-focus name="userId" required defaultValue={staffId || staff[0]?.id}>
+      <Label className="wide">Behandlung durch<NativeSelect data-focus name="userId" required defaultValue={staffId || staff[0]?.id}>
         {staff.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}
-      </select></label>
-      <label>Erster Tag<input type="date" name="from" min="0001-01-01" max="9999-12-31" required value={from}
-        onChange={e=>{setFrom(e.target.value);if(to<e.target.value)setTo(e.target.value)}}/></label>
-      <label>Letzter Tag<input type="date" name="to" min={from} max="9999-12-31" required value={to}
-        onChange={e=>setTo(e.target.value)}/></label>
+      </NativeSelect></Label>
+      <Label>Erster Tag<Input type="date" name="from" min="0001-01-01" max="9999-12-31" required value={from}
+        onChange={e=>{setFrom(e.target.value);if(to<e.target.value)setTo(e.target.value)}}/></Label>
+      <Label>Letzter Tag<Input type="date" name="to" min={from} max="9999-12-31" required value={to}
+        onChange={e=>setTo(e.target.value)}/></Label>
       <div className="planning-head wide">
         <small>Urlaub und andere Abwesenheiten blockieren ganze Tage. Bestehende Termine zuerst verschieben.</small>
-        <button className="btn primary" disabled={!staff.length}>Zeitraum sperren</button>
+        <Button type="submit" isDisabled={!staff.length}>Zeitraum sperren</Button>
       </div>
-    </form>}
+    </Form>}
     <ErrorBox message={action.error}/>
-    <label className="absence-history"><input type="checkbox" checked={history} onChange={()=>show(!history)}/>Vergangene Abwesenheiten anzeigen</label>
+    <Label className="absence-history"><NativeCheckbox checked={history} onChange={()=>show(!history)}/>Vergangene Abwesenheiten anzeigen</Label>
     {!shown ? <Loading error={list.error}/> : !shown.length ? <Empty icon={CalendarOff}>Keine Abwesenheiten.</Empty> :
       <ul className="planning-list">{shown.map(a=><li key={a.id}>
         <div className="planning-description">

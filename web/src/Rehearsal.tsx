@@ -1,3 +1,10 @@
+import { Button, LinkButton, Toggle } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Progress } from '@/components/ui/feedback'
+import { Form, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import {useState} from 'react'
 import {ArrowDownToLine, ArrowRight, Check, ChevronRight, Circle, ClipboardCheck, FileText, Plus, Printer, RotateCw, ShieldAlert} from 'lucide-react'
 import {calendarDate} from '../../shared/dates'
@@ -63,15 +70,15 @@ export function Rehearsal({me,changed,openCase}:{me:User,changed:()=>void,openCa
       <div><div className="rh-kicker">OpenHealth {current.version} · Schema {current.schema}</div>
         <h2>{run?.profile.site ?? 'Praxisbetrieb erproben'}</h2></div>
       <div className="rh-tools">
-        {run && <><select aria-label="Durchlauf wählen" value={run.id} onChange={e=>reset(e.target.value)}>
+        {run && <><NativeSelect aria-label="Durchlauf wählen" value={run.id} onChange={e=>reset(e.target.value)}>
           {data.runs.map(r=><option key={r.id} value={r.id}>{r.id===run.id ? run.profile.site : r.site} · {formatTimestamp(r.createdAt)}</option>)}
-        </select><button className="icon" aria-label="Durchlauf neu laden" onClick={()=>reset(run.id)}><RotateCw/></button>
-          <button className="btn" onClick={()=>open({kind:'profile'})}>Rahmendaten</button></>}
-        <button className={'btn'+(!run?' primary':'')} onClick={()=>{resumeAt(section==='Praxisablauf'?section:'Prüfplan');open({kind:'new'})}}><Plus/>Neuer Durchlauf</button>
+        </NativeSelect><Button variant="ghost" aria-label="Durchlauf neu laden" onPress={()=>reset(run.id)}><RotateCw/></Button>
+          <Button variant="outline" onPress={()=>open({kind:'profile'})}>Rahmendaten</Button></>}
+        <Button variant={!run ? 'default' : 'outline'} onPress={()=>{resumeAt(section==='Praxisablauf'?section:'Prüfplan');open({kind:'new'})}}><Plus/>Neuer Durchlauf</Button>
       </div>
     </div>
     <div className="rh-tabs" role="group" aria-label="Bereiche der Generalprobe">{tabs.map(t=>
-      <button key={t} aria-pressed={section===t} onClick={()=>go(t)}>{t}</button>)}</div>
+      <Toggle variant="plain" key={t} isSelected={section===t} onPress={()=>go(t)}>{t}</Toggle>)}</div>
     <div role="status" className="rh-caption">{message}</div>
     {error && <ErrorBox message={error}/>}
     {section==='Datenumzug' && <Transfer changed={changed}/>}
@@ -86,15 +93,15 @@ export function Rehearsal({me,changed,openCase}:{me:User,changed:()=>void,openCa
           <p>{run ? run.profile.source+' · '+run.profile.lead : 'Zehn Arbeitstage vom synthetischen Testexport bis zur gemeinsamen Auswertung. Zum Dokumentieren einen Durchlauf anlegen.'}</p>
         </div>
         <div className="rh-progress"><strong>{state?.passed ?? 0} von {checkpoints.length} bestanden</strong>
-          <progress aria-label="Bestandene Prüfpunkte" value={state?.passed ?? 0} max={checkpoints.length}/></div>
+          <Progress aria-label="Bestandene Prüfpunkte" value={state?.passed ?? 0} max={checkpoints.length}/></div>
       </div>
       {section==='Prüfplan' && <div className="rh-plan">
         <div className="rh-days" role="group" aria-label="Prüftage">
           {days.map((title,i)=>{
             const points=checkpoints.filter(p=>p.day===i+1)
             const done=points.filter(p=>run?.results.some(r=>r.id===p.id && r.result==='passed')).length
-            return <button aria-pressed={day===i+1} key={title} onClick={()=>{pick(i+1);tell('')}}><span>{String(i+1).padStart(2,'0')}</span>
-              {title}<small>{done}/{points.length}</small></button>
+            return <Toggle variant="plain" isSelected={day===i+1} key={title} onPress={()=>{pick(i+1);tell('')}}><span>{String(i+1).padStart(2,'0')}</span>
+              {title}<small>{done}/{points.length}</small></Toggle>
           })}
         </div>
         <section className="rh-detail" aria-live="polite">
@@ -105,40 +112,40 @@ export function Rehearsal({me,changed,openCase}:{me:User,changed:()=>void,openCa
               <span className={'rh-symbol '+(result?.result ?? '')}>{result?.result==='passed'?<Check/>:<Circle/>}</span>
               <div><small>{p.role}</small><h3>{p.title}</h3><p>{p.expect}</p>
                 {result && <p className="rh-note">{result.owner} · {padDate(result.date)} · {result.note}</p>}
-                {run && <button className="link" onClick={()=>open({kind:'result',point:p})}>{result?outcome[result.result]+' · Bearbeiten':'Ergebnis erfassen'}<ChevronRight size={14}/></button>}
+                {run && <Button variant="link" onPress={()=>open({kind:'result',point:p})}>{result?outcome[result.result]+' · Bearbeiten':'Ergebnis erfassen'}<ChevronRight size={14}/></Button>}
               </div></article>
           })}
           <div className="rh-tools">
-            {(day<=2 || day===3 || day===8 || day===9 || day===10) && <button className="btn" onClick={()=>go(day<=2?'Datenumzug':day===3?'Ausstieg':day===8?'Papierabgleich':day===9?'Befunde':'Protokoll')}>
-              {day<=2?'Zur Übernahme':day===3?'Ausstieg prüfen':day===8?'Papierabgleich':day===9?'Befunde':'Protokoll'}</button>}
-            {day===6 && <button className="btn" onClick={()=>go('Praxisablauf')}>Praxisablauf erproben</button>}
-            {day<10 && <button className="btn" onClick={()=>{pick(day+1);tell('')}}>Tag {day+1}<ArrowRight/></button>}
+            {(day<=2 || day===3 || day===8 || day===9 || day===10) && <Button variant="outline" onPress={()=>go(day<=2?'Datenumzug':day===3?'Ausstieg':day===8?'Papierabgleich':day===9?'Befunde':'Protokoll')}>
+              {day<=2?'Zur Übernahme':day===3?'Ausstieg prüfen':day===8?'Papierabgleich':day===9?'Befunde':'Protokoll'}</Button>}
+            {day===6 && <Button variant="outline" onPress={()=>go('Praxisablauf')}>Praxisablauf erproben</Button>}
+            {day<10 && <Button variant="outline" onPress={()=>{pick(day+1);tell('')}}>Tag {day+1}<ArrowRight/></Button>}
           </div>
         </section>
       </div>}
       {section==='Papierabgleich' && <section className="rh-detail">
-        <div className="rh-bar"><h2>Nachträge abgleichen</h2><a className="btn" target="_blank" rel="noopener noreferrer" href="/ersatzformular.html"><Printer/>Ersatzformular</a></div>
+        <div className="rh-bar"><h2>Nachträge abgleichen</h2><LinkButton variant="outline" target="_blank" rel="noopener noreferrer" href="/ersatzformular.html"><Printer/>Ersatzformular</LinkButton></div>
         <p>Blätter vor einem Ausfall drucken und durchgehend nummerieren. Hier nur Kennungen und Abgleichstatus eintragen. Fachliche Inhalte in der zugehörigen Akte nachtragen.</p>
         {run && <>
-          <div className="rh-tools"><button className="btn primary" onClick={()=>open({kind:'paper'})}><Plus/>Blatt erfassen</button>
+          <div className="rh-tools"><Button onPress={()=>open({kind:'paper'})}><Plus/>Blatt erfassen</Button>
           <small>{run.paper.length} erfasst · {run.paper.filter(row=>row.result==='pending').length} ungeklärt</small></div>
-          {run.paper.map(row=><button key={row.id} className="rh-row" onClick={()=>open({kind:'paper',row})}>
-            <span>{row.number} · {row.area}<small>{row.owner} · {row.note}</small></span><b>{reconciliation[row.result]}</b><ChevronRight/></button>)}
+          {run.paper.map(row=><Button variant="plain" key={row.id} className="rh-row" onPress={()=>open({kind:'paper',row})}>
+            <span>{row.number} · {row.area}<small>{row.owner} · {row.note}</small></span><b>{reconciliation[row.result]}</b><ChevronRight/></Button>)}
         </>}
       </section>}
       {section==='Befunde' && <section className="rh-detail">
         <div className="rh-bar"><h2>Befunde und Nachtests</h2>
-          {run && <button className="btn primary" onClick={()=>open({kind:'finding'})}><Plus/>Befund anlegen</button>}</div>
+          {run && <Button onPress={()=>open({kind:'finding'})}><Plus/>Befund anlegen</Button>}</div>
         <p>Jeder Befund braucht eine Einstufung, eine verantwortliche Person und einen erfolgreichen Nachtest. Keine Patientendetails eintragen.</p>
-        {run?.findings.map(finding=><button key={finding.id} className="rh-row" onClick={()=>open({kind:'finding',finding})}>
+        {run?.findings.map(finding=><Button variant="plain" key={finding.id} className="rh-row" onPress={()=>open({kind:'finding',finding})}>
           <span>{severities[finding.severity]} · {finding.title}<small>{finding.owner} · {finding.plan}</small></span>
-          <b>{finding.date?'Nachtest am '+padDate(finding.date):'Nachtest offen'}</b><ChevronRight/></button>)}
+          <b>{finding.date?'Nachtest am '+padDate(finding.date):'Nachtest offen'}</b><ChevronRight/></Button>)}
         {run && !run.findings.length && <p>Noch keine Befunde dokumentiert.</p>}
       </section>}
       {section==='Protokoll' && run && state && <section className="rh-detail">
         <div className="rh-bar"><h2>Prüfprotokoll · Stand {run.revision}</h2>
-          <div className="rh-tools"><button className="btn primary" disabled={action.busy} onClick={()=>action.run(()=>report(true))}><Printer/>Druckfassung speichern</button>
-            <button className="btn" disabled={action.busy} onClick={()=>action.run(()=>report())}><ArrowDownToLine/>Protokoll als JSON</button></div></div>
+          <div className="rh-tools"><Button isDisabled={action.busy} onPress={()=>action.run(()=>report(true))}><Printer/>Druckfassung speichern</Button>
+            <Button variant="outline" isDisabled={action.busy} onPress={()=>action.run(()=>report())}><ArrowDownToLine/>Protokoll als JSON</Button></div></div>
         <p>Der Bericht enthält alle Ergebnisse, offenen Punkte, Nachtests und Nachträge. Geschützt ablegen. Die Entscheidung über einen Pilotbetrieb trifft die Praxis separat.</p>
         <ErrorBox message={action.error}/>
         <div className="rh-blockers">{state.blockers.map(b=><div key={b}>{b}</div>)}</div>
@@ -146,10 +153,10 @@ export function Rehearsal({me,changed,openCase}:{me:User,changed:()=>void,openCa
         Aktive Module bei Beginn · {run.build.modules.join(', ') || 'Keine'}<br/>
         Geräte · {run.profile.devices}<br/>Restrisiken · {run.profile.risks || 'Noch nicht bewertet'}</p>
         <h3>Ergebnisse je Prüftag</h3>
-        {days.map((title,i)=><details key={title}><summary>{i+1}. {title}</summary>{checkpoints.filter(p=>p.day===i+1).map(p=>{
+        {days.map((title,i)=><Disclosure key={title}><DisclosureTrigger>{i+1}. {title}</DisclosureTrigger>{checkpoints.filter(p=>p.day===i+1).map(p=>{
           const r=run.results.find(item=>item.id===p.id)
           return <p key={p.id}><strong>{p.title}</strong> · {r?outcome[r.result]+' · '+r.owner+' · '+padDate(r.date)+' · '+r.note:'Offen'}</p>
-        })}</details>)}
+        })}</Disclosure>)}
       </section>}
       {section==='Protokoll' && !run && <p className="hint"><FileText size={15}/> Der erste Bericht steht nach dem Anlegen eines Durchlaufs bereit.</p>}
     </>}
@@ -169,7 +176,7 @@ function EditResult({editor,run,action,save,close}:{editor:Edit,run:RehearsalRun
   const [paperState,choose]=useState<Paper['result']>(paper?.result ?? 'pending')
   const title={new:'Neuer Durchlauf',profile:'Rahmendaten',result:'Prüfergebnis',finding:finding?'Befund und Nachtest':device?'Abweichung erfassen':'Befund anlegen',paper:'Papierabgleich'}[editor.kind]
   return <Modal title={title} onClose={()=>{if(!action.busy)close()}} className="rh-modal">
-    <form autoComplete="off" onSubmit={action.submit(async f=>{
+    <Form autoComplete="off" onSubmit={action.submit(async f=>{
       const read=(name:string)=>field(f,name)
       const owner=read('owner'),date=read('date'),note=read('note')
       if(editor.kind==='result') await save({kind:'result',value:{id:editor.point.id,owner,date,note,result:read('result') as Evidence['result']}})
@@ -180,42 +187,42 @@ function EditResult({editor,run,action,save,close}:{editor:Edit,run:RehearsalRun
     })}>
       {(editor.kind==='new'||editor.kind==='profile') && <>
         {profile && <p>Für andere Geräte, Standorte oder Quellsysteme einen neuen Durchlauf beginnen.</p>}
-        <label>Standort oder Testumgebung<input data-focus name="site" readOnly={!!profile} required maxLength={120} defaultValue={profile?.site}/></label>
-        <label>Verantwortliche Leitung<input name="lead" required maxLength={100} defaultValue={profile?.lead}/></label>
-        <label>Führendes System und Version<input name="source" readOnly={!!profile} placeholder="z. B. Lernpraxis-Nord · openhealth-lab/1" required maxLength={260} defaultValue={profile?.source}/></label>
-        <label>Geräte, Betriebssystem und Browser<textarea name="devices" readOnly={!!profile} required maxLength={2000} defaultValue={profile?.devices}/></label>
-        <label>Restrisiken und offene Punkte<textarea name="risks" maxLength={2000} defaultValue={profile?.risks}/></label>
-        {editor.kind==='new' && <label className="checkbox"><input type="checkbox" required/>Wir verwenden ausschließlich synthetische Daten.</label>}
+        <Label>Standort oder Testumgebung<Input data-focus name="site" readOnly={!!profile} required maxLength={120} defaultValue={profile?.site}/></Label>
+        <Label>Verantwortliche Leitung<Input name="lead" required maxLength={100} defaultValue={profile?.lead}/></Label>
+        <Label>Führendes System und Version<Input name="source" readOnly={!!profile} placeholder="z. B. Lernpraxis-Nord · openhealth-lab/1" required maxLength={260} defaultValue={profile?.source}/></Label>
+        <Label>Geräte, Betriebssystem und Browser<Textarea name="devices" readOnly={!!profile} required maxLength={2000} defaultValue={profile?.devices}/></Label>
+        <Label>Restrisiken und offene Punkte<Textarea name="risks" maxLength={2000} defaultValue={profile?.risks}/></Label>
+        {editor.kind==='new' && <Label className="checkbox"><NativeCheckbox required/>Wir verwenden ausschließlich synthetische Daten.</Label>}
       </>}
       {editor.kind==='result' && <>
         <h3>{editor.point.title}</h3><p>{editor.point.expect}</p>
-        <label>Ergebnis<select name="result" defaultValue={result?.result ?? 'pending'}>{Object.entries(outcome).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
-        <label>Prüfdatum<input type="date" name="date" max={calendarDate()} required defaultValue={result?.date ?? calendarDate()}/></label>
-        <label>Nachweis oder Klärungsbedarf<textarea name="note" maxLength={1500} required defaultValue={result?.note}/></label>
+        <Label>Ergebnis<NativeSelect name="result" defaultValue={result?.result ?? 'pending'}>{Object.entries(outcome).map(([v,n])=><option key={v} value={v}>{n}</option>)}</NativeSelect></Label>
+        <Label>Prüfdatum<Input type="date" name="date" max={calendarDate()} required defaultValue={result?.date ?? calendarDate()}/></Label>
+        <Label>Nachweis oder Klärungsbedarf<Textarea name="note" maxLength={1500} required defaultValue={result?.note}/></Label>
       </>}
       {editor.kind==='finding' && <>
         {device && <>
-          <label>Schritt auf dem Gerät {devices[device]}<select name="step">{stepIds.map(s=><option key={s} value={s}>{steps[s][0]}</option>)}</select></label>
-          <label>Häufigkeit im beobachteten Ablauf<input name="occurrences" type="number" min={1} max={999} required defaultValue="1"/></label>
-          <label>Erwartetes Ergebnis im Nachtest<textarea name="expected" required maxLength={1000}/></label>
+          <Label>Schritt auf dem Gerät {devices[device]}<NativeSelect name="step">{stepIds.map(s=><option key={s} value={s}>{steps[s][0]}</option>)}</NativeSelect></Label>
+          <Label>Häufigkeit im beobachteten Ablauf<Input name="occurrences" type="number" min={1} max={999} required defaultValue="1"/></Label>
+          <Label>Erwartetes Ergebnis im Nachtest<Textarea name="expected" required maxLength={1000}/></Label>
         </>}
         {finding?.observed && <p>{devices[finding.observed.device]} · {steps[finding.observed.step][0]} · {finding.observed.occurrences} Beobachtungen<br/>{finding.observed.expected}</p>}
-        <label>Befund<input data-focus name="title" required readOnly={!!finding} maxLength={350} defaultValue={finding?.title}/></label>
-        <label>Einstufung<select name="severity" disabled={!!finding} defaultValue={finding?.severity ?? 'high'}>{Object.entries(severities).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
-        <label>Maßnahme und geplanter Nachtest<textarea name="plan" required maxLength={1000} defaultValue={finding?.plan}/></label>
-        {finding && <><label>Erfolgreicher Nachtest am<input type="date" name="date" max={calendarDate()} defaultValue={finding.date}/></label>
-          <label>Prüfperson und Nachweis des Erfolgs<textarea name="retest" maxLength={1000} defaultValue={finding.retest}/></label></>}
+        <Label>Befund<Input data-focus name="title" required readOnly={!!finding} maxLength={350} defaultValue={finding?.title}/></Label>
+        <Label>Einstufung<NativeSelect name="severity" disabled={!!finding} defaultValue={finding?.severity ?? 'high'}>{Object.entries(severities).map(([v,n])=><option key={v} value={v}>{n}</option>)}</NativeSelect></Label>
+        <Label>Maßnahme und geplanter Nachtest<Textarea name="plan" required maxLength={1000} defaultValue={finding?.plan}/></Label>
+        {finding && <><Label>Erfolgreicher Nachtest am<Input type="date" name="date" max={calendarDate()} defaultValue={finding.date}/></Label>
+          <Label>Prüfperson und Nachweis des Erfolgs<Textarea name="retest" maxLength={1000} defaultValue={finding.retest}/></Label></>}
       </>}
       {editor.kind==='paper' && <>
-        <label>Blattnummer<input data-focus name="number" readOnly={!!paper} required maxLength={60} defaultValue={paper?.number}/></label>
-        <label>Bereich<input name="area" required maxLength={100} defaultValue={paper?.area}/></label>
-        <label>Abgleich<select name="result" value={paperState} onChange={e=>choose(e.target.value as Paper['result'])}>
-          {Object.entries(reconciliation).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
-        <label>Vorgangskennung oder Klärungsbedarf<textarea name="note" required maxLength={600} defaultValue={paper?.note}/></label>
-        <label>Zweite Prüfperson<input name="reviewer" required={paperState!=='pending'} maxLength={100} defaultValue={paper?.reviewer}/></label>
+        <Label>Blattnummer<Input data-focus name="number" readOnly={!!paper} required maxLength={60} defaultValue={paper?.number}/></Label>
+        <Label>Bereich<Input name="area" required maxLength={100} defaultValue={paper?.area}/></Label>
+        <Label>Abgleich<NativeSelect name="result" value={paperState} onChange={e=>choose(e.target.value as Paper['result'])}>
+          {Object.entries(reconciliation).map(([v,n])=><option key={v} value={v}>{n}</option>)}</NativeSelect></Label>
+        <Label>Vorgangskennung oder Klärungsbedarf<Textarea name="note" required maxLength={600} defaultValue={paper?.note}/></Label>
+        <Label>Zweite Prüfperson<Input name="reviewer" required={paperState!=='pending'} maxLength={100} defaultValue={paper?.reviewer}/></Label>
       </>}
-      {['result','finding','paper'].includes(editor.kind) && <label>Verantwortliche Person<input name="owner" required maxLength={100} defaultValue={paper?.owner ?? finding?.owner ?? result?.owner}/></label>}
+      {['result','finding','paper'].includes(editor.kind) && <Label>Verantwortliche Person<Input name="owner" required maxLength={100} defaultValue={paper?.owner ?? finding?.owner ?? result?.owner}/></Label>}
       <Actions action={action} onClose={()=>{if(!action.busy)close()}} label={editor.kind==='new'?'Durchlauf beginnen':'Speichern'}/>
-    </form>
+    </Form>
   </Modal>
 }

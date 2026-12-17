@@ -1,5 +1,11 @@
+import { Button } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { FieldSet, Label } from '@/components/ui/field'
+import { FileInput, NativeCheckbox } from '@/components/ui/input'
+import { Spinner } from '@/components/ui/spinner'
+import { Textarea } from '@/components/ui/textarea'
 import {useEffect, useRef, useState} from 'react'
-import {FileVolume2, LoaderCircle, Sparkles} from 'lucide-react'
+import { FileVolume2, Sparkles } from 'lucide-react'
 import type {ChartEntry} from '../../shared/types'
 import {
   manualProtocol, protocolFields, protocolKeys,
@@ -32,24 +38,24 @@ function TrialTimer({pending}:{pending:boolean}) {
     mark(undefined)
     return elapsed
   }
-  return <details>
-    <summary>Zeitvergleich für Testfälle{start!==undefined?' · Messung läuft':''}</summary>
+  return <Disclosure>
+    <DisclosureTrigger>Zeitvergleich für Testfälle{start!==undefined?' · Messung läuft':''}</DisclosureTrigger>
     <small>Vor der Bearbeitung starten, Korrekturzeiten markieren und nach der Endkontrolle stoppen. Werte vor dem Schließen im Prüfblatt notieren.</small>
     <div className="record-buttons">
-      {start===undefined?<button type="button" className="btn" disabled={pending}
-        onClick={()=>{setSum(0);finish(undefined);begin(performance.now())}}>Messung starten</button>:<>
-        <button type="button" className="btn" onClick={()=>correction===undefined?mark(performance.now()):stopCorrection(performance.now())}>
+      {start===undefined?<Button variant="outline" type="button" isDisabled={pending}
+        onPress={()=>{setSum(0);finish(undefined);begin(performance.now())}}>Messung starten</Button>:<>
+        <Button variant="outline" type="button" onPress={()=>correction===undefined?mark(performance.now()):stopCorrection(performance.now())}>
           {correction===undefined?'Korrektur beginnen':'Korrektur beenden'}
-        </button>
-        <button type="button" className="btn" disabled={pending} onClick={()=>{
+        </Button>
+        <Button variant="outline" type="button" isDisabled={pending} onPress={()=>{
           const now=performance.now()
           finish({total:Math.round(now-start),corrected:Math.round(stopCorrection(now))})
           begin(undefined)
-        }}>Messung beenden</button>
+        }}>Messung beenden</Button>
       </>}
     </div>
     {result && <output>Gesamt {result.total} ms · davon Korrekturen {result.corrected} ms</output>}
-  </details>
+  </Disclosure>
 }
 
 function Passage({label, passage, original, accept, disabled}:Pick<Props,'disabled'|'accept'> & {
@@ -67,22 +73,22 @@ function Passage({label, passage, original, accept, disabled}:Pick<Props,'disabl
     <div className="protocol-original pre" tabIndex={0} aria-label="Original mit markierter Fundstelle">
       {original.map((line,i)=><div key={i}>{passage.lines.includes(i+1)?<mark>{line}</mark>:line}</div>)}
     </div>
-    <label>Passage prüfen und korrigieren
-      <textarea rows={3} value={text} maxLength={2000} disabled={locked} onChange={event=>{
+    <Label>Passage prüfen und korrigieren
+      <Textarea rows={3} value={text} maxLength={2000} disabled={locked} onChange={event=>{
         edit(event.target.value)
         check(false)
       }}/>
-    </label>
-    <label className="protocol-check">
-      <input type="checkbox" checked={checked} disabled={locked || !text.trim()} onChange={e=>check(e.target.checked)}/>
+    </Label>
+    <Label className="protocol-check">
+      <NativeCheckbox checked={checked} disabled={locked || !text.trim()} onChange={e=>check(e.target.checked)}/>
       Am Original geprüft{corrected?' und Korrektur bestätigt':''}
-    </label>
+    </Label>
     <div className="record-buttons">
-      <button type="button" className="btn" disabled={!checked || !text.trim() || locked} onClick={()=>action.run(async()=>{
+      <Button variant="outline" type="button" isDisabled={!checked || !text.trim() || locked} onPress={()=>action.run(async()=>{
         await accept({text:text.trim(),token:passage.token,corrected})
         decide('Im persönlichen Entwurf gesichert')
-      })}>In Entwurf übernehmen</button>
-      <button type="button" className="btn" disabled={locked} onClick={()=>decide('Verworfen')}>Passage verwerfen</button>
+      })}>In Entwurf übernehmen</Button>
+      <Button variant="outline" type="button" isDisabled={locked} onPress={()=>decide('Verworfen')}>Passage verwerfen</Button>
     </div>
     <ErrorBox message={action.error}/>
   </article>
@@ -205,72 +211,72 @@ export function SessionProtocol({path, ai, disabled, content, append, accept}:Pr
     <small>Das Schließen verwirft Notizen, Diktate und Vorschläge. Übernommene Passagen bleiben in der Dokumentation oben.</small>
     <TrialTimer pending={locked}/>
     <div className="record-buttons">
-      <button type="button" className="btn" disabled={locked || !fits(manualProtocol)} onClick={()=>append(manualProtocol)}>
+      <Button variant="outline" type="button" isDisabled={locked || !fits(manualProtocol)} onPress={()=>append(manualProtocol)}>
         Manuelle Vorlage einfügen
-      </button>
+      </Button>
     </div>
     {!ai?.model && <small>Kein lokales Textmodell aktiv. Die Vorlage lässt sich in der Dokumentation bearbeiten.</small>}
     {rows.length ? <>
       <ProtocolReview rows={rows} accept={accept} disabled={locked}/>
-      <button type="button" className="btn" disabled={locked} onClick={()=>show([])}>Quellen neu wählen</button>
+      <Button variant="outline" type="button" isDisabled={locked} onPress={()=>show([])}>Quellen neu wählen</Button>
     </> : <>
       {ai?.whisper && <div>
         {!audio ? <>
-          <label className="btn file-button"><FileVolume2/>Testdiktat laden
-            <input type="file" accept=".wav" disabled={locked} onChange={e=>{
+          <Label button="outline" className="file-button"><FileVolume2/>Testdiktat laden
+            <FileInput accept=".wav" disabled={locked} onChange={e=>{
               const file=e.target.files?.[0]
               e.target.value=''
               if (file) void transcribe(file)
             }}/>
-          </label>
+          </Label>
           <small>Eigenes WAV-Diktat bis 10 MB. Nur synthetische Testaufnahmen an den lokalen Whisper-Dienst senden.</small>
         </> : <>
           <Recording file={audio}/>
-          <label>Transkript prüfen und korrigieren
-            <textarea rows={4} maxLength={6000} disabled={locked} value={dictation} onChange={e=>{
+          <Label>Transkript prüfen und korrigieren
+            <Textarea rows={4} maxLength={6000} disabled={locked} value={dictation} onChange={e=>{
               setDictation(e.target.value)
               review(false)
               confirm(false)
             }}/>
-          </label>
-          <label className="protocol-check">
-            <input type="checkbox" checked={reviewed} disabled={locked || !dictation.trim()} onChange={e=>{review(e.target.checked);confirm(false)}}/>
+          </Label>
+          <Label className="protocol-check">
+            <NativeCheckbox checked={reviewed} disabled={locked || !dictation.trim()} onChange={e=>{review(e.target.checked);confirm(false)}}/>
             Transkript am Diktat geprüft
-          </label>
+          </Label>
           <div className="record-buttons">
-            <button type="button" className="btn" disabled={locked || !reviewed || !fits(dictation)}
-              onClick={()=>{append(dictation.trim());clearAudio()}}>Diktat direkt anhängen</button>
-            <button type="button" className="btn" disabled={locked} onClick={clearAudio}>Diktat verwerfen</button>
+            <Button variant="outline" type="button" isDisabled={locked || !reviewed || !fits(dictation)}
+              onPress={()=>{append(dictation.trim());clearAudio()}}>Diktat direkt anhängen</Button>
+            <Button variant="outline" type="button" isDisabled={locked} onPress={clearAudio}>Diktat verwerfen</Button>
           </div>
         </>}
       </div>}
       {ai?.model && <>
-        <label>Eigene Sitzungsnotiz
-          <textarea rows={4} placeholder="Je Aussage eine Zeile" maxLength={6000} value={note} disabled={locked}
+        <Label>Eigene Sitzungsnotiz
+          <Textarea rows={4} placeholder="Je Aussage eine Zeile" maxLength={6000} value={note} disabled={locked}
             onChange={e=>{setNote(e.target.value);confirm(false)}}/>
-        </label>
-        {!!entries.data?.length && <fieldset><legend>Freigegebene Akteneinträge · bis zu drei wählen</legend>
-          {entries.data.map(e=><label key={e.id} className="protocol-check">
-            <input type="checkbox" checked={selection.includes(e.id)}
+        </Label>
+        {!!entries.data?.length && <FieldSet><legend>Freigegebene Akteneinträge · bis zu drei wählen</legend>
+          {entries.data.map(e=><Label key={e.id} className="protocol-check">
+            <NativeCheckbox checked={selection.includes(e.id)}
               disabled={locked || selection.length>=3 && !selection.includes(e.id)}
               onChange={ev=>{select(ev.target.checked?[...selection,e.id]:selection.filter(id=>id!==e.id));confirm(false)}}/>
             {e.title} · {formatTimestamp(e.createdAt)}
-          </label>)}
-        </fieldset>}
+          </Label>)}
+        </FieldSet>}
         <ErrorBox message={entries.error}/>
-        <label className="protocol-check">
-          <input type="checkbox" disabled={locked || !sources.length || !!audio && !reviewed} checked={confirmed} onChange={e=>confirm(e.target.checked)}/>
+        <Label className="protocol-check">
+          <NativeCheckbox disabled={locked || !sources.length || !!audio && !reviewed} checked={confirmed} onChange={e=>confirm(e.target.checked)}/>
           Quellen einzeln lokal verarbeiten · {ai.model}
-        </label>
+        </Label>
         <small>{sources.length ? sources.map(s=>s.label).join(' · ') : 'Notiz eingeben oder Quelle wählen.'}</small>
-        <button type="button" className="btn" disabled={locked || !confirmed || !sources.length} onClick={()=>void generate()}>
+        <Button variant="outline" type="button" isDisabled={locked || !confirmed || !sources.length} onPress={()=>void generate()}>
           <Sparkles/>Protokoll entwerfen
-        </button>
+        </Button>
       </>}
     </>}
     {working && <div className="record-buttons">
-      <span role="status"><LoaderCircle className="spin" size={15}/> {working}</span>
-      <button type="button" className="btn" onClick={stop}>Anfrage stoppen</button>
+      <span role="status"><Spinner size={15}/> {working}</span>
+      <Button variant="outline" type="button" onPress={stop}>Anfrage stoppen</Button>
     </div>}
     <ErrorBox message={problem}/>
   </section>

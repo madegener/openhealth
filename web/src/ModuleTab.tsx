@@ -1,3 +1,8 @@
+import { Button } from '@/components/ui/button'
+import { Card, SectionHeader } from '@/components/ui/card'
+import { Progress } from '@/components/ui/feedback'
+import { Form, Label } from '@/components/ui/field'
+import { NativeSelect } from '@/components/ui/native-select'
 import {isRemedies} from '../../shared/remedies'
 import {invoiceText} from '../../shared/billing.js'
 import { lazy, Suspense, useState } from 'react'
@@ -57,32 +62,32 @@ export function ModuleArchive({patient,me,modules}:{patient:Patient,me:User,modu
   const action=useAction()
   const [archive,show]=useState<ArchivedModule>()
   if(archive) return <>
-    <div className="section-head">
+    <SectionHeader>
       <small role="status">Archiv · Version {archive.manifest.version} · Nur lesen · {archive.entries.length} Einträge</small>
-      <button className="btn" onClick={()=>show(undefined)}>Archiv schließen</button>
-    </div>
+      <Button variant="outline" onPress={()=>show(undefined)}>Archiv schließen</Button>
+    </SectionHeader>
     <ModuleRecord me={me} patient={patient} module={{...archive.manifest,installed:true,active:false}} archive={archive}/>
   </>
-  return <section className="card">
+  return <Card as="section">
     <h3>Inaktive Module</h3>
     <p>Lesen Sie die Originaleinträge und Nachträge dieser Akte. Modul, Akte, Anlass und Zugriff werden protokolliert.</p>
-    <form className="form-grid archive-access" onSubmit={action.submit(async data=>{
+    <Form layout="grid" className="archive-access" onSubmit={action.submit(async data=>{
       const path='/modules/'+data.get('module')+'/patients/'+patient.id+'/archive?purpose='+data.get('purpose')
       show(await api<ArchivedModule>(path))
     })}>
-      <label>Archiviertes Modul<select name="module" disabled={action.busy} required>
+      <Label>Archiviertes Modul<NativeSelect name="module" disabled={action.busy} required>
         {modules.map(m=><option key={m.id} value={m.id}>{m.name} · {m.id}</option>)}
-      </select></label>
-      <label>Anlass<select name="purpose" disabled={action.busy} required defaultValue="">
+      </NativeSelect></Label>
+      <Label>Anlass<NativeSelect name="purpose" disabled={action.busy} required defaultValue="">
         <option value="" disabled>Bitte wählen</option>
         <option value="review">Aktenabgleich</option>
         <option value="treatment">Weiterbehandlung</option>
         <option value="inquiry">Auskunft</option>
-      </select></label>
+      </NativeSelect></Label>
       <ErrorBox message={action.error}/>
-      <footer className="wide"><button className="btn primary" disabled={action.busy}>Archiv öffnen</button></footer>
-    </form>
-  </section>
+      <footer className="wide"><Button type="submit" isDisabled={action.busy}>Archiv öffnen</Button></footer>
+    </Form>
+  </Card>
 }
 
 function ModuleRecord({module, patient, me, archive, goalId}: Props & {archive?:ArchivedModule,goalId?:string}) {
@@ -140,18 +145,18 @@ function ModuleRecord({module, patient, me, archive, goalId}: Props & {archive?:
   ))
 
   return <section className={'module-record'+(speech?' speech-mode':'')}>
-    <div className="section-head">
+    <SectionHeader>
       <h2>{module.name}</h2>
       <div className="module-buttons">
         {!archive && available.some(f=>(module.id==='general-practice' && f.id==='dmp') ||
           (module.id==='family-care' && f.id==='programme')) &&
-          <button type="button" className="btn" onClick={()=>showLab(true)}>DMP &amp; eHKS · Prüflabor</button>}
+          <Button variant="outline" type="button" onPress={()=>showLab(true)}>DMP &amp; eHKS · Prüflabor</Button>}
         {allowExport && module.forms.filter(f=>f.output?.kind==='csv' && entries.some(e=>e.formId===f.id)).map(f=>
-          <button type="button" className="btn" key={f.id} onClick={()=>exportForm(f.id)} disabled={output.busy}><Download/>CSV mit Summe</button>)}
-        {available.map((item, index) => <button key={item.id} className={index === available.length - 1 ? 'btn primary' : 'btn'}
-          onClick={() => setForm(item)}><Plus/>{module.goalSeries && item.id==='goal'?'Erstziel':item.name}</button>)}
+          <Button variant="outline" type="button" key={f.id} onPress={()=>exportForm(f.id)} isDisabled={output.busy}><Download/>CSV mit Summe</Button>)}
+        {available.map((item, index) => <Button key={item.id} variant={index === available.length - 1 ? 'default' : 'outline'}
+          onPress={() => setForm(item)}><Plus/>{module.goalSeries && item.id==='goal'?'Erstziel':item.name}</Button>)}
       </div>
-    </div>
+    </SectionHeader>
     <ErrorBox message={output.error}/>
     {lab && <Modal title="Übungsbereich" className="dmp-dialog" onClose={()=>showLab(false)}>
       <Suspense fallback={<Loading/>}><DmpLab/></Suspense>
@@ -179,11 +184,11 @@ function ModuleRecord({module, patient, me, archive, goalId}: Props & {archive?:
     {entries.map(entry => {
       const source = forms.get(entry.formId)!
       const summary=archive && module.quotaSeries && entry.formId==='quota' ? quotaSummary(entry,entries) : undefined
-      return <article className="card module-entry" key={entry.id} tabIndex={-1} id={'module-entry-' + entry.id}>
+      return <Card as="article" className="module-entry" key={entry.id} tabIndex={-1} id={'module-entry-' + entry.id}>
         <header>
           <h3>{source.name}{ordinals.has(entry.id) && ' #' + ordinals.get(entry.id)}</h3>
-          {source.output?.kind==='mail' && allowExport && <button className="btn" type="button" disabled={output.busy}
-            onClick={()=>exportForm(entry.formId,entry.id)}><Download/>Entwurf (.eml)</button>}
+          {source.output?.kind==='mail' && allowExport && <Button variant="outline" type="button" isDisabled={output.busy}
+            onPress={()=>exportForm(entry.formId,entry.id)}><Download/>Entwurf (.eml)</Button>}
           <small>{entry.authorName} · {formatTimestamp(entry.createdAt)}</small>
         </header>
         {summary && <p>{summary.status} · {summary.used} von {summary.approved} Einheiten genutzt · {summary.sessions} Sitzungen</p>}
@@ -194,11 +199,11 @@ function ModuleRecord({module, patient, me, archive, goalId}: Props & {archive?:
             ? counts.get([entry.id, field.count.formId, field.count.fieldId].join('/')) ?? 0 : undefined
           return <div key={field.id} className={field.type === 'textarea' ? 'wide' : ''}>
             <dt>{field.label}</dt>
-            <dd>{field.type === 'reference' ? (labels.has(String(value)) ? <button className="link" type="button"
-              onClick={() => document.getElementById('module-entry-' + value)?.focus()}>{labels.get(String(value))}</button>
+            <dd>{field.type === 'reference' ? (labels.has(String(value)) ? <Button variant="link" type="button"
+              onPress={() => document.getElementById('module-entry-' + value)?.focus()}>{labels.get(String(value))}</Button>
               : 'Verknüpfter Eintrag nicht einsehbar')
               : count !== undefined ? <>{count} von {value} dokumentiert
-                <progress aria-label={field.label} value={count} max={Number(value)}/></>
+                <Progress aria-label={field.label} value={count} max={Number(value)}/></>
               : module.invoicing && field.id==='data' ? invoiceText(String(value))
               : field.type === 'date' ? padDate(String(value)) : value}</dd>
           </div>
@@ -206,7 +211,7 @@ function ModuleRecord({module, patient, me, archive, goalId}: Props & {archive?:
         <RecordHistory patient={patient} entry={entry} moduleId={module.id} label={source.name}
           changes={changes.forEntry(entry.id)} writable={writable(entry.formId)}
           saved={()=>setRevision(n=>n+1)}/>
-      </article>
+      </Card>
     })}
     {form && <Suspense fallback={<Loading/>}><EntryEditor key={form.id} form={form} entries={speech && form.id==='plan'?openGoals:entries} labels={labels} patient={patient} goalInput={goalInput}
       firstGoal={!!module.goalSeries && form.id==='goal' && !goalInput}

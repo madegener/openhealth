@@ -1,3 +1,10 @@
+import { Button, LinkButton } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Form, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Navigation } from '@/components/ui/navigation'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowLeft,CalendarDays,ChevronRight,ClipboardList,Download,Share2,UsersRound} from 'lucide-react'
 import {proxyMinutes,type PatientPractice,type ProxyStatus,type ProxyView} from '../../shared/patient-app'
@@ -39,7 +46,7 @@ function Installation() {
   if (installed) return null
   return <div className="portal-info">
     <b>Auf diesem Gerät einrichten</b>
-    {prompt?<button className="btn" onClick={()=>{offer(undefined);void prompt.prompt()}}><Download/>App installieren</button>:
+    {prompt?<Button variant="outline" onPress={()=>{offer(undefined);void prompt.prompt()}}><Download/>App installieren</Button>:
       <small>{ready?'Im Browsermenü „App installieren“ oder „Zum Home-Bildschirm“ wählen.':
         'Für die Installation ist ein geeigneter Browser mit HTTPS oder lokalem Testzugang erforderlich.'}</small>}
   </div>
@@ -56,32 +63,32 @@ function Sharing({code}:{code:string}) {
     return ()=>clearTimeout(timer)
   },[active])
   return <div className="portal-info" inert={action.busy}>
-    {!status?<button className="btn" onClick={check}><Share2/>Freigabe verwalten</button>:active?<>
+    {!status?<Button variant="outline" onPress={check}><Share2/>Freigabe verwalten</Button>:active?<>
       <b>Für eine Bezugsperson bis {formatTimestamp(active.expires)} Uhr</b>
       <small>Nach der Rücknahme endet der Online-Zugriff. Ausgehändigte Kopien und Ausdrucke bleiben bei der anderen Person.</small>
       {status.code?<div className="portal-secret">
-        <label>Einmal angezeigter Freigabecode<input readOnly autoComplete="off" spellCheck={false} value={status.code}
-          onFocus={e=>e.target.select()}/></label>
+        <Label>Einmal angezeigter Freigabecode<Input readOnly autoComplete="off" spellCheck={false} value={status.code}
+          onFocus={e=>e.target.select()}/></Label>
         <small>Der Bezugsperson die Adresse {location.origin+root} und den Freigabecode persönlich mitteilen.
           Dort „Als Bezugsperson öffnen“ wählen. Den persönlichen Zugangscode geheim halten.</small>
-        <button className="btn" onClick={()=>set({active})}>Code ausblenden</button>
+        <Button variant="outline" onPress={()=>set({active})}>Code ausblenden</Button>
       </div>:<small>Der Code wird nur bei der Erstellung angezeigt. Bei Verlust diese Freigabe zurücknehmen.</small>}
-      <button className="btn" onClick={()=>action.run(async()=>{
+      <Button variant="outline" onPress={()=>action.run(async()=>{
         set(undefined)
         set(await request({action:'withdraw',id:active.id,code,confirmed:true}))
-      })}>Freigabe zurücknehmen</button>
-    </>:<form className="exercise-form" autoComplete="off" onSubmit={action.submit(async form=>{
+      })}>Freigabe zurücknehmen</Button>
+    </>:<Form className="exercise-form" autoComplete="off" onSubmit={action.submit(async form=>{
       set(undefined)
       set(await request({action:'share',code,minutes:Number(form.get('minutes')),confirmed:true}))
     })}>
       <b>Keine aktive Freigabe für diese Fassung</b>
-      <label>Zugang für eine Bezugsperson<select name="minutes">
+      <Label>Zugang für eine Bezugsperson<NativeSelect name="minutes">
         {proxyMinutes.map(n=><option key={n} value={n}>{n<60?n+' Minuten':n===60?'Eine Stunde':'24 Stunden'}</option>)}
-      </select></label>
+      </NativeSelect></Label>
       <small>Endet spätestens mit der Freigabe der Praxis. Bereits gelesene Inhalte oder Kopien lassen sich nicht zurückholen.</small>
-      <label className="checkbox"><input type="checkbox" required/>Wer den Freigabecode hat, darf bis dahin genau diesen Plan mit Übungen und Häufigkeit lesen.</label>
-      <button className="btn primary">Nur diese Fassung freigeben</button>
-    </form>}
+      <Label className="checkbox"><NativeCheckbox required/>Wer den Freigabecode hat, darf bis dahin genau diesen Plan mit Übungen und Häufigkeit lesen.</Label>
+      <Button type="submit">Nur diese Fassung freigeben</Button>
+    </Form>}
     <ErrorBox message={action.error}/>
   </div>
 }
@@ -105,15 +112,15 @@ function RelativePlan({close}:{close:()=>void}) {
     const timer=setTimeout(close,Math.min(300000,view.remainingMs))
     return ()=>clearTimeout(timer)
   },[view,close])
-  return <div className="card exercise-form">
+  return <Card className="exercise-form">
     <h1>Als Bezugsperson öffnen</h1>
     <ErrorBox message={action.error}/>
-    {!view?<form className="exercise-form" autoComplete="off" onSubmit={action.submit(form=>read(String(form.get('code')).trim()))}>
-      <label>Freigabecode mit BP-<input required name="code" autoComplete="off" autoCapitalize="none" spellCheck={false}
-        maxLength={35} pattern={'BP-[A-Za-z0-9_\\-]{32}'} disabled={action.busy}/></label>
-      <button className="btn primary" disabled={action.busy}>Freigegebenen Plan lesen</button>
+    {!view?<Form className="exercise-form" autoComplete="off" onSubmit={action.submit(form=>read(String(form.get('code')).trim()))}>
+      <Label>Freigabecode mit BP-<Input required name="code" autoComplete="off" autoCapitalize="none" spellCheck={false}
+        maxLength={35} pattern={'BP-[A-Za-z0-9_\\-]{32}'} disabled={action.busy}/></Label>
+      <Button type="submit" isDisabled={action.busy}>Freigegebenen Plan lesen</Button>
       <small>Der Code gilt nur für die oben genannte Praxis und eine Fassung.</small>
-    </form>:<>
+    </Form>:<>
       <div className="exercise-paper">
         <strong>Fassung {view.sheet.version} vom {padDate(view.sheet.date)}</strong>
         <div className="pre">{view.sheet.exercises}</div>
@@ -121,10 +128,10 @@ function RelativePlan({close}:{close:()=>void}) {
       </div>
       <small>Nur lesbar · Freigabe bis höchstens {formatTimestamp(view.expires)} Uhr.
         Die Ansicht schließt spätestens nach fünf Minuten.</small>
-      <button className="btn" onClick={()=>action.run(()=>read(token.current))}>Erneut prüfen</button>
-      <button className="btn primary" onClick={close}>Plan schließen</button>
+      <Button variant="outline" onPress={()=>action.run(()=>read(token.current))}>Erneut prüfen</Button>
+      <Button onPress={close}>Plan schließen</Button>
     </>}
-  </div>
+  </Card>
 }
 
 const sections=[
@@ -156,17 +163,17 @@ export function PatientApp() {
       <Brand/>
       <div className="patient-app-practice"><b>{practice?.name}</b><span>{location.origin}</span></div>
     </header>
-    {section && <nav><button className="btn" onClick={close}><ArrowLeft/>Zur Übersicht</button></nav>}
+    {section && <Navigation><Button variant="outline" onPress={close}><ArrowLeft/>Zur Übersicht</Button></Navigation>}
     {section==='appointments'?<PublicBooking clear={close}/>:<div className="portal-public-body">
-      {error?<><ErrorBox message={error}/><button className="btn" onClick={()=>retry(n=>n+1)}>Erneut verbinden</button></>:
+      {error?<><ErrorBox message={error}/><Button variant="outline" onPress={()=>retry(n=>n+1)}>Erneut verbinden</Button></>:
         !practice?<Loading/>:section==='plan'?<PersonalPlan sharing={code=><Sharing code={code}/>}/>:
         section==='network'?<QuestionPortal practice={practice.name}/>:section==='relative'?<RelativePlan close={close}/>:<>
           <h1>Meine Praxis</h1>
           <div className="patient-app-actions">
             {sections.filter(s=>s.id==='appointments'?practice.appointments:s.id==='network'?practice.network:practice.exercises).map(({id,icon:Icon,title,detail})=>
-              <button key={id} onClick={()=>open(id)}>
+              <Button variant="plain" key={id} onPress={()=>open(id)}>
                 <Icon/><span><b>{title}</b><small>{detail}</small></span><ChevronRight size={18}/>
-              </button>)}
+              </Button>)}
             {!practice.exercises && !practice.appointments && !practice.network && <p>Derzeit sind keine Online-Angebote verfügbar.</p>}
           </div>
           <Installation/>
@@ -174,21 +181,21 @@ export function PatientApp() {
             <h2>Meine Unterlagen</h2>
             <p>Signierte Kopien von der Praxis erhalten und auf dem eigenen Gerät verwahren.
               Die heruntergeladene Datei im Browser öffnen. Sie funktioniert auch ohne Portalzugang.</p>
-            <details>
-              <summary>Nach der Entlassung · Deutsch / English</summary>
+            <Disclosure>
+              <DisclosureTrigger>Nach der Entlassung · Deutsch / English</DisclosureTrigger>
               <p>Öffnen Sie die persönliche Testdatei der Klinik mit dem getrennten Kennwort im heruntergeladenen Leser.
                 Kontrollieren Sie den Stand vor der Weitergabe einer Notfallübersicht.</p>
-              <a className="btn" href="/uebersicht.html" download="uebersicht.html">Entlassungsübersicht herunterladen</a>
-            </details>
-            <a className="btn" href="/unterlagen.html" download="unterlagen.html">Offline-Leser herunterladen</a>
-            <details>
-              <summary>Abholung und Testgeräte</summary>
+              <LinkButton variant="outline" href="/uebersicht.html" download="uebersicht.html">Entlassungsübersicht herunterladen</LinkButton>
+            </Disclosure>
+            <LinkButton variant="outline" href="/unterlagen.html" download="unterlagen.html">Offline-Leser herunterladen</LinkButton>
+            <Disclosure>
+              <DisclosureTrigger>Abholung und Testgeräte</DisclosureTrigger>
               <p>Für eine Fahrt im Offline-Leser unter „Haushalt“ eine Anfrage erstellen.
                 Der Begleitperson nur ihre Anfrage, den getrennten Code und den folgenden Leser geben.</p>
-              <a className="btn" href="/begleitung.html" download="begleitung.html">Leser für die Begleitung</a>
+              <LinkButton variant="outline" href="/begleitung.html" download="begleitung.html">Leser für die Begleitung</LinkButton>
               <p>Die Testanzeige öffnet nur neutrale Signalpläne. Keine Mappe oder Praxisdaten übergeben.</p>
-              <a className="btn" href="/anzeige.html" download="anzeige.html">Testanzeige herunterladen</a>
-            </details>
+              <LinkButton variant="outline" href="/anzeige.html" download="anzeige.html">Testanzeige herunterladen</LinkButton>
+            </Disclosure>
           </section>
           <p>Weitere Praxis? Öffnen Sie deren eigene Adresse separat. Prüfen Sie vor jeder Eingabe den Praxisnamen und die Adresse.
             Hier werden keine Codes gespeichert.</p>

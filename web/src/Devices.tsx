@@ -1,3 +1,7 @@
+import { Button } from '@/components/ui/button'
+import { Card, SectionHeader } from '@/components/ui/card'
+import { Form, Label } from '@/components/ui/field'
+import { FileInput, NativeCheckbox } from '@/components/ui/input'
 import {useState} from 'react'
 import {RefreshCw,Upload} from 'lucide-react'
 import {sampleMeasurement,type DeviceResult} from '../../shared/devices'
@@ -23,31 +27,31 @@ export function Devices({refresh}:{refresh:()=>void}) {
     update(result.duplicate?'Bereits eingelesen. Es wurde kein weiterer Eintrag angelegt.':'Messung zur Prüfung eingelesen.')
   })
   return <section className="page oh-ops"><div className="ops-wrap">
-    <div className="section-head"><h2>Geräteeingang</h2><button className="btn" onClick={()=>reload(n=>n+1)}><RefreshCw/>Aktualisieren</button></div>
-    <div className="ops-card">
+    <SectionHeader><h2>Geräteeingang</h2><Button variant="outline" onPress={()=>reload(n=>n+1)}><RefreshCw/>Aktualisieren</Button></SectionHeader>
+    <Card variant="operations">
       <h3>OH-Sim-1 · Adapter 1.0.0</h3>
       <p>Nur synthetische Zählwerte. Erst nach Abgleich mit der Testakte und Bestätigung wird eine Messung übernommen.</p>
-      <div className="ops-actions"><input aria-label="Messdatei" type="file" accept=".json" onChange={e=>select(e.target.files?.[0])}/>
-        <button className="btn primary" disabled={!file || action.busy} onClick={()=>receive()}><Upload/>Einlesen</button></div>
-      <div className="ops-actions"><button className="btn" disabled={action.busy} onClick={()=>receive(1)}>Testmessung einlesen</button>
-        <button className="btn" disabled={action.busy} onClick={()=>receive(2)}>Testkorrektur einlesen</button></div>
-    </div>
+      <div className="ops-actions"><FileInput aria-label="Messdatei" accept=".json" onChange={e=>select(e.target.files?.[0])}/>
+        <Button isDisabled={!file || action.busy} onPress={()=>receive()}><Upload/>Einlesen</Button></div>
+      <div className="ops-actions"><Button variant="outline" isDisabled={action.busy} onPress={()=>receive(1)}>Testmessung einlesen</Button>
+        <Button variant="outline" isDisabled={action.busy} onPress={()=>receive(2)}>Testkorrektur einlesen</Button></div>
+    </Card>
     <ErrorBox message={action.error}/>{note && <p role="status">{note}</p>}
     {!data?<Loading error={error}/>:<>
       <h3>Zur Prüfung · {open?.length}</h3>
-      {[...open!,...done!].map(({id,data:m,match,patientId,approved,previous},index)=><div className="ops-card" key={id+'-'+m.version+'-'+(patientId??'')}>
+      {[...open!,...done!].map(({id,data:m,match,patientId,approved,previous},index)=><Card variant="operations" key={id+'-'+m.version+'-'+(patientId??'')}>
         {index===open!.length && <h3>Bestätigte Ergebnisse</h3>}
         <strong>{m.person.firstName} {m.person.lastName} · {padDate(m.person.birthDate)}</strong>
         <p>{m.serial} / {m.reference} · {padDate(m.date)} · Fassung {m.version}</p>
         <p><b>{m.count} Wiederholungen</b>{previous!==undefined && ' · Vorige Lieferung '+previous}{approved && ' · Fassung '+approved+' in der Akte'}</p>
         {approved!==m.version && <><p>{explanation[match]}{patientId?' · '+patientId.slice(0,8):' · bleibt offen'}</p>
-          {patientId && <form onSubmit={action.submit(async()=>{
+          {patientId && <Form onSubmit={action.submit(async()=>{
             await api('/devices/'+id+'/approve','POST',{patientId,version:m.version,confirmed:true})
             update(approved?'Korrektur beim ursprünglichen Eintrag ergänzt.':'Messung in die Testakte übernommen.')
-          })}><label className="ops-check"><input type="checkbox" required/>Person, Quelle und Fassung geprüft</label>
-          <button disabled={action.busy} className="btn primary">{approved?'Korrektur bestätigen':'In Akte übernehmen'}</button></form>}
+          })}><Label className="ops-check"><NativeCheckbox required/>Person, Quelle und Fassung geprüft</Label>
+          <Button type="submit" isDisabled={action.busy}>{approved?'Korrektur bestätigen':'In Akte übernehmen'}</Button></Form>}
         </>}
-      </div>)}
+      </Card>)}
     </>}
   </div></section>
 }

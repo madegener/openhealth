@@ -1,3 +1,4 @@
+import { Alert } from '@/components/ui/alert'
 import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -95,7 +96,7 @@ export function BillingEditor({patient,practice,state,source,close,save}:Props &
     <FormField label="Steuernummer oder USt-IdNr." {...field('taxId')} maxLength={60} required/>
     <FeeFieldsList form={form} items={items} services={available}/>
     {amounts && <FeeAdvisories items={amounts.items}/>}
-    {blocked && <div role="alert" className="wide error">Eine übernommene Leistung ist bereits in einem anderen Vorgang reserviert. Bitte entfernen.</div>}
+    {blocked && <Alert icon={false} className="wide">Eine übernommene Leistung ist bereits in einem anderen Vorgang reserviert. Bitte entfernen.</Alert>}
     <FormField label="Umsatzsteuer" as="select" {...register('taxRate',{valueAsNumber:true})} error={errors.taxRate?.message}>
       <option value="0">Steuerfrei</option><option value="7">7 %</option><option value="19">19 %</option>
     </FormField>

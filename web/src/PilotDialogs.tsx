@@ -1,3 +1,7 @@
+import { FieldSet, Form, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import {useState} from 'react'
 import {plusDays} from '../../shared/dates'
 import {
@@ -43,70 +47,70 @@ function PlanFields({state,plan,me}:{state:PilotState,plan?:PilotPlan,me:string}
     </div>}
     <section className="pilot-form-section">
       <h3 className="wide">Ort und Zeitraum</h3>
-      <label className="wide">Standort oder Testumgebung<input data-focus required name="site" maxLength={120} defaultValue={plan?.site}/></label>
-      <label>Beginn<input required type="date" name="start" min="2000-01-01" max="9998-12-31" value={start} onChange={e=>setStart(e.target.value)}/></label>
-      <label>Ende einschließlich<input required type="date" name="end" min={start} max={start && start<'9998-10-01'?plusDays(start,92):'9998-12-31'}
-        defaultValue={plan?.end ?? plusDays(state.today,27)}/><small>Maximal 93 Kalendertage</small></label>
-      <label className="wide">Generalprobe<select name="rehearsalId" defaultValue={plan?.rehearsalId ?? ''}>
+      <Label className="wide">Standort oder Testumgebung<Input data-focus required name="site" maxLength={120} defaultValue={plan?.site}/></Label>
+      <Label>Beginn<Input required type="date" name="start" min="2000-01-01" max="9998-12-31" value={start} onChange={e=>setStart(e.target.value)}/></Label>
+      <Label>Ende einschließlich<Input required type="date" name="end" min={start} max={start && start<'9998-10-01'?plusDays(start,92):'9998-12-31'}
+        defaultValue={plan?.end ?? plusDays(state.today,27)}/><small>Maximal 93 Kalendertage</small></Label>
+      <Label className="wide">Generalprobe<NativeSelect name="rehearsalId" defaultValue={plan?.rehearsalId ?? ''}>
         <option value="">Später verknüpfen</option>
         {plan?.rehearsalId && !state.rehearsals.some(r=>r.id===plan.rehearsalId) && <option value={plan.rehearsalId}>{plan.rehearsalId}</option>}
         {state.rehearsals.map(r=><option key={r.id} value={r.id}>{r.site} · {formatTimestamp(r.createdAt)} · Stand {r.revision}</option>)}
-      </select><small>Standort und geprüfte Umgebung müssen zur abgeschlossenen Generalprobe passen.</small></label>
+      </NativeSelect><small>Standort und geprüfte Umgebung müssen zur abgeschlossenen Generalprobe passen.</small></Label>
     </section>
     <section className="pilot-form-section">
       <h3 className="wide">Umfang und Team</h3>
-      <label className="wide">Zweck der Simulation<input name="purpose" required maxLength={1000} defaultValue={plan?.purpose}/></label>
-      <label>Erlaubte Testdaten<textarea required name="allowedData" maxLength={1000} defaultValue={plan?.allowedData}/></label>
-      <label>Rollen und Zugriffsgrenzen<textarea required name="roles" maxLength={1000} defaultValue={plan?.roles}/></label>
-      <label className="wide">Höchstzahl der Personen im gesamten Testbestand
-        <input required name="capacity" type="number" min={1} max={10000} defaultValue={plan?.capacity}/>
+      <Label className="wide">Zweck der Simulation<Input name="purpose" required maxLength={1000} defaultValue={plan?.purpose}/></Label>
+      <Label>Erlaubte Testdaten<Textarea required name="allowedData" maxLength={1000} defaultValue={plan?.allowedData}/></Label>
+      <Label>Rollen und Zugriffsgrenzen<Textarea required name="roles" maxLength={1000} defaultValue={plan?.roles}/></Label>
+      <Label className="wide">Höchstzahl der Personen im gesamten Testbestand
+        <Input required name="capacity" type="number" min={1} max={10000} defaultValue={plan?.capacity}/>
         <small>Aktuell {state.patients} Personen</small>
-      </label>
-      <fieldset className="wide pilot-options">
+      </Label>
+      <FieldSet className="wide pilot-options">
         <legend>Beteiligte Konten</legend>
         {missing && missing.length>0 && <p className="pilot-alert">{missing.length} bisherige Konten sind nicht mehr verfügbar. Vor dem Speichern die Zuordnung prüfen.</p>}
-        {state.accounts.map(a=><label key={a.id} className="checkbox">
-          <input type="checkbox" name="team" value={a.id} required={a.id===me} defaultChecked={a.id===me || plan?.team.includes(a.id)}/>
+        {state.accounts.map(a=><Label key={a.id} className="checkbox">
+          <NativeCheckbox name="team" value={a.id} required={a.id===me} defaultChecked={a.id===me || plan?.team.includes(a.id)}/>
           <span>{a.name}{a.id===me?' · Verantwortliche Leitung (erforderlich)':''}<small>{a.roles.join(', ')}</small></span>
-        </label>)}
-      </fieldset>
+        </Label>)}
+      </FieldSet>
     </section>
     <section className="pilot-form-section">
       <h3 className="wide">Verbindliche Dokumentation</h3>
-      <label className="wide">Bisheriges führendes System<input required name="existingSystem" maxLength={1000} defaultValue={plan?.existingSystem}/>
-        <small>Bleibt für alle hier nicht ausgewählten Prozesse führend.</small></label>
-      <fieldset className="wide pilot-options">
+      <Label className="wide">Bisheriges führendes System<Input required name="existingSystem" maxLength={1000} defaultValue={plan?.existingSystem}/>
+        <small>Bleibt für alle hier nicht ausgewählten Prozesse führend.</small></Label>
+      <FieldSet className="wide pilot-options">
         <legend>Mindestens einen Prozess übernehmen</legend>
         {(Object.keys(processes) as Process[]).map(key=>{
           const row=plan?.assignments.find(a=>a.process===key)
           const selected=chosen.includes(key)
           return <div key={key}>
-            <label className="checkbox"><input type="checkbox" name="process" value={key} checked={selected}
-              onChange={e=>setChosen(e.target.checked?[...chosen,key]:chosen.filter(k=>k!==key))}/>{processes[key]}</label>
+            <Label className="checkbox"><NativeCheckbox name="process" value={key} checked={selected}
+              onChange={e=>setChosen(e.target.checked?[...chosen,key]:chosen.filter(k=>k!==key))}/>{processes[key]}</Label>
             <div className="pilot-assign" hidden={!selected}>
-              <label>Dokumentationsort<input name={'place-'+key} required={selected} maxLength={200} defaultValue={row?.place}/></label>
-              <label>Zuständig für den Abgleich<input name={'owner-'+key} required={selected} maxLength={120} defaultValue={row?.owner}/></label>
+              <Label>Dokumentationsort<Input name={'place-'+key} required={selected} maxLength={200} defaultValue={row?.place}/></Label>
+              <Label>Zuständig für den Abgleich<Input name={'owner-'+key} required={selected} maxLength={120} defaultValue={row?.owner}/></Label>
             </div>
           </div>
         })}
-      </fieldset>
+      </FieldSet>
     </section>
     <section className="pilot-form-section">
       <h3 className="wide">Support und Ausfall</h3>
-      <label>Supportzeiten und Kontaktweg<textarea name="support" required maxLength={1000} defaultValue={plan?.support}/></label>
-      <label>Ersatzverfahren<textarea name="fallback" required maxLength={1000} defaultValue={plan?.fallback}/></label>
-      <label className="wide">Maximales Sicherungsalter in Minuten<input type="number" min={1} max={1440} required name="backupMinutes"
-        defaultValue={plan?.backupMinutes ?? 60}/><small>Die Simulation hält bei Überschreitung der vereinbarten Grenze an.</small></label>
-      <label className="checkbox wide"><input required type="checkbox"/>Wir verwenden ausschließlich synthetische Daten.</label>
+      <Label>Supportzeiten und Kontaktweg<Textarea name="support" required maxLength={1000} defaultValue={plan?.support}/></Label>
+      <Label>Ersatzverfahren<Textarea name="fallback" required maxLength={1000} defaultValue={plan?.fallback}/></Label>
+      <Label className="wide">Maximales Sicherungsalter in Minuten<Input type="number" min={1} max={1440} required name="backupMinutes"
+        defaultValue={plan?.backupMinutes ?? 60}/><small>Die Simulation hält bei Überschreitung der vereinbarten Grenze an.</small></Label>
+      <Label className="checkbox wide"><NativeCheckbox required/>Wir verwenden ausschließlich synthetische Daten.</Label>
     </section>
   </>
 }
 
 function BackupField({plan}:{plan:PilotPlan}){
-  return <label>Geprüfter Sicherungsstand
-    <input required type="datetime-local" step={1} name="backupAt"/>
+  return <Label>Geprüfter Sicherungsstand
+    <Input required type="datetime-local" step={1} name="backupAt"/>
     <small>Zeitstempel der Sicherung in der Ortszeit dieses Geräts ({Intl.DateTimeFormat().resolvedOptions().timeZone}). Höchstens {plan.backupMinutes} Minuten alt. Hier wird keine Sicherung erstellt.</small>
-  </label>
+  </Label>
 }
 
 function DecisionFields({dialog,state}:{dialog:Dialog,state:PilotState}){
@@ -117,41 +121,41 @@ function DecisionFields({dialog,state}:{dialog:Dialog,state:PilotState}){
   if(dialog.kind==='daily') return <>
     <h3>{processes[dialog.item.process]} · {padDate(dialog.item.date)}</h3>
     {responsible && <p>{responsible.place} · Zuständig für den Abgleich ist {responsible.owner}.</p>}
-    <label>Ergebnis<select data-focus required name="ok" defaultValue="" onChange={e=>setMismatch(e.target.value==='no')}>
+    <Label>Ergebnis<NativeSelect data-focus required name="ok" defaultValue="" onChange={e=>setMismatch(e.target.value==='no')}>
       <option value="" disabled>Bitte wählen</option><option value="yes">Abgeglichen</option><option value="no">Abweichung festgestellt</option>
-    </select></label>
+    </NativeSelect></Label>
     {mismatch ? <div className="pilot-halt" role="alert">Bei einer Abweichung wird die Simulation angehalten. Das Ersatzverfahren nutzen.</div> :
       dialog.item.date===state.today && <div className="pilot-alert">Nach Bestätigung sind weitere Eingaben für diesen Prozess heute gesperrt. Erst nach der letzten Eingabe abgleichen.</div>}
-    <label>Prüfvermerk oder offene Abweichung<textarea name="note" required maxLength={1000}/></label>
+    <Label>Prüfvermerk oder offene Abweichung<Textarea name="note" required maxLength={1000}/></Label>
   </>
   if(kind==='stop') return <>
     <div className="pilot-halt">Jetzt das Ersatzverfahren verwenden und Nachweise sichern. {run.plan.fallback}</div>
-    <label>Grund<select data-focus required name="reason" defaultValue="">
+    <Label>Grund<NativeSelect data-focus required name="reason" defaultValue="">
       <option value="" disabled>Bitte wählen</option>
       {Object.entries(incidentKinds).filter(([id])=>id!=='recovery').map(([id,label])=><option key={id} value={id}>{label}</option>)}
-    </select></label>
-    <label>Vorfall oder Nachweiskennung<textarea required name="note" maxLength={1000}/></label>
+    </NativeSelect></Label>
+    <Label>Vorfall oder Nachweiskennung<Textarea required name="note" maxLength={1000}/></Label>
   </>
   if(kind==='backup') return <>
     {run.backupAt && <p>Aktueller Stand · {formatTimestamp(run.backupAt)} Uhr (Berlin)</p>}
     <BackupField plan={run.plan}/>
-    <label>Nachweis der Prüfung<textarea required name="evidence" maxLength={1000}/></label>
+    <Label>Nachweis der Prüfung<Textarea required name="evidence" maxLength={1000}/></Label>
   </>
   if(kind==='close') return <>
     <div className="pilot-alert">Die Simulation „{run.plan.site}“ wird endgültig beendet. Protokoll und offene Punkte bleiben einsehbar.</div>
-    <label>Entscheidung und Begründung<textarea required data-focus name="decision" maxLength={1000}/></label>
-    <label>Übergabe, Rückweg und offene Aufgaben<textarea required name="handover" maxLength={1000}/></label>
+    <Label>Entscheidung und Begründung<Textarea required data-focus name="decision" maxLength={1000}/></Label>
+    <Label>Übergabe, Rückweg und offene Aufgaben<Textarea required name="handover" maxLength={1000}/></Label>
   </>
   return <>
     <p>Bestätigen Sie den Umfang für „{run.plan.site}“ bis {padDate(run.plan.end)}. Das bisherige Verfahren bleibt für alle übrigen Prozesse führend.</p>
     {kind==='resume' && <>
-      <label>Ursache und Abhilfe<textarea data-focus required name="cause" maxLength={1000}/></label>
-      <label>Abgleich aller Lücken<textarea required name="reconciliation" maxLength={1000}/></label>
-      <label>Erfolgreicher Nachtest und Nachweis<textarea required name="retest" maxLength={1000}/></label>
+      <Label>Ursache und Abhilfe<Textarea data-focus required name="cause" maxLength={1000}/></Label>
+      <Label>Abgleich aller Lücken<Textarea required name="reconciliation" maxLength={1000}/></Label>
+      <Label>Erfolgreicher Nachtest und Nachweis<Textarea required name="retest" maxLength={1000}/></Label>
     </>}
     <BackupField plan={run.plan}/>
-    <label>Entscheidung der Leitung und Begründung<textarea name="decision" required maxLength={1000}/></label>
-    <label className="checkbox"><input required type="checkbox"/>Die Übung ist auf erfundene Daten beschränkt.</label>
+    <Label>Entscheidung der Leitung und Begründung<Textarea name="decision" required maxLength={1000}/></Label>
+    <Label className="checkbox"><NativeCheckbox required/>Die Übung ist auf erfundene Daten beschränkt.</Label>
   </>
 }
 
@@ -163,7 +167,7 @@ export function PilotDialog({dialog,state,me,close,submit}:{
   const cancel=()=>{if(!action.busy)close()}
   const additional=kind==='stop' && state.run?.phase==='paused'
   return <Modal title={additional?'Weiterer Vorfall':titles[kind]} onClose={cancel} className="pilot-modal">
-    <form autoComplete="off" onSubmit={action.submit(async f=>{
+    <Form autoComplete="off" onSubmit={action.submit(async f=>{
       const get=(name:string)=>String(f.get(name) ?? '').trim()
       const decision=get('decision')
       const backup=()=>new Date(get('backupAt')).toISOString()
@@ -181,6 +185,6 @@ export function PilotDialog({dialog,state,me,close,submit}:{
         ? <PlanFields state={state} me={kind==='plan'?state.run!.ownerId:me} plan={kind==='plan'?state.run?.plan:undefined}/>
         : <><DecisionFields dialog={dialog} state={state}/><small>Keine Patientenangaben oder Zugangsdaten eintragen.</small></>}
       <Actions action={action} onClose={cancel} label={additional?'Vorfall speichern':labels[kind]}/>
-    </form>
+    </Form>
   </Modal>
 }

@@ -1,3 +1,6 @@
+import { Badge } from '@/components/ui/badge'
+import { Button, Toggle } from '@/components/ui/button'
+import { Card, SectionHeader } from '@/components/ui/card'
 import { useState } from 'react'
 import { Check, ClipboardList, Download, Plus, ReceiptText, RefreshCw } from 'lucide-react'
 import { can } from '../../shared/access'
@@ -64,26 +67,26 @@ function Snapshot({me,module,patient,practice,picked,services,notice,choose,refr
   const records=data ? [...data.drafts.filter(d=>d.status==='Entwurf'),...data.invoices,...data.drafts.filter(d=>d.status==='Verworfen')] : []
   const selected=picked ? records.find(r=>r.id===picked) : records[0]
   return <section className="bill-workspace">
-    <div className="section-head">
+    <SectionHeader>
       <h2>{module.name}</h2>
       <div className="record-buttons">
         {notice && <small className="bill-success" role="status"><Check size={16}/>{notice}</small>}
-        <button className="btn square" title="Aktualisieren" aria-label="Abrechnung aktualisieren"
-          onClick={()=>refresh(picked,'',services)}><RefreshCw/></button>
-        {data && write('service') && <button className="btn" onClick={()=>show({kind:'service'})}><Plus/>Leistung erfassen</button>}
-        {data && write('draft') && <button className="btn primary" onClick={()=>edit({})}><Plus/>Rechnung anlegen</button>}
+        <Button variant="outline" className="square" title="Aktualisieren" aria-label="Abrechnung aktualisieren"
+          onPress={()=>refresh(picked,'',services)}><RefreshCw/></Button>
+        {data && write('service') && <Button variant="outline" onPress={()=>show({kind:'service'})}><Plus/>Leistung erfassen</Button>}
+        {data && write('draft') && <Button onPress={()=>edit({})}><Plus/>Rechnung anlegen</Button>}
       </div>
-    </div>
+    </SectionHeader>
     {!data ? <Loading error={error}/> : <>
       <div className="bill-row bill-nav">
         <div className="bill-switch" role="group" aria-label="Abrechnungsbereich">
-          <button aria-pressed={!services} onClick={()=>choose(picked)}>Rechnungen <span aria-hidden>{records.length}</span></button>
-          <button aria-pressed={services} onClick={()=>choose(picked,true)}>Leistungen <span aria-hidden>{data.services.length}</span></button>
+          <Toggle variant="plain" isSelected={!services} onPress={()=>choose(picked)}>Rechnungen <span aria-hidden>{records.length}</span></Toggle>
+          <Toggle variant="plain" isSelected={services} onPress={()=>choose(picked,true)}>Leistungen <span aria-hidden>{data.services.length}</span></Toggle>
         </div>
         <span className="grow"/>
-        {services && exporting && data.services.length>0 && <button className="btn" disabled={output.busy} onClick={exportServices}>
+        {services && exporting && data.services.length>0 && <Button variant="outline" isDisabled={output.busy} onPress={exportServices}>
           <Download/>Leistungen als CSV
-        </button>}
+        </Button>}
       </div>
       <ErrorBox message={output.error}/>
       {services ? <Services module={module} patient={patient} data={data} choose={choose} writable={write('service')}
@@ -92,7 +95,7 @@ function Snapshot({me,module,patient,practice,picked,services,notice,choose,refr
           {write('draft') && ' Beim Anlegen können Sie Positionen direkt eingeben oder erfasste Leistungen übernehmen.'}
         </Empty> : <div className="bill-layout">
           <div className="bill-list" role="group" aria-label="Rechnungen und Entwürfe">
-            {records.map(record=><button key={record.id} aria-pressed={selected===record} onClick={()=>choose(record.id)}>
+            {records.map(record=><Toggle variant="plain" key={record.id} isSelected={selected===record} onPress={()=>choose(record.id)}>
               <div className="bill-row">
                 <b>{'number' in record ? record.number : 'Version '+record.revision}</b>
                 <span className="grow"/><b>{euro(record.data.total)}</b>
@@ -100,9 +103,9 @@ function Snapshot({me,module,patient,practice,picked,services,notice,choose,refr
               <small>{'number' in record ? padDate(record.date) : formatTimestamp(record.createdAt)+' · '+record.root.slice(0,8)}</small>
               <div className="bill-row">
                 <BillStatus record={record}/>
-                {'overdue' in record && record.overdue && <span className="chip orange">Überfällig</span>}
+                {'overdue' in record && record.overdue && <Badge variant="orange">Überfällig</Badge>}
               </div>
-            </button>)}
+            </Toggle>)}
           </div>
           {selected ? <RecordDetails key={selected.id} record={selected} write={write} busy={output.busy}
             download={exporting?download:undefined} book={booking=>show({kind:'booking',booking})}
@@ -140,20 +143,20 @@ function Services({patient,module,data,choose,writable,edit,saved}:{
       const {scheme,date,code,quantity,amount,notes}=entry.values
       const assigned=data.reserved[entry.id]
       const name=(scheme==='Sonstige'?'Privat':scheme)+' '+code
-      return <article className="card" key={entry.id}>
+      return <Card as="article" key={entry.id}>
         <div className="bill-row">
           <b>{name}</b>
           <span>{padDate(String(date))} · {quantity} × {euro(Number(amount))}</span>
           <span className="grow"/>
-          {assigned ? <button className="link" onClick={()=>choose(assigned)}>Zum Beleg</button> :
+          {assigned ? <Button variant="link" onPress={()=>choose(assigned)}>Zum Beleg</Button> :
             !canBill(entry) ? <small>Nicht privat abrechenbar</small> :
-              edit && <button className="btn" onClick={()=>edit({service:entry})}>In Rechnung übernehmen</button>}
+              edit && <Button variant="outline" onPress={()=>edit({service:entry})}>In Rechnung übernehmen</Button>}
         </div>
         <small>{entry.id.slice(0,8)} · {entry.authorName} · {formatTimestamp(entry.createdAt)}</small>
         {!!notes && <p className="pre">{notes}</p>}
         <RecordHistory patient={patient} moduleId={module.id} entry={entry} label={name}
           changes={changes.forEntry(entry.id)} writable={writable} saved={saved}/>
-      </article>
+      </Card>
     })}
   </div>
 }

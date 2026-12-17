@@ -1,3 +1,10 @@
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Meter } from '@/components/ui/feedback'
+import { FieldSet, Form, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowRight,CalendarRange,ChevronLeft,ChevronRight,PhoneCall} from 'lucide-react'
 import {can} from '../../shared/access'
@@ -16,25 +23,25 @@ const count=(n:number)=>n.toLocaleString('de-DE')
 function RestrictionFields({value,rooms,staff,change,index}:{
   value:Restriction,rooms:string[],staff:User[],change:(v:Restriction)=>void,index:number
 }) {
-  return <fieldset>
+  return <FieldSet>
     <legend>Variante {letter(index)}</legend>
-    <select aria-label={'Einschränkung '+letter(index)} value={value.kind} onChange={e=>change(
+    <NativeSelect aria-label={'Einschränkung '+letter(index)} value={value.kind} onChange={e=>change(
       e.target.value==='room'?{kind:'room',room:rooms[0]}:{kind:'morning',userId:staff[0].id,until:'12:00'})}>
       <option value="room" disabled={!rooms.length}>Raum fällt aus</option>
       <option value="morning" disabled={!staff.length}>Arbeitszeit verkürzen</option>
-    </select>
-    {value.kind==='room'?<select aria-label={'Raum '+letter(index)} value={value.room} required
+    </NativeSelect>
+    {value.kind==='room'?<NativeSelect aria-label={'Raum '+letter(index)} value={value.room} required
       onChange={e=>change({...value,room:e.target.value})}>
       {rooms.map(r=><option key={r}>{r}</option>)}
-    </select>:<div className="wp-staff">
-      <select aria-label={'Fachkraft '+letter(index)} value={value.userId} required
+    </NativeSelect>:<div className="wp-staff">
+      <NativeSelect aria-label={'Fachkraft '+letter(index)} value={value.userId} required
         onChange={e=>change({...value,userId:e.target.value})}>
         {staff.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
-      </select>
-      <label>bis<input type="time" aria-label={'Arbeitsende '+letter(index)} value={value.until}
-        required onChange={e=>change({...value,until:e.target.value})}/></label>
+      </NativeSelect>
+      <Label>bis<Input type="time" aria-label={'Arbeitsende '+letter(index)} value={value.until}
+        required onChange={e=>change({...value,until:e.target.value})}/></Label>
     </div>}
-  </fieldset>
+  </FieldSet>
 }
 
 function position(p:Place) {
@@ -118,18 +125,18 @@ function Workspace({me,users,refresh,practice}:Props & {practice:Practice}) {
       <h2>Was ändert sich in der Woche?</h2>
       <p>Beide Varianten verwenden denselben Kalenderstand. Die Vorschau verändert keine Termine.</p>
     </div>
-    <form className="card" onSubmit={submit(async()=>{
+    <Form layout="card" onSubmit={submit(async()=>{
       reset()
       setResult(await api<Comparison>('/planning/compare','POST',plan))
     })}>
-      <fieldset disabled={busy}>
+      <FieldSet disabled={busy}>
         <div className="wp-date">
-          <button type="button" className="icon" aria-label="Vorige Woche" disabled={!week}
-            onClick={()=>{reset();setDate(plusDays(week,-7))}}><ChevronLeft/></button>
-          <input type="date" aria-label="Tag in der Vergleichswoche" value={date} required min="0001-01-01" max="9999-12-25"
+          <Button variant="ghost" type="button" aria-label="Vorige Woche" isDisabled={!week}
+            onPress={()=>{reset();setDate(plusDays(week,-7))}}><ChevronLeft/></Button>
+          <Input type="date" aria-label="Tag in der Vergleichswoche" value={date} required min="0001-01-01" max="9999-12-25"
             onChange={e=>{reset();setDate(e.target.value)}}/>
-          <button type="button" className="icon" aria-label="Nächste Woche" disabled={!week}
-            onClick={()=>{reset();setDate(plusDays(week,7))}}><ChevronRight/></button>
+          <Button variant="ghost" type="button" aria-label="Nächste Woche" isDisabled={!week}
+            onPress={()=>{reset();setDate(plusDays(week,7))}}><ChevronRight/></Button>
           {week && <b>{padDate(week)} – {padDate(plusDays(week,6))}</b>}
         </div>
         <div className="wp-columns">{variants.map((v,i)=>
@@ -137,54 +144,54 @@ function Workspace({me,users,refresh,practice}:Props & {practice:Practice}) {
             reset()
             setVariants(i===0?[next,variants[1]]:[variants[0],next])
           }}/>)}</div>
-        <button className="btn primary"><CalendarRange/>{result?'Woche neu vergleichen':'Woche vergleichen'}</button>
-      </fieldset>
-    </form>
+        <Button type="submit"><CalendarRange/>{result?'Woche neu vergleichen':'Woche vergleichen'}</Button>
+      </FieldSet>
+    </Form>
     {result && <>
       <div className="wp-baseline">
         <b>Ausgangslage</b> {count(result.total)} {result.total===1?'Termin':'Termine'} · {count(result.freeRoomMinutes)} {result.freeRoomMinutes===1?'freie Raumminute':'freie Raumminuten'}
         {' · '}{count(result.travelMinutes)} {result.travelMinutes===1?'Minute':'Minuten'} Wegezeit
       </div>
-      {assistant && model.data?.model && <label className="wp-model">
-        <input type="checkbox" checked={useModel} disabled={busy || stale} onChange={e=>{
+      {assistant && model.data?.model && <Label className="wp-model">
+        <NativeCheckbox checked={useModel} disabled={busy || stale} onChange={e=>{
           enableModel(e.target.checked)
           setWork(undefined)
         }}/>
         Rückrufe mit lokalem Modell priorisieren. Es erhält nur die Anzahl der Rückrufe mit und ohne Ersatz.
-      </label>}
+      </Label>}
       <div className="wp-columns">{result.variants.map((v,i)=>
-        <section key={i} className={'card'+(work?.index===i?' wp-selected':'')}>
+        <Card as="section" key={i} className={work?.index===i?'wp-selected':''}>
           <h3>{letter(i)} · {v.label}</h3>
           <p><strong>{v.kept} von {result.total}</strong> unverändert</p>
-          <meter min={0} max={Math.max(result.total,1)} value={v.kept} aria-label={'Unverändert in Variante '+letter(i)}/>
+          <Meter min={0} max={Math.max(result.total,1)} value={v.kept} aria-label={'Unverändert in Variante '+letter(i)}/>
           <dl>
             <div><dt>Verdrängt</dt><dd>{v.affected.length}</dd></div>
             <div><dt>Davon mit Ersatzvorschlag</dt><dd>{v.replaceable}</dd></div>
             <div><dt>Freie Raumminuten</dt><dd>{count(v.freeRoomMinutes)}</dd></div>
             <div><dt>Zusätzliche Wegezeit</dt><dd>{v.extraTravelMinutes} min</dd></div>
           </dl>
-          {!!v.affected.length && <details>
-            <summary>Betroffene Termine ({v.affected.length})</summary>
+          {!!v.affected.length && <Disclosure>
+            <DisclosureTrigger>Betroffene Termine ({v.affected.length})</DisclosureTrigger>
             {v.affected.map(step=><Appointment key={step.id} step={step}/>)}
-          </details>}
+          </Disclosure>}
           {assistant && v.affected.some(a=>!a.blocked) &&
-            <button type="button" className="btn" disabled={busy || stale} onClick={()=>prepare(i)}>
+            <Button variant="outline" type="button" isDisabled={busy || stale} onPress={()=>prepare(i)}>
               Variante {letter(i)} bestätigen und prüfen <ArrowRight/>
-            </button>}
-        </section>)}</div>
-      <details className="wp-method">
-        <summary>Wie kommen die Zahlen zustande?</summary>
+            </Button>}
+        </Card>)}</div>
+      <Disclosure className="wp-method">
+        <DisclosureTrigger>Wie kommen die Zahlen zustande?</DisclosureTrigger>
         <p>Verdrängt sind alle Termine, die der Einschränkung widersprechen. Bereits begonnene und gesperrte
           Termine bleiben belegt. Für verschiebbare Termine suchen wir am selben Tag die nächste Zeit gleicher
           Dauer bei derselben Fachkraft. Die Vorschläge reservieren keinen Platz.</p>
         <p>Freie Raumminuten liegen innerhalb der Öffnungszeit, nach Abzug der Belegung und mit den vorgeschlagenen
           Ersatzplätzen. Sie garantieren keine freie Fachkraft. Zusätzliche Wegezeit ist der Anstieg gegenüber
           der Ausgangswoche aus Standortwechseln und reservierten Wegen.</p>
-      </details>
+      </Disclosure>
     </>}
     {stale && <div role="alert" className="wp-warning">Die Vorschläge sind gesperrt. Bitte die Woche neu vergleichen.</div>}
     <ErrorBox message={error}/>
-    {assistant && work && result && <section className="card wp-work">
+    {assistant && work && result && <Card as="section" className="wp-work">
       <h3 ref={heading} tabIndex={-1}>Arbeitsvorschlag für Variante {letter(work.index)}</h3>
       <p>{result.variants[work.index].label}. Jede Bestätigung legt eine Rückrufaufgabe an.
         Buchungen und Nachrichten müssen separat freigegeben werden.</p>
@@ -196,9 +203,9 @@ function Workspace({me,users,refresh,practice}:Props & {practice:Practice}) {
           <small>Zuständig für neue Aufgabe · {work.owner} · fällig am {padDate(work.due)}</small>
         </div>
         {existing || saved.includes(id)?<strong role="status">Aufgabe vorhanden</strong>:
-          <button type="button" className="btn primary" disabled={busy || stale}
-            onClick={()=>call(work,id)}><PhoneCall/> Rückrufaufgabe anlegen</button>}
+          <Button type="button" isDisabled={busy || stale}
+            onPress={()=>call(work,id)}><PhoneCall/> Rückrufaufgabe anlegen</Button>}
       </div>)}
-    </section>}
+    </Card>}
   </div></div>
 }

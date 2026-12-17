@@ -1,3 +1,8 @@
+import { Button } from '@/components/ui/button'
+import { Card, SectionHeader } from '@/components/ui/card'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Form, FormActions, Label } from '@/components/ui/field'
+import { NativeCheckbox } from '@/components/ui/input'
 import {useState} from 'react'
 import {Archive,FolderOpen,RefreshCw,ShieldCheck} from 'lucide-react'
 import {can} from '../../shared/access'
@@ -18,7 +23,7 @@ function Snapshot({name,info}:{name:string,info:MarketSnapshot}) {
     <p>Gültig bis {stamp(info.expires)}</p>
     <p>Rückrufe · {info.recalls.join(', ')||'Keine'}</p>
     <p>Lokale Sperren · {info.blocks.join(', ')||'Keine'}</p>
-    <details><summary>SHA-256 des Spiegels</summary><code>{info.digest}</code></details>
+    <Disclosure><DisclosureTrigger>SHA-256 des Spiegels</DisclosureTrigger><code>{info.digest}</code></Disclosure>
   </section>
 }
 
@@ -32,10 +37,10 @@ function Details({item}:{item:MarketOffer}) {
       <p>Rechte · {item.manifest.forms.flatMap(f=>item.manifest!.permissions.map(p=>f.id+'.'+p.slice(8))).join(', ')}</p>
     </>}
     {item.profile && item.profile.items.map((row,i)=><p key={i}>{profileKinds[row.kind]} · {profileLabel(row)}</p>)}
-    <details><summary>Prüfsumme und Inhalt</summary>
+    <Disclosure><DisclosureTrigger>Prüfsumme und Inhalt</DisclosureTrigger>
       <code>{item.sha256}</code>
       {(item.manifest || item.profile) && <pre>{JSON.stringify(item.manifest??item.profile,null,2)}</pre>}
-    </details>
+    </Disclosure>
   </>
 }
 
@@ -50,12 +55,12 @@ function Offer({item,source,decide}:{item:MarketOffer,source:MarketSource,decide
       {item.conflicts.length>0 && <strong>Herausgeberkonflikt mit {item.conflicts.join(', ')}.</strong>}
       {item.blocked && !item.blocked.startsWith('Herausgeberkonflikt') && <p>{item.blocked}</p>}
       {item.installed && <p>{item.installed.active?'Aktiv':'Inaktiv · Einträge im Modularchiv'}</p>}
-      {item.installed?.active && <button className="btn" onClick={()=>decide({source,item,action:'archive',label:'Fassung archivieren'})}>
+      {item.installed?.active && <Button variant="outline" onPress={()=>decide({source,item,action:'archive',label:'Fassung archivieren'})}>
         <Archive/>Fassung archivieren
-      </button>}
+      </Button>}
       {!item.blocked && (item.profile?
-        <button className="btn" onClick={()=>decide({source,item,action:'download',label:'Profil herunterladen'})}>Profil prüfen</button>:
-        <button className="btn" onClick={()=>decide({source,item,action:'install',label:'Inaktiv installieren'})}>Installation prüfen</button>)}
+        <Button variant="outline" onPress={()=>decide({source,item,action:'download',label:'Profil herunterladen'})}>Profil prüfen</Button>:
+        <Button variant="outline" onPress={()=>decide({source,item,action:'install',label:'Inaktiv installieren'})}>Installation prüfen</Button>)}
     </div>
   </article>
 }
@@ -63,14 +68,14 @@ function Offer({item,source,decide}:{item:MarketOffer,source:MarketSource,decide
 function Directory({source,decide}:{source:MarketSource,decide:Decide}) {
   const {local,candidate,recovery,error,recoveryError,paused}=source
   const changed=candidate && candidate.digest!==local?.digest
-  return <section className="card market-directory package-meta" aria-label={'Verzeichnis '+source.id}>
-    <div className="section-head">
+  return <Card as="section" className="market-directory package-meta" aria-label={'Verzeichnis '+source.id}>
+    <SectionHeader>
       <div>
         <h2>{source.catalog}</h2>
         <p>{source.id} · {paused?'Pausiert':local?'Übernommen':'Zur Prüfung'} · {candidate?'Signatur geprüft':'Quelle nicht verfügbar'}</p>
       </div>
-      {local && !paused && <button className="btn" onClick={()=>decide({source,action:'pause',label:'Quelle pausieren'})}>Quelle pausieren</button>}
-    </div>
+      {local && !paused && <Button variant="outline" onPress={()=>decide({source,action:'pause',label:'Quelle pausieren'})}>Quelle pausieren</Button>}
+    </SectionHeader>
     <p>Herausgeberschlüssel · SHA-256</p><code>{source.anchor}</code>
     <ErrorBox message={error}/>
     <ErrorBox message={recoveryError && 'Getrennte Sperrliste · '+recoveryError}/>
@@ -80,12 +85,12 @@ function Directory({source,decide}:{source:MarketSource,decide:Decide}) {
       {recovery && <Snapshot name="Getrennte Sperrliste" info={recovery}/>}
     </div>
     {recovery?
-      <button className="btn primary" onClick={()=>decide({source,action:'reconcile',label:'Sperrliste abgleichen'})}>Sperrliste abgleichen</button>:
+      <Button onPress={()=>decide({source,action:'reconcile',label:'Sperrliste abgleichen'})}>Sperrliste abgleichen</Button>:
       !recoveryError && candidate && (paused || changed) &&
-      <button className="btn primary" onClick={()=>decide({source,action:'sync',label:'Stand übernehmen'})}>Stand übernehmen</button>}
+      <Button onPress={()=>decide({source,action:'sync',label:'Stand übernehmen'})}>Stand übernehmen</Button>}
     {source.offers.map(item=><Offer key={item.id+'@'+item.version} item={item} source={source} decide={decide}/>)}
     {!source.offers.length && <p>Keine Pakete verfügbar.</p>}
-  </section>
+  </Card>
 }
 
 function Confirmation({decision,revision,close,done}:{decision:Decision,revision:number,close:()=>void,done:(note:string)=>void}) {
@@ -101,7 +106,7 @@ function Confirmation({decision,revision,close,done}:{decision:Decision,revision
     reconcile:'Getrennte Kopie mit dem wiederhergestellten Stand abgleichen. Betroffene Module und ihre abhängigen Module werden deaktiviert. Keine automatische Aktivierung.',
   }
   return <Modal title={label} onClose={close}>
-    <form className="package-meta market-confirm" onSubmit={submit.submit(async()=>{
+    <Form className="package-meta market-confirm" onSubmit={submit.submit(async()=>{
       const common={source:source.id,revision,confirmed:true}
       const verified={...common,digest:snapshot?.digest}
       const selected={...verified,id:item?.id,sha256:item?.sha256}
@@ -127,12 +132,12 @@ function Confirmation({decision,revision,close,done}:{decision:Decision,revision
         action!=='pause' && snapshot && <Snapshot name="Signatur geprüft" info={snapshot}/>}
       <p>{messages[action]}</p>
       <ErrorBox message={submit.error}/>
-      <label className="practice-check"><input type="checkbox" required/>Herkunft, Stand und Auswirkungen geprüft</label>
-      <footer className="actions">
-        <button type="button" className="btn" onClick={close}>Abbrechen</button>
-        <button className="btn primary" disabled={submit.busy}>{label}</button>
-      </footer>
-    </form>
+      <Label className="practice-check"><NativeCheckbox required/>Herkunft, Stand und Auswirkungen geprüft</Label>
+      <FormActions>
+        <Button variant="outline" type="button" onPress={close}>Abbrechen</Button>
+        <Button type="submit" isDisabled={submit.busy}>{label}</Button>
+      </FormActions>
+    </Form>
   </Modal>
 }
 
@@ -146,19 +151,19 @@ export function Marketplace({me,refresh}:{me:User,refresh:()=>void}) {
   if(!data || error) return <Loading error={error}/>
   return <section className="page marketplace">
     <div className="market-wrap">
-      <div className="section-head">
+      <SectionHeader>
         <div>
           <h2>Lokale Verzeichnisse</h2>
           <small>OpenHealth {data.version} · Abgleich mit freigegebenen Lesekopien</small>
         </div>
-        <button className="btn" onClick={()=>{update(n=>n+1);show('')}}><RefreshCw/>Neu prüfen</button>
-      </div>
+        <Button variant="outline" onPress={()=>{update(n=>n+1);show('')}}><RefreshCw/>Neu prüfen</Button>
+      </SectionHeader>
       {notice && <p className="market-notice" role="status"><ShieldCheck size={18}/>{notice}</p>}
-      {data.sources.length===0 && <section className="card market-empty">
+      {data.sources.length===0 && <Card as="section" className="market-empty">
         <FolderOpen/><h3>Noch kein Verzeichnis eingerichtet</h3>
         <p>Ein eigenes Verzeichnis oder das eines Herausgebers lokal spiegeln. Die technische Betreuung bindet die geprüfte Lesekopie und den öffentlichen Schlüssel am Praxisserver ein.</p>
         <p>Die Anleitung steht unter <code>docs/marktplatz.md</code> im Projekt.</p>
-      </section>}
+      </Card>}
       {data.sources.map(source=><Directory key={source.id} source={source} decide={decide}/>)}
       {decision && <Confirmation decision={decision} revision={data.revision} close={()=>decide(undefined)}
         done={note=>{decide(undefined);show(note);update(n=>n+1);refresh()}}/>}

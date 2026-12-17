@@ -4,6 +4,8 @@ import { Group } from 'react-aria-components/Group'
 import { cn } from '@/lib/utils'
 import { buttonVariants } from './button'
 
+export const popoverStyles = 'pop-content tw:absolute tw:top-[calc(100%+7px)] tw:z-[15] tw:max-h-[min(65dvh,520px)] tw:min-w-[200px] tw:overflow-auto tw:rounded-[11px] tw:border tw:border-solid tw:border-(--line) tw:bg-background tw:p-[5px] tw:whitespace-nowrap tw:[box-shadow:var(--floating)]'
+
 // Keep the panel inside its toolbar or sidebar so it shares the local focus boundary and responsive placement.
 export function Popover({button, label, children, className, align = 'right', variant = 'outline'}: {
   button: ReactNode, label: string, children: (close: () => void) => ReactNode, className?: string, align?: 'right'|'left', variant?: 'outline'|'unstyled',
@@ -45,7 +47,7 @@ export function Popover({button, label, children, className, align = 'right', va
         setOpen(o=>!o)
       }}>{button}</Trigger>
     {open && <Group id={panel} aria-label={label} data-slot="popover-content"
-      className={cn('pop-content tw:absolute tw:top-[calc(100%+7px)] tw:z-[15] tw:max-h-[min(65dvh,520px)] tw:min-w-[200px] tw:overflow-auto tw:rounded-[11px] tw:border tw:border-solid tw:border-(--line) tw:bg-background tw:p-[5px] tw:whitespace-nowrap tw:[box-shadow:var(--floating)]', align)}>
+      className={cn(popoverStyles, align)}>
       {children(dismiss)}
     </Group>}
   </div>

@@ -1,3 +1,7 @@
+import { Button, Toggle } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { NativeSelect } from '@/components/ui/native-select'
 import {useEffect,useState} from 'react'
 import {ArrowRight,CalendarCheck2,CircleStop,ClipboardCheck,Download,FileText,FolderCheck,OctagonPause,Pencil,Play,Plus,Printer,RotateCw,ShieldCheck} from 'lucide-react'
 import {incidentKinds,phaseLabels,processes,type PilotRun,type PilotState} from '../../shared/pilot'
@@ -39,7 +43,7 @@ export function Pilot({me,refresh,changed}:Props) {
     return ()=>window.clearTimeout(hide)
   },[notice])
   if(!data) return <div className="page pilot"><Loading error={error}/>
-    {error && <button className="btn" onClick={update}><RotateCw/>Erneut versuchen</button>}</div>
+    {error && <Button variant="outline" onPress={update}><RotateCw/>Erneut versuchen</Button>}</div>
   const go=(next:Section)=>{tell('');visit(next)}
   const open=(dialog:Dialog)=>edit({dialog,state:data})
   // Always pair form data with the run and revision visible when its dialog opened.
@@ -66,17 +70,17 @@ export function Pilot({me,refresh,changed}:Props) {
         <h2>{run?.plan.site ?? 'Eine begrenzte Simulation vorbereiten'}</h2>
       </div>
       <div className="pilot-tools">
-        {run && <>{data.runs.length>1 && <select aria-label="Simulation wählen" value={run.id} onChange={e=>{select(e.target.value);go('Übersicht')}}>
+        {run && <>{data.runs.length>1 && <NativeSelect aria-label="Simulation wählen" value={run.id} onChange={e=>{select(e.target.value);go('Übersicht')}}>
           {data.runs.map(r=><option value={r.id} key={r.id}>{r.site} · {phaseLabels[r.phase]} · {formatTimestamp(r.createdAt)}</option>)}
           {!data.runs.some(r=>r.id===run.id) && <option value={run.id}>{run.plan.site} · {formatTimestamp(run.createdAt)}</option>}
-        </select>}
-        <button className="icon" aria-label="Simulation aktualisieren" onClick={()=>{tell('');update()}}><RotateCw/></button></>}
-        <button className={'btn'+(!run?' primary':'')} onClick={()=>open({kind:'new'})}><Plus/>Simulation planen</button>
+        </NativeSelect>}
+        <Button variant="ghost" aria-label="Simulation aktualisieren" onPress={()=>{tell('');update()}}><RotateCw/></Button></>}
+        <Button variant={!run ? 'default' : 'outline'} onPress={()=>open({kind:'new'})}><Plus/>Simulation planen</Button>
       </div>
     </div>
     {!run || !props ? <Introduction demo={data.current.demo}/> : <>
       <div className="pilot-tabs" role="group" aria-label="Bereiche des Pilotbetriebs">
-        {sections.map(name=><button key={name} onClick={()=>go(name)} aria-pressed={section===name}>{name}</button>)}
+        {sections.map(name=><Toggle variant="plain" key={name} onPress={()=>go(name)} isSelected={section===name}>{name}</Toggle>)}
       </div>
       <div className="pilot-notice" role="status">{notice}</div>
       {section!=='Übersicht' && <div className="pilot-top">
@@ -99,7 +103,7 @@ export function Pilot({me,refresh,changed}:Props) {
 }
 
 function Introduction({demo}:{demo:boolean}) {
-  return <section className="pilot-card pilot-flow">
+  return <Card as="section" variant="pilot" className="pilot-flow">
     <div><h3>Von der Generalprobe zum begleiteten Test</h3>
       <p>Mit der Praxisleitung den Umfang und einen sicheren Rückweg festlegen. Der Entwurf lässt sich vor der Entscheidung jederzeit anpassen.</p></div>
     <ol className="pilot-steps">
@@ -109,11 +113,11 @@ function Introduction({demo}:{demo:boolean}) {
     </ol>
     <p>In der Abschlussprüfung 1.0 sehen Sie, wie viele Tage und Physiotherapie-Serien belegt sind und welche Nachweise noch fehlen.</p>
     {demo && <div className="pilot-alert">In der Demo können Sie den Ablauf planen und Nachweise erfassen. Der Start erfordert eine getrennte Testinstallation mit regulärer Anmeldung.</div>}
-  </section>
+  </Card>
 }
 
 function Stop({open}:Pick<Details,'open'>){
-  return <button className="btn danger" onClick={()=>open({kind:'stop'})}><OctagonPause/>Simulation anhalten</button>
+  return <Button variant="outline" className="danger" onPress={()=>open({kind:'stop'})}><OctagonPause/>Simulation anhalten</Button>
 }
 
 function Status({run}:{run:PilotRun}) {
@@ -134,7 +138,7 @@ function Overview({state,run,open,go}:Details & {go:(s:Section)=>void}){
   const issues=register.length?[...remaining,'Prüfregister · '+register.length+' offene Nachweise']:remaining
   return <div className="pilot-columns">
     <div className="pilot-flow">
-      <section className="pilot-card pilot-flow">
+      <Card as="section" variant="pilot" className="pilot-flow">
         <Status run={run}/>
         <div><h3>{closed?'Auswertung':draft?'Startprüfung':active?'Laufende Simulation':'Ersatzverfahren aktivieren'}</h3>
           <p>{phase==='paused'?p.fallback:p.purpose}</p></div>
@@ -142,20 +146,20 @@ function Overview({state,run,open,go}:Details & {go:(s:Section)=>void}){
           <strong>{closed?'Offene Punkte':active?'Handlungsbedarf':'Vor dem '+(draft?'Start':'Fortsetzen')+' klären'}</strong>
           <ul className="pilot-list">{issues.map((v,i)=><li key={i}>{v}</li>)}</ul>
         </div>}
-        {phase==='paused' && <button className="link" onClick={()=>go('Vorfälle')}>Vorfälle und Maßnahmen prüfen<ArrowRight size={15}/></button>}
+        {phase==='paused' && <Button variant="link" onPress={()=>go('Vorfälle')}>Vorfälle und Maßnahmen prüfen<ArrowRight size={15}/></Button>}
         <div className="pilot-tools">
-          {(draft||phase==='paused') && <button className="btn primary" disabled={!!blockers.length}
-            onClick={()=>open({kind:draft?'start':'resume'})}><Play/>{draft?'Simulation starten':'Wiederaufnahme prüfen'}</button>}
-          {active && <><Stop open={open}/><button className="btn" onClick={()=>open({kind:'backup'})}>Sicherungsstand melden</button></>}
-          {closed && <button className="btn primary" onClick={()=>go('Abschlussprüfung 1.0')}><ClipboardCheck/>Zur Abschlussprüfung</button>}
-          {closed && <button className="btn" onClick={()=>go('Verlauf und Bericht')}><FileText/>Zum Bericht</button>}
-          {!closed && <button className="btn" onClick={()=>open({kind:'close'})}><CircleStop/>Beenden</button>}
+          {(draft||phase==='paused') && <Button isDisabled={!!blockers.length}
+            onPress={()=>open({kind:draft?'start':'resume'})}><Play/>{draft?'Simulation starten':'Wiederaufnahme prüfen'}</Button>}
+          {active && <><Stop open={open}/><Button variant="outline" onPress={()=>open({kind:'backup'})}>Sicherungsstand melden</Button></>}
+          {closed && <Button onPress={()=>go('Abschlussprüfung 1.0')}><ClipboardCheck/>Zur Abschlussprüfung</Button>}
+          {closed && <Button variant="outline" onPress={()=>go('Verlauf und Bericht')}><FileText/>Zum Bericht</Button>}
+          {!closed && <Button variant="outline" onPress={()=>open({kind:'close'})}><CircleStop/>Beenden</Button>}
         </div>
-      </section>
-      <section className="pilot-card pilot-flow">
+      </Card>
+      <Card as="section" variant="pilot" className="pilot-flow">
         <div className="pilot-top">
           <h3>Umfang und Team</h3>
-          {draft && <button className="btn" onClick={()=>open({kind:'plan'})}><Pencil/>Umfang bearbeiten</button>}
+          {draft && <Button variant="outline" onPress={()=>open({kind:'plan'})}><Pencil/>Umfang bearbeiten</Button>}
         </div>
         <dl className="pilot-data">
           <div><dt>Erlaubte Testdaten</dt><dd>{p.allowedData}</dd></div>
@@ -169,10 +173,10 @@ function Overview({state,run,open,go}:Details & {go:(s:Section)=>void}){
           <strong>{processes[a.process]}</strong><span>Dokumentation · {a.place}</span><small>Abgleich · {a.owner}</small>
         </div>)}
         <div className="pilot-item"><strong>Alle weiteren Prozesse</strong><span>{p.existingSystem}</span></div></div>
-      </section>
+      </Card>
     </div>
     <div className="pilot-flow">
-      <section className="pilot-card pilot-flow">
+      <Card as="section" variant="pilot" className="pilot-flow">
         <h3>Stand der Prüfung</h3>
         <div>
           <div className="pilot-item"><strong>Generalprobe</strong>
@@ -182,15 +186,15 @@ function Overview({state,run,open,go}:Details & {go:(s:Section)=>void}){
           <div className="pilot-item">
             <strong>Prüfregister</strong>
             <p>{Math.max(0,registerItems.length-register.length)} von {registerItems.length} Nachweisen geklärt</p>
-            <button className="link" onClick={()=>go('Prüfregister')}>Prüfregister öffnen<ArrowRight size={15}/></button>
+            <Button variant="link" onPress={()=>go('Prüfregister')}>Prüfregister öffnen<ArrowRight size={15}/></Button>
           </div>
           <div className="pilot-item"><strong>Tagesabgleich</strong>
             <p>{state.due.length} offen · {run.days.filter(d=>d.ok).length} abgeglichen</p>
-            <button className="link" onClick={()=>go('Tagesabgleich')}>Zum Abgleich<ArrowRight size={15}/></button>
+            <Button variant="link" onPress={()=>go('Tagesabgleich')}>Zum Abgleich<ArrowRight size={15}/></Button>
           </div>
         </div>
-      </section>
-      <section className="pilot-card pilot-flow">
+      </Card>
+      <Card as="section" variant="pilot" className="pilot-flow">
         <h3>Sicherung und Umgebung</h3>
         <dl className="pilot-data">
           <div><dt>Zulässiges Sicherungsalter</dt><dd>{p.backupMinutes} Minuten</dd></div>
@@ -198,20 +202,20 @@ function Overview({state,run,open,go}:Details & {go:(s:Section)=>void}){
           {run.deadline && <div><dt>Sicherungsgrenze</dt><dd>{formatTimestamp(run.deadline)} Uhr</dd></div>}
           <div><dt>Aktueller Softwarestand</dt><dd>{buildName(state.current)}</dd></div>
         </dl>
-      </section>
+      </Card>
     </div>
   </div>
 }
 
 function DailyReview({run,state,open}:Details){
-  return <section className="pilot-card pilot-flow">
+  return <Card as="section" variant="pilot" className="pilot-flow">
     <h3>Tagesabgleich · {state.due.length} offen</h3>
     <p>{run.phase==='draft'?'Ab dem Start wird jeder übernommene Prozess täglich abgeglichen.':
       'Vergleichen Sie jeden Vorgang mit der verbindlichen Dokumentationsstelle. Ungeklärte Doppeleinträge sofort melden.'}</p>
     <div>
       {state.due.map(i=><div key={i.date+i.process} className="pilot-item">
         <div className="pilot-top"><strong>{padDate(i.date)} · {processes[i.process]}</strong>
-          {savingPhase(run) && <button className="btn" onClick={()=>open({kind:'daily',item:i})}>Abgleich erfassen</button>}
+          {savingPhase(run) && <Button variant="outline" onPress={()=>open({kind:'daily',item:i})}>Abgleich erfassen</Button>}
         </div>
       </div>)}
       {[...run.days].reverse().map(d=><div key={d.date+d.process} className="pilot-item">
@@ -220,14 +224,14 @@ function DailyReview({run,state,open}:Details){
         </div>
         <p>{d.note}</p>
         {savingPhase(run) && !state.due.some(i=>i.process===d.process && i.date===d.date) &&
-          <button className="link" onClick={()=>open({kind:'daily',item:d})}>Erneut abgleichen</button>}
+          <Button variant="link" onPress={()=>open({kind:'daily',item:d})}>Erneut abgleichen</Button>}
       </div>)}
     </div>
-  </section>
+  </Card>
 }
 
 function Incidents({run,state,open}:Details){
-  return <section className="pilot-card pilot-flow">
+  return <Card as="section" variant="pilot" className="pilot-flow">
     <h3>Vorfälle und Unterbrechungen</h3>
     <p>Bei falscher Zuordnung, Fremdzugriff, Datenverlust, unzuverlässiger Dokumentation oder Überschreitung der Sicherungsgrenze sofort anhalten. Nachweise sichern und betroffene Vorgänge eingrenzen.</p>
     <div className="pilot-alert"><strong>Ersatzverfahren</strong><br/>{run.plan.fallback}</div>
@@ -237,11 +241,11 @@ function Incidents({run,state,open}:Details){
       <small>{formatTimestamp(i.at)} · {accountName(state,i.actor)}</small><p>{i.note}</p>
     </div>)}
     {run.phase==='paused' && <div className="pilot-tools">
-      <button className="btn primary" disabled={!!state.blockers.length} onClick={()=>open({kind:'resume'})}>Wiederaufnahme prüfen</button>
-      <button className="btn" onClick={()=>open({kind:'stop'})}>Weiteren Vorfall erfassen</button>
+      <Button isDisabled={!!state.blockers.length} onPress={()=>open({kind:'resume'})}>Wiederaufnahme prüfen</Button>
+      <Button variant="outline" onPress={()=>open({kind:'stop'})}>Weiteren Vorfall erfassen</Button>
       {!!state.blockers.length && <small>Offene Punkte in der Übersicht prüfen.</small>}
     </div>}
-  </section>
+  </Card>
 }
 
 function History({run,state}:{run:PilotRun,state:PilotState}) {
@@ -252,22 +256,22 @@ function History({run,state}:{run:PilotRun,state:PilotState}) {
     saveFile(new Blob([content],{type:html?'text/html;charset=utf-8':'application/json'}),'Pilotbetrieb-'+run.id+'-v'+run.revision+(html?'.html':'.json'))
   }
   return <div className="pilot-flow">
-    <section className="pilot-card pilot-flow">
+    <Card as="section" variant="pilot" className="pilot-flow">
       <h3>Bericht zur Simulation</h3>
       <p>Der Bericht enthält die Vereinbarung, Prüfungen, Vorfälle, Entscheidungen und frühere Fassungen. Die unverschlüsselten Dateien geschützt ablegen.</p>
       <div className="pilot-tools">
-        <button className="btn primary" disabled={action.busy} onClick={()=>action.run(()=>report(true))}><Printer/>Druckfassung speichern</button>
-        <button className="btn" disabled={action.busy} onClick={()=>action.run(()=>report(false))}><Download/>Bericht als JSON</button>
+        <Button isDisabled={action.busy} onPress={()=>action.run(()=>report(true))}><Printer/>Druckfassung speichern</Button>
+        <Button variant="outline" isDisabled={action.busy} onPress={()=>action.run(()=>report(false))}><Download/>Bericht als JSON</Button>
       </div>
       <ErrorBox message={action.error}/>
-    </section>
-    <section className="pilot-card pilot-flow">
+    </Card>
+    <Card as="section" variant="pilot" className="pilot-flow">
       <h3>Entscheidungen und frühere Fassungen</h3>
-      <div>{[...run.events].reverse().map(e=><details key={e.revision+'/'+e.action} className="pilot-item">
-        <summary>{eventTitle(e)}</summary>
+      <div>{[...run.events].reverse().map(e=><Disclosure key={e.revision+'/'+e.action} className="pilot-item">
+        <DisclosureTrigger>{eventTitle(e)}</DisclosureTrigger>
         <small>{formatTimestamp(e.at)} · {accountName(state,e.actor)}</small>
         {eventLines(e).map((line,i)=><p key={i}>{line}</p>)}
-      </details>)}</div>
-    </section>
+      </Disclosure>)}</div>
+    </Card>
   </div>
 }

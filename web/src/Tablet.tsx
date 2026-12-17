@@ -1,3 +1,7 @@
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Form, Label } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
 import {useEffect,useRef,useState} from 'react'
 import {calendarDate} from '../../shared/dates'
 import {Brand,err,ErrorBox} from './common'
@@ -70,11 +74,11 @@ export function Tablet() {
     }
   },[ticket])
   return <div className="tablet-screen">
-    <section className="card">
+    <Card as="section">
       <Brand/>
       <h1>Aufnahme am Praxistablet</h1>
       <p>Nur für die Übung mit erfundenen Daten. Die Aufnahme am Empfang bleibt möglich. Beim Verlassen der Seite wird der Bogen geschlossen.</p>
-      <form ref={form} key={ticket?'contact':'start'} autoComplete="off" onSubmit={async event=>{
+      <Form ref={form} key={ticket?'contact':'start'} autoComplete="off" onSubmit={async event=>{
         event.preventDefault()
         if(busy || sending.current) return
         const generation=epoch.current
@@ -112,23 +116,23 @@ export function Tablet() {
         <ErrorBox message={error}/>
         {hint && <p role="status">{hint}</p>}
         {ticket ? <>
-          <label>Vorname<input autoComplete="off" name="firstName" required maxLength={100}/></label>
-          <label>Nachname<input autoComplete="off" name="lastName" required maxLength={100}/></label>
-          <label>Geburtsdatum<input type="date" name="birthDate" max={calendarDate()} required/></label>
-          <label>Telefon<input type="tel" name="phone" maxLength={80}/></label>
-          <label>E-Mail-Adresse<input type="email" name="email" maxLength={254}/></label>
-          <label>Anschrift<input name="address" maxLength={500}/></label>
+          <Label>Vorname<Input autoComplete="off" name="firstName" required maxLength={100}/></Label>
+          <Label>Nachname<Input autoComplete="off" name="lastName" required maxLength={100}/></Label>
+          <Label>Geburtsdatum<Input type="date" name="birthDate" max={calendarDate()} required/></Label>
+          <Label>Telefon<Input type="tel" name="phone" maxLength={80}/></Label>
+          <Label>E-Mail-Adresse<Input type="email" name="email" maxLength={254}/></Label>
+          <Label>Anschrift<Input name="address" maxLength={500}/></Label>
           <p>Leere Kontaktfelder bleiben unverändert. Der Empfang prüft die Angaben vor der Übernahme.</p>
-          <button type="submit" className="btn primary" disabled={busy}>Bogen abgeben</button>
-          <button type="button" className="btn" disabled={busy} onClick={()=>{
+          <Button type="submit" isDisabled={busy}>Bogen abgeben</Button>
+          <Button variant="outline" type="button" isDisabled={busy} onPress={()=>{
             reset('Bogen abgebrochen.')
             void send('cancel',{ticket}).catch(()=>{})
-          }}>Abbrechen</button>
+          }}>Abbrechen</Button>
         </> : <>
-          <label>Einmalcode vom Empfang<input type="password" autoComplete="off" name="code" required maxLength={24}/></label>
-          <button type="submit" className="btn primary" disabled={busy}>Bogen starten</button>
+          <Label>Einmalcode vom Empfang<Input type="password" autoComplete="off" name="code" required maxLength={24}/></Label>
+          <Button type="submit" isDisabled={busy}>Bogen starten</Button>
         </>}
-      </form>
-    </section>
+      </Form>
+    </Card>
   </div>
 }

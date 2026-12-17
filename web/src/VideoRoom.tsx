@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { Button, Toggle } from '@/components/ui/button'
+import { Form, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {Camera, Clipboard, Mic, MicOff, Pause, Video, VideoOff} from 'lucide-react'
 import {videoBilling,type VideoStatus} from '../../shared/video'
@@ -186,12 +191,12 @@ function Controls({camera,remote}:{camera:MediaStream,remote?:MediaStream}) {
       <Stream media={camera} local/>
     </div>
     <div className="video-actions">
-      <button className="btn" aria-pressed={silent} onClick={()=>{
+      <Toggle isSelected={silent} onPress={()=>{
         camera.getAudioTracks().forEach(t=>t.enabled=silent);mute(!silent)
-      }}>{silent?<MicOff/>:<Mic/>}Mikrofon {silent?'ein':'aus'}</button>
-      <button className="btn" aria-pressed={hidden} onClick={()=>{
+      }}>{silent?<MicOff/>:<Mic/>}Mikrofon {silent?'ein':'aus'}</Toggle>
+      <Toggle isSelected={hidden} onPress={()=>{
         camera.getVideoTracks().forEach(t=>t.enabled=hidden);hide(!hidden)
-      }}>{hidden?<VideoOff/>:<Video/>}Kamera {hidden?'ein':'aus'}</button>
+      }}>{hidden?<VideoOff/>:<Video/>}Kamera {hidden?'ein':'aus'}</Toggle>
     </div>
   </>
 }
@@ -200,11 +205,11 @@ function Invitation({token}:{token:string}) {
   const url=location.origin+'/#video='+token
   const [result,set]=useState('')
   return <section className="video-copy">
-    <label>Einladungslink<input readOnly value={url} onFocus={e=>e.target.select()}/></label>
-    <button className="btn" onClick={async()=>{
+    <Label>Einladungslink<Input readOnly value={url} onFocus={e=>e.target.select()}/></Label>
+    <Button variant="outline" onPress={async()=>{
       try {await navigator.clipboard.writeText(url);set('Kopiert')}
       catch {set('Manuell kopieren')}
-    }}><Clipboard/>{result||'Kopieren'}</button>
+    }}><Clipboard/>{result||'Kopieren'}</Button>
     <small>Nur jetzt sichtbar. Persönlich an die Testperson weitergeben. Bei Änderungen am Termin erlischt der Link.</small>
   </section>
 }
@@ -222,13 +227,13 @@ function Conference(props:Props) {
   const [duration,setDuration]=useState('')
   if(error) return <div className="video-stack"><ErrorBox message={error}/>
     <p>Bild und Ton sind aus. Bei einem Ausfall den Rückruf oder einen Ersatztermin außerhalb des Videodienstes vereinbaren.</p>
-    <button className="btn" onClick={()=>void send({action:'status'})}>Erneut prüfen</button></div>
+    <Button variant="outline" onPress={()=>void send({action:'status'})}>Erneut prüfen</Button></div>
   if(!state) return <Loading/>
   const {phase,admitted,connected}=state
   if(phase==='completed') return <p className="video-info" role="status">Protokoll in der Akte gespeichert. Termin abgeschlossen. Keine Leistung gebucht.</p>
   if(phase==='empty') return <div className="video-stack">
     <p>{notice||'Der Link enthält nur einen zufälligen Zugangscode. Er gilt für 24 Stunden oder bis zur nächsten Terminänderung.'}</p>
-    <button className="btn primary" disabled={busy} onClick={()=>void send({action:'invite'})}>Einladung erstellen</button>
+    <Button isDisabled={busy} onPress={()=>void send({action:'invite'})}>Einladung erstellen</Button>
   </div>
   const wait=phase==='waiting', active=phase==='admitted'
   return <section className="video-stack">
@@ -241,45 +246,45 @@ function Conference(props:Props) {
     {slot && phase==='invited' && !state.invitation && <small>Link bereits ausgegeben. Für einen neuen Zugang die bisherige Einladung zurückziehen.</small>}
     {issue && <p className="video-info" role="alert">{issue}</p>}
     {camera ? <Controls camera={camera} remote={remote}/> : !active &&
-      <button className="btn" onClick={()=>void preview()}><Camera/>Bild und Ton prüfen</button>}
+      <Button variant="outline" onPress={()=>void preview()}><Camera/>Bild und Ton prüfen</Button>}
     {guest && wait && <p className="video-info">Prüfcode <output>{state.code}</output> Diesen Code der Fachkraft über den vereinbarten Weg mitteilen.</p>}
-    {guest && !wait && !active && <button className="btn primary" disabled={busy || !camera}
-      onClick={()=>void send({action:'wait'})}>Im Wartezimmer anmelden</button>}
-    {slot && wait && <form className="video-stack" onSubmit={e=>{
+    {guest && !wait && !active && <Button isDisabled={busy || !camera}
+      onPress={()=>void send({action:'wait'})}>Im Wartezimmer anmelden</Button>}
+    {slot && wait && <Form className="video-stack" onSubmit={e=>{
       e.preventDefault()
       const fields=new FormData(e.currentTarget)
       void send({action:'admit',checked:true,code:String(fields.get('code')).trim().toLowerCase()})
     }}>
-      <label>Prüfcode des Gasts<input name="code" required autoComplete="off" maxLength={6} pattern="[0-9a-fA-F]{6}"/></label>
-      <label className="video-check"><input type="checkbox" required/>Identität und Termin geprüft</label>
-      <button className="btn primary" disabled={busy || !camera}>Gast einlassen</button>
-    </form>}
-    {(active || wait) && <button className="btn" disabled={busy} onClick={()=>void send({action:'pause'})}>
-      <Pause/>{active?'Verbindung unterbrechen':'Wartezimmer verlassen'}</button>}
-    {slot && connected && camera && <form className="video-stack" onSubmit={async e=>{
+      <Label>Prüfcode des Gasts<Input name="code" required autoComplete="off" maxLength={6} pattern="[0-9a-fA-F]{6}"/></Label>
+      <Label className="video-check"><NativeCheckbox required/>Identität und Termin geprüft</Label>
+      <Button type="submit" isDisabled={busy || !camera}>Gast einlassen</Button>
+    </Form>}
+    {(active || wait) && <Button variant="outline" isDisabled={busy} onPress={()=>void send({action:'pause'})}>
+      <Pause/>{active?'Verbindung unterbrechen':'Wartezimmer verlassen'}</Button>}
+    {slot && connected && camera && <Form className="video-stack" onSubmit={async e=>{
       e.preventDefault()
       const fields=new FormData(e.currentTarget)
       const result=await send({action:'complete',confirmed:true,note,minutes:Number(duration),billing:fields.get('billing')})
       if(result?.phase==='completed') props.refresh()
     }}>
       <h3>Sitzungsprotokoll</h3>
-      <label>Tatsächliche Dauer in Minuten<input type="number" min={1} max={480} required value={duration} onChange={e=>setDuration(e.target.value)}/></label>
-      <label>Abrechnungsweg zur Prüfung<select name="billing" defaultValue="Noch offen">{videoBilling.map(v=><option key={v}>{v}</option>)}</select></label>
-      <label>Verlauf<textarea required rows={3} maxLength={4000} value={note} onChange={e=>update(e.target.value)}/></label>
-      <label className="video-check"><input type="checkbox" required/>Videosprechstunde und Dauer bestätigt</label>
-      <button className="btn primary" disabled={busy || !note.trim()}>Protokoll bestätigen</button>
+      <Label>Tatsächliche Dauer in Minuten<Input type="number" min={1} max={480} required value={duration} onChange={e=>setDuration(e.target.value)}/></Label>
+      <Label>Abrechnungsweg zur Prüfung<NativeSelect name="billing" defaultValue="Noch offen">{videoBilling.map(v=><option key={v}>{v}</option>)}</NativeSelect></Label>
+      <Label>Verlauf<Textarea required rows={3} maxLength={4000} value={note} onChange={e=>update(e.target.value)}/></Label>
+      <Label className="video-check"><NativeCheckbox required/>Videosprechstunde und Dauer bestätigt</Label>
+      <Button type="submit" isDisabled={busy || !note.trim()}>Protokoll bestätigen</Button>
       <small>Beendet die Verbindung und schließt den Termin ab. Die Abrechnung erfolgt getrennt.</small>
-    </form>}
+    </Form>}
     {slot && <div className="video-actions">
-      <button className="btn danger" disabled={busy} onClick={async()=>{
+      <Button variant="outline" className="danger" isDisabled={busy} onPress={async()=>{
         if(await send({action:'revoke'})) notify('Die Einladung ist gesperrt. Der Kalendereintrag bleibt bestehen.')
-      }}>Einladung zurückziehen</button>
-      <button className="btn" disabled={busy} onClick={async()=>{
+      }}>Einladung zurückziehen</Button>
+      <Button variant="outline" isDisabled={busy} onPress={async()=>{
         if(await send({action:'callback'})) notify('Rückruf als Ersatzweg vermerkt. Bitte per Telefon Kontakt aufnehmen. Keine Leistung gebucht.')
-      }}>Rückruf vereinbaren</button>
-      <button className="btn" disabled={busy} onClick={async()=>{
+      }}>Rückruf vereinbaren</Button>
+      <Button variant="outline" isDisabled={busy} onPress={async()=>{
         if(await send({action:'reschedule'})) props.reschedule()
-      }}>Ersatztermin planen</button>
+      }}>Ersatztermin planen</Button>
     </div>}
   </section>
 }

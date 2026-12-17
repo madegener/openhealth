@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button'
+import { Button, Toggle } from '@/components/ui/button'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight, ArrowUpRight, Building2, CalendarCheck2, CalendarDays, Check, CheckCircle2,
@@ -57,9 +57,9 @@ function Shortcuts({links}: {links:Link[]}) {
   return <section className="start-panel start-links" aria-label="Schnellzugriff">
     <h2>Schnellzugriff</h2>
     {links.map(({label,icon:Icon,open})=>
-      <button key={label} onClick={open}>
+      <Button variant="plain" key={label} onPress={open}>
         <Icon size={18}/>{label}<ChevronRight size={16}/>
-      </button>)}
+      </Button>)}
   </section>
 }
 
@@ -150,8 +150,8 @@ function Day({me,users,now,hideNames,readOnly,openDay,openPatient,tasks,links,da
 
   return <>
     {calendar && <div role="group" aria-label={own?'Mein Tag':'Praxistag'} className="start-metrics">
-      {stats.map(({id,icon:Icon,label})=><button key={id} className={'start-stat '+id}
-        aria-pressed={filter===id} onClick={()=>{
+      {stats.map(({id,icon:Icon,label})=><Toggle variant="plain" key={id} className={'start-stat '+id}
+        isSelected={filter===id} onPress={()=>{
           changeFilter(filter===id?'all':id)
           agenda.current?.focus({preventScroll:true})
           agenda.current?.scrollIntoView({block:'nearest'})
@@ -159,10 +159,10 @@ function Day({me,users,now,hideNames,readOnly,openDay,openPatient,tasks,links,da
         <span><Icon/></span>
         <span><b>{id==='all' ? appointments.length : appointments.filter(slot=>slot.status===id).length}</b>
           {own && id==='all'?'Meine Termine':label}</span>
-      </button>)}
-      <button className="start-stat outstanding" onClick={tasks}>
+      </Toggle>)}
+      <Button variant="plain" className="start-stat outstanding" onPress={tasks}>
         <span><ListChecks/></span><span><b>{data.tasks.length}</b>Offene Aufgaben</span>
-      </button>
+      </Button>
     </div>}
     {hideNames && <p className="start-masked" role="status"><EyeOff size={16}/>Namen und Aufgabentexte sind auf der Startseite ausgeblendet.</p>}
     <ErrorBox message={names.error}/>
@@ -171,16 +171,16 @@ function Day({me,users,now,hideNames,readOnly,openDay,openPatient,tasks,links,da
         <div className="start-heading">
           <h2 ref={agenda} tabIndex={-1}>Tagesplan</h2>
           {canTreat(me) && <div role="group" aria-label="Terminansicht" className="start-scope">
-            <button aria-pressed={!own} onClick={()=>{showOwn(false);changeFilter('all')}}>Alle</button>
-            <button aria-pressed={own} onClick={()=>{showOwn(true);changeFilter('all')}}>Meine</button>
+            <Toggle variant="plain" isSelected={!own} onPress={()=>{showOwn(false);changeFilter('all')}}>Alle</Toggle>
+            <Toggle variant="plain" isSelected={own} onPress={()=>{showOwn(true);changeFilter('all')}}>Meine</Toggle>
           </div>}
           <Button variant="link" onPress={()=>openDay(own?me.id:undefined,data.day)}>Kalender öffnen<ArrowUpRight size={16}/></Button>
         </div>
         {filter!=='all' && <div className="start-filter">{statusLabels[filter]}
           <Button variant="link" onPress={()=>changeFilter('all')}>Alle Termine zeigen</Button></div>}
-        {offset>0 && <button className="start-more" onClick={()=>{extend(limit+offset);showEarlier(true)}}>
+        {offset>0 && <Button variant="plain" className="start-more" onPress={()=>{extend(limit+offset);showEarlier(true)}}>
           {offset===1?'Einen früheren Termin anzeigen':offset+' frühere Termine anzeigen'}
-        </button>}
+        </Button>}
         {!rows.length && <div className="start-empty"><CalendarDays/>
           {filter!=='all'?'Keine Termine mit diesem Status.':own?'Heute keine eigenen Termine.':'Für heute sind keine Termine eingetragen.'}
           {own && !!data.appointments.length && <Button variant="link" onPress={()=>{showOwn(false);changeFilter('all')}}>Zum gesamten Team</Button>}
@@ -188,8 +188,8 @@ function Day({me,users,now,hideNames,readOnly,openDay,openPatient,tasks,links,da
         {shown.map(slot=><Slot key={slot.id} slot={slot} person={patient(slot.patientId)}
           clinician={staff.get(slot.userId)} time={time}
           open={available(slot.patientId)?()=>openPatient(slot.patientId):undefined}/>)}
-        {rows.length>offset+limit && <button className="start-more" onClick={()=>extend(n=>n+batch)}>
-          Weitere Termine anzeigen ({rows.length-offset-limit})</button>}
+        {rows.length>offset+limit && <Button variant="plain" className="start-more" onPress={()=>extend(n=>n+batch)}>
+          Weitere Termine anzeigen ({rows.length-offset-limit})</Button>}
       </section>}
       <MyTasks items={pending} day={data.day} openPatient={openPatient} hidden={hideNames} more={tasks} readOnly={readOnly}
         name={patient} available={available} refresh={refresh}/>
@@ -202,14 +202,14 @@ function Slot({slot,person,clinician,time,open}:{
   slot:OverviewAppointment, person:string, clinician?:string, time:string, open?:()=>void,
 }) {
   const current=slot.start<=time && time<slot.end && slot.status!=='completed'
-  return <button className={'start-slot '+tone(slot.type)+(current?' current':'')} disabled={!open} onClick={open}
+  return <Button variant="plain" className={'start-slot '+tone(slot.type)+(current?' current':'')} isDisabled={!open} onPress={open}
     title={open?'Patient öffnen':undefined}>
     <span className="start-time"><b>{slot.start}</b><small>{slot.end}</small></span>
     <span className="start-person"><b>{person}</b><small>{slot.type}</small></span>
     <span className="start-room">{clinician}<small>{slot.room}</small></span>
     <span className={'start-status '+slot.status}>{statusLabels[slot.status]}</span>
     {open && <ChevronRight className="start-caret" size={16}/>}
-  </button>
+  </Button>
 }
 
 function MyTasks({items,day,openPatient,hidden,more,name,available,refresh,readOnly}:{
@@ -242,12 +242,12 @@ function MyTasks({items,day,openPatient,hidden,more,name,available,refresh,readO
     </div>}
     {!items.length && <div className="start-empty"><CheckCircle2/>Keine offenen Aufgaben</div>}
     {items.map(item=><div key={item.id} className="start-task">
-      {!readOnly && <button className="start-tick" disabled={busy || !available(item.patientId)}
+      {!readOnly && <Button variant="plain" className="start-tick" isDisabled={busy || !available(item.patientId)}
         aria-label={hidden?'Aufgabe verborgen':'Aufgabe erledigen · '+item.title+' · '+name(item.patientId)}
-        onClick={()=>change(item,true)}><Check size={14}/></button>}
-      <button className="start-task-patient" disabled={!available(item.patientId)} onClick={()=>openPatient(item.patientId)}>
+        onPress={()=>change(item,true)}><Check size={14}/></Button>}
+      <Button variant="plain" className="start-task-patient" isDisabled={!available(item.patientId)} onPress={()=>openPatient(item.patientId)}>
         <b>{hidden?'Aufgabe verborgen':item.title}</b><small>{name(item.patientId)}</small>
-      </button>
+      </Button>
       <time dateTime={item.due} title={padDate(item.due)} className={item.due<day?'late':item.due===day?'due':''}>
         {item.due<day?'Überfällig':item.due===day?'Heute':item.due===plusDays(day,1)?'Morgen':formatDay(item.due,{day:'numeric',month:'short'})}
       </time>

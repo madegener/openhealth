@@ -1,3 +1,8 @@
+import { Badge } from '@/components/ui/badge'
+import { Button, LinkButton } from '@/components/ui/button'
+import { Toast } from '@/components/ui/feedback'
+import { Item, ItemGroup } from '@/components/ui/item'
+import { NativeSelect } from '@/components/ui/native-select'
 import { useEffect, useState } from 'react'
 import {
   ArrowUpRight, ChevronRight, Fingerprint, KeyRound, LockKeyhole, Monitor, MonitorSmartphone, RefreshCw, Smartphone, Usb,
@@ -31,9 +36,9 @@ export function SettingsSecurity({user, accountUrl, managementEnabled}: {
     <div className="settings-user">
       <Avatar name={user.name} size={42}/>
       <div className="grow"><b>{user.name}</b><small>{user.email}</small></div>
-      <a className="btn" href={accountUrl} target="_blank" rel="noopener noreferrer">Keycloak-Konto<ArrowUpRight/></a>
+      <LinkButton variant="outline" href={accountUrl} target="_blank" rel="noopener noreferrer">Keycloak-Konto<ArrowUpRight/></LinkButton>
     </div>
-    <div className="list">
+    <ItemGroup>
       {methods.map(({type, action, name, icon: Icon, label, webAuthn: needsDomain}) => {
         const configured = credentials?.filter(credential => credential.type === type)
         const disabled = needsDomain && !webAuthn
@@ -45,11 +50,11 @@ export function SettingsSecurity({user, accountUrl, managementEnabled}: {
               <small key={index}>{device || 'Eingerichtet'}{createdAt && ' · ' + formatTimestamp(createdAt)}</small>)}
             {configured?.length === 0 && <small>Noch nicht eingerichtet</small>}
           </div>
-          {disabled ? <button className="btn" disabled aria-describedby="webauthn-hint">{label}</button>
-            : <a className="btn" href={'/api/v1/auth/login?action=' + action}>{label}<ChevronRight/></a>}
+          {disabled ? <Button variant="outline" type="submit" isDisabled aria-describedby="webauthn-hint">{label}</Button>
+            : <LinkButton variant="outline" href={'/api/v1/auth/login?action=' + action}>{label}<ChevronRight/></LinkButton>}
         </div>
       })}
-    </div>
+    </ItemGroup>
     {!webAuthn && <div className="settings-note" id="webauthn-hint"><LockKeyhole size={17}/>
       Passkeys und Sicherheitsschlüssel benötigen eine Keycloak-Adresse mit HTTPS und Domain oder localhost.
     </div>}
@@ -79,21 +84,21 @@ export function SettingsSessions({user}: {user: User}) {
   return <>
     <SettingsTitle title="Aktive Sitzungen" subtitle={manage ? 'Offene OpenHealth-Sitzungen in Ihrer Praxis.' : 'Ihre offenen OpenHealth-Sitzungen auf allen Geräten.'}>
       <div className="settings-inline">
-        {manage && <select aria-label="Sitzungen anzeigen" value={own ? 'mine' : 'all'} onChange={event => filter(event.target.value === 'mine')}>
+        {manage && <NativeSelect aria-label="Sitzungen anzeigen" value={own ? 'mine' : 'all'} onChange={event => filter(event.target.value === 'mine')}>
           <option value="all">Gesamtes Team</option><option value="mine">Nur meine</option>
-        </select>}
-        <button className="btn square" title="Aktualisieren" aria-label="Sitzungen aktualisieren" onClick={refresh}><RefreshCw/></button>
+        </NativeSelect>}
+        <Button variant="outline" className="square" title="Aktualisieren" aria-label="Sitzungen aktualisieren" onPress={refresh}><RefreshCw/></Button>
       </div>
     </SettingsTitle>
     <ErrorBox message={error}/>
     {!sessions.length ? <Empty icon={MonitorSmartphone}>Keine aktiven Sitzungen gefunden.</Empty> :
-      <div className="list">
-        <div className="table-row settings-device heading">
+      <ItemGroup>
+        <Item className="settings-device heading">
           <span>Konto und Gerät</span><span>Angemeldet seit</span><span>Letzte Aktivität</span>
-        </div>
+        </Item>
         {sessions.map(session => {
           const Icon = /Android|iPhone|iPad|Mobil/i.test(session.device) ? Smartphone : Monitor
-          return <div key={session.id} className="table-row settings-device">
+          return <Item key={session.id} className="settings-device">
             <div className="name">
               <span className="settings-symbol"><Icon size={19}/></span>
               <div>{session.userName}<small>{session.device}</small></div>
@@ -104,13 +109,13 @@ export function SettingsSessions({user}: {user: User}) {
             <time dateTime={session.lastActivity} title={'Sperre bei Inaktivität am ' + formatTimestamp(session.idleUntil)}>
               {formatTimestamp(session.lastActivity)}
             </time>
-            {session.current ? <span className="chip green">Diese Sitzung</span>
-              : <button className="btn" onClick={() => select(session)} aria-label={'Sitzung von ' + session.userName + ' auf ' + session.device + ' beenden'}>Beenden</button>}
-          </div>
+            {session.current ? <Badge variant="green">Diese Sitzung</Badge>
+              : <Button variant="outline" onPress={() => select(session)} aria-label={'Sitzung von ' + session.userName + ' auf ' + session.device + ' beenden'}>Beenden</Button>}
+          </Item>
         })}
-      </div>}
+      </ItemGroup>}
     <p className="hint">Die Liste aktualisiert sich alle 30 Sekunden. Die aktuelle Sitzung beenden Sie über das Benutzermenü.</p>
-    {message && <div role="status" className="toast">{message}</div>}
+    {message && <Toast>{message}</Toast>}
     {confirm && <ConfirmChange title="Sitzung beenden?" label="Beenden" close={() => select(undefined)}
       confirm={async () => {
         await api('/sessions/' + confirm.id, 'DELETE')

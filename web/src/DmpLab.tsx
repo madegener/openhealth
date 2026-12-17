@@ -1,3 +1,10 @@
+import { Button, Toggle } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Progress } from '@/components/ui/feedback'
+import { Label } from '@/components/ui/field'
+import { FileInput, Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Navigation } from '@/components/ui/navigation'
 import {useId,useMemo,useRef,useState} from 'react'
 import {ArrowRight,CheckCircle,Download,FileUp,FlaskConical} from 'lucide-react'
 import {fieldsFor,initialValues,issues,omitted,readDraft,readProfiles,saveDraft,schemaExample,variant,
@@ -10,7 +17,7 @@ function ImportFile({label,read,limit}:{label:string,read:(bytes:ArrayBuffer)=>P
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
   return <>
-    <input hidden ref={ref} type="file" accept=".json,application/json" aria-label={label} onChange={async event=>{
+    <FileInput hidden ref={ref} accept=".json,application/json" aria-label={label} onChange={async event=>{
       const file=event.target.files?.[0]
       event.target.value=''
       if(!file) return
@@ -23,7 +30,7 @@ function ImportFile({label,read,limit}:{label:string,read:(bytes:ArrayBuffer)=>P
         setError(e instanceof Error && !(e instanceof SyntaxError) ? e.message : 'Bitte eine gültige JSON-Datei wählen.')
       } finally {setBusy(false)}
     }}/>
-    <button type="button" className="btn" disabled={busy} onClick={()=>ref.current?.click()}><FileUp/>{label}</button>
+    <Button variant="outline" type="button" isDisabled={busy} onPress={()=>ref.current?.click()}><FileUp/>{label}</Button>
     {error && <span className="dmp-error" role="alert">{error}</span>}
   </>
 }
@@ -44,11 +51,11 @@ export default function DmpLab({initial}:{initial?:DmpProfile[]}) {
       <div className="dmp-row">
         <ImportFile label="Laborprofile öffnen" limit={500000} read={async bytes=>load(await readProfiles(bytes))}/>
       </div>
-      <details><summary>Wo finde ich die Datei?</summary>
+      <Disclosure><DisclosureTrigger>Wo finde ich die Datei?</DisclosureTrigger>
         <p>Im OpenHealth-Projekt mit <code>npm run dmp:data</code> vorbereiten. Im Ordner <code>output/dmp</code> liegen
           anschließend die Profile und das eigenständig nutzbare Prüflabor. Für die Vorbereitung sind Python mit lxml und
           die geprüften KBV-Schnittstellen erforderlich.</p>
-      </details>
+      </Disclosure>
     </>}
   </section>
 }
@@ -122,61 +129,61 @@ function Editor({docs}:{docs:DmpProfile[]}) {
   const status=(group:number)=>inGroup(group).filter(f=>!errors[f.index]).length+' / '+inGroup(group).length
   return <>
     <div className="dmp-pair">
-      <label>Programm<select value={profile.id} onChange={e=>switchTo(docs.find(d=>d.id===e.target.value)!.code)}>
+      <Label>Programm<NativeSelect value={profile.id} onChange={e=>switchTo(docs.find(d=>d.id===e.target.value)!.code)}>
         {master.map(d=><option key={d.id} value={d.id}>{d.id} · {d.name}</option>)}
-      </select></label>
-      <label>Dokumentart<select value={code} onChange={e=>switchTo(e.target.value)}>
+      </NativeSelect></Label>
+      <Label>Dokumentart<NativeSelect value={code} onChange={e=>switchTo(e.target.value)}>
         {variants.map(d=><option key={d.code} value={d.code}>{variant(d.code)}</option>)}
-      </select></label>
+      </NativeSelect></Label>
     </div>
     <div className="dmp-row">
       <small>{profile.code} · Schnittstelle {profile.version} · Beispieldatum {padDate(profile.date)}</small>
       {profile.id==='E7' && <small>XSD-Verweis der Prüfkopie von 1.03 auf 1.04 berichtigt.</small>}
     </div>
     <div className="dmp-row">
-      <button className="btn" type="button" onClick={()=>propose({code,values:initialValues(fields,true)})}>Beispiel einsetzen</button>
-      <button className="btn" type="button" onClick={()=>propose({code,values:initialValues(fields)})}>Leeren</button>
-      <button className="btn" type="button" onClick={()=>saveFile(new Blob([saveDraft(profile,values)],{type:'application/json'}),filename+'.json')}>
+      <Button variant="outline" type="button" onPress={()=>propose({code,values:initialValues(fields,true)})}>Beispiel einsetzen</Button>
+      <Button variant="outline" type="button" onPress={()=>propose({code,values:initialValues(fields)})}>Leeren</Button>
+      <Button variant="outline" type="button" onPress={()=>saveFile(new Blob([saveDraft(profile,values)],{type:'application/json'}),filename+'.json')}>
         <Download/>Entwurf sichern
-      </button>
+      </Button>
       <ImportFile label="Entwurf öffnen" limit={32000} read={async bytes=>propose(readDraft(docs,new TextDecoder().decode(bytes)))}/>
     </div>
     {profile.id==='E14' && screeningExercises(profile).length>0 && <div className="dmp-row">
       <small>Nur Befundwerte üben. Testkopf und Alter bleiben aus dem Schnittstellenbeispiel.</small>
-      {screeningExercises(profile).map(ex=><button type="button" className="btn" key={ex.no}
-        onClick={()=>propose({code,values:ex.values})}>Befunde {ex.no}</button>)}
+      {screeningExercises(profile).map(ex=><Button variant="outline" type="button" key={ex.no}
+        onPress={()=>propose({code,values:ex.values})}>Befunde {ex.no}</Button>)}
     </div>}
     {pending && <div role="alert" className="dmp-row dmp-confirm">
       <strong>Entwurf für {pending.code} ersetzen? Nicht mehr benötigte Angaben werden gelöscht.</strong>
-      <button type="button" className="btn" ref={confirm} onClick={()=>replace(undefined)}>Behalten</button>
-      <button type="button" className="btn" onClick={()=>apply(pending)}>Ersetzen</button>
+      <Button variant="outline" type="button" ref={confirm} onPress={()=>replace(undefined)}>Behalten</Button>
+      <Button variant="outline" type="button" onPress={()=>apply(pending)}>Ersetzen</Button>
     </div>}
     <div className="dmp-row" ref={top}>
-      <progress aria-label="Ausgefüllte Angaben" value={active.length-count} max={active.length}/>
+      <Progress aria-label="Ausgefüllte Angaben" value={active.length-count} max={active.length}/>
       <strong role="status">{active.length-count} von {active.length} Angaben</strong>
-      {count>0 ? <button className="btn" type="button" onClick={jump}>Zur offenen Angabe<ArrowRight/></button> :
+      {count>0 ? <Button variant="outline" type="button" onPress={jump}>Zur offenen Angabe<ArrowRight/></Button> :
         <span className="dmp-ok"><CheckCircle size={16}/>Basisprüfung bestanden</span>}
     </div>
     <div className="dmp-main">
-      <nav aria-label="Abschnitte">
-        {profile.groups.map(({name},i)=>inGroup(i).length>0 && <button type="button" key={i} aria-pressed={!review && tab===i} onClick={()=>navigate(i)}>
+      <Navigation aria-label="Abschnitte">
+        {profile.groups.map(({name},i)=>inGroup(i).length>0 && <Toggle variant="plain" key={i} isSelected={!review && tab===i} onPress={()=>navigate(i)}>
           <span>{name==='ohne Name'?'Allgemeine Angaben':name}</span><small>{status(i)}</small>
-        </button>)}
-        <button type="button" aria-pressed={review} onClick={()=>showReview(true)}>Übersicht &amp; XML</button>
-      </nav>
+        </Toggle>)}
+        <Toggle variant="plain" isSelected={review} onPress={()=>showReview(true)}>Übersicht &amp; XML</Toggle>
+      </Navigation>
       {review ? <div className="dmp-review">
         <h3>Dokumentation prüfen</h3>
         <p>Der XML-Kopf enthält die Testperson sowie Software- und Prüfkennungen des KBV-Beispiels.
           Nur für lokale Schematests. Fachliche Prüfung, XSD-Lauf und KBV-Prüfmodul stehen für diese Eingaben aus.</p>
         <div className="dmp-row">
-          <button type="button" className="btn primary" disabled={count>0}
-            onClick={()=>saveFile(new Blob([schemaExample(profile,values)],{type:'application/xml'}),filename+'.xml')}>
+          <Button type="button" isDisabled={count>0}
+            onPress={()=>saveFile(new Blob([schemaExample(profile,values)],{type:'application/xml'}),filename+'.xml')}>
             <Download/>Test-XML laden
-          </button>
-          {count>0 && <button type="button" className="btn" onClick={jump}>{count} Angaben prüfen</button>}
+          </Button>
+          {count>0 && <Button variant="outline" type="button" onPress={jump}>{count} Angaben prüfen</Button>}
         </div>
         {profile.groups.map(({name},i)=>inGroup(i).length>0 && <section key={i}>
-          <button type="button" onClick={()=>navigate(i)}>{name==='ohne Name'?'Allgemeine Angaben':name} · Bearbeiten</button>
+          <Button variant="plain" type="button" onPress={()=>navigate(i)}>{name==='ohne Name'?'Allgemeine Angaben':name} · Bearbeiten</Button>
           <dl>{inGroup(i).map(f=><div key={f.index}>
             <dt>{f.name}</dt>
             <dd>{errors[f.index] ? <span className="dmp-error">{errors[f.index]}</span> :
@@ -187,9 +194,9 @@ function Editor({docs}:{docs:DmpProfile[]}) {
         {inGroup(tab).map(f=><Field key={f.index} f={f} value={values[f.index]} id={fieldId+f.index} date={profile.date}
           error={reveal || values[f.index] ? errors[f.index] : ''} change={v=>change(f.index,v)}/>)}
         <div className="dmp-row">
-          {tab>0 && <button type="button" className="btn" onClick={()=>navigate(tab-1)}>Zurück</button>}
-          {tab===last ? <button type="button" className="btn primary" onClick={()=>showReview(true)}>Zur Übersicht</button> :
-            <button type="button" className="btn primary" onClick={()=>navigate(tab+1)}>Weiter<ArrowRight/></button>}
+          {tab>0 && <Button variant="outline" type="button" onPress={()=>navigate(tab-1)}>Zurück</Button>}
+          {tab===last ? <Button type="button" onPress={()=>showReview(true)}>Zur Übersicht</Button> :
+            <Button type="button" onPress={()=>navigate(tab+1)}>Weiter<ArrowRight/></Button>}
         </div>
       </div>}
     </div>
@@ -199,12 +206,12 @@ function Editor({docs}:{docs:DmpProfile[]}) {
 function Field({f,value,id,error,date,change}:{f:DmpField,value:string,id:string,error:string,date:string,change:(v:string)=>void}) {
   const props={id,value,'aria-invalid':!!error,'aria-describedby':error?id+'-error':undefined}
   return <div>
-    <label htmlFor={id}>{f.name}{f.tag==='Ergebniswert'?' ('+f.unit+')':''}</label>
+    <Label htmlFor={id}>{f.name}{f.tag==='Ergebniswert'?' ('+f.unit+')':''}</Label>
     {f.fixed ? <div className="dmp-fixed"><output id={id}>{value}</output><small>Im Beispiel fest</small></div> :
-      f.tag==='Ergebnistext' ? <select {...props} onChange={e=>change(e.target.value)}>
+      f.tag==='Ergebnistext' ? <NativeSelect {...props} onChange={e=>change(e.target.value)}>
         <option value="">Bitte wählen</option>{f.options.map(v=><option key={v}>{v}</option>)}
-      </select> : f.tag==='Zeitpunkt_dttm' ? <input {...props} type="date" max={date} onChange={e=>change(e.target.value)}/> :
-        <input {...props} inputMode="decimal" maxLength={12} placeholder={'z. B. '+f.example.replace('.',',')}
+      </NativeSelect> : f.tag==='Zeitpunkt_dttm' ? <Input {...props} type="date" max={date} onChange={e=>change(e.target.value)}/> :
+        <Input {...props} inputMode="decimal" maxLength={12} placeholder={'z. B. '+f.example.replace('.',',')}
           onChange={e=>{if(/^[0-9.,-]*$/.test(e.target.value)) change(e.target.value)}}/>}
     {error && <span className="dmp-error" id={id+'-error'}>{error}</span>}
   </div>

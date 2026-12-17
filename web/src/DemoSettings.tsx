@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/button'
+import { ItemGroup } from '@/components/ui/item'
+import { Navigation } from '@/components/ui/navigation'
 import { useState } from 'react'
 import { Building2, Clock3, Fingerprint, ListChecks, MonitorSmartphone, ShieldCheck, UsersRound } from 'lucide-react'
 import type { Practice } from '../../shared/practice'
@@ -17,9 +20,9 @@ const tabs = [
 function Info({title, subtitle, rows}: {title:string, subtitle:string, rows:string[][]}) {
   return <>
     <SettingsTitle title={title} subtitle={subtitle}/>
-    <dl className="list demo-info">{rows.map(([key,value,note]) => <div key={key}>
+    <ItemGroup as="dl" className="demo-info">{rows.map(([key,value,note]) => <div key={key}>
       <dt>{key}</dt><dd>{value}{note && <small>{note}</small>}</dd>
-    </div>)}</dl>
+    </div>)}</ItemGroup>
   </>
 }
 
@@ -29,10 +32,10 @@ export function DemoSettings({practice,users,me}:{practice:Practice,users:User[]
   const location = practice.locations[0]
   const profile = practices[specialty]
   return <div className="settings">
-    <nav className="settings-nav" aria-label="Einstellungsbereiche">
-      {tabs.map(([name,Icon]) => <button key={name} onClick={()=>select(name)}
-        aria-current={tab===name?'page':undefined}><Icon/>{name}</button>)}
-    </nav>
+    <Navigation className="settings-nav" aria-label="Einstellungsbereiche">
+      {tabs.map(([name,Icon]) => <Button variant="plain" key={name} onPress={()=>select(name)}
+        aria-current={tab===name?'page':undefined}><Icon/>{name}</Button>)}
+    </Navigation>
     <div className="page settings-page" key={tab}><div className="settings-inner">
       {tab==='Team' && <SettingsTeam actor={me} access={access} revision={0}/>}
       {tab==='Rollen & Rechte' && <SettingsRoles actor={me} access={access} saved={()=>{}}/>}

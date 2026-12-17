@@ -1,3 +1,9 @@
+import { Button } from '@/components/ui/button'
+import { Card, SectionHeader } from '@/components/ui/card'
+import { Form, Label } from '@/components/ui/field'
+import { FileInput, Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import {useState} from 'react'
 import {Download,RefreshCw,ShieldCheck} from 'lucide-react'
 import {audience,fields,groups,hostReport,steps,type Maintenance as State,type Diagnostic,type Recipient} from '../../shared/maintenance'
@@ -47,64 +53,64 @@ function Board({initial,reload}:{initial:State,reload:()=>void}) {
     review(await api<Preview>('/maintenance/preview','POST',{revision,recipient}))
   })
   return <section className="page oh-ops"><div className="ops-wrap">
-    <div className="section-head"><h2>Wartung und Übergabe</h2>
-      <button className="btn" disabled={action.busy} onClick={()=>{
+    <SectionHeader><h2>Wartung und Übergabe</h2>
+      <Button variant="outline" isDisabled={action.busy} onPress={()=>{
         if(!changed || window.confirm('Lokale Änderungen verwerfen und neu laden?')) reload()
-      }}><RefreshCw/>Neu laden</button></div>
-    <div className="ops-card">
+      }}><RefreshCw/>Neu laden</Button></SectionHeader>
+    <Card variant="operations">
       <h3>Betriebsprüfung</h3>
       <p>Am Server die Prüfung mit host.py ausführen. Status und Sicherungsnachweise mit maintenance.py zusammenführen. Hier nur die reduzierte JSON-Datei einlesen.</p>
-      <label>Wartungsbericht<input type="file" accept=".json" disabled={action.busy} onChange={e=>{
+      <Label>Wartungsbericht<FileInput accept=".json" disabled={action.busy} onChange={e=>{
         const file=e.target.files?.[0];e.target.value='';if(file) void load(file)
-      }}/></label>
+      }}/></Label>
       {report && <>
         <strong>{report.mode==='test'?'Testsystem':'Praxiskonfiguration'} · {when(report.checkedAt)}</strong>
         <p>Importierter Stand · keine Live-Überwachung oder unabhängige Bestätigung der Angaben</p>
         <p>Störungen · {report.errors.map(v=>groups[v]).join(', ') || 'Keine gemeldet'}</p>
         <p>Zu prüfen · {report.warnings.map(v=>groups[v]).join(', ') || 'Keine gemeldet'}</p>
       </>}
-    </div>
+    </Card>
     <div className="ops-split">
-      <div className="ops-card"><h3>Letzte erfolgreiche Sicherung</h3>
+      <Card variant="operations"><h3>Letzte erfolgreiche Sicherung</h3>
         <strong>{when(report?.backupAt)}</strong>
         {report && <><p>Letzter Versuch · {report.lastRunOk?'erfolgreich':'fehlgeschlagen'}</p>
           <p>Zweite Kopie · {report.replica?'laut Protokoll erstellt':'Zugang prüfen'}</p></>}
-      </div>
-      <div className="ops-card"><h3>Geprüfte Wiederherstellung</h3>
+      </Card>
+      <Card variant="operations"><h3>Geprüfte Wiederherstellung</h3>
         <strong>{when(restore?.restoredAt)}</strong>
         {restore && <><p>Sicherungsstand · {when(restore.snapshotAt)}</p>
           <p>Wiederaufbau · {compare(restore.elapsedSeconds,plan.outageMinutes)}</p>
           <p>Alter zu Beginn · {compare(restore.ageAtStartSeconds,plan.lossMinutes)}</p>
           {report?.backupAt && restore.snapshotAt<report.backupAt && <b>Die jüngere Sicherung wurde in dieser Probe nicht geprüft.</b>}</>}
-      </div>
+      </Card>
     </div>
-    <div className="ops-card"><h3>Betreuung übergeben · {plan.checked.length} von {keys(steps).length}</h3>
+    <Card variant="operations"><h3>Betreuung übergeben · {plan.checked.length} von {keys(steps).length}</h3>
       <p>Ziele vor der Übung vereinbaren. Wiederaufbauzeit und Sicherungsalter sind Teilmessungen. Die gesamte Ausfallzeit und tatsächliche Verluste separat dokumentieren.</p>
-      <div className="ops-split">{(['outageMinutes','lossMinutes'] as const).map(k=><label key={k}>
+      <div className="ops-split">{(['outageMinutes','lossMinutes'] as const).map(k=><Label key={k}>
         {k==='outageMinutes'?'Maximale Ausfallzeit in Minuten':'Tolerierter Datenverlust in Minuten'}
-        <input type="number" disabled={action.busy} min={k==='outageMinutes'?1:0} max={10080}
-          value={plan[k]??''} onChange={e=>edit({[k]:e.target.value===''?null:e.target.valueAsNumber})}/></label>)}</div>
+        <Input type="number" disabled={action.busy} min={k==='outageMinutes'?1:0} max={10080}
+          value={plan[k]??''} onChange={e=>edit({[k]:e.target.value===''?null:e.target.valueAsNumber})}/></Label>)}</div>
       <p>Nur Kürzel und Verweise auf Unterlagen eintragen. Keine Passwörter, Schlüssel oder Patientenangaben.</p>
-      <div className="ops-split">{keys(fields).map(k=><label key={k}>{fields[k]}
-        <textarea maxLength={800} disabled={action.busy} value={plan.details[k]}
-          onChange={e=>edit({details:{...plan.details,[k]:e.target.value}})}/></label>)}</div>
-      <div>{keys(steps).map(k=><label className="ops-check" key={k}>
-        <input type="checkbox" checked={plan.checked.includes(k)} disabled={action.busy}
-          onChange={e=>edit({checked:e.target.checked?[...plan.checked,k]:plan.checked.filter(v=>v!==k)})}/>{steps[k]}</label>)}</div>
-      <div className="ops-actions"><button className="btn primary" disabled={!changed || action.busy} onClick={save}>Wartungsstand speichern</button>
+      <div className="ops-split">{keys(fields).map(k=><Label key={k}>{fields[k]}
+        <Textarea maxLength={800} disabled={action.busy} value={plan.details[k]}
+          onChange={e=>edit({details:{...plan.details,[k]:e.target.value}})}/></Label>)}</div>
+      <div>{keys(steps).map(k=><Label className="ops-check" key={k}>
+        <NativeCheckbox checked={plan.checked.includes(k)} disabled={action.busy}
+          onChange={e=>edit({checked:e.target.checked?[...plan.checked,k]:plan.checked.filter(v=>v!==k)})}/>{steps[k]}</Label>)}</div>
+      <div className="ops-actions"><Button isDisabled={!changed || action.busy} onPress={save}>Wartungsstand speichern</Button>
         <span>{changed?'Ungespeicherte Änderungen':'Stand '+revision}</span></div>
       <ErrorBox message={action.error}/>{notice && <strong role="status">{notice}</strong>}
-    </div>
-    <div className="ops-card"><h3>Diagnosepaket</h3>
+    </Card>
+    <Card variant="operations"><h3>Diagnosepaket</h3>
       <p>Die Vorschau enthält alle Angaben der Datei. Das Paket wird lokal heruntergeladen. Die Weitergabe erfolgt separat.</p>
-      <div className="ops-actions"><label>Empfängergruppe
-        <select value={recipient} disabled={action.busy} onChange={e=>{choose(e.target.value as Recipient);review(undefined)}}>
+      <div className="ops-actions"><Label>Empfängergruppe
+        <NativeSelect value={recipient} disabled={action.busy} onChange={e=>{choose(e.target.value as Recipient);review(undefined)}}>
           {keys(audience).map(k=><option key={k} value={k}>{audience[k]}</option>)}
-        </select></label>
-        <button className="btn" disabled={!saved.report || changed || action.busy} onClick={prepare}><ShieldCheck/>Vorschau prüfen</button>
+        </NativeSelect></Label>
+        <Button variant="outline" isDisabled={!saved.report || changed || action.busy} onPress={prepare}><ShieldCheck/>Vorschau prüfen</Button>
       </div>
       {!saved.report && <small>Zunächst einen Wartungsbericht speichern.</small>}
-      {preview && <form key={preview.token} onSubmit={action.submit(async()=>{
+      {preview && <Form key={preview.token} onSubmit={action.submit(async()=>{
         const {token,until}=preview
         const packet=await api<Diagnostic>('/maintenance/export','POST',{revision,recipient,token,until,confirmed:true})
         const link=document.createElement('a')
@@ -114,9 +120,9 @@ function Board({initial,reload}:{initial:State,reload:()=>void}) {
         review(undefined);show('Download vorbereitet. Es wurde nichts versendet.')
       })}>
         <pre>{JSON.stringify(preview.packet,null,2)}</pre>
-        <label className="ops-check"><input type="checkbox" required/>Inhalt und Empfängergruppe geprüft</label>
-        <button className="btn primary" disabled={changed || action.busy}><Download/>Diagnosepaket herunterladen</button>
-      </form>}
-    </div>
+        <Label className="ops-check"><NativeCheckbox required/>Inhalt und Empfängergruppe geprüft</Label>
+        <Button type="submit" isDisabled={changed || action.busy}><Download/>Diagnosepaket herunterladen</Button>
+      </Form>}
+    </Card>
   </div></section>
 }

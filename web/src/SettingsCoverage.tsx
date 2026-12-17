@@ -1,5 +1,13 @@
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Form, Label } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { ItemGroup } from '@/components/ui/item'
+import { NativeSelect } from '@/components/ui/native-select'
+import { SearchInput } from '@/components/ui/search-input'
 import { useEffect, useState } from 'react'
-import { CalendarClock, LockKeyhole, Plus, Search, X } from 'lucide-react'
+import { CalendarClock, LockKeyhole, Plus, X } from 'lucide-react'
 import type { PatientSummary, User } from '../../shared/types'
 import { Actions, api, Avatar, Empty, ErrorBox, formatTimestamp, Loading, Modal, padDate, useAction, useQuery } from './common'
 import { useDirectory } from './directory'
@@ -21,11 +29,11 @@ export function SettingsCoverage({revision, saved}: {revision:number, saved:Save
   return <>
     <SettingsTitle title="Vertretung" subtitle="Zeitlich begrenzter Zugriff für einzelne Patienten. Nur die Praxisleitung kann Freigaben ändern."/>
     {!user ? <Empty icon={CalendarClock}>Legen Sie unter „Team“ eine Person mit Leserecht für Stammdaten an.</Empty> : <>
-      <label className="coverage-picker">Teammitglied
-        <select value={user.id} onChange={event=>select(event.target.value)}>
+      <Label className="coverage-picker">Teammitglied
+        <NativeSelect value={user.id} onChange={event=>select(event.target.value)}>
           {candidates.map(u=><option key={u.id} value={u.id}>{u.name} · {u.email}{u.coverageOnly ? ' · Vertretung' : ''}</option>)}
-        </select>
-      </label>
+        </NativeSelect>
+      </Label>
       <Access key={user.id} user={user} revision={revision} saved={message=>{select(user.id); saved(message)}}/>
     </>}
   </>
@@ -45,35 +53,35 @@ function Access({user, revision, saved}: {user:User, revision:number, saved:Save
   const restricted = data.coverageOnly
   const mode = restricted ? 'Praxisweit freigeben' : 'Auf Vertretung beschränken'
   const ongoing = data.grants.filter(active)
-  const grants = (rows:Grant[]) => <div className="list">
+  const grants = (rows:Grant[]) => <ItemGroup>
     {rows.map(g=><div className="settings-method coverage-grant" key={g.id}>
       <div className="grow">
         <b>{label(g)}</b>
         <small>{formatTimestamp(g.startsAt)} bis {formatTimestamp(g.endsAt)} Uhr</small>
       </div>
-      <span className={'chip '+(active(g) && Date.parse(g.startsAt)<=now ? 'green' : '')}>
+      <Badge className={active(g) && Date.parse(g.startsAt)<=now ? 'green' : ''}>
         {g.revokedAt ? 'Entzogen' : !active(g) ? 'Abgelaufen' : Date.parse(g.startsAt)>now ? 'Geplant' : 'Aktiv'}
-      </span>
-      {active(g) && <button className="btn danger" onClick={()=>open(g)}>Entziehen</button>}
+      </Badge>
+      {active(g) && <Button variant="outline" className="danger" onPress={()=>open(g)}>Entziehen</Button>}
     </div>)}
-  </div>
+  </ItemGroup>
   return <>
     <div className="settings-user">
       <Avatar name={user.name} size={38}/>
       <div className="grow"><b>{user.name}</b>
         <small>{user.roleNames?.join(' · ')} · {restricted ? 'Nur freigegebene Patienten' : 'Praxisweit'}{!user.active ? ' · Deaktiviert' : !user.keycloakId ? ' · Ohne Zugang' : ''}</small>
       </div>
-      {!ongoing.length && <button className="btn" onClick={()=>open('mode')}>{mode}</button>}
-      {restricted && user.active && <button className="btn primary" onClick={()=>open('grant')}><Plus/>Freigabe erteilen</button>}
+      {!ongoing.length && <Button variant="outline" onPress={()=>open('mode')}>{mode}</Button>}
+      {restricted && user.active && <Button onPress={()=>open('grant')}><Plus/>Freigabe erteilen</Button>}
     </div>
     <div className="settings-note"><LockKeyhole size={17}/>{restricted
       ? 'Nach Ablauf oder Entzug bleibt die Beschränkung erhalten. Jede Änderung beendet laufende Sitzungen der Vertretung. Zeiten gelten für Berlin.'
       : 'Das Konto hat derzeit praxisweiten Zugriff im Rahmen seiner Rollen. Beschränken Sie es zuerst auf Vertretung. Danach sind nur explizit freigegebene Patienten sichtbar.'}</div>
     {restricted && (ongoing.length ? grants(ongoing) : <Empty icon={CalendarClock}>Keine aktiven oder geplanten Freigaben.</Empty>)}
-    {data.grants.length>ongoing.length && <details className="coverage-history">
-      <summary>Abgelaufene und entzogene Freigaben ({data.grants.length-ongoing.length})</summary>
+    {data.grants.length>ongoing.length && <Disclosure className="coverage-history">
+      <DisclosureTrigger>Abgelaufene und entzogene Freigaben ({data.grants.length-ongoing.length})</DisclosureTrigger>
       {grants(data.grants.filter(g=>!active(g)))}
-    </details>}
+    </Disclosure>}
     {dialog==='mode' && <ConfirmChange title={mode+'?'} label={mode} close={close} confirm={async()=>{
       await api(path(user),'PUT',{coverageOnly: !restricted})
       close()
@@ -100,7 +108,7 @@ function GrantEditor({user,close,saved}:{user:User,close:()=>void,saved:()=>void
   const cancel = ()=>{if (!action.busy) close()}
   const now = new Date()
   return <Modal title="Freigabe erteilen" onClose={cancel} className="settings-dialog settings-member">
-    <form className="form-grid" onSubmit={action.submit(async form=>{
+    <Form layout="grid" onSubmit={action.submit(async form=>{
       if (!patient) throw new Error('Bitte einen Patienten auswählen.')
       await api(path(user)+'/grants','POST',{
         patientId:patient.id, startsAt:instant(String(form.get('starts'))), endsAt:instant(String(form.get('ends'))),
@@ -109,11 +117,11 @@ function GrantEditor({user,close,saved}:{user:User,close:()=>void,saved:()=>void
     })}>
       <div className="wide name"><Avatar name={user.name}/>{user.name}</div>
       <ScopePatientPicker patient={patient} pick={pick}/>
-      <label>Beginn<input type="datetime-local" name="starts" defaultValue={berlinTime(now)} required/></label>
-      <label>Ende<input type="datetime-local" name="ends" defaultValue={berlinTime(new Date(now.getTime()+8*3600000))} required/></label>
+      <Label>Beginn<Input type="datetime-local" name="starts" defaultValue={berlinTime(now)} required/></Label>
+      <Label>Ende<Input type="datetime-local" name="ends" defaultValue={berlinTime(new Date(now.getTime()+8*3600000))} required/></Label>
       <small className="wide">Berliner Zeit. Die Freigabe umfasst diesen Patienten im Rahmen der vorhandenen Rollen und endet automatisch.</small>
       <Actions action={action} onClose={cancel} label="Freigabe erteilen"/>
-    </form>
+    </Form>
   </Modal>
 }
 
@@ -135,13 +143,13 @@ export function ScopePatientPicker({patient,pick}:{patient?:PatientSummary,pick:
   const [query,search] = useState('')
   const {data,error} = useDirectory(query,0,8,!patient)
   return patient ? <div className="wide settings-inline"><b className="grow">{label(patient)}</b>
-        <button type="button" className="icon" aria-label="Patient ändern" onClick={()=>pick(undefined)}><X/></button>
+        <Button variant="ghost" type="button" aria-label="Patient ändern" onPress={()=>pick(undefined)}><X/></Button>
       </div> : <div className="wide">
-        <div className="field-search"><Search/><input type="search" data-focus autoComplete="off" placeholder="Patient suchen" aria-label="Patient suchen"
-          value={query} onChange={event=>search(event.target.value)}/></div>
+        <SearchInput data-focus autoComplete="off" placeholder="Patient suchen" aria-label="Patient suchen"
+          value={query} onChange={event=>search(event.target.value)}/>
         <ErrorBox message={error}/>
         <div className="coverage-results">
-          {data?.items.map(p=><button key={p.id} type="button" onClick={()=>pick(p)}>{label(p)}</button>)}
+          {data?.items.map(p=><Button variant="plain" key={p.id} type="button" onPress={()=>pick(p)}>{label(p)}</Button>)}
         </div>
         {data && !data.total && <small>Keine Treffer</small>}
         {data && data.total>data.items.length && <small>Die ersten {data.items.length} von {data.total} Treffern. Suche verfeinern.</small>}

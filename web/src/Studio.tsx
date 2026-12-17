@@ -1,3 +1,10 @@
+import { Badge } from '@/components/ui/badge'
+import { Button, LinkButton, Toggle } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Progress } from '@/components/ui/feedback'
+import { FieldGroup, FieldSet, Form, Label } from '@/components/ui/field'
+import { FileInput, Input, NativeCheckbox } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import {lazy,Suspense,useMemo,useState} from 'react'
 import {Blocks,CheckCircle,Download,FileUp,Plus,Trash2} from 'lucide-react'
 import {ZodError} from 'zod'
@@ -66,12 +73,12 @@ export function Studio({modules,accept,done}:Props) {
     go('Entwurf')
   }
   return <>
-    <button className="btn" onClick={()=>show(true)}><Blocks/>OpenHealth Studio</button>
+    <Button variant="outline" onPress={()=>show(true)}><Blocks/>OpenHealth Studio</Button>
     {open && <Modal title="OpenHealth Studio" className="studio" onClose={guard.cancel}>
       {guard.warning&&<div className="studio-warning"><ErrorBox message={'Prüfmappe Deutschland · '+guard.warning}/></div>}
       <div className="studio-row studio-nav" role="group" aria-label="Studio">
-        {pages.map(name=><button type="button" className="btn" key={name} disabled={action.busy} aria-pressed={name===page}
-          onClick={()=>{go(name);preview(undefined);action.clear()}}>{name}</button>)}
+        {pages.map(name=><Toggle key={name} isDisabled={action.busy} isSelected={name===page}
+          onPress={()=>{go(name);preview(undefined);action.clear()}}>{name}</Toggle>)}
       </div>
       <div hidden={page!=='DMP & eHKS'}>
         <Suspense fallback={<p>Lade Prüflabor …</p>}><DmpLab/></Suspense>
@@ -86,7 +93,7 @@ export function Studio({modules,accept,done}:Props) {
       {page==='Entwurf' && <>
         <div className="studio-row">
           <h3 className="grow">Gruppenangebot</h3>
-          <label className="btn file-button"><FileUp/>Projekt öffnen<input type="file" accept=".json" disabled={action.busy}
+          <Label button="outline" className="file-button"><FileUp/>Projekt öffnen<FileInput accept=".json" disabled={action.busy}
             onChange={event=>{
               const file=event.target.files?.[0]
               event.target.value=''
@@ -95,30 +102,30 @@ export function Studio({modules,accept,done}:Props) {
                 try {change(checkStudio(JSON.parse(await file.text())).data)}
                 catch(e) {throw new Error(diagnosis(e))}
               })
-            }}/></label>
-          <button type="button" className="btn" disabled={!checked || action.busy}
-            onClick={()=>edit(studioRevision(s))}>Folgeversion anlegen</button>
+            }}/></Label>
+          <Button variant="outline" type="button" isDisabled={!checked || action.busy}
+            onPress={()=>edit(studioRevision(s))}>Folgeversion anlegen</Button>
         </div>
-        <fieldset className="studio-source" disabled={action.busy}>
+        <FieldSet className="studio-source" disabled={action.busy}>
           <Editor s={s} edit={edit}/>
-          <details>
-            <summary>Schulungsfall und eigene Modulprobe</summary>
-            <div className="form-grid">
-              <label className="wide">Lernziel<input maxLength={200} value={project.lesson.goal}
-                onChange={e=>change({...project,lesson:{...project.lesson,goal:e.target.value}})}/></label>
-              {(['guided','challenge'] as const).map(key=><label key={key}>
+          <Disclosure>
+            <DisclosureTrigger>Schulungsfall und eigene Modulprobe</DisclosureTrigger>
+            <FieldGroup>
+              <Label className="wide">Lernziel<Input maxLength={200} value={project.lesson.goal}
+                onChange={e=>change({...project,lesson:{...project.lesson,goal:e.target.value}})}/></Label>
+              {(['guided','challenge'] as const).map(key=><Label key={key}>
                 Rückmeldung · {key==='guided'?'mit Hinweisen':'zweiter Durchlauf'}
-                <input value={project.lesson[key].feedback} maxLength={200} onChange={e=>change({...project,
+                <Input value={project.lesson[key].feedback} maxLength={200} onChange={e=>change({...project,
                   lesson:{...project.lesson,[key]:{...project.lesson[key],feedback:e.target.value}}})}/>
-              </label>)}
+              </Label>)}
               <small className="wide">Eigene Prüfschritte in studio.json unter probe hinterlegen und die Datei erneut öffnen.
                 Die Standardprobe bleibt verpflichtend. Bei geänderten Regeln eigene Schritte anpassen oder zurücksetzen.</small>
-              <button className="btn" type="button" disabled={!Number.isInteger(s.capacity) || s.capacity<1 || s.capacity>100}
-                onClick={()=>change({...project,probe:defaultProbe(s.capacity,s.waitlist)})}>Standardprobe einsetzen</button>
-            </div>
-          </details>
-        </fieldset>
-        <button type="button" className="btn primary" disabled={!checked || action.busy} onClick={()=>go('Rollenvorschau')}>Vorschau öffnen</button>
+              <Button variant="outline" type="button" isDisabled={!Number.isInteger(s.capacity) || s.capacity<1 || s.capacity>100}
+                onPress={()=>change({...project,probe:defaultProbe(s.capacity,s.waitlist)})}>Standardprobe einsetzen</Button>
+            </FieldGroup>
+          </Disclosure>
+        </FieldSet>
+        <Button type="button" isDisabled={!checked || action.busy} onPress={()=>go('Rollenvorschau')}>Vorschau öffnen</Button>
       </>}
       <ErrorBox message={check.error || action.error}/>
       {checked && page==='Rollenvorschau' && <RolePreview project={checked}/>}
@@ -128,15 +135,15 @@ export function Studio({modules,accept,done}:Props) {
           <h3>Eine Serie in zwei Landesprofilen</h3>
           <p>Sechs Sitzungen in Deutschland und auf der erfundenen Insel Auen planen. Regelwechsel,
             Belege und Übergabe an ein neues Team mit erfundenen Daten offline prüfen.</p>
-          <a className="btn primary" download="landesmodule.html" href="/landesmodule.html">Landesmodule laden</a>
+          <LinkButton download="landesmodule.html" href="/landesmodule.html">Landesmodule laden</LinkButton>
         </section>
         <section className="partner-box" aria-label="Entlassung">
           <h3>Nach der Entlassung</h3>
           <p>Sechs getrennte Teststellen koordinieren den ersten Pflegebesuch, zwei Planstände und einen offenen Befund.
             Beide Dateien lokal öffnen. Ihre Praxisdaten bleiben außerhalb der Übung.</p>
           <div className="studio-row">
-            <a className="btn primary" download="entlassung.html" href="/entlassung.html">Entlassungsprobe laden</a>
-            <a className="btn" download="uebersicht.html" href="/uebersicht.html">Persönliche Übersicht laden</a>
+            <LinkButton download="entlassung.html" href="/entlassung.html">Entlassungsprobe laden</LinkButton>
+            <LinkButton variant="outline" download="uebersicht.html" href="/uebersicht.html">Persönliche Übersicht laden</LinkButton>
           </div>
         </section>
         <PartnerLab/>
@@ -146,7 +153,7 @@ export function Studio({modules,accept,done}:Props) {
         <div className="studio-row">
           <small className="grow">{current?'Installiert · '+current.name+' · '+current.version:
             'Die Praxisleitung prüft das Manifest und aktiviert die Installation separat.'}</small>
-          <button type="button" className="btn primary" disabled={action.busy} onClick={()=>action.run(async()=>{
+          <Button type="button" isDisabled={action.busy} onPress={()=>action.run(async()=>{
             if(current) {
               preview(undefined)
               const next=await api<ReservationUpdate>('/modules/'+s.id+'/reservations/preview','POST',{manifest:checked.manifest})
@@ -162,9 +169,9 @@ export function Studio({modules,accept,done}:Props) {
               show(false)
               go('Entwurf')
             }
-          })}>{current?'Update prüfen':'Zur Manifestprüfung'}</button>
+          })}>{current?'Update prüfen':'Zur Manifestprüfung'}</Button>
         </div>
-        {current && update && <form key={update.sha256} className="form-grid studio-update" onSubmit={action.submit(async()=>{
+        {current && update && <Form layout="grid" key={update.sha256} className="studio-update" onSubmit={action.submit(async()=>{
           await api('/modules/'+s.id+'/reservations/upgrade','POST',{manifest:checked.manifest,sha256:update.sha256,confirmed:true})
           preview(undefined)
           show(false)
@@ -182,11 +189,11 @@ export function Studio({modules,accept,done}:Props) {
             Für die Rückkehr zur vorherigen Version ist die passende Sicherung erforderlich.</p>
           <small className="wide">SHA-256 · {update.sha256}</small>
           {update.blocked?<ErrorBox message={update.blocked}/>:<>
-            <label className="wide checkbox"><input type="checkbox" required disabled={action.busy}/>
-              Herkunft, Änderungen, Rollen und Wiederherstellung der Sicherung geprüft</label>
-            <button type="submit" className="btn primary" disabled={action.busy}>Update installieren</button>
+            <Label className="wide checkbox"><NativeCheckbox required disabled={action.busy}/>
+              Herkunft, Änderungen, Rollen und Wiederherstellung der Sicherung geprüft</Label>
+            <Button type="submit" isDisabled={action.busy}>Update installieren</Button>
           </>}
-        </form>}
+        </Form>}
       </>}
     </Modal>}
   </>
@@ -194,21 +201,21 @@ export function Studio({modules,accept,done}:Props) {
 
 function Editor({s,edit}:{s:StudioSource,edit:(patch:Partial<StudioSource>)=>void}) {
   type TextKey={[K in keyof StudioSource]:StudioSource[K] extends string?K:never}[keyof StudioSource]
-  const input=(key:TextKey,label:string,maxLength=100)=><label>{label}
-    <input required value={s[key]} maxLength={maxLength} onChange={e=>edit({[key]:e.target.value})}/></label>
-  const toggle=(key:'waitlist'|'receptionWrites'|'treatmentWrites',label:string)=><label className="checkbox">
-    <input type="checkbox" checked={s[key]} onChange={e=>edit({[key]:e.target.checked})}/>{label}</label>
+  const input=(key:TextKey,label:string,maxLength=100)=><Label>{label}
+    <Input required value={s[key]} maxLength={maxLength} onChange={e=>edit({[key]:e.target.value})}/></Label>
+  const toggle=(key:'waitlist'|'receptionWrites'|'treatmentWrites',label:string)=><Label className="checkbox">
+    <NativeCheckbox checked={s[key]} onChange={e=>edit({[key]:e.target.checked})}/>{label}</Label>
   function add() {
     let n=1
     while(s.extras.some(field=>field.id==='zusatz'+n)) n++
     edit({extras:[...s.extras,{id:'zusatz'+n,label:'Zusatz '+n}]})
   }
   return <>
-    <div className="form-grid">
+    <FieldGroup>
       {input('name','Modulname')}{input('id','Modulkennung',63)}
       {input('version','Version',32)}{input('author','Herausgeber')}
-      <label>Plätze pro Termin<input type="number" step={1} min={1} max={100} value={s.capacity || ''} required
-        onChange={e=>edit({capacity:Number(e.target.value)})}/></label>
+      <Label>Plätze pro Termin<Input type="number" step={1} min={1} max={100} value={s.capacity || ''} required
+        onChange={e=>edit({capacity:Number(e.target.value)})}/></Label>
       {toggle('waitlist','Warteliste mit bestätigtem Nachrücken')}
       {input('bookingName','Formular für Anmeldungen')}{input('feedbackName','Formular für Rückmeldungen')}
       {toggle('receptionWrites','Empfang darf Plätze vergeben und absagen')}
@@ -216,27 +223,27 @@ function Editor({s,edit}:{s:StudioSource,edit:(patch:Partial<StudioSource>)=>voi
       <small className="wide">Rollen sind Vorschläge. Leserechte für die Behandlung umfassen Buchung und Rückmeldung.
         Der Empfang sieht nur die Belegung und die Anmeldung der ausgewählten Person.</small>
       {input('notesLabel','Pflichtfeld im Rückmeldebogen')}
-      <button type="button" className="btn" disabled={s.extras.length>=48} onClick={add}><Plus/>Optionales Feld ergänzen</button>
+      <Button variant="outline" type="button" isDisabled={s.extras.length>=48} onPress={add}><Plus/>Optionales Feld ergänzen</Button>
       {s.extras.map(({id,label},i)=><div className="wide studio-row" key={i}>
-        <label className="grow">Feldkennung {i+1}<input value={id} maxLength={63}
-          onChange={e=>edit({extras:s.extras.map((x,j)=>i===j?{...x,id:e.target.value}:x)})}/></label>
-        <label className="grow">Bezeichnung {i+1}<input value={label} maxLength={100}
-          onChange={e=>edit({extras:s.extras.map((x,j)=>i===j?{...x,label:e.target.value}:x)})}/></label>
-        <button type="button" className="icon danger" aria-label={'Feld '+(i+1)+' entfernen'}
-          onClick={()=>edit({extras:s.extras.filter((_,j)=>i!==j)})}><Trash2/></button>
+        <Label className="grow">Feldkennung {i+1}<Input value={id} maxLength={63}
+          onChange={e=>edit({extras:s.extras.map((x,j)=>i===j?{...x,id:e.target.value}:x)})}/></Label>
+        <Label className="grow">Bezeichnung {i+1}<Input value={label} maxLength={100}
+          onChange={e=>edit({extras:s.extras.map((x,j)=>i===j?{...x,label:e.target.value}:x)})}/></Label>
+        <Button variant="ghost" type="button" className="danger" aria-label={'Feld '+(i+1)+' entfernen'}
+          onPress={()=>edit({extras:s.extras.filter((_,j)=>i!==j)})}><Trash2/></Button>
       </div>)}
-    </div>
-    <details>
-      <summary>Quelle, Anleitung und Zuständigkeiten</summary>
-      <div className="form-grid">
+    </FieldGroup>
+    <Disclosure>
+      <DisclosureTrigger>Quelle, Anleitung und Zuständigkeiten</DisclosureTrigger>
+      <FieldGroup>
         {input('origin','Quelle')}{input('license','Lizenz')}
         {input('maintenance','Verantwortlich für die Pflege')}{input('deputy','Vertretung')}
         {input('summary','Änderung in dieser Version',500)}{input('description','Modulbeschreibung',500)}
-        <label className="wide">Anleitung für die Praxis<textarea rows={3} value={s.instructions} maxLength={3000}
-          onChange={e=>edit({instructions:e.target.value})}/></label>
+        <Label className="wide">Anleitung für die Praxis<Textarea rows={3} value={s.instructions} maxLength={3000}
+          onChange={e=>edit({instructions:e.target.value})}/></Label>
         {s.history.map(h=><small key={h.version}>{h.version} · {h.summary}</small>)}
-      </div>
-    </details>
+      </FieldGroup>
+    </Disclosure>
   </>
 }
 
@@ -246,15 +253,15 @@ function RolePreview({project}:{project:Checked}) {
   const reception=role==='Empfang'
   return <section className="studio-preview">
     <div className="studio-row">
-      {(['Empfang','Behandlung'] as const).map(r=><button className="btn" type="button" key={r}
-        aria-pressed={role===r} onClick={()=>pick(r)}>{r}</button>)}
+      {(['Empfang','Behandlung'] as const).map(r=><Toggle key={r}
+        isSelected={role===r} onPress={()=>pick(r)}>{r}</Toggle>)}
     </div>
     <div className="studio-example">
       <small>Beispiel · Testperson 01 · 16.12.2026 · 14 Uhr</small>
       <h3>{s.bookingName} · Gebucht</h3>
       <div className="studio-meter"><strong>{s.capacity} von {s.capacity} belegt</strong>
-        <progress value={s.capacity} max={s.capacity} aria-label="Belegte Plätze"/>
-        {s.waitlist && <span className="chip">1 wartet</span>}</div>
+        <Progress value={s.capacity} max={s.capacity} aria-label="Belegte Plätze"/>
+        {s.waitlist && <Badge>1 wartet</Badge>}</div>
       {reception?<small>{s.receptionWrites?'Anmelden, absagen und Plätze vergeben':'Nur lesen'} · Persönliche Rückmeldungen bleiben verborgen.</small>:<>
         <h3>{s.feedbackName} · {s.treatmentWrites?'Lesen und schreiben':'Nur lesen'}</h3>
         <dl><dt>{s.notesLabel}</dt><dd>{lesson.guided.feedback}</dd>
@@ -262,7 +269,7 @@ function RolePreview({project}:{project:Checked}) {
       </>}
     </div>
     <strong>Vorgeschlagene Rolle · {role}</strong>
-    <div className="studio-row">{project.rights[role].map(p=><code className="chip" key={p}>{p}</code>)}</div>
+    <div className="studio-row">{project.rights[role].map(p=><Badge as="code" key={p}>{p}</Badge>)}</div>
     <small>Die Vorschau verwendet nur Beispieldaten. Die Praxisleitung richtet Rechte unter Einstellungen → Rollen &amp; Rechte ein.</small>
   </section>
 }
@@ -275,7 +282,7 @@ function Handover({project}:{project:Checked}) {
       <CheckCircle size={20}/><span>Modulprobe mit den Projektvorgaben bestanden · Beide Reihenfolgen der letzten Buchung geprüft · {report.steps.length} Projektschritte</span>
     </div>
     <div className="studio-row">
-      {report.baseline.map(step=><span className="chip" key={step.minute}>+{step.minute} Min · {step.booked} belegt · {step.waiting} {step.waiting===1?'wartet':'warten'}</span>)}
+      {report.baseline.map(step=><Badge key={step.minute}>+{step.minute} Min · {step.booked} belegt · {step.waiting} {step.waiting===1?'wartet':'warten'}</Badge>)}
     </div>
     <div>
       <h3>Projekt übergeben · API v1</h3>
@@ -285,12 +292,12 @@ function Handover({project}:{project:Checked}) {
       <small>studio.json enthält Entwurf, Anleitung, Übung und Prüfaufgaben. Alle übrigen Dateien lassen sich daraus neu erstellen.</small>
     </div>
     <div className="studio-row">
-      {Object.entries(files).map(([name,value])=><button type="button" key={name} className={name==='studio.json'?'btn filtered':'btn'}
-        onClick={()=>saveFile(new Blob([value],{type:name.endsWith('.json')?'application/json':'text/plain;charset=utf-8'}),name)}>
-        <Download/>{name}</button>)}
+      {Object.entries(files).map(([name,value])=><Button type="button" key={name} variant="outline" className={name==='studio.json'?'filtered':''}
+        onPress={()=>saveFile(new Blob([value],{type:name.endsWith('.json')?'application/json':'text/plain;charset=utf-8'}),name)}>
+        <Download/>{name}</Button>)}
     </div>
-    <details><summary>Manifest und vorgeschlagene Rechte anzeigen</summary>
-      <pre>{files['manifest.json']+'\n'+files['rechte.json']}</pre></details>
+    <Disclosure><DisclosureTrigger>Manifest und vorgeschlagene Rechte anzeigen</DisclosureTrigger>
+      <pre>{files['manifest.json']+'\n'+files['rechte.json']}</pre></Disclosure>
     <small>Die Dateien sind unverschlüsselt und unsigniert. Herkunft getrennt prüfen. Die Modulprobe simuliert die Rollen und ersetzt keine unabhängige Abnahme.</small>
   </section>
 }

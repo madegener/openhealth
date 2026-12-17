@@ -1,3 +1,8 @@
+import { Button } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Form, FormActions, Label } from '@/components/ui/field'
+import { NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
 import {useState} from 'react'
 import {ShieldCheck} from 'lucide-react'
 import type {CommunityCandidate,CommunityReview} from '../../shared/community'
@@ -17,7 +22,7 @@ function Example({field}:{field:ModuleField}) {
 function Candidate({item,digest,close,done}:{item:CommunityCandidate,digest:string,close:()=>void,done:(message:string)=>void}) {
   const {manifest:m,added,removed,blocked,installed,sha256}=item
   const action=useAction()
-  return <form className="package-meta" onSubmit={action.submit(async()=>{
+  return <Form className="package-meta" onSubmit={action.submit(async()=>{
     await api('/modules/community/install','POST',{id:m.id,sha256,digest,confirmed:true})
     close()
     done(m.name+' inaktiv installiert')
@@ -33,8 +38,8 @@ function Candidate({item,digest,close,done}:{item:CommunityCandidate,digest:stri
         <dd>Nach der Installation die Rollen für Praxisleitung und Behandlung prüfen. Die Aktivierung erfolgt separat.</dd>
       </div>
     </dl>
-    <details open>
-      <summary>Beispielvorschau ohne Patientendaten</summary>
+    <Disclosure open>
+      <DisclosureTrigger>Beispielvorschau ohne Patientendaten</DisclosureTrigger>
       {m.forms.map(form=><div key={form.id} className="community-sample">
         <b>{form.name}</b>
         <dl>{form.fields.map(field=><div key={field.id}>
@@ -42,13 +47,13 @@ function Candidate({item,digest,close,done}:{item:CommunityCandidate,digest:stri
           <dd><Example field={field}/></dd>
         </div>)}</dl>
       </div>)}
-    </details>
+    </Disclosure>
     <ErrorBox message={blocked || action.error}/>
     {!blocked && <>
-      <label className="practice-check"><input type="checkbox" required/>Herkunft, Version und Rechte geprüft</label>
-      <footer className="actions"><button type="submit" className="btn primary" disabled={action.busy}>Inaktiv installieren</button></footer>
+      <Label className="practice-check"><NativeCheckbox required/>Herkunft, Version und Rechte geprüft</Label>
+      <FormActions><Button type="submit" isDisabled={action.busy}>Inaktiv installieren</Button></FormActions>
     </>}
-  </form>
+  </Form>
 }
 
 function Mirror({close,done}:{close:()=>void,done:(message:string)=>void}) {
@@ -60,16 +65,16 @@ function Mirror({close,done}:{close:()=>void,done:(message:string)=>void}) {
   return <div className="package-meta">
     <strong>Signatur geprüft · {data.catalog} · Stand {data.revision}</strong>
     <p>Gültig bis {formatTimestamp(new Date(data.expires).toISOString())}</p>
-    <details><summary>Prüfschlüssel und Spiegel</summary>
+    <Disclosure><DisclosureTrigger>Prüfschlüssel und Spiegel</DisclosureTrigger>
       <p>Öffentlicher Schlüssel · SHA-256</p><code>{data.anchor}</code>
       <p>Lokaler Spiegel · SHA-256</p><code>{data.digest}</code>
-    </details>
+    </Disclosure>
     {item ? <>
-      <label className="community-picker">Modul auswählen
-        <select value={item.manifest.id} onChange={event=>pick(event.target.value)}>
+      <Label className="community-picker">Modul auswählen
+        <NativeSelect value={item.manifest.id} onChange={event=>pick(event.target.value)}>
           {data.items.map(({manifest:m,blocked})=><option key={m.id} value={m.id}>{m.name} · {m.version}{blocked?' · Gesperrt':''}</option>)}
-        </select>
-      </label>
+        </NativeSelect>
+      </Label>
       <Candidate key={item.sha256} item={item} digest={data.digest} close={close} done={done}/>
     </> : <p className="hint">Keine Module in diesem Verzeichnis.</p>}
   </div>
@@ -79,7 +84,7 @@ export function Community({done}:{done:(message:string)=>void}) {
   const [show,toggle]=useState(false)
   const close=()=>toggle(false)
   return <>
-    <button className="btn" onClick={()=>toggle(true)}><ShieldCheck/>Community-Module</button>
+    <Button variant="outline" onPress={()=>toggle(true)}><ShieldCheck/>Community-Module</Button>
     {show && <Modal title="Signierter Offline-Katalog" onClose={close}><Mirror close={close} done={done}/></Modal>}
   </>
 }

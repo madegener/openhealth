@@ -1,3 +1,9 @@
+import { Alert } from '@/components/ui/alert'
+import { Button, Toggle } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { FieldGroup, FieldSet, Label } from '@/components/ui/field'
+import { FileInput } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
 import {useLayoutEffect,useState} from 'react'
 import {FormProvider,useForm} from 'react-hook-form'
 import {zodResolver} from '@hookform/resolvers/zod'
@@ -76,13 +82,13 @@ export default function GermanyLab({onDirty,onEdit}:{onDirty?:(dirty:boolean)=>v
     } finally {wait(false)}
   }
   function fileInput(mode:'draft'|'proof',label:string) {
-    return <label className="btn file-button">{label}
-      <input type="file" accept={mode==='draft'?'.json':undefined} onChange={event=>{
+    return <Label button="outline" className="file-button">{label}
+      <FileInput accept={mode==='draft'?'.json':undefined} onChange={event=>{
         const file=event.target.files?.[0]
         event.target.value=''
         if(file) void load(file,mode)
       }}/>
-    </label>
+    </Label>
   }
   const go=(next:Point)=>{choose(next);warn('')}
   const index=points.indexOf(id)
@@ -94,7 +100,7 @@ export default function GermanyLab({onDirty,onEdit}:{onDirty?:(dirty:boolean)=>v
       warn('')
     }catch{warn('Zuordnungen und Belegbezug prüfen. Die Mappe wurde nicht gespeichert.')}
   },()=>warn('Bitte Eingaben und Länge der Felder prüfen.'))
-  return <FormProvider {...form}><fieldset className="studio-source de-lab" disabled={busy} onChange={()=>onEdit?.()}>
+  return <FormProvider {...form}><FieldSet className="studio-source de-lab" disabled={busy} onChange={()=>onEdit?.()}>
     <div className="studio-banner">
       <strong>Prüfmappe Deutschland · {filled} von {points.length} Eingaben vollständig</strong>
       <small>{isDirty?'Ungesicherte Änderungen':'Keine ungesicherten Änderungen'} · Die Zählung umfasst die Grunddaten. Vorprüfungen und Belege sind separat.</small>
@@ -102,59 +108,59 @@ export default function GermanyLab({onDirty,onEdit}:{onDirty?:(dirty:boolean)=>v
     </div>
     <div className="studio-row">
       {fileInput('draft','Testmappe öffnen')}
-      <button type="button" className="btn" onClick={download(false)}>Testmappe sichern</button>
-      <button type="button" className="btn" onClick={download(true)}>Prüfbericht laden</button>
+      <Button variant="outline" type="button" onPress={()=>void download(false)()}>Testmappe sichern</Button>
+      <Button variant="outline" type="button" onPress={()=>void download(true)()}>Prüfbericht laden</Button>
     </div>
-    {error&&<div role="alert" className="error">{error}</div>}
-    <details>
-      <summary>Acht offene Entscheidungen · Übersicht und Beispiel</summary>
+    {error&&<Alert icon={false}>{error}</Alert>}
+    <Disclosure>
+      <DisclosureTrigger>Acht offene Entscheidungen · Übersicht und Beispiel</DisclosureTrigger>
       <div className="studio-source">
         <small>Jeder Punkt bleibt extern offen. Für die Beispiele sind R1 und die simulierte Annahme bei B2 bereits vorbereitet.</small>
-        <button type="button" className="btn" onClick={()=>{
+        <Button variant="outline" type="button" onPress={()=>{
           if((isDirty||points.some(p=>hasWork(folder.entries[p])))&&!confirm('Gesamte Mappe durch eine neue Beispielmappe ersetzen?'))return
           reset(prepare(scenario()),{keepDefaultValues:true})
           go('R2')
-        }}>Beispiel für alle acht starten</button>
+        }}>Beispiel für alle acht starten</Button>
         {reviewPoints.map(p=>{
           const result=preflight(folder,p)
-          return <button type="button" className="btn de-jump" key={p} aria-pressed={p===id}
-            onClick={()=>go(p)}>
+          return <Toggle className="de-jump" key={p} isSelected={p===id}
+            onPress={()=>go(p)}>
             <strong>{p} · {section(p).title}</strong>
             <span>{result.issues.length?'Vorprüfung offen':'Intern geprüft'} · {result.missing.length} Belege fehlen</span>
-          </button>
+          </Toggle>
         })}
       </div>
-    </details>
-    <div className="form-grid">
+    </Disclosure>
+    <FieldGroup>
       <FormField label="Prüftag" type="date" disabled={locked} min="2000-01-01" max="2099-12-31" {...register('day')}/>
       <FormField label="Zielbuild" disabled={locked} maxLength={240} {...register('build')}/>
-    </div>
+    </FieldGroup>
     {locked&&<small>Ein Ablauf oder Beleg bindet Prüftag und Build. Für einen Wechsel den Entwurf sichern und eine neue Mappe beginnen.</small>}
-    <label>Prüfpunkt<select value={id} onChange={e=>go(e.target.value as Point)}>
+    <Label>Prüfpunkt<NativeSelect value={id} onChange={e=>go(e.target.value as Point)}>
       {points.map(p=><option key={p} value={p}>{p} · {section(p).title} {inspect(folder,p).issues.length?'':' · ausgefüllt'}</option>)}
-    </select></label>
+    </NativeSelect></Label>
     <div className="studio-row">
-      <button type="button" className="btn" disabled={index===0} onClick={()=>go(points[index-1])}>Zurück</button>
-      <button type="button" className="btn" disabled={index===points.length-1} onClick={()=>go(points[index+1])}>Weiter</button>
-      <button type="button" className="btn" disabled={frozen||correcting} onClick={()=>{
+      <Button variant="outline" type="button" isDisabled={index===0} onPress={()=>go(points[index-1])}>Zurück</Button>
+      <Button variant="outline" type="button" isDisabled={index===points.length-1} onPress={()=>go(points[index+1])}>Weiter</Button>
+      <Button variant="outline" type="button" isDisabled={frozen||correcting} onPress={()=>{
         if(!hasWork(row)||confirm('Eingaben für '+id+' durch erfundene Werte ersetzen?')) update({...example(id),review:hasReview(id)?reviewExample(id):undefined})
-      }}>Testwerte einsetzen</button>
-      <button type="button" className="btn" disabled={!hasWork(row)||!!blocker} onClick={()=>{
+      }}>Testwerte einsetzen</Button>
+      <Button variant="outline" type="button" isDisabled={!hasWork(row)||!!blocker} onPress={()=>{
         if(confirm('Eingaben, Ablauf und Beleg für '+id+' entfernen?'))update({values:{},events:[]})
-      }}>Punkt leeren</button>
+      }}>Punkt leeren</Button>
     </div>
     <div className="studio-banner">
       <strong>{id} · {spec.title}</strong><span>Extern offen · {spec.external}</span>
     </div>
     {correcting&&<strong>Korrektur bearbeiten · Die vorherigen Angaben bleiben im Prüfbericht erhalten.</strong>}
-    <div className="form-grid" key={'base-'+id}>
+    <FieldGroup key={'base-'+id}>
       {Object.entries(spec.fields).map(([key,f])=>{
         const attrs=register(`entries.${id}.values.${key}` as const)
         return f.options?<FormField key={key} label={f.label} as="select" disabled={frozen} {...attrs}>
           <option value="">Bitte auswählen</option>{f.options.map(o=><option key={o}>{o}</option>)}</FormField>:
           <FormField key={key} label={f.label} disabled={frozen} {...attrs} type={f.type||'text'} min={f.type==='number'?0:undefined} maxLength={240}/>
       })}
-    </div>
+    </FieldGroup>
     <div role="status">{issues.length?
       <span>{issues[0]} {issues.length>1?'Weitere Hinweise · '+(issues.length-1):''}</span>:
       <span>Eingaben vollständig. Inhaltliche Prüfung ausstehend. {info}</span>}</div>
@@ -162,23 +168,23 @@ export default function GermanyLab({onDirty,onEdit}:{onDirty?:(dirty:boolean)=>v
       <strong>Simulation · {phases[state.phase]} · Dokument {state.document}
         {state.reference?' · Bezug '+state.reference:''}</strong>
       <div className="studio-row">{state.choices.map(action=>
-        <button type="button" key={action} className="btn" disabled={!!row.hash||!!blocker}
-          onClick={()=>update(advance(folder,id,action))}>{eventLabels[action]}</button>)}</div>
-      {!!row.events.length&&<details><summary>Testprotokoll · {row.events.length} Schritte</summary>
+        <Button variant="outline" type="button" key={action} isDisabled={!!row.hash||!!blocker}
+          onPress={()=>update(advance(folder,id,action))}>{eventLabels[action]}</Button>)}</div>
+      {!!row.events.length&&<Disclosure><DisclosureTrigger>Testprotokoll · {row.events.length} Schritte</DisclosureTrigger>
         <ol>{row.events.map((e,i)=><li key={i}>{eventLabels[e.action]} · Dokument {e.document}
           {e.reference?' zu '+e.reference:''}{e.receipt?' · '+e.receipt:''}</li>)}</ol>
-      </details>}
+      </Disclosure>}
     </div>}
     {!issues.length&&(!hasReview(id)||row.hash)&&<div className="studio-row">
       {row.hash?<><small>Lokaler Beleg · SHA-256 {row.hash}</small>
-        <button type="button" className="btn" onClick={()=>update({...row,hash:undefined})}>Beleg lösen</button></>:
+        <Button variant="outline" type="button" onPress={()=>update({...row,hash:undefined})}>Beleg lösen</Button></>:
         <>{fileInput('proof','Testbeleg zuordnen')}<small>Nur SHA-256 wird übernommen. Echtheit und Inhalt bleiben ungeprüft.</small></>}
     </div>}
     {blocker&&<small>Einzelbelege in {blocker} binden diese Angaben. Zum Bearbeiten dort die Zuordnung lösen.</small>}
     {hasReview(id)&&<GermanyReview key={id} folder={folder} id={id} go={go} update={update} wait={wait}/>}
     {frozen&&!blocker&&<small>Die Werte sind an diesen Ablauf oder Beleg gebunden. Zum Ändern den Beleg lösen oder den Punkt leeren.</small>}
-    <div className="studio-row"><button type="button" className="btn" onClick={()=>{
+    <div className="studio-row"><Button variant="outline" type="button" onPress={()=>{
       if(confirm('Eine neue Testmappe beginnen? Ungesicherte Angaben gehen verloren.')){reset(prepare(blankFolder()));go('A1')}
-    }}>Neue Mappe</button></div>
-  </fieldset></FormProvider>
+    }}>Neue Mappe</Button></div>
+  </FieldSet></FormProvider>
 }

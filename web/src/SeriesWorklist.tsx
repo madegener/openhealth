@@ -1,5 +1,10 @@
+import { Badge } from '@/components/ui/badge'
+import { Button, Toggle } from '@/components/ui/button'
+import { SectionHeader } from '@/components/ui/card'
+import { Item, ItemGroup } from '@/components/ui/item'
+import { SearchInput } from '@/components/ui/search-input'
 import { useState } from 'react'
-import { ChevronRight, ClipboardList, RefreshCw, Search } from 'lucide-react'
+import { ChevronRight, ClipboardList, RefreshCw } from 'lucide-react'
 import type { ModuleInfo } from '../../shared/modules'
 import type { WorkItem } from '../../shared/series'
 import { Avatar, Empty, fullName, Loading, padDate, useQuery } from './common'
@@ -30,11 +35,11 @@ export function Progress({item:s}:{item:Summary}) {
 export function Exceptions({item:s}:{item:Summary}) {
   const over=s.confirmed+s.planned+s.missing-s.units
   return <>
-    {s.missing>0 && <span className="chip orange">{s.missing} ohne Nachweis</span>}
-    {s.undocumented>0 && <span className="chip orange">{s.undocumented} ohne Dokumentation</span>}
-    {s.extra>0 && <span className="chip orange">{s.extra} zusätzlich</span>}
-    {over>0 && <span className="chip orange">{over} über Soll</span>}
-    {s.status!=='Offen' && s.confirmed<s.units && <span className="chip orange">{s.units-s.confirmed} unter Soll</span>}
+    {s.missing>0 && <Badge variant="orange">{s.missing} ohne Nachweis</Badge>}
+    {s.undocumented>0 && <Badge variant="orange">{s.undocumented} ohne Dokumentation</Badge>}
+    {s.extra>0 && <Badge variant="orange">{s.extra} zusätzlich</Badge>}
+    {over>0 && <Badge variant="orange">{over} über Soll</Badge>}
+    {s.status!=='Offen' && s.confirmed<s.units && <Badge variant="orange">{s.units-s.confirmed} unter Soll</Badge>}
   </>
 }
 
@@ -52,37 +57,35 @@ export function SeriesWorklist({module,open}:{
   })
   const items=records?.filter(filters[filter].match)
   return <div className="page series-worklist">
-    <div className="section-head">
+    <SectionHeader>
       <div><h2>{module.name}</h2><small>Verordnungen und ausstehende Nachweise</small></div>
-      <div className="field-search">
-        <Search/><input type="search" autoComplete="off" maxLength={120} value={term} onChange={e=>search(e.target.value)}
+      <SearchInput autoComplete="off" maxLength={120} value={term} onChange={e=>search(e.target.value)}
           aria-label="Verordnungen durchsuchen" placeholder="Name, Datum oder Bezeichnung …"/>
-      </div>
-      <button className="btn" onClick={()=>refresh(r=>r+1)}><RefreshCw/>Aktualisieren</button>
-    </div>
+      <Button variant="outline" onPress={()=>refresh(r=>r+1)}><RefreshCw/>Aktualisieren</Button>
+    </SectionHeader>
     <div className="series-filters" role="group" aria-label="Verordnungen filtern">
-      {filters.map((f,i)=><button key={f.name} aria-pressed={i===filter} onClick={()=>choose(i)}>
+      {filters.map((f,i)=><Toggle variant="plain" key={f.name} isSelected={i===filter} onPress={()=>choose(i)}>
         {f.name} <span>{records?.filter(f.match).length ?? '…'}</span>
-      </button>)}
+      </Toggle>)}
     </div>
     {!items ? <Loading error={error}/> : !items.length ? <Empty icon={ClipboardList}>
       {data?.length?'Keine Verordnung passt zur Auswahl.':'Noch keine Verordnungen vorhanden.'}
-    </Empty> : <div className="list">
-      <div className="table-row heading series-row" aria-hidden="true"><span>Patient</span><span>Verordnung</span><span>Leistungen</span><span>Status</span></div>
-      {items.map(item=><button type="button" className="table-row series-row" key={item.seriesId}
-        onClick={()=>open(item.patient.id,item.seriesId)}>
+    </Empty> : <ItemGroup>
+      <Item className="heading series-row" aria-hidden="true"><span>Patient</span><span>Verordnung</span><span>Leistungen</span><span>Status</span></Item>
+      {items.map(item=><Item className="series-row" key={item.seriesId}
+        onPress={()=>open(item.patient.id,item.seriesId)}>
         <span className="name"><Avatar name={fullName(item.patient)}/>
           <span>{fullName(item.patient)}<small>{padDate(item.patient.birthDate)}</small></span>
         </span>
         <span>{item.title}<small>{padDate(item.prescribed)} · {item.seriesId.slice(0,8)}</small></span>
         <Progress item={item}/>
         <span className="series-badges">
-          <span className={'chip '+(item.status==='Abgeschlossen'?'green':item.status==='Offen'?'blue':'')}>{item.status}</span>
+          <Badge className={item.status==='Abgeschlossen'?'green':item.status==='Offen'?'blue':''}>{item.status}</Badge>
           <Exceptions item={item}/>
         </span>
         <ChevronRight size={17}/>
-      </button>)}
-    </div>}
+      </Item>)}
+    </ItemGroup>}
     {filters[filter].match===mismatch && <p className="hint">
       Hier erscheinen zusätzliche Kontakte, mehr geplante oder dokumentierte Einheiten als verordnet und beendete Serien mit abweichender Anzahl.
     </p>}

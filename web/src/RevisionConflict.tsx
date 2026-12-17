@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/button'
+import { FieldSet, FormActions, Label } from '@/components/ui/field'
+import { Radio } from '@/components/ui/input'
 import { useState } from 'react'
 import type { Appointment, Patient, User } from '../../shared/types'
 import { fullName, Modal, padDate, statusLabels } from './common'
@@ -51,17 +54,17 @@ export function RevisionConflict<T extends Versioned>({versions:{current,mine}, 
     {reassigned && <p role="alert">Die Patientenzuordnung weicht ab. Bitte Person und Terminhinweis zusammen prüfen.</p>}
     {references.error && <p role="alert">{references.error}</p>}
     {!fields.length && <p>Der aktuelle Stand entspricht Ihren Eingaben.</p>}
-    {fields.map(k=><fieldset className="compare" key={k}>
+    {fields.map(k=><FieldSet className="compare" key={k}>
       <legend>{labels[k]}</legend>
-      {[false,true].map(local=><label key={String(local)}>
-        <input type="radio" name={k} checked={preferMine(k)===local} onChange={()=>choose({...choices,[k]:local})}/>
+      {[false,true].map(local=><Label key={String(local)}>
+        <Radio name={k} checked={preferMine(k)===local} onChange={()=>choose({...choices,[k]:local})}/>
         <span><small>{local?'Meine Eingabe':'Aktueller Stand'}</small>
           {show(k,String((local?mine:current)[k as keyof T] ?? ''))}</span>
-      </label>)}
-    </fieldset>)}
-    <footer className="actions">
-      <button type="button" className="btn" onClick={keepDraft}>Zurück zur Eingabe</button>
-      <button type="button" className="btn primary" disabled={unresolved} onClick={apply}>Auswahl übernehmen</button>
-    </footer>
+      </Label>)}
+    </FieldSet>)}
+    <FormActions>
+      <Button variant="outline" type="button" onPress={keepDraft}>Zurück zur Eingabe</Button>
+      <Button type="button" isDisabled={unresolved} onPress={apply}>Auswahl übernehmen</Button>
+    </FormActions>
   </Modal>
 }

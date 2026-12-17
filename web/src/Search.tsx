@@ -1,5 +1,13 @@
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { SectionHeader } from '@/components/ui/card'
+import { Form } from '@/components/ui/field'
+import { ItemGroup } from '@/components/ui/item'
+import { NativeSelect } from '@/components/ui/native-select'
+import { SearchInput } from '@/components/ui/search-input'
+import { Spinner } from '@/components/ui/spinner'
 import {useEffect,useRef,useState} from 'react'
-import {ArrowUpRight,FileSearch,LoaderCircle,Search} from 'lucide-react'
+import { ArrowUpRight, FileSearch, Search } from 'lucide-react'
 import type {SearchArea,SearchHit,SearchResult} from '../../shared/search'
 import {api,Empty,ErrorBox,formatTimestamp,fullName,padDate,useAction} from './common'
 import './search.css'
@@ -26,22 +34,22 @@ export function RecordSearch({documents,open}:{documents:boolean,open:(hit:Searc
     if(!abort.signal.aborted) show(response)
   }
   return <div className="page record-search">
-    <div className="section-head"><div><h2>Aktenübergreifend suchen</h2>
+    <SectionHeader><div><h2>Aktenübergreifend suchen</h2>
       <small>Ihre zugänglichen Akten · Originaleinträge, Nachträge und Berichtigungen{documents?' sowie freigegebene Dokumente':''}</small>
-    </div></div>
-    <form onSubmit={operation.submit(async()=>{show(undefined);await search()})}>
-      <div className="field-search"><Search/><input autoFocus aria-label="Suchbegriff" type="search" autoComplete="off"
+    </div></SectionHeader>
+    <Form onSubmit={operation.submit(async()=>{show(undefined);await search()})}>
+      <SearchInput autoFocus aria-label="Suchbegriff" autoComplete="off"
         spellCheck={false} minLength={3} maxLength={120} required value={query} disabled={operation.busy}
-        placeholder="Text oder Wortgruppe suchen …" onChange={e=>{type(e.target.value);clear()}}/></div>
-      {documents && <select aria-label="Quellen" value={area} disabled={operation.busy}
+        placeholder="Text oder Wortgruppe suchen …" onChange={e=>{type(e.target.value);clear()}}/>
+      {documents && <NativeSelect aria-label="Quellen" value={area} disabled={operation.busy}
         onChange={e=>{select(e.target.value as SearchArea);clear()}}>
         <option value="all">Alle Quellen</option><option value="chart">Akteneinträge</option>
         <option value="documents">Dokumente</option>
-      </select>}
-      <button className="btn primary" disabled={term.length<3 || operation.busy}>
-        {operation.busy?<LoaderCircle className="spin"/>:<Search/>}Suche starten
-      </button>
-    </form>
+      </NativeSelect>}
+      <Button type="submit" isDisabled={term.length<3 || operation.busy}>
+        {operation.busy?<Spinner/>:<Search/>}Suche starten
+      </Button>
+    </Form>
     <small>Mindestens drei Zeichen. Die Wortfolge wird zusammenhängend gesucht.
       {documents && area!=='chart' && ' Bei Dokumenten zählen Dateiname, Quelle und einfache PDF-Textauszüge. Scans lassen sich einzeln mit der optionalen Texterkennung prüfen.'}
     </small>
@@ -51,12 +59,12 @@ export function RecordSearch({documents,open}:{documents:boolean,open:(hit:Searc
         <b>{result.items.length} Treffer</b> · {result.scanned} {result.scanned===1?'Quelle':'Quellen'} in diesem Abschnitt geprüft
         {result.next?' · Weitere Quellen vorhanden':' · Ende der Suche'}
       </div>
-      {result.items.length>0 ? <div className="list">
-        {result.items.map(hit=><button type="button" className="search-result" key={hit.kind+'/'+hit.id}
-          onClick={()=>open(hit)} disabled={operation.busy}>
+      {result.items.length>0 ? <ItemGroup>
+        {result.items.map(hit=><Button variant="plain" type="button" className="search-result" key={hit.kind+'/'+hit.id}
+          onPress={()=>open(hit)} isDisabled={operation.busy}>
           <span>
             <span className="search-meta">
-              <span className="chip blue">{hit.label}{hit.line?' · Auszug '+hit.line:''}</span>
+              <Badge variant="blue">{hit.label}{hit.line?' · Auszug '+hit.line:''}</Badge>
               <small>{formatTimestamp(hit.createdAt)}</small>
             </span>
             <b>{hit.title}</b>
@@ -64,12 +72,12 @@ export function RecordSearch({documents,open}:{documents:boolean,open:(hit:Searc
           </span>
           <span><b>{fullName(hit.patient)}</b><small>{padDate(hit.patient.birthDate)}</small></span>
           <ArrowUpRight size={17} aria-label="Quelle öffnen"/>
-        </button>)}
-      </div> : <Empty icon={FileSearch}>Keine passende Quelle in diesem Abschnitt.</Empty>}
+        </Button>)}
+      </ItemGroup> : <Empty icon={FileSearch}>Keine passende Quelle in diesem Abschnitt.</Empty>}
       <div className="search-steps">
-        {result.next && <button className="btn" type="button" disabled={operation.busy} onClick={()=>operation.run(()=>search(result.next))}>
+        {result.next && <Button variant="outline" type="button" isDisabled={operation.busy} onPress={()=>operation.run(()=>search(result.next))}>
           Nächsten Abschnitt durchsuchen
-        </button>}
+        </Button>}
       </div>
     </>}
   </div>

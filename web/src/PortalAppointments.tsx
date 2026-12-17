@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Form, Label } from '@/components/ui/field'
+import { FileInput, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
 import {useState} from 'react'
 import {Download,FileUp} from 'lucide-react'
 import type {PortalBooking,PortalSlot,PortalTime,Receipt} from '../../shared/portal'
@@ -22,10 +29,10 @@ export async function publicRequest<T>(path:string,body?:object):Promise<T> {
 
 export function WishPanel({wish,set,choose}:{wish?:PortalTime,set:(wish?:PortalTime)=>void,choose:()=>void}) {
   const action=useAction()
-  return <details className="portal-info">
-    <summary><FileUp size={16}/>Terminwunsch aus Home</summary>
+  return <Disclosure className="portal-info">
+    <DisclosureTrigger><FileUp size={16}/>Terminwunsch aus Home</DisclosureTrigger>
     <p>Hier nur die Wunschdatei auswählen. Ihre gemeinsame Zeit wird zuerst in diesem Browser mit den freien Plätzen verglichen.</p>
-    <label>Wunschdatei<input type="file" accept=".json" disabled={action.busy} onChange={event=>{
+    <Label>Wunschdatei<FileInput accept=".json" disabled={action.busy} onChange={event=>{
       const file=event.target.files?.[0]
       event.target.value=''
       set(undefined)
@@ -37,17 +44,17 @@ export function WishPanel({wish,set,choose}:{wish?:PortalTime,set:(wish?:PortalT
         const {day:date,start,end}=result.data
         set({date,start,end})
       })
-    }}/></label>
+    }}/></Label>
     {wish&&<>
       <b>Zeitwunsch · {moment(wish)}</b>
       <p>Unten einen freien Platz wählen oder den Zeitraum selbst anfragen. Die Praxis erhält erst nach der Bestätigung Angaben.</p>
       <div className="portal-buttons">
-        <button className="btn" onClick={choose}>Zeitraum anfragen</button>
-        <button className="btn" onClick={()=>set()}>Wunsch entfernen</button>
+        <Button variant="outline" onPress={choose}>Zeitraum anfragen</Button>
+        <Button variant="outline" onPress={()=>set()}>Wunsch entfernen</Button>
       </div>
     </>}
     <ErrorBox message={action.error}/>
-  </details>
+  </Disclosure>
 }
 
 export function BookingReceipt({receipt,code,show}:{receipt:Receipt,code:string,show:(r:Receipt)=>void}) {
@@ -77,8 +84,8 @@ export function BookingReceipt({receipt,code,show}:{receipt:Receipt,code:string,
       {!move.available?<p>Der Vorschlag ist nicht mehr verfügbar. Bitte bei der Praxis nachfragen.</p>:
         move.agreed?<p>Zustimmung eingegangen. Die Praxis prüft die Umbuchung.</p>:
         <div className="portal-buttons">
-          <button className="btn primary" onClick={()=>respond(true)}>Umbuchung zustimmen</button>
-          <button className="btn" onClick={()=>respond(false)}>Umbuchung ablehnen</button>
+          <Button onPress={()=>respond(true)}>Umbuchung zustimmen</Button>
+          <Button variant="outline" onPress={()=>respond(false)}>Umbuchung ablehnen</Button>
         </div>}
     </div>}
     {receipt.review&&<p>Der Vorschlag muss erneut durch die Praxis geprüft werden. Bis dahin gilt die angezeigte Buchung.</p>}
@@ -86,7 +93,7 @@ export function BookingReceipt({receipt,code,show}:{receipt:Receipt,code:string,
       <b>{status==='cancelled'?'Absage für '+moment(slot):'Termin in Home abgleichen'}</b>
       <small>Die unverschlüsselte Datei enthält nur Beginn, Status, gegebenenfalls den Vorschlag und technische Angaben.
         In Ihrer privaten Mappe die Kennung und Uhrzeit prüfen.</small>
-      <button className="btn" onClick={()=>action.run(save)}><Download/>Termin für Home speichern</button>
+      <Button variant="outline" onPress={()=>action.run(save)}><Download/>Termin für Home speichern</Button>
       {reference&&<small role="status">{reference}</small>}
     </div>}
     <ErrorBox message={action.error}/>
@@ -120,17 +127,17 @@ export function Bookings({slots,users,revision,update}:Props) {
     {!data.length&&<p>Keine verschiebbaren Buchungen.</p>}
     {data.map(b=>{
       const current=slot(b.slotId)
-      return <article className="card portal-row" key={b.id}>
+      return <Card as="article" className="portal-row" key={b.id}>
         <div>
           <small>{b.channel==='phone'?'Telefon':'Portal'} · {padDate(b.contact.birthDate)}</small>
           <h3>{fullName(b.contact)}</h3>
           <p>{current?slotName(current,users):'Bitte neu laden.'}</p>
         </div>
         <div className="portal-buttons">
-          {b.move&&<span className="chip">{!b.move.available?'Erneut prüfen':b.move.agreed?'Zugestimmt':'Vorgeschlagen'}</span>}
-          <button className="btn" disabled={!current} onClick={()=>{action.clear();select(b)}}>Umbuchung prüfen</button>
+          {b.move&&<Badge>{!b.move.available?'Erneut prüfen':b.move.agreed?'Zugestimmt':'Vorgeschlagen'}</Badge>}
+          <Button variant="outline" isDisabled={!current} onPress={()=>{action.clear();select(b)}}>Umbuchung prüfen</Button>
         </div>
-      </article>
+      </Card>
     })}
     {picked&&old&&<Modal title="Umbuchung prüfen" onClose={close}>
       <div className="portal-stack" inert={action.busy}>
@@ -142,37 +149,37 @@ export function Bookings({slots,users,revision,update}:Props) {
         </div>
         {move?<div className="portal-stack">
           {!move.available?<p>Belegung oder Zuordnung hat sich geändert. Bitte den Vorschlag zurückziehen.</p>:
-            move.agreed?<form className="portal-stack" onSubmit={e=>{
+            move.agreed?<Form className="portal-stack" onSubmit={e=>{
               e.preventDefault()
               send({action:'commit'},'Termin verbindlich umgebucht.')
             }}>
               <p>Die Person hat zugestimmt. Bestätigen verschiebt den bestehenden Kalendereintrag.
                 Zugänge für bisherige Terminfragen verfallen.</p>
-              <label className="portal-check"><input type="checkbox" required/>Identität sowie bisherige und neue Zeit geprüft</label>
-              <button className="btn primary">Verbindlich umbuchen</button>
-            </form>:picked.channel==='phone'?<>
+              <Label className="portal-check"><NativeCheckbox required/>Identität sowie bisherige und neue Zeit geprüft</Label>
+              <Button type="submit">Verbindlich umbuchen</Button>
+            </Form>:picked.channel==='phone'?<>
               <p>Welche Antwort ist nach persönlichem Abgleich telefonisch eingegangen?</p>
               <div className="portal-buttons">
-                <button className="btn" onClick={()=>send({action:'phone',accept:false},'Ablehnung erfasst. Der Termin bleibt bestehen.')}>Telefonisch abgelehnt</button>
-                <button className="btn" onClick={()=>send({action:'phone',accept:true},'Telefonische Zustimmung erfasst. Bitte Umbuchung prüfen.')}>Telefonisch zugestimmt</button>
+                <Button variant="outline" onPress={()=>send({action:'phone',accept:false},'Ablehnung erfasst. Der Termin bleibt bestehen.')}>Telefonisch abgelehnt</Button>
+                <Button variant="outline" onPress={()=>send({action:'phone',accept:true},'Telefonische Zustimmung erfasst. Bitte Umbuchung prüfen.')}>Telefonisch zugestimmt</Button>
               </div>
             </>:<p>Antwort über den Abrufbeleg abwarten. Der bisherige Termin bleibt bestehen.</p>}
-          <button className="btn" onClick={()=>send({action:'withdraw'},'Vorschlag zurückgezogen. Bisherige Zeit bleibt bestehen.')}>Vorschlag zurückziehen</button>
+          <Button variant="outline" onPress={()=>send({action:'withdraw'},'Vorschlag zurückgezogen. Bisherige Zeit bleibt bestehen.')}>Vorschlag zurückziehen</Button>
         </div>:!choices.length?<p>Zuerst ein neues Zeitfenster mit gleicher Terminart freigeben.</p>:
-          <form className="portal-stack" onSubmit={e=>{
+          <Form className="portal-stack" onSubmit={e=>{
             e.preventDefault()
             send({action:'offer',slotId:new FormData(e.currentTarget).get('slot')},'Umbuchung vorgeschlagen. Der bestehende Termin bleibt gültig.')
           }}>
-            <label>Neue Zeit<select required name="slot" defaultValue="">
+            <Label>Neue Zeit<NativeSelect required name="slot" defaultValue="">
               <option value="">Zeitfenster wählen</option>
               {choices.map(s=><option value={s.id} key={s.id}>{slotName(s,users)}</option>)}
-            </select></label>
+            </NativeSelect></Label>
             <p>Der neue Zeitraum wird über den Abrufbeleg sichtbar. Der Vorschlag reserviert keinen Platz und löst keine Nachricht aus.</p>
-            <label className="portal-check"><input type="checkbox" required/>Person und Termin abgeglichen</label>
-            <button className="btn primary">Umbuchung vorschlagen</button>
-          </form>}
+            <Label className="portal-check"><NativeCheckbox required/>Person und Termin abgeglichen</Label>
+            <Button type="submit">Umbuchung vorschlagen</Button>
+          </Form>}
         <ErrorBox message={action.error}/>
-        <button className="btn" onClick={close}>Schließen</button>
+        <Button variant="outline" onPress={close}>Schließen</Button>
       </div>
     </Modal>}
   </>

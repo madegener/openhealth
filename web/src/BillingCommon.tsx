@@ -1,3 +1,4 @@
+import { Form } from '@/components/ui/field'
 import { useState, type FormEventHandler, type ReactNode } from 'react'
 import { feeAdvisories, type FeeInput } from '../../shared/fees'
 import type { Patient } from '../../shared/types'
@@ -30,7 +31,7 @@ export function BillingFormDialog({title,label,patient,close,children,large=fals
 }) {
   const {cancel,edited,warning}=useFormDialog(action,dirty,close)
   return <Modal title={title} className={'bill-dialog'+(large?' bill-large':'')} onClose={cancel}>
-    <form className="form-grid" autoComplete="off" inert={action.busy} onSubmit={onSubmit}
+    <Form layout="grid" autoComplete="off" inert={action.busy} onSubmit={onSubmit}
       onChange={()=>{onEdit?.();edited()}}>
       <div className="bill-identity wide"><b>{fullName(patient)}</b> · {padDate(patient.birthDate)}</div>
       {children}
@@ -38,6 +39,6 @@ export function BillingFormDialog({title,label,patient,close,children,large=fals
         <ErrorBox message={warning}/>
         <Actions action={action} label={label} onClose={cancel}>{footer}</Actions>
       </div>
-    </form>
+    </Form>
   </Modal>
 }

@@ -11,3 +11,18 @@ function Input({ className, ...props }: ComponentProps<typeof InputPrimitive>) {
 }
 
 export { Input, fieldStyles }
+
+// Keep native checked/value semantics, including unchecked fields omitted by FormData.
+type NativeProps = Omit<ComponentProps<typeof Input>, 'type'>
+
+export function NativeCheckbox(props: NativeProps) {
+  return <Input type="checkbox" data-slot="native-checkbox" {...props}/>
+}
+
+export function Radio(props: NativeProps) {
+  return <Input type="radio" data-slot="radio" {...props}/>
+}
+
+export function FileInput(props: NativeProps) {
+  return <Input type="file" data-slot="file-input" {...props}/>
+}

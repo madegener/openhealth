@@ -1,5 +1,8 @@
+import { Button } from '@/components/ui/button'
+import { FormActions } from '@/components/ui/field'
+import { SearchInput } from '@/components/ui/search-input'
+import { Spinner } from '@/components/ui/spinner'
 import type { ReactNode } from 'react'
-import { LoaderCircle } from 'lucide-react'
 import { ErrorBox, Modal, useAction } from './common'
 
 export type Saved = (message: string) => void
@@ -21,17 +24,17 @@ export function ConfirmChange({title, children, label, close, confirm}: {
       <p>{children}</p>
       <ErrorBox message={action.error}/>
     </div>
-    <footer className="actions">
+    <FormActions>
       <span className="grow"/>
-      <button className="btn" data-focus onClick={cancel} disabled={action.busy}>Abbrechen</button>
-      <button className="btn danger" onClick={() => action.run(confirm)} disabled={action.busy}>
-        {action.busy && <LoaderCircle className="spin"/>}{label}
-      </button>
-    </footer>
+      <Button variant="outline" data-focus onPress={cancel} isDisabled={action.busy}>Abbrechen</Button>
+      <Button variant="outline" className="danger" onPress={() => action.run(confirm)} isDisabled={action.busy}>
+        {action.busy && <Spinner/>}{label}
+      </Button>
+    </FormActions>
   </Modal>
 }
 
 export function SettingsSearch({label, value, change}: {label: string, value: string, change: (text: string) => void}) {
-  return <input type="search" aria-label={label} placeholder={label} value={value}
+  return <SearchInput aria-label={label} placeholder={label} value={value}
     autoComplete="off" onChange={event => change(event.currentTarget.value)}/>
 }

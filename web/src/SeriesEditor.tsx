@@ -1,3 +1,10 @@
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Disclosure, DisclosureTrigger } from '@/components/ui/disclosure'
+import { Form, FormActions, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import { useState } from 'react'
 import { ClipboardCheck, TriangleAlert } from 'lucide-react'
 import type { Amendment } from '../../shared/archive'
@@ -69,11 +76,11 @@ function Ledger({record,users,changes,module}:{record:Case,users:User[],changes:
           <b>{appointment ? appointmentLabel(appointment) : padDate(String(entry.values.date))}</b>
           <small>{person?.name ?? 'Behandlungsperson nicht im Team'} · {record.series.values.treatment}</small>
         </div>
-        <span className={'chip '+(label==='Bestätigt'?'green':'orange')}>{label}</span>
+        <Badge className={label==='Bestätigt'?'green':'orange'}>{label}</Badge>
       </li>
     })}</ol> : <small>Noch keine dokumentierten Sitzungen.</small>}
-    {amendments.length>0 && <details className="series-amendments" open>
-      <summary>Nachträge und Berichtigungen ({amendments.length})</summary>
+    {amendments.length>0 && <Disclosure className="series-amendments" open>
+      <DisclosureTrigger>Nachträge und Berichtigungen ({amendments.length})</DisclosureTrigger>
       {amendments.map(a=>{
         const entry=entries.get(a.entryId)!
         return <div key={a.id} className="record-change">
@@ -83,7 +90,7 @@ function Ledger({record,users,changes,module}:{record:Case,users:User[],changes:
           <small>Grund · {a.reason}</small>
         </div>
       })}
-    </details>}
+    </Disclosure>}
     {summary.planned>0 && <p className="series-attention">Bitte vor dem Beenden alle offenen Termine dokumentieren oder absagen.</p>}
   </section>
 }
@@ -93,23 +100,23 @@ function OrderFields({module,clinical}:{module:ModuleInfo,clinical:boolean}) {
   const treatment=fields.find(f=>f.id==='treatment')
   const units=fields.find(f=>f.id==='units')
   return <>
-    <label className="wide">{fields.find(f=>f.id==='title')?.label}<input name="title" data-focus required maxLength={500}
-      placeholder="Kurze Bezeichnung ohne Befund"/></label>
-    <label>Verordnung vom<input name="prescribed" type="date" required min="0001-01-01" max={calendarDate()} defaultValue={calendarDate()}/></label>
-    <label>{units?.label}<input name="units" type="number" step={1} required
-      min={units?.type==='number'?units.min:1} max={units?.type==='number'?units.max:999}/></label>
-    <label className="wide">{treatment?.label ?? 'Leistung'}
-      <select name="treatment" required defaultValue="">
+    <Label className="wide">{fields.find(f=>f.id==='title')?.label}<Input name="title" data-focus required maxLength={500}
+      placeholder="Kurze Bezeichnung ohne Befund"/></Label>
+    <Label>Verordnung vom<Input name="prescribed" type="date" required min="0001-01-01" max={calendarDate()} defaultValue={calendarDate()}/></Label>
+    <Label>{units?.label}<Input name="units" type="number" step={1} required
+      min={units?.type==='number'?units.min:1} max={units?.type==='number'?units.max:999}/></Label>
+    <Label className="wide">{treatment?.label ?? 'Leistung'}
+      <NativeSelect name="treatment" required defaultValue="">
         <option value="" disabled>Bitte auswählen</option>
         {treatment?.type==='select' && treatment.options.map(value=><option key={value}>{value}</option>)}
-      </select>
-    </label>
-    <label>Verordnungsnummer (optional)<input name="number" maxLength={500}/></label>
-    <label>Ausgestellt von (optional)<input name="issuer" maxLength={500}/></label>
-    {clinical && <label className="wide">Therapieziel (optional)<textarea name="goal" rows={2} maxLength={10000}/></label>}
+      </NativeSelect>
+    </Label>
+    <Label>Verordnungsnummer (optional)<Input name="number" maxLength={500}/></Label>
+    <Label>Ausgestellt von (optional)<Input name="issuer" maxLength={500}/></Label>
+    {clinical && <Label className="wide">Therapieziel (optional)<Textarea name="goal" rows={2} maxLength={10000}/></Label>}
     <small className="wide">Planungsangaben sind für den Empfang sichtbar. Keine klinischen Angaben in Bezeichnung oder Verordnungsnummer eintragen.</small>
-    <label className="wide practice-check"><input name="checked" type="checkbox" required/>
-      Name, Geburtsdatum und Verordnung abgeglichen</label>
+    <Label className="wide practice-check"><NativeCheckbox name="checked" required/>
+      Name, Geburtsdatum und Verordnung abgeglichen</Label>
   </>
 }
 
@@ -118,17 +125,17 @@ function Notes({module,practice,title}:{module:ModuleInfo,practice:Practice,titl
   const templates=[...(module.series?.templates ?? []),...practice.templates.map(t=>({name:t.name,notes:t.text}))]
   return <div className="wide series-notes">
     <div className="series-tools">
-      <label htmlFor="series-text">{title}</label>
-      {!!templates.length && <select aria-label="Textvorlage" value="" onChange={event=>{
+      <Label htmlFor="series-text">{title}</Label>
+      {!!templates.length && <NativeSelect aria-label="Textvorlage" value="" onChange={event=>{
         if (!event.target.value) return
         const insert=templates[Number(event.target.value)].notes
         change([text,insert].filter(Boolean).join('\n\n'))
       }}>
         <option value="">Vorlage einfügen …</option>
         {templates.map((t,i)=><option key={i} value={i} disabled={text.length+t.notes.length+(text?2:0)>10000}>{t.name}</option>)}
-      </select>}
+      </NativeSelect>}
     </div>
-    <textarea id="series-text" rows={4} required name="notes" value={text} onChange={e=>change(e.target.value)} maxLength={10000}/>
+    <Textarea id="series-text" rows={4} required name="notes" value={text} onChange={e=>change(e.target.value)} maxLength={10000}/>
   </div>
 }
 
@@ -173,7 +180,7 @@ export function SeriesEditor({dialog,record,module,patient,practice,users,clinic
   const ready=(!reviewing || !!changes.data) && (!end || !!summary && summary.planned===0 && (form==='stop' ||
     ((!reportRequired || !!record?.report) && summary.confirmed===summary.units && !summary.missing)))
   return <Modal title={title} className="series-editor" onClose={cancel}>
-    <form className="form-grid" autoComplete="off" inert={action.busy}
+    <Form layout="grid" autoComplete="off" inert={action.busy}
       onChange={()=>{mark(true);ask(false)}} onSubmit={action.submit(async data=>{
         if (!ready) return
         const values:ModuleEntry['values']={}
@@ -205,13 +212,13 @@ export function SeriesEditor({dialog,record,module,patient,practice,users,clinic
       </div>
       {form==='series' && <OrderFields module={module} clinical={clinical}/>}
       {chooseAppointment && record && <>
-        <label className="wide">Termin
-          <select name="appointment" required data-focus value={appointmentId ?? ''} onChange={e=>pick(e.target.value)}>
+        <Label className="wide">Termin
+          <NativeSelect name="appointment" required data-focus value={appointmentId ?? ''} onChange={e=>pick(e.target.value)}>
             <option value="" disabled>Offenen Termin auswählen</option>
             {appointments.map(a=><option key={a.id} value={a.id}>{appointmentLabel(a)} · {users.find(u=>u.id===a.userId)?.name}
               {a.room?' · '+a.room:''}{a.replacesId?' · Ersatztermin':''}</option>)}
-          </select>
-        </label>
+          </NativeSelect>
+        </Label>
         {!appointments.length && <small className="wide">{reconcile?
           'Bitte zuerst einen freien Termin für den Behandlungstag in dieser Serie planen.':
           'Zuerst einen offenen Termin in dieser Serie planen. Die Dokumentation ist ab dem Behandlungstag möglich.'}</small>}
@@ -220,17 +227,17 @@ export function SeriesEditor({dialog,record,module,patient,practice,users,clinic
         {extra && <div className="wide series-attention">
           <strong><TriangleAlert size={16}/>Einheiten ausgeschöpft</strong>
           <p>Dieser zusätzliche Kontakt wird dokumentiert und bleibt außerhalb der Zählung. Bitte Anlass und Zuordnung prüfen.</p>
-          <label>Grund für den zusätzlichen Kontakt<textarea rows={2} name="review" maxLength={500} required/></label>
+          <Label>Grund für den zusätzlichen Kontakt<Textarea rows={2} name="review" maxLength={500} required/></Label>
         </div>}
-        <label className="wide">Ziel der Sitzung (optional)<textarea name="goal" maxLength={10000} rows={2}/></label>
+        <Label className="wide">Ziel der Sitzung (optional)<Textarea name="goal" maxLength={10000} rows={2}/></Label>
         <Notes module={module} practice={practice} title="Behandlungsverlauf"/>
-        <label className="wide">Übungen für zu Hause (optional)<textarea name="exercises" rows={2} maxLength={10000}/></label>
-        <label className="wide">Leistungsnachweis
-          <select required name="evidence" defaultValue="">
+        <Label className="wide">Übungen für zu Hause (optional)<Textarea name="exercises" rows={2} maxLength={10000}/></Label>
+        <Label className="wide">Leistungsnachweis
+          <NativeSelect required name="evidence" defaultValue="">
             <option value="" disabled>Bitte auswählen</option>
             <option value="Bestätigt">Bestätigt</option><option value="Offen">Offen</option>
-          </select>
-        </label>
+          </NativeSelect>
+        </Label>
         {!extra && <small className="wide">Eine Sitzung zählt erst nach Bestätigung des Nachweises. Offene Nachweise können Sie später ergänzen.</small>}
       </>}
       {dialog.form==='proof' && (!reconcile || appointments.length>0) && <>
@@ -239,17 +246,17 @@ export function SeriesEditor({dialog,record,module,patient,practice,users,clinic
           <p className="pre">{dialog.session.values.notes}</p>
           <small>{dialog.session.authorName} · {formatTimestamp(dialog.session.createdAt)}</small>
         </div>
-        <label className="wide">Nachweisvermerk<textarea data-focus required rows={3} name="notes" maxLength={10000}/></label>
-        <label className="wide practice-check"><input type="checkbox" name="checked" required/>Leistung geprüft und Nachweis liegt vor</label>
+        <Label className="wide">Nachweisvermerk<Textarea data-focus required rows={3} name="notes" maxLength={10000}/></Label>
+        <Label className="wide practice-check"><NativeCheckbox name="checked" required/>Leistung geprüft und Nachweis liegt vor</Label>
       </>}
       {record && reviewing && (changes.data ? <Ledger record={record} users={users} changes={changes.data} module={module}/> :
         <div className="wide"><Loading error={changes.error}/></div>)}
       {record && (form==='plan' || form==='interim' || (form==='report' && changes.data)) && <>
-        <label className="wide">Datum<input data-focus required type="date" name="date" defaultValue={today}
-          min={form==='report' && latest ? latest : record.summary.prescribed} max={today}/></label>
+        <Label className="wide">Datum<Input data-focus required type="date" name="date" defaultValue={today}
+          min={form==='report' && latest ? latest : record.summary.prescribed} max={today}/></Label>
         {form==='plan' ? <>
-          <label className="wide">Individueller Übungsplan<textarea name="exercises" rows={5} required maxLength={10000}/></label>
-          <label className="wide">Häufigkeit (optional)<input name="frequency" maxLength={500}/></label>
+          <Label className="wide">Individueller Übungsplan<Textarea name="exercises" rows={5} required maxLength={10000}/></Label>
+          <Label className="wide">Häufigkeit (optional)<Input name="frequency" maxLength={500}/></Label>
         </> : <Notes module={module} practice={practice} title={form==='interim'?'Zwischenbefund':'Berichtstext'}/>}
       </>}
       {end && record && changes.data && <>
@@ -260,16 +267,16 @@ export function SeriesEditor({dialog,record,module,patient,practice,users,clinic
         </div> : reportRequired && <p className="wide series-attention">Bitte zuerst einen aktuellen Bericht zum Verlauf speichern.</p>)}
         {form==='finish' && (record.summary.confirmed!==record.summary.units || record.summary.missing>0) &&
           <p className="wide series-attention">Für den Abschluss müssen alle verordneten Einheiten bestätigt sein.</p>}
-        {form==='stop' && ready && <label className="wide">Abbruchgrund<textarea required name="reason" maxLength={500} rows={3}/></label>}
-        {ready && <label className="wide practice-check">
-          <input required name="checked" type="checkbox"/>{form==='stop'?'Leistungsliste geprüft und Abbruch bestätigt':record.report?'Bericht und Leistungsliste abgeglichen':'Leistungsliste abgeglichen'}
-        </label>}
+        {form==='stop' && ready && <Label className="wide">Abbruchgrund<Textarea required name="reason" maxLength={500} rows={3}/></Label>}
+        {ready && <Label className="wide practice-check">
+          <NativeCheckbox required name="checked"/>{form==='stop'?'Leistungsliste geprüft und Abbruch bestätigt':record.report?'Bericht und Leistungsliste abgeglichen':'Leistungsliste abgeglichen'}
+        </Label>}
         <small className="wide">Die Serie wird beendet. Berichtigungen bleiben möglich. Es wird nichts versendet.</small>
       </>}
       {discard && <div role="alert" className="wide series-attention">Eingaben verwerfen? Zum Verwerfen erneut abbrechen.</div>}
       {ready && (!chooseAppointment||appointments.length>0)
         ? <Actions action={action} onClose={cancel} label={submit}/>
-        : <footer className="actions"><span/><button type="button" className="btn" onClick={cancel}>Zurück</button></footer>}
-    </form>
+        : <FormActions><span/><Button variant="outline" type="button" onPress={cancel}>Zurück</Button></FormActions>}
+    </Form>
   </Modal>
 }

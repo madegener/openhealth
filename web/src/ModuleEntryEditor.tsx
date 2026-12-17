@@ -1,3 +1,4 @@
+import { Form } from '@/components/ui/field'
 import { useMemo, type FormEvent } from 'react'
 import { useForm, type UseFormRegisterReturn } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -40,7 +41,7 @@ export default function EntryEditor({form, entries, labels, patient, close, save
   }
   const current=goalInput?.context
   return <Modal title={firstGoal?'Erstziel':form.name} onClose={cancel}>
-    <form className="form-grid" autoComplete="off" inert={action.busy} noValidate onChange={edited} onSubmit={validate}>
+    <Form layout="grid" autoComplete="off" inert={action.busy} noValidate onChange={edited} onSubmit={validate}>
       <div className="wide name"><Avatar name={fullName(patient)}/>{fullName(patient)} · {padDate(patient.birthDate)}</div>
       {current && <div className="wide goal-context">
         <strong>{form.id==='goal'?'Bisheriges Ziel':'Ziel'} · {labels.get(current.goal.id)}</strong>
@@ -54,7 +55,7 @@ export default function EntryEditor({form, entries, labels, patient, close, save
       <small className="wide">Gespeicherte Einträge bleiben unverändert. Ergänzungen können als neuer Eintrag erfasst werden.</small>
       <ErrorBox message={warning}/>
       <Actions action={action} onClose={cancel} label="Eintrag speichern"/>
-    </form>
+    </Form>
   </Modal>
 }
 

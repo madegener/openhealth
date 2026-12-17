@@ -1,3 +1,9 @@
+import { Badge } from '@/components/ui/badge'
+import { Button, LinkButton, Toggle } from '@/components/ui/button'
+import { Card, SectionHeader } from '@/components/ui/card'
+import { Form, FormActions, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
 import {useEffect,useRef,useState} from 'react'
 import {CalendarCheck,ChevronRight,Clock3,KeyRound,Phone,Plus,RefreshCw} from 'lucide-react'
 import {featureEnabled} from '../../shared/features'
@@ -21,16 +27,16 @@ const entry=(form:FormData)=>({slotId:form.get('slotId'),contact:{firstName:form
 
 function ContactFields() {
   return <>
-    <label>Vorname<input name="firstName" required maxLength={100}/></label>
-    <label>Nachname<input name="lastName" required maxLength={100}/></label>
-    <label>Geburtsdatum<input type="date" name="birthDate" min="0001-01-01" max={calendarDate()} required/></label>
-    <label>Rückrufnummer<input type="tel" name="phone" minLength={3} maxLength={48} required/></label>
+    <Label>Vorname<Input name="firstName" required maxLength={100}/></Label>
+    <Label>Nachname<Input name="lastName" required maxLength={100}/></Label>
+    <Label>Geburtsdatum<Input type="date" name="birthDate" min="0001-01-01" max={calendarDate()} required/></Label>
+    <Label>Rückrufnummer<Input type="tel" name="phone" minLength={3} maxLength={48} required/></Label>
   </>
 }
 
 function Secret({code}:{code:string}) {
   return <div className="portal-secret">
-    <label>Geheimer Abrufbeleg<input readOnly value={code} onFocus={e=>e.target.select()}/></label>
+    <Label>Geheimer Abrufbeleg<Input readOnly value={code} onFocus={e=>e.target.select()}/></Label>
     <small>Den ganzen Code sicher aufbewahren. Wer ihn kennt, kann den Stand abrufen und auf einen Vorschlag antworten.</small>
   </div>
 }
@@ -89,38 +95,38 @@ export function PublicBooking({clear}:{clear:()=>void}) {
   }
   return <div className="portal-public-body" inert={action.busy}>
     {!code && <div className="portal-tabs">
-      <button className="btn" aria-pressed={!lookup} onClick={()=>{toggle(false);select(undefined);action.clear()}}><CalendarCheck/>Termin anfragen</button>
-      <button className="btn" aria-pressed={lookup} onClick={()=>{toggle(true);select(undefined);action.clear()}}><KeyRound/>Anfrage abrufen</button>
+      <Toggle isSelected={!lookup} onPress={()=>{toggle(false);select(undefined);action.clear()}}><CalendarCheck/>Termin anfragen</Toggle>
+      <Toggle isSelected={lookup} onPress={()=>{toggle(true);select(undefined);action.clear()}}><KeyRound/>Anfrage abrufen</Toggle>
     </div>}
-    {code ? <article className="card">
+    {code ? <Card as="article">
       <h2 tabIndex={-1} ref={heading}>{receipt?portalLabels[receipt.status]:'Noch keine Rückmeldung'}</h2>
       {receipt && <>
         {!['cancelled','changed'].includes(receipt.status) && <h3>{moment(receipt.slot)}</h3>}
         <p>{messages[receipt.status]}</p>
         {receipt.status==='offered' && <div className="portal-buttons">
-          {[true,false].map(accept=><button className={'btn'+(accept?' primary':'')} key={String(accept)}
-            onClick={()=>action.run(async()=>set(await publicRequest<Receipt>('respond',{code,revision:receipt.revision,accept})))}>
-            {accept?'Vorschlag annehmen':'Vorschlag ablehnen'}</button>)}
+          {[true,false].map(accept=><Button variant={accept ? 'default' : 'outline'} key={String(accept)}
+            onPress={()=>action.run(async()=>set(await publicRequest<Receipt>('respond',{code,revision:receipt.revision,accept})))}>
+            {accept?'Vorschlag annehmen':'Vorschlag ablehnen'}</Button>)}
         </div>}
       </>}
       {receipt&&<BookingReceipt key={receipt.status+receipt.revision} receipt={receipt} code={code} show={set}/>}
       <Secret code={code}/>
       <small>Der Beleg gilt bis {receiptDays} Tage nach dem zuletzt angefragten Termin. Diese Ansicht schließt nach fünf Minuten.</small>
       <div className="portal-buttons">
-        <button className="btn" onClick={()=>action.run(()=>check(code))}><RefreshCw/>Stand prüfen</button>
-        <button className="btn primary" onClick={clear}>Ansicht schließen</button>
+        <Button variant="outline" onPress={()=>action.run(()=>check(code))}><RefreshCw/>Stand prüfen</Button>
+        <Button onPress={clear}>Ansicht schließen</Button>
       </div>
-    </article> : lookup ? <form className="card portal-stack" autoComplete="off" onSubmit={action.submit(async form=>{
+    </Card> : lookup ? <Form layout="card" className="portal-stack" autoComplete="off" onSubmit={action.submit(async form=>{
       await check(String(form.get('code')).trim().toLowerCase())
     })}>
       <h2>Anfrage wiederfinden</h2>
-      <label>Abrufbeleg<input required name="code" autoCapitalize="none" spellCheck={false} minLength={48} maxLength={48}/></label>
-      <button className="btn primary">Stand abrufen</button>
+      <Label>Abrufbeleg<Input required name="code" autoCapitalize="none" spellCheck={false} minLength={48} maxLength={48}/></Label>
+      <Button type="submit">Stand abrufen</Button>
       <small>Beleg verloren? Bitte direkt bei der Praxis nachfragen.</small>
-    </form> : chosen ? <article className="card">
+    </Form> : chosen ? <Card as="article">
       <h2 ref={heading} tabIndex={-1}>{moment(chosen)}</h2>
       <p>Wir benötigen Ihren Namen und Ihr Geburtsdatum für den Abgleich am Empfang sowie eine Telefonnummer für Rückfragen.</p>
-      <form className="form-grid" autoComplete="off" onSubmit={action.submit(async form=>{
+      <Form layout="grid" autoComplete="off" onSubmit={action.submit(async form=>{
         const value=secret()
         try {
           const result=freeWish
@@ -136,28 +142,28 @@ export function PublicBooking({clear}:{clear:()=>void}) {
           throw e
         }
       })}>
-        {'id' in chosen&&<input type="hidden" name="slotId" value={chosen.id}/>}
+        {'id' in chosen&&<Input type="hidden" name="slotId" value={chosen.id}/>}
         <ContactFields/>
-        {wish&&<label className="portal-check wide"><input required type="checkbox" name="checked"/>
-          Ich möchte {freeWish?'diesen Wunschzeitraum':'nur den gewählten Platz'} und meine Kontaktdaten an den Empfang senden.</label>}
+        {wish&&<Label className="portal-check wide"><NativeCheckbox required name="checked"/>
+          Ich möchte {freeWish?'diesen Wunschzeitraum':'nur den gewählten Platz'} und meine Kontaktdaten an den Empfang senden.</Label>}
         <small className="wide">Keine Behandlungsangaben eintragen. Diese Anfrage reserviert noch keinen Termin.</small>
         <div className="wide portal-buttons">
-          <button type="button" className="btn" onClick={()=>{select(undefined);action.clear();reload(n=>n+1)}}>Zurück</button>
-          <button className="btn primary">Anfrage senden</button>
+          <Button variant="outline" type="button" onPress={()=>{select(undefined);action.clear();reload(n=>n+1)}}>Zurück</Button>
+          <Button type="submit">Anfrage senden</Button>
         </div>
-      </form>
-    </article> : <>
+      </Form>
+    </Card> : <>
       <h1>Wann passt es Ihnen?</h1>
       <p>Wählen Sie ein Zeitfenster. Der Empfang bestätigt den Termin oder schlägt eine Alternative vor. Sie können auch anrufen.</p>
       <WishPanel wish={wish} set={filter} choose={()=>{if(wish)select(wish)}}/>
       {wish&&<b>Passende freie Zeiten für {moment(wish)}</b>}
       <ErrorBox message={problem}/>
       {!problem && (!matches?<Loading/>:!matches.length?<Empty icon={Clock3}>{wish?'Kein passender Platz. Sie können den Zeitraum selbst anfragen.':'Zurzeit sind keine Zeiten freigegeben.'}</Empty>:
-        <div className="portal-list">{matches.map(s=><button key={s.id} onClick={()=>select(s)}>
+        <div className="portal-list">{matches.map(s=><Button variant="plain" key={s.id} onPress={()=>select(s)}>
           <span>{formatDay(s.date,{weekday:'long',day:'numeric',month:'long'})}</span>
           <b>{s.start} – {s.end}</b><ChevronRight size={17}/>
-        </button>)}</div>)}
-      <button className="link" onClick={()=>{warn('');show(undefined);reload(n=>n+1)}}><RefreshCw size={15}/>Zeiten aktualisieren</button>
+        </Button>)}</div>)}
+      <Button variant="link" onPress={()=>{warn('');show(undefined);reload(n=>n+1)}}><RefreshCw size={15}/>Zeiten aktualisieren</Button>
     </>}
     <ErrorBox message={action.error}/>
   </div>
@@ -198,52 +204,52 @@ export function PortalDesk({refresh,me}:{refresh:()=>void,me:User}) {
   const busy=action.busy
   const release=sheet==='release'
   return <div className="page portal-desk">
-    <div className="section-head">
-      <div><h2>Terminportal</h2><small>Anfragen und Telefon · <a href="/terminportal/" className="link" target="_blank" rel="noreferrer">/terminportal/</a>
+    <SectionHeader>
+      <div><h2>Terminportal</h2><small>Anfragen und Telefon · <LinkButton variant="link" href="/terminportal/" target="_blank" rel="noreferrer">/terminportal/</LinkButton>
         {featureEnabled(me,'patientApp') && ' oder /patienten-app/'} im getrennten Browser öffnen</small></div>
       <div className="portal-buttons">
-        <button className="btn square" title="Aktualisieren" aria-label="Anfragen aktualisieren" disabled={busy}
-          onClick={()=>{action.clear();update('Ansicht aktualisiert.')}}><RefreshCw/></button>
-        <button className="btn" disabled={!choices.length || busy} onClick={()=>launch('phone')}><Phone/>Telefonanfrage</button>
-        <button className="btn primary" disabled={busy} onClick={()=>launch('release')}><Plus/>Zeitfenster freigeben</button>
+        <Button variant="outline" className="square" title="Aktualisieren" aria-label="Anfragen aktualisieren" isDisabled={busy}
+          onPress={()=>{action.clear();update('Ansicht aktualisiert.')}}><RefreshCw/></Button>
+        <Button variant="outline" isDisabled={!choices.length || busy} onPress={()=>launch('phone')}><Phone/>Telefonanfrage</Button>
+        <Button isDisabled={busy} onPress={()=>launch('release')}><Plus/>Zeitfenster freigeben</Button>
       </div>
-    </div>
+    </SectionHeader>
     <div className="portal-tabs">
-      <button className="btn" aria-pressed={view==='requests'} onClick={()=>mode('requests')}>Anfragen ({requests.length})</button>
-      <button className="btn" aria-pressed={view==='slots'} onClick={()=>mode('slots')}>Freigaben ({active.length})</button>
-      <button className="btn" aria-pressed={view==='bookings'} onClick={()=>mode('bookings')}>Buchungen</button>
+      <Toggle isSelected={view==='requests'} onPress={()=>mode('requests')}>Anfragen ({requests.length})</Toggle>
+      <Toggle isSelected={view==='slots'} onPress={()=>mode('slots')}>Freigaben ({active.length})</Toggle>
+      <Toggle isSelected={view==='bookings'} onPress={()=>mode('bookings')}>Buchungen</Toggle>
     </div>
     <div role="status">{notice}</div>
     {!sheet && <ErrorBox message={action.error}/>}
     {view==='bookings'?<Bookings key={revision} {...{slots,users,revision,update}}/>:view==='slots'?<><p>Eine Freigabe reserviert keine Zeit. Die Praxis kann weiter direkt im Kalender buchen.</p>
-      {!active.length?<Empty icon={Clock3}>Keine aktuellen Freigaben.</Empty>:active.map(s=><article className="card portal-row" key={s.id}>
+      {!active.length?<Empty icon={Clock3}>Keine aktuellen Freigaben.</Empty>:active.map(s=><Card as="article" className="portal-row" key={s.id}>
         <div><b>{slotName(s,users)}</b><p>{s.type} · {s.available?'Für Anfragen offen':'Belegt oder nicht mehr verfügbar'}</p></div>
-        <button className="btn" disabled={busy} onClick={()=>action.run(async()=>{
+        <Button variant="outline" isDisabled={busy} onPress={()=>action.run(async()=>{
           await api(desk+'/slots/'+s.id+'/close','POST',{revision:s.revision})
           update('Freigabe beendet. Offene Anfragen bleiben erhalten.')
-        })}>Freigabe beenden</button>
-      </article>)}</>:
+        })}>Freigabe beenden</Button>
+      </Card>)}</>:
       !requests.length?<Empty icon={CalendarCheck}>Keine offenen Anfragen. {choices.length?'Über Telefonanfrage einen Anruf erfassen.':'Zuerst ein Zeitfenster freigeben.'}</Empty>:
       requests.map(r=>{
         const slot=label(r.slotId)
-        return <article className="card portal-row" key={r.id}>
+        return <Card as="article" className="portal-row" key={r.id}>
           <div>
             <small>{r.channel==='phone'?'Telefon':'Portal'} · {formatTimestamp(r.createdAt)}</small>
             <h3>{fullName(r.contact)} · {padDate(r.contact.birthDate)}</h3>
             <p>{slot?slotName(slot,users):r.wish?'Wunschzeitraum · '+moment(r.wish):'Zeitfenster abgelaufen'}</p>
           </div>
           <div className="portal-buttons">
-            <span className={'chip'+(r.conflict?' orange':'')}>{portalLabels[r.conflict?'conflict':r.status]}</span>
-            <button className="btn" disabled={busy} onClick={()=>launch(r)}>Anfrage prüfen</button>
+            <Badge className={r.conflict?'orange':''}>{portalLabels[r.conflict?'conflict':r.status]}</Badge>
+            <Button variant="outline" isDisabled={busy} onPress={()=>launch(r)}>Anfrage prüfen</Button>
           </div>
-        </article>
+        </Card>
       })}
     {code && <Modal title="Telefonanfrage erfasst" onClose={()=>keep('')}>
       <p>Für eine spätere Rückfrage den Beleg nur der anrufenden Person mitteilen. Die Praxis kann auch telefonisch antworten.</p>
-      <Secret code={code}/><button className="btn" onClick={()=>keep('')}>Schließen</button>
+      <Secret code={code}/><Button variant="outline" onPress={()=>keep('')}>Schließen</Button>
     </Modal>}
     {typeof sheet==='string' && <Modal title={release?'Zeitfenster freigeben':'Telefonanfrage'} onClose={close}>
-      <form className="form-grid" autoComplete="off" inert={busy} onSubmit={action.submit(async form=>{
+      <Form layout="grid" autoComplete="off" inert={busy} onSubmit={action.submit(async form=>{
         if(release) {
           await api(desk+'/slots','POST',Object.fromEntries(form))
           mode('slots')
@@ -257,31 +263,31 @@ export function PortalDesk({refresh,me}:{refresh:()=>void,me:User}) {
         }
       })}>
         {release?<>
-          <label>Datum<input data-focus required name="date" type="date" min={calendarDate()} max={plusDays(calendarDate(),portalHorizon)} defaultValue={plusDays(calendarDate(),1)}/></label>
-          <label>Terminart<select name="type" defaultValue="Behandlung">{appointmentTypes.map(t=><option key={t}>{t}</option>)}</select></label>
-          <label>Von<input type="time" required name="start" defaultValue="09:00"/></label>
-          <label>Bis<input type="time" required name="end" defaultValue="09:30"/></label>
-          <label>Behandlung durch<select required name="userId">
+          <Label>Datum<Input data-focus required name="date" type="date" min={calendarDate()} max={plusDays(calendarDate(),portalHorizon)} defaultValue={plusDays(calendarDate(),1)}/></Label>
+          <Label>Terminart<NativeSelect name="type" defaultValue="Behandlung">{appointmentTypes.map(t=><option key={t}>{t}</option>)}</NativeSelect></Label>
+          <Label>Von<Input type="time" required name="start" defaultValue="09:00"/></Label>
+          <Label>Bis<Input type="time" required name="end" defaultValue="09:30"/></Label>
+          <Label>Behandlung durch<NativeSelect required name="userId">
             {users.filter(canTreat).map(u=><option value={u.id} key={u.id}>{u.name}</option>)}
-          </select></label>
-          {sites?<label>Standort und Raum<select name="room" required defaultValue="">
+          </NativeSelect></Label>
+          {sites?<Label>Standort und Raum<NativeSelect name="room" required defaultValue="">
             <option value="">Raum wählen</option>
             {locations.map(l=><optgroup key={l.name} label={l.name}>
               {l.rooms.map(r=><option key={r} value={r}>{l.name} · {r}</option>)}
             </optgroup>)}
-          </select></label>:<label>Raum<input name="room" list="portal-rooms" maxLength={100} placeholder="Optional"/>
-            <datalist id="portal-rooms">{practice.data.locations.flatMap(l=>l.rooms.map(r=><option key={r}>{r}</option>))}</datalist></label>}
+          </NativeSelect></Label>:<Label>Raum<Input name="room" list="portal-rooms" maxLength={100} placeholder="Optional"/>
+            <datalist id="portal-rooms">{practice.data.locations.flatMap(l=>l.rooms.map(r=><option key={r}>{r}</option>))}</datalist></Label>}
           <small className="wide">Außen sichtbar sind Datum und Uhrzeit. Die Praxis prüft jede Anfrage vor der Buchung.</small>
         </>:<>
-          <label className="wide">Freier Platz<select name="slotId" data-focus required>
+          <Label className="wide">Freier Platz<NativeSelect name="slotId" data-focus required>
             {choices.map(s=><option value={s.id} key={s.id}>{slotName(s,users)}</option>)}
-          </select></label>
+          </NativeSelect></Label>
           <ContactFields/>
         </>}
         <ErrorBox message={action.error}/>
-        <footer className="actions"><button type="button" className="btn" onClick={close}>Abbrechen</button>
-          <button className="btn primary">{release?'Jetzt freigeben':'Anruf erfassen'}</button></footer>
-      </form>
+        <FormActions><Button variant="outline" type="button" onPress={close}>Abbrechen</Button>
+          <Button type="submit">{release?'Jetzt freigeben':'Anruf erfassen'}</Button></FormActions>
+      </Form>
     </Modal>}
     {typeof sheet==='object' && <Review me={me} request={sheet} slot={label(sheet.slotId)} original={label(sheet.originalId)}
       choices={choices} users={users} update={update} close={close}/>}
@@ -326,28 +332,28 @@ function Review({request,slot,original,choices,users,me,update,close}:{
         {request.conflict && <strong>Der Platz ist nicht mehr frei. Die Anfrage bleibt offen.</strong>}
       </div>
       <div className="portal-tabs">
-        {slot && !request.conflict && <button className="btn" aria-pressed={mode==='confirm'} onClick={()=>choose('confirm')}>
-          {status==='offered'?'Antwort':'Bestätigen'}</button>}
-        <button className="btn" aria-pressed={mode==='counter'} onClick={()=>choose('counter')}>Gegenvorschlag</button>
-        <button className="btn" aria-pressed={mode==='decline'} onClick={()=>choose('decline')}>Ablehnen</button>
+        {slot && !request.conflict && <Toggle isSelected={mode==='confirm'} onPress={()=>choose('confirm')}>
+          {status==='offered'?'Antwort':'Bestätigen'}</Toggle>}
+        <Toggle isSelected={mode==='counter'} onPress={()=>choose('counter')}>Gegenvorschlag</Toggle>
+        <Toggle isSelected={mode==='decline'} onPress={()=>choose('decline')}>Ablehnen</Toggle>
       </div>
       {mode==='confirm' && status==='offered' && (channel==='phone'?<>
         <p>Wie hat die Person am Telefon auf den Vorschlag geantwortet?</p>
         <div className="portal-buttons">
-          <button className="btn" onClick={()=>act('respond','Telefonische Absage erfasst.',{accept:false})}>Telefonisch abgelehnt</button>
-          <button className="btn primary" onClick={()=>act('respond','Zustimmung erfasst. Bitte jetzt die Buchung prüfen.',{accept:true})}>Telefonisch zugestimmt</button>
+          <Button variant="outline" onPress={()=>act('respond','Telefonische Absage erfasst.',{accept:false})}>Telefonisch abgelehnt</Button>
+          <Button onPress={()=>act('respond','Zustimmung erfasst. Bitte jetzt die Buchung prüfen.',{accept:true})}>Telefonisch zugestimmt</Button>
         </div>
       </>:<p>Die Antwort auf den Vorschlag steht aus. Die Person kann über den Abrufbeleg antworten.</p>)}
       {mode==='confirm' && canBook && (!patientId ? <>
-        <label>Zur Akte zuordnen<input type="search" maxLength={120} value={query} onChange={e=>search(e.target.value)}/></label>
+        <Label>Zur Akte zuordnen<Input type="search" maxLength={120} value={query} onChange={e=>search(e.target.value)}/></Label>
         <small>Name und Geburtsdatum müssen mit der Anfrage übereinstimmen. Fehlt die Person, zuerst in der Patientenverwaltung aufnehmen.</small>
         <div className="portal-list">
           {!patients.data?<Loading error={patients.error}/>:!patients.data.items.length?<span>Keine Treffer</span>:
-            patients.data.items.map(p=><button key={p.id} disabled={!matchesContact(p,contact)} onClick={()=>pick(p.id)}>
+            patients.data.items.map(p=><Button variant="plain" key={p.id} isDisabled={!matchesContact(p,contact)} onPress={()=>pick(p.id)}>
               <b>{fullName(p)}</b><span>{padDate(p.birthDate)}</span><ChevronRight size={16}/>
-            </button>)}
+            </Button>)}
         </div>
-      </>:!patient.data?<Loading error={patient.error}/>:<form className="portal-stack" onSubmit={action.submit(async form=>{
+      </>:!patient.data?<Loading error={patient.error}/>:<Form className="portal-stack" onSubmit={action.submit(async form=>{
         const booked=await api<Appointment>(path+'accept','POST',{revision,patientId,patientRevision:patient.data!.revision,
           identityConfirmed:form.has('identity'),seriesId:form.get('seriesId')||undefined})
         update('Verbindlich gebucht · '+moment(booked))
@@ -355,41 +361,41 @@ function Review({request,slot,original,choices,users,me,update,close}:{
         <div>
           <h3>Gewählte Akte · {fullName(patient.data)}</h3>
           <p>{padDate(patient.data.birthDate)} · {patient.data.phone || 'Keine Telefonnummer'} · {patient.data.id.slice(0,8)}</p>
-          <button type="button" className="link" onClick={()=>{pick('');link('')}}>Zuordnung ändern</button>
+          <Button variant="link" type="button" onPress={()=>{pick('');link('')}}>Zuordnung ändern</Button>
         </div>
-        {options && options.length>0 && <label>Serienbindung<select value={moduleId} onChange={e=>link(e.target.value)}>
+        {options && options.length>0 && <Label>Serienbindung<NativeSelect value={moduleId} onChange={e=>link(e.target.value)}>
           <option value="">Ohne Serie</option>
           {options.map(m=><option value={m.id} key={m.id}>{m.name}</option>)}
-        </select></label>}
-        {moduleId && (!series?<Loading error={state.error}/>:<label>Offene Serie<select name="seriesId" key={moduleId} defaultValue="" required>
+        </NativeSelect></Label>}
+        {moduleId && (!series?<Loading error={state.error}/>:<Label>Offene Serie<NativeSelect name="seriesId" key={moduleId} defaultValue="" required>
           <option value="">{series.length?'Serie wählen':'Keine passende offene Serie'}</option>
           {series.map(s=><option key={s.id} value={s.id}>{s.values.title} · {s.id.slice(0,8)}</option>)}
-        </select></label>)}
-        <label className="portal-check"><input name="identity" required type="checkbox"/>
-          Identität, Rückruf und Termin persönlich geprüft</label>
-        <button className="btn primary" disabled={!matchesContact(patient.data,contact) || (!!moduleId && !series?.length)}>
-          Verbindlich buchen</button>
-      </form>)}
+        </NativeSelect></Label>)}
+        <Label className="portal-check"><NativeCheckbox name="identity" required/>
+          Identität, Rückruf und Termin persönlich geprüft</Label>
+        <Button type="submit" isDisabled={!matchesContact(patient.data,contact) || (!!moduleId && !series?.length)}>
+          Verbindlich buchen</Button>
+      </Form>)}
       {mode==='counter' && (!alternatives.length?<p>Zuerst ein weiteres Zeitfenster freigeben.</p>:
-        <form className="portal-stack" onSubmit={action.submit(async form=>{
+        <Form className="portal-stack" onSubmit={action.submit(async form=>{
           await api(path+'counter','POST',{revision,slotId:form.get('slotId')})
           update('Gegenvorschlag hinterlegt. Die Rückmeldung steht aus.')
         })}>
-          <label>Anderes Zeitfenster<select name="slotId" required defaultValue="">
+          <Label>Anderes Zeitfenster<NativeSelect name="slotId" required defaultValue="">
             <option value="">Zeitfenster wählen</option>
             {alternatives.map(s=><option key={s.id} value={s.id}>{slotName(s,users)}</option>)}
-          </select></label>
+          </NativeSelect></Label>
           <small>Der Vorschlag ist mit dem Beleg abrufbar. Er reserviert keinen Platz und löst keine Nachricht aus.</small>
-          <button className="btn primary">Vorschlag hinterlegen</button>
-        </form>)}
+          <Button type="submit">Vorschlag hinterlegen</Button>
+        </Form>)}
       {mode==='decline' && <>
         <p>Die Anfrage wird ohne Buchung beendet. Die Person kann die Ablehnung mit ihrem Beleg abrufen.</p>
-        <button className="btn danger" onClick={()=>act('decline','Anfrage abgelehnt.')}>Anfrage endgültig ablehnen</button>
+        <Button variant="outline" className="danger" onPress={()=>act('decline','Anfrage abgelehnt.')}>Anfrage endgültig ablehnen</Button>
       </>}
       <ErrorBox message={action.error}/>
       <div className="portal-buttons">
-        <button className="btn" onClick={close}>Schließen</button>
-        {action.error && <button className="link" onClick={()=>update('Anfragen neu geladen.')}>Anfragen neu laden</button>}
+        <Button variant="outline" onPress={close}>Schließen</Button>
+        {action.error && <Button variant="link" onPress={()=>update('Anfragen neu geladen.')}>Anfragen neu laden</Button>}
       </div>
     </div>
   </Modal>

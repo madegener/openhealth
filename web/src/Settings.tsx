@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/button'
+import { Toast } from '@/components/ui/feedback'
+import { Navigation } from '@/components/ui/navigation'
 import { useEffect, useState, type ReactNode } from 'react'
 import { PackageOpen,ListChecks, Building2, CheckCircle2, Fingerprint, MonitorSmartphone, ShieldCheck, CalendarClock, UsersRound, ContactRound } from 'lucide-react'
 import { can, type AccessOverview } from '../../shared/access'
@@ -50,11 +53,11 @@ export function Settings({user, accountUrl, adminUrl, refresh, practice, catalog
   }, [message, revision])
 
   return <div className="settings">
-    <nav className="settings-nav" aria-label="Einstellungsbereiche">
+    <Navigation className="settings-nav" aria-label="Einstellungsbereiche">
       {sections.filter(item => item.visible).map(({id, icon: Icon, label}) =>
-        <button key={id} aria-current={section === id ? 'page' : undefined}
-          onClick={() => setSection(id)}><Icon/>{label}</button>)}
-    </nav>
+        <Button variant="plain" key={id} aria-current={section === id ? 'page' : undefined}
+          onPress={() => setSection(id)}><Icon/>{label}</Button>)}
+    </Navigation>
     <div className="page settings-page" key={section}>
       <div className="settings-inner">
         {section==='setup' && setupOwner(user) && (overview.data ?
@@ -73,6 +76,6 @@ export function Settings({user, accountUrl, adminUrl, refresh, practice, catalog
         {section === 'profiles' && profiles && <PracticeProfiles saved={saved}/>}
       </div>
     </div>
-    {message && <div role="status" className="toast"><CheckCircle2 size={17}/>{message}</div>}
+    {message && <Toast><CheckCircle2 size={17}/>{message}</Toast>}
   </div>
 }

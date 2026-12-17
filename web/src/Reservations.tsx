@@ -1,3 +1,11 @@
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Progress } from '@/components/ui/feedback'
+import { Form, Label } from '@/components/ui/field'
+import { Input, NativeCheckbox } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import {useState} from 'react'
 import {CalendarPlus,RefreshCw} from 'lucide-react'
 import {can} from '../../shared/access'
@@ -30,7 +38,7 @@ export function Reservations({module:m,patient,me,entries,saved}:Props) {
   const rules=m.reservations!
   const refresh=()=>{reload(v=>v+1);saved()}
   const reset=()=>{notify('');action.clear()}
-  if(error) return <div className="card"><ErrorBox message={error}/><button className="link" onClick={refresh}>Erneut laden</button></div>
+  if(error) return <Card><ErrorBox message={error}/><Button variant="link" onPress={refresh}>Erneut laden</Button></Card>
   if(!data) return <Loading/>
   const slots=data.slots
   const selected=picked ?? slots.find(s=>s.own)?.slot ?? slots[0]?.slot ?? ''
@@ -53,53 +61,53 @@ export function Reservations({module:m,patient,me,entries,saved}:Props) {
     if(!action.busy) {confirm(undefined);action.clear()}
   }
   const who=fullName(patient)+' · '+padDate(patient.birthDate)
-  return <section className="card reservation-panel" aria-label="Platzvergabe">
+  return <Card as="section" className="reservation-panel" aria-label="Platzvergabe">
     <div className="studio-row">
       <div className="grow"><h3>{booking.name}</h3><small>{who}</small></div>
-      <button className="btn" disabled={action.busy} onClick={()=>{reset();refresh()}}><RefreshCw/>Belegung aktualisieren</button>
+      <Button variant="outline" isDisabled={action.busy} onPress={()=>{reset();refresh()}}><RefreshCw/>Belegung aktualisieren</Button>
     </div>
     <div className="studio-row">
-      {slots.length>0 && <label className="grow">Gruppentermin auswählen
-        <select value={selected} disabled={action.busy} onChange={e=>{pick(e.target.value);edit('');reset()}}>
+      {slots.length>0 && <Label className="grow">Gruppentermin auswählen
+        <NativeSelect value={selected} disabled={action.busy} onChange={e=>{pick(e.target.value);edit('');reset()}}>
           {slots.map(s=><option key={s.slot} value={s.slot}>{display(s.slot)} · {summary(s)}{s.own?' · '+s.own.status:''}</option>)}
           {manage && <option value="">Neuer Gruppentermin</option>}
-        </select>
-      </label>}
-      {manage && selected && <button className="btn" disabled={action.busy} onClick={()=>{pick('');edit('');reset()}}>
+        </NativeSelect>
+      </Label>}
+      {manage && selected && <Button variant="outline" isDisabled={action.busy} onPress={()=>{pick('');edit('');reset()}}>
         <CalendarPlus/>Neuer Gruppentermin
-      </button>}
+      </Button>}
       {!manage && !slots.length && <small>Noch keine Gruppentermine angelegt.</small>}
     </div>
     {slot && <div className="studio-meter">
       <strong>{summary(slot)}</strong>
-      <progress aria-label="Belegte Plätze" value={slot.booked} max={slot.capacity}/>
-      {own && <span className="chip">{own.status}{waiting && ' · Position '+own.position}</span>}
+      <Progress aria-label="Belegte Plätze" value={slot.booked} max={slot.capacity}/>
+      {own && <Badge>{own.status}{waiting && ' · Position '+own.position}</Badge>}
     </div>}
-    {!own && manage && <form key={selected || 'start'} className="reservation-actions" onSubmit={action.submit(async fields=>{
+    {!own && manage && <Form key={selected || 'start'} className="reservation-actions" onSubmit={action.submit(async fields=>{
       notify('')
       await saveBooking(time,fields.has('wait')?'wait':'book')
     })}>
-      {!selected && <label>Neuer Gruppentermin<input type="datetime-local" value={newTime} required step={60}
-        min="0001-01-01T00:00" max="9999-12-31T23:59" disabled={action.busy} onChange={e=>{edit(e.target.value);reset()}}/></label>}
+      {!selected && <Label>Neuer Gruppentermin<Input type="datetime-local" value={newTime} required step={60}
+        min="0001-01-01T00:00" max="9999-12-31T23:59" disabled={action.busy} onChange={e=>{edit(e.target.value);reset()}}/></Label>}
       {!slot && <small>{rules.capacity} {rules.capacity===1?'Platz':'Plätze'} · Die erste Buchung legt diesen Gruppentermin an. Kein Kalendereintrag.</small>}
-      {rules.waitlist && <label className="checkbox"><input key={time} type="checkbox" name="wait" required={!!full} disabled={action.busy}/>
-        Falls kein Platz frei ist, mit Zustimmung auf die Warteliste setzen</label>}
+      {rules.waitlist && <Label className="checkbox"><NativeCheckbox key={time} name="wait" required={!!full} disabled={action.busy}/>
+        Falls kein Platz frei ist, mit Zustimmung auf die Warteliste setzen</Label>}
       {full && !rules.waitlist && <small>Alle Plätze sind belegt. Dieses Angebot hat keine Warteliste.</small>}
-      <button className="btn primary" disabled={action.busy || !!full && !rules.waitlist}>Anmelden</button>
-    </form>}
+      <Button type="submit" isDisabled={action.busy || !!full && !rules.waitlist}>Anmelden</Button>
+    </Form>}
     {own && <div className="studio-row">
       {manage && waiting && own.position===1 && slot && slot.booked<slot.capacity &&
-        <button className="btn primary" onClick={()=>confirm({kind:'promote',slot:time,previous:own.id})}>Nachrücken</button>}
-      {manage && <button className="btn" onClick={()=>confirm({kind:'cancel',slot:time,previous:own.id})}>
-        {waiting?'Warteliste verlassen':'Platz absagen'}</button>}
-      {!waiting && clinical && <button className="btn primary" onClick={()=>confirm({kind:'feedback',slot:time,previous:own.id})}>
-        {feedback.name} erfassen</button>}
+        <Button onPress={()=>confirm({kind:'promote',slot:time,previous:own.id})}>Nachrücken</Button>}
+      {manage && <Button variant="outline" onPress={()=>confirm({kind:'cancel',slot:time,previous:own.id})}>
+        {waiting?'Warteliste verlassen':'Platz absagen'}</Button>}
+      {!waiting && clinical && <Button onPress={()=>confirm({kind:'feedback',slot:time,previous:own.id})}>
+        {feedback.name} erfassen</Button>}
       {documented && <small>Rückmeldung in der Akte vorhanden</small>}
     </div>}
     {status && <strong role="status">{status}</strong>}
     {!change && <ErrorBox message={action.error}/>}
     {change && <Modal title={change.kind==='feedback'?feedback.name:change.kind==='promote'?'Nachrücken bestätigen':'Anmeldung zurücknehmen'} onClose={close}>
-      <form className="form-grid" autoComplete="off" onSubmit={action.submit(async fields=>{
+      <Form layout="grid" autoComplete="off" onSubmit={action.submit(async fields=>{
         notify('')
         if(change.kind!=='feedback') return saveBooking(change.slot,change.kind,change.previous)
         const values={booking:change.previous,...Object.fromEntries(fields)}
@@ -110,15 +118,15 @@ export function Reservations({module:m,patient,me,entries,saved}:Props) {
       })}>
         <div className="wide"><strong>{who}</strong><p>{display(change.slot)} · {m.name}</p></div>
         {change.kind==='feedback'?<>
-          {feedback.fields.slice(1).map(f=><label key={f.id} className="wide">{f.label}{!f.required && ' (optional)'}
-            {f.id==='notes'?<textarea name={f.id} rows={4} maxLength={10000} required data-focus/>:<input name={f.id} maxLength={500}/>}
-          </label>)}
+          {feedback.fields.slice(1).map(f=><Label key={f.id} className="wide">{f.label}{!f.required && ' (optional)'}
+            {f.id==='notes'?<Textarea name={f.id} rows={4} maxLength={10000} required data-focus/>:<Input name={f.id} maxLength={500}/>}
+          </Label>)}
           <small className="wide">Nur Angaben zu dieser Person erfassen. Der Eintrag bleibt in dieser Akte erhalten.</small>
         </>:<p className="wide">{change.kind==='promote'?'Die wartende Person hat zugesagt und erhält den freien Platz.':
           'Die Anmeldung für diesen Termin endet. Ein freier Platz wird erst nach Bestätigung neu vergeben.'}</p>}
         <Actions action={action} onClose={close} label={change.kind==='feedback'?'Rückmeldung speichern':
           change.kind==='promote'?'Nachrücken bestätigen':'Absage bestätigen'}/>
-      </form>
+      </Form>
     </Modal>}
-  </section>
+  </Card>
 }

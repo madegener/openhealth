@@ -1,3 +1,5 @@
+import { Label } from '@/components/ui/field'
+import { NativeSelect } from '@/components/ui/native-select'
 import { useId, type ComponentProps } from 'react'
 import { Input } from './ui/input'
 import { Textarea } from './ui/textarea'
@@ -6,7 +8,7 @@ import './form-field.css'
 type Props = { label: string, error?: string, wide?: boolean } & (
   | ({ as?: 'input' } & ComponentProps<typeof Input>)
   | ({ as: 'textarea' } & ComponentProps<typeof Textarea>)
-  | ({ as: 'select' } & ComponentProps<'select'>)
+  | ({ as: 'select' } & ComponentProps<typeof NativeSelect>)
 )
 
 // Forward register()'s name, ref and handlers to the actual control. Keep the
@@ -20,7 +22,7 @@ export function FormField({ label, error, wide, ...control }: Props) {
   let input
   if (control.as === 'select') {
     const { as: _, ...select } = control
-    input = <select {...select} {...validation}/>
+    input = <NativeSelect {...select} {...validation}/>
   } else if (control.as === 'textarea') {
     const { as: _, ...textarea } = control
     input = <Textarea {...textarea} {...validation}/>
@@ -28,8 +30,8 @@ export function FormField({ label, error, wide, ...control }: Props) {
     const { as: _, ...field } = control
     input = <Input {...field} {...validation}/>
   }
-  return <div className={wide ? 'form-field wide' : 'form-field'}>
-    <label>{label}{input}</label>
+  return <div data-slot="form-field" className={wide ? 'form-field wide' : 'form-field'}>
+    <Label>{label}{input}</Label>
     {error && <span id={errorId} role="alert">{error}</span>}
   </div>
 }

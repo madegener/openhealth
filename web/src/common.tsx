@@ -1,8 +1,9 @@
+import { FormActions } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 import { sendRequest, resetRetries } from './retry'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Spinner } from '@/components/ui/spinner'
 import type { Patient, User } from '../../shared/types'
 import { asDate } from '../../shared/dates'
 
@@ -139,9 +140,9 @@ export function ErrorBox({message}: {message?: string}) {
 export function Actions({onClose, action, label = 'Speichern', children}: {
   onClose: () => void, action: ReturnType<typeof useAction>, label?: string, children?: ReactNode,
 }) {
-  return <><ErrorBox message={action.error}/><footer className="actions">
+  return <><ErrorBox message={action.error}/><FormActions>
     {children}<span className="grow"/>
     <Button variant="outline" type="button" onPress={onClose}>Abbrechen</Button>
     <Button type="submit" isDisabled={action.busy}>{action.busy && <Spinner size={20}/>}{label}</Button>
-  </footer></>
+  </FormActions></>
 }
