@@ -12,7 +12,7 @@ const files = ['server','shared','web'].flatMap(dir =>
 // Auto-discovery alone would also be green if a suite was accidentally deleted.
 const required = [
   'server/kim','server/video','server/session-protocol','server/upgrade18',
-  'web/country-profile','web/country-lab','web/dmp','server/country-profiles',
+  'web/country-profile','web/country-lab','web/dmp','web/germany-lab','server/country-profiles',
   'web/discharge','web/discharge-evidence','web/discharge-personal',
   'server/household-office','web/household','web/household-bridge','web/household-rides',
   'server/home-network','web/home','web/home-diary',

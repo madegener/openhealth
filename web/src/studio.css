@@ -4,6 +4,9 @@
 }
 .studio .modal-head { margin-bottom:0 }
 .studio-source { margin:0; border:0; padding:0; min-width:0 }
+.de-lab,.de-lab label,.de-lab select,.de-lab input { min-width:0; max-width:100%; overflow-wrap:anywhere }
+.de-lab label:not(.btn) { display:grid; gap:6px; grid-template-columns:minmax(0,1fr) }
+.de-lab select { width:100% }
 .studio-source .form-grid { align-items:center; gap:12px 20px }
 .studio-source .form-grid>.btn { align-self:end }
 .studio small,.reservation-panel small { color:#57647a }

@@ -13,7 +13,8 @@ import './studio.css'
 type Props={modules:ModuleInfo[],accept:(manifest:ModuleManifest)=>Promise<void>,done:(message:string)=>void}
 type Checked=ReturnType<typeof checkStudio>
 const DmpLab=lazy(()=>import('./DmpLab'))
-const pages=['Entwurf','Rollenvorschau','Academy','Connect & Research','DMP & eHKS','Prüfen & übergeben'] as const
+const GermanyLab=lazy(()=>import('./GermanyLab'))
+const pages=['Entwurf','Rollenvorschau','Academy','Connect & Research','DMP & eHKS','Deutschland','Prüfen & übergeben'] as const
 const review='Prüfen & übergeben'
 
 function diagnosis(e:unknown) {
@@ -69,7 +70,10 @@ export function Studio({modules,accept,done}:Props) {
       <div hidden={page!=='DMP & eHKS'}>
         <Suspense fallback={<p>Lade Prüflabor …</p>}><DmpLab/></Suspense>
       </div>
-      {page!=='DMP & eHKS' && <div className="studio-banner">
+      <div hidden={page!=='Deutschland'}>
+        <Suspense fallback={<p>Lade Prüfmappe …</p>}><GermanyLab/></Suspense>
+      </div>
+      {page!=='DMP & eHKS' && page!=='Deutschland' && <div className="studio-banner">
         <strong>{s.name} · {s.version}</strong>
         <small>Labor · Nur erfundene Angaben. Entwurf vor Verlassen des Modulkatalogs als studio.json sichern.</small>
       </div>}
