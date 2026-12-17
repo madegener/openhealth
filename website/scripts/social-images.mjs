@@ -49,6 +49,7 @@ const previews = {
   roadmap: trail,
   projekt: '',
   impressum: '',
+  umfrage: '',
   datenschutz: '',
 }
 

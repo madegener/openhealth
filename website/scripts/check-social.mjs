@@ -4,9 +4,10 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { basename, sep } from 'node:path'
 
 const origin = new URL(process.env.OPENHEALTH_SITE_URL?.trim() || 'https://openhealth.whatifthis.works').origin
-const out = new URL('../out/', import.meta.url)
+const pagesDir = new URL('../.next/server/app/', import.meta.url)
+const assets = new URL('../public/', import.meta.url)
 const pages = readdirSync(new URL('../app/', import.meta.url), { recursive: true })
-  .filter(file => basename(file) === 'page.tsx')
+  .filter(file => basename(file) === 'page.tsx' && !file.startsWith('admin' + sep))
 assert.ok(pages.includes('page.tsx'), 'Startseite fehlt')
 const images = new Set()
 
@@ -23,7 +24,7 @@ function dimensions(data, path) {
 
 for (const file of pages) {
   const route = '/' + file.replaceAll(sep, '/').replace(/page\.tsx$/, '')
-  const head = readFileSync(new URL('.' + route + 'index.html', out), 'utf8').split('</head>', 1)[0]
+  const head = readFileSync(new URL((route.slice(1, -1) || 'index') + '.html', pagesDir), 'utf8').split('</head>', 1)[0]
   // Next emits double-quoted attributes. Ignore attribute order and the serialized React payload.
   const tags = Array.from(head.matchAll(/<(?:meta|link)\b[^>]*>/g), ([tag]) =>
     Object.fromEntries(Array.from(tag.matchAll(/([\w-]+)="([^"]*)"/g), ([, key, value]) => [key, value])))
@@ -50,7 +51,7 @@ for (const file of pages) {
   assert.equal(field('twitter:card'), 'summary_large_image', route)
   const pathname = '/og/' + (route === '/' ? 'openhealth' : route.slice(1, -1)) + '.jpg'
   assert.equal(field('og:image'), origin + pathname, route)
-  const data = readFileSync(new URL('.' + pathname, out))
+  const data = readFileSync(new URL('.' + pathname, assets))
   assert.deepEqual(dimensions(data, pathname), [1200, 630], route + ' · ' + pathname)
   assert.equal(field('og:image:width'), '1200', route)
   assert.equal(field('og:image:height'), '630', route)

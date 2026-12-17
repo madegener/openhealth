@@ -2,11 +2,14 @@ import { test } from 'node:test'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
-import { resolve, sep } from 'node:path'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { once } from 'node:events'
+import { tmpdir } from 'node:os'
+import next from 'next'
+import { resolve } from 'node:path'
 
-const site = 'http://127.0.0.1'
-const output = resolve('out')
+const output = resolve('public')
 const roadmap = JSON.parse(readFileSync('content/roadmap.json', 'utf8'))
 const { version, schema, groups } = roadmap
 const previous = groups.find(group => group.id === '4.0').steps
@@ -16,7 +19,20 @@ const household = groups.find(group => group.id === '8.0').steps
 const discharge = groups.find(group => group.id === '9.0').steps
 const steps = groups.find(group => group.id === '10.0').steps
 
-test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und Direktlinks', { timeout: 60000 }, async t => {
+test('Website · Next.js, Funktionen, Laborstufen, Versionssuche und Direktlinks', { timeout: 60000 }, async t => {
+  const dir = mkdtempSync(resolve(tmpdir(), 'openhealth-site-'))
+  process.env.OPENHEALTH_SURVEY_DIR = dir
+  const app = next({ dev: false })
+  await app.prepare()
+  const server = createServer(app.getRequestHandler())
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const site = 'http://127.0.0.1:' + server.address().port
+  t.after(async () => {
+    server.close()
+    await app.close()
+    rmSync(dir, { recursive: true })
+  })
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL, headless: true })
   t.after(() => browser.close())
@@ -25,15 +41,14 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
     const page = await browser.newPage({ viewport: { width, height: 880 }, javaScriptEnabled, locale: 'de-DE' })
     page.setDefaultTimeout(7500)
     page.on('pageerror', issue => errors.push(issue.message))
-    // Serve only the export. This test never contacts a project or practice server.
+    // Allow only the local Next.js server. This test never contacts a project or practice server.
     await page.route('**/*', route => {
       const url = new URL(route.request().url())
-      const file = resolve(output, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''))
-      if (url.origin !== site || !file.startsWith(output + sep)) {
+      if (url.origin !== site) {
         errors.push('Unerwarteter externer Zugriff')
         return route.abort()
       }
-      return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 })
+      return route.continue()
     })
     return page
   }
@@ -118,7 +133,7 @@ test('Website · statischer Export, Funktionen, Laborstufen, Versionssuche und D
     ['landesmodule', '/openhealth-landesmodule-' + version + '.zip', 'landesmodule.html'],
   ]) {
     assert.ok(instructions.includes(detail) && instructions.includes(file), id)
-    assert.equal(existsSync(output + file), existsSync('public' + file))
+    assert.equal((await fetch(site + file, { method: 'HEAD' })).ok, existsSync('public' + file))
     if (existsSync(output + file)) {
       const hash = createHash('sha256').update(readFileSync(output + file)).digest('hex')
       assert.ok(instructions.includes(hash), 'Prüfsumme für ' + id)

@@ -36,6 +36,10 @@ export const cards = {
     headline: ['Impressum'],
     scene: 'Das OpenHealth-Logo über einer Wiese im Alpenvorland.',
   },
+  umfrage: {
+    headline: ['Was braucht', 'deine Praxis?'],
+    scene: 'Die OpenHealth-Umfrage vor einer Alpenlandschaft.',
+  },
   datenschutz: {
     headline: ['Datenschutz'],
     scene: 'Das OpenHealth-Logo über einem Bergsee.',

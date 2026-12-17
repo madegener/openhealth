@@ -1,0 +1,59 @@
+.survey {
+  padding: clamp(36px, 5vw, 72px) 5% 90px;
+  background: linear-gradient(#edf6ff 20px, #edf6ffcf 175px, #f5f8fc00 400px, #f5f8fc 620px),
+    url(/landschaft.webp) center top / max(100%, 1100px) auto no-repeat, #f5f8fc;
+}
+.intro { text-align: center; max-width: 810px; margin: 0 auto 34px; }
+.intro h1 { font-size: clamp(2.25rem, 4.2vw, 3.6rem); }
+.intro p { margin: 16px auto 0; max-width: 62ch; font-size: 1.1rem; text-wrap: balance; color: #233856; }
+.card {
+  max-width: 730px;
+  background: white;
+  padding: clamp(20px, 4vw, 46px);
+  margin: auto;
+  border-radius: 22px;
+  box-shadow: 0 12px 54px #102e5612, 0 0 0 1px #102e5612;
+}
+.card h2 { font-size: clamp(1.55rem, 3vw, 2rem); margin-bottom: 16px; scroll-margin-top: 100px; outline: none; }
+.card code { overflow-wrap: anywhere; font-size: clamp(.74rem, 3.5vw, .95rem); user-select: all; }
+.steps { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 24px; border-bottom: 1px solid var(--rule); margin-bottom: 26px; }
+.steps li { display: flex; align-items: center; gap: 8px; color: var(--body); font-weight: 580; font-size: .94rem; }
+.steps span { border-radius: 50%; width: 28px; height: 28px; background: var(--pale); display: grid; place-items: center; }
+.steps li[aria-current] { color: var(--blue); }
+.steps li[aria-current] span { background: var(--blue); color: white; }
+.fields:not([hidden]) { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+.field, .card legend { font-weight: 620; line-height: 1.45; }
+.field { display: grid; gap: 8px; }
+.field input, .card textarea, .card select {
+  font-size: 1rem;
+  font-weight: 420;
+  border: 1px solid #aebdd0;
+  padding: 12px;
+  border-radius: 10px;
+  background: white;
+  width: 100%;
+  min-width: 0;
+}
+.card textarea { resize: vertical; }
+.card ::placeholder { color: #62728a; }
+.hint, .fine { font-size: .93rem; }
+.hint { margin: 6px 0 14px; }
+.fine a { color: var(--blue); text-decoration: underline; }
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.options label, .radios label, .check { display: flex; align-items: flex-start; gap: 11px; cursor: pointer; }
+.options label { padding: 11px; border: 1px solid var(--rule); border-radius: 10px; font-size: .94rem; }
+.options label:has(:checked) { border-color: var(--blue); color: #144eaf; background: var(--pale); }
+.options label:has(:disabled) { color: #697889; cursor: default; }
+.radios label { padding-block: 8px; }
+.check { border-top: 1px solid var(--rule); padding-top: 20px; }
+.card input:is([type=checkbox],[type=radio]) { flex: none; margin-top: 3px; width: 18px; height: 18px; accent-color: var(--blue); }
+.card [role=alert] { color: #ac2434; font-weight: 530; }
+.actions { display: flex; gap: 10px; margin-top: 30px; }
+.actions [type=submit] { margin-left: auto; }
+.card :disabled button { opacity: .65; cursor: wait; }
+@media (max-width: 610px) {
+  .steps li { flex-direction: column; font-size: .8rem; }
+  .options { grid-template-columns: minmax(0, 1fr); }
+  .actions button { padding-inline: 12px; font-size: .92rem; gap: 5px; }
+  .intro p { font-size: 1rem; }
+}

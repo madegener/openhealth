@@ -13,8 +13,10 @@
 }
 
 http://openhealth.whatifthis.works:8080 {
-	root * /srv/site
-	import static
+	encode zstd gzip
+	reverse_proxy website:3000 {
+		header_up X-Forwarded-Proto https
+	}
 }
 
 http://docs.openhealth.whatifthis.works:8080 {

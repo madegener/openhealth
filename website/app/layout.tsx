@@ -38,6 +38,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <Brand />
               <nav className="flex flex-wrap gap-x-6 gap-y-3" aria-label="Fußnavigation">
                 {pages.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+                <Link href="/umfrage/">Umfrage</Link>
                 <DemoPicker url={demoUrl} />
               </nav>
             </div>

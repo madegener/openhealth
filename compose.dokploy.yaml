@@ -1,11 +1,33 @@
-# Four static builds. The public demo has no connection to a practice or identity service.
+# Only the Next.js website can access the survey data.
 services:
+  website:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+      target: website
+    restart: unless-stopped
+    networks: [site]
+    environment:
+      OPENHEALTH_SITE_URL: https://openhealth.whatifthis.works
+      OPENHEALTH_SURVEY_DIR: /var/lib/openhealth-survey
+      OPENHEALTH_SURVEY_ADMIN_PASSWORD: ${OPENHEALTH_SURVEY_ADMIN_PASSWORD:-}
+    volumes:
+      - survey-data:/var/lib/openhealth-survey
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/umfrage/').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
   gateway:
     build:
       context: .
       dockerfile: deploy/Dockerfile
+      target: gateway
+    depends_on:
+      website:
+        condition: service_started
     restart: unless-stopped
-    networks: [dokploy-network]
+    networks: [dokploy-network, site]
     labels:
       - traefik.enable=true
       - traefik.docker.network=dokploy-network
@@ -29,6 +51,11 @@ services:
       - traefik.http.middlewares.openhealth-redirect.redirectscheme.scheme=https
       - traefik.http.middlewares.openhealth-redirect.redirectscheme.permanent=true
 
+volumes:
+  survey-data:
+
 networks:
+  site:
+    internal: true
   dokploy-network:
     external: true

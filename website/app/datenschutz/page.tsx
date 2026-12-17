@@ -69,6 +69,28 @@ const sections = [
     </>,
   },
   {
+    id: 'umfrage',
+    title: 'Umfrage zur Praxissoftware',
+    content: <>
+      <p>Die Teilnahme ist freiwillig. Ich werte die Antworten aus, um Funktionen, Tests und
+        die mögliche Gründung einer Genossenschaft zu planen. Bitte trage keine Namen,
+        Patienten- oder Gesundheitsdaten ein.</p>
+      <p>Beim direkten Absenden speichere ich deine Antworten mit Eingangszeit, Bestätigung
+        der Einwilligung und einem zufallsbasierten Code auf dem Projektserver, getrennt von
+        der Praxissoftware. Du kannst ohne E-Mail-Adresse teilnehmen. Für Rückfragen und
+        Einladungen zu Tests oder Gesprächen zur Genossenschaft speichere und nutze ich deine
+        Adresse zusammen mit den Antworten nur mit deiner gesonderten Einwilligung.</p>
+      <p>Grundlage für die Auswertung und die freiwillige Kontaktaufnahme ist jeweils deine
+        Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO). Du kannst sie jederzeit mit Wirkung für die
+        Zukunft einzeln per E-Mail an <ProjectEmail /> widerrufen. Den Code aus deiner Bestätigung
+        kannst du zur Zuordnung angeben. Ohne Code oder Kontaktadresse kann ich einzelne Antworten
+        unter Umständen nicht wiederfinden.</p>
+      <p>Die Umfrageantworten und Kontaktangaben lösche ich nach Abschluss der Auswertung und
+        Kontaktaufnahme, spätestens nach sechs Monaten. Zusammengefasste Ergebnisse ohne
+        Personenbezug können darüber hinaus bestehen bleiben.</p>
+    </>,
+  },
+  {
     id: 'email',
     title: 'Kontakt per E-Mail',
     content: <>
@@ -117,7 +139,7 @@ const sections = [
 export default function Datenschutz() {
   return (
     <div className={styles.privacy}>
-      <Intro kicker="Stand 16. Dezember 2026" title="Datenschutzerklärung">
+      <Intro kicker="Stand 17. Dezember 2026" title="Datenschutzerklärung">
         Hier erfährst du, wie ich Daten auf der OpenHealth-Website, in der Dokumentation und
         in der Online-Demo verarbeite. Für eigene Installationen gelten die Hinweise der jeweiligen Betreiber.
       </Intro>

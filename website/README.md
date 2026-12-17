@@ -18,15 +18,61 @@ Um die Gastdemo zusammen mit der Website zu prüfen, im Hauptverzeichnis
 `website` die Vorschau mit `OPENHEALTH_DEMO_URL=http://127.0.0.1:5175/ npm run dev`
 öffnen. Die lokale Adresse gilt nur im Entwicklungsmodus.
 
-## Prüfen und exportieren
+## Praxisumfrage
+
+Die [Umfrage](http://127.0.0.1:3100/umfrage/) läuft im selben Next.js-Prozess wie die Website. `npm run dev` genügt. Die Route `POST /api/umfrage/` prüft die Eingaben und speichert sie in SQLite. Der Browser erhält einen Bestätigungscode. Die GET-Anfrage liefert nur die Protokollversion. Antworten und Kontaktadressen sind über die öffentliche API nicht abrufbar. Die Website verschickt keine E-Mails.
+
+Next.js legt beim Start `website/.data/umfrage.sqlite` an. Das Verzeichnis liegt außerhalb von `public/` und `.next/`. Git und der Docker-Build schließen es aus. Lokal ausschließlich erfundene Daten verwenden. `npm run survey:test` nutzt eine eigene temporäre Datenbank.
+
+### Dauerhafte Speicherung im Betrieb
+
+In [Dokploy](../deploy/README.md#umfrage) bindet das Compose-Projekt das Volume `survey-data` unter `/var/lib/openhealth-survey` ein. Bei direktem Betrieb mit Node.js 24 vor dem Start `OPENHEALTH_SURVEY_DIR` auf ein privates, dauerhaftes Verzeichnis außerhalb des Checkouts setzen. Das Dienstkonto braucht Schreibrechte. Nur eine Website-Instanz mit lokalem SQLite-Speicher betreiben. Die Datei ist nicht selbst verschlüsselt.
+
+```sh
+export OPENHEALTH_SITE_URL=https://openhealth.whatifthis.works
+export OPENHEALTH_SURVEY_DIR=/var/lib/openhealth-survey
+npm run build
+npm start
+```
+
+Der HTTPS-Proxy muss den Origin-Header erhalten. Eingaben nicht protokollieren. Anfragen pro IP am Proxy begrenzen. Vor Veröffentlichung einen Testeintrag mit erfundenen Angaben prüfen und wieder entfernen.
+
+### Adminbereich
+
+Für den [lokalen Adminbereich](http://127.0.0.1:3100/admin/umfrage/) ein eigenes zufälliges Passwort mit mindestens 16 Zeichen als `OPENHEALTH_SURVEY_ADMIN_PASSWORD` in `website/.env.local` hinterlegen. Die Datei nur für das eigene Konto lesbar machen. Next.js nach Änderungen neu starten. Ohne gültiges Passwort ist der Zugang gesperrt. Die öffentliche Umfrage läuft weiter.
+
+Für Dokploy ein separates Passwort als [Laufzeitvariable im Compose-Projekt](../deploy/README.md#umfrage) setzen. Nach dem Wechsel des Passworts und Neustart sind bisherige Sitzungen ungültig. Eine Anmeldung gilt maximal eine Stunde. Auf gemeinsam genutzten Geräten nach der Auswertung abmelden und heruntergeladene Dateien entfernen.
+
+- Die Statistik zählt alle aktiven Antworten einschließlich unbeantworteter Einzelfragen. Bei den Funktionen sind Mehrfachnennungen möglich. Gründung und Beitritt fassen die beiden entsprechenden unverbindlichen Interessenbekundungen zusammen.
+- Die Kontaktliste zeigt nur freigegebene Adressen. Bei mehrfacher Freigabe derselben Adresse zählt die neueste. Der CSV-Export der Kontakte übernimmt den Filter über alle Seiten.
+- Die Antwortansicht zeigt die einzelnen Fragebögen. Der CSV-Export der Antworten enthält alle aktiven Antworten ohne das E-Mail-Feld. Freitexte können trotzdem personenbezogene Angaben enthalten.
+
+Beide CSV-Dateien verwenden UTF-8 und Semikolon als Trennzeichen. Felder mit möglichem Formelanfang erhalten ein führendes Apostroph. Exporte vertraulich behandeln und bei einem Widerruf sowie nach dem Ende der Auswertung auch lokale Kopien löschen.
+
+### Antworten auswerten
+
+Bei direktem Node-Betrieb mit installiertem SQLite-CLI als Dienstkonto in einer privaten Sitzung ausführen. Für Docker siehe [Auswertung im Container](../deploy/README.md#umfrage). Die erste Abfrage zählt die Rückmeldungen zur Genossenschaft. Die zweite zeigt nur ausdrücklich erlaubte Kontakte. Die dritte liefert alle Antworten einschließlich Freitext, ohne das separate Adressfeld.
+
+```sh
+sqlite3 -readonly -header -column "$OPENHEALTH_SURVEY_DIR/umfrage.sqlite" <<'SQL'
+SELECT coalesce(nullif(json_extract(answers, '$.cooperative'), ''), 'Keine Angabe') AS Haltung, count(*) AS Anzahl FROM responses GROUP BY 1;
+SELECT json_extract(answers, '$.email') AS Kontakt, json_extract(answers, '$.testing') AS Test, json_extract(answers, '$.cooperative') AS Genossenschaft FROM responses WHERE json_extract(answers, '$.contact') = 1;
+SELECT json_remove(answers, '$.email') AS Antworten FROM responses;
+SQL
+```
+
+Bei Widerruf über den Bestätigungscode (`receipt`) oder die Adresse zuordnen. Bei reinem Kontaktwiderruf Adresse entfernen und `contact` auf false setzen. Bei vollständigem Widerruf den Datensatz löschen. Nach Abschluss der Auswertung und Kontaktaufnahme die Daten löschen. Next.js entfernt 180 Tage alte Einträge beim Start und stündlich. Bei Stilllegung, in Sicherungen und Auszügen die Löschung separat sicherstellen. Vor Veröffentlichung die Frist und die Angaben zum Betrieb mit der Datenschutzerklärung abgleichen.
+
+## Prüfen und bauen
 
 ```sh
 npm run typecheck
 npm run build
 npm run social:check
+npm run survey:test
 ```
 
-Next.js nutzt für den Produktionsbuild Webpack. Der statische Export liegt in `out/`. Diesen Ordner als Webroot mit Verzeichnisindex `index.html` ausliefern. Für eine lokale Kontrolle eignet sich beispielsweise `python3 -m http.server 3127 --bind 127.0.0.1 --directory out`. Ein Doppelklick auf die HTML-Datei löst die absoluten Pfade zu Schrift, Skripten und Bildern nicht auf.
+Next.js nutzt für den Produktionsbuild Webpack. Mit `npm start` läuft die Website einschließlich der Umfrage als Node-Server. Die öffentlichen Seiten werden beim Build vorgerendert. Ein statischer Webroot allein reicht für die API nicht aus.
 
 Impressum und Datenschutzerklärung stehen in `app/impressum/page.tsx` und `app/datenschutz/page.tsx`. Beide sind im Footer verlinkt und verwenden die Kontaktdaten aus `components/project-contact.tsx`.
 
@@ -34,7 +80,7 @@ Auf der Startseite und im Footer öffnet „Online-Demo“ die Fachbereichsauswa
 
 Jeder Fachbereich enthält zehn fiktive Behandlungsverläufe mit je zwei PDF-Dokumenten und 20 weitere Ersttermine mit Aufnahmebogen. „Beispieldokumente“ öffnet die erste Akte direkt im Reiter „Dokumente“. Die Inhalte stehen in `web/src/demo-cases.ts` und `web/src/demo-intakes.ts` im Hauptprojekt. Suche und PDF-Erzeugung laufen lokal im Browser.
 
-Eine HTTPS-Adresse in `OPENHEALTH_DEMO_URL` ersetzt beim Build das Standardziel. Website und Gastdemo sind separate statische Builds. Zuerst die Demo mit `npm run build:demo` im Hauptverzeichnis bauen und `dist/public-demo/` ausliefern, anschließend den Website-Export aktualisieren. Die Demo muss ohne Konto funktionieren und darf keine Eingaben speichern.
+Eine HTTPS-Adresse in `OPENHEALTH_DEMO_URL` ersetzt beim Build das Standardziel. Die Gastdemo bleibt ein eigenständiger statischer Build. Zuerst die Demo mit `npm run build:demo` im Hauptverzeichnis bauen und `dist/public-demo/` ausliefern, anschließend die Website neu bauen. Die Demo muss ohne Konto funktionieren und darf keine Eingaben speichern.
 
 Die Datenschutzangaben beschreiben den Betrieb der Projektseite, der Dokumentation und der Online-Demo. Vor der Veröffentlichung insbesondere die tatsächlichen Löschabläufe für Protokolle, Sicherungen und E-Mails sowie mögliche Postfachweiterleitungen abgleichen. Die Datenschutzerklärung ändert keine Servereinstellungen.
 
@@ -46,7 +92,7 @@ Die Entwicklerseite verlinkt auf die [englische Dokumentation](https://docs.open
 
 Die öffentlichen Seiten verwenden `pageMetadata` aus `content/social.ts` für Seitentitel, Beschreibung, kanonische URL, Open Graph und X. Die Links zeigen auf `https://openhealth.whatifthis.works/`. Für eine andere Domain beim Build und bei der Prüfung `OPENHEALTH_SITE_URL` auf deren vollständige Adresse setzen.
 
-Die JPEGs in `public/og/` sind Teil der Website. Der Build braucht dafür keinen Browser. Nach Änderungen an den Bildtexten in `content/cards.mjs`, den Screenshots oder den Vorlagen in `scripts/social-images.mjs` die Bilder mit `npm run social:images` neu erzeugen. Das Skript nutzt wie der Roadmap-Test Playwright mit Chromium und unterstützt `PLAYWRIGHT_MODULE` und `BROWSER_CHANNEL=chrome`. Danach erneut exportieren und `npm run social:check` ausführen. Die Prüfung kontrolliert die HTML-Metadaten und die Bilddateien aller Seiten in `out/`.
+Die JPEGs in `public/og/` sind Teil der Website. Der Build braucht dafür keinen Browser. Nach Änderungen an den Bildtexten in `content/cards.mjs`, den Screenshots oder den Vorlagen in `scripts/social-images.mjs` die Bilder mit `npm run social:images` neu erzeugen. Das Skript nutzt wie der Roadmap-Test Playwright mit Chromium und unterstützt `PLAYWRIGHT_MODULE` und `BROWSER_CHANNEL=chrome`. Danach erneut bauen und `npm run social:check` ausführen. Die Prüfung kontrolliert die HTML-Metadaten und die Bilddateien in `.next/server/app/` und die Bilder in `public/og/`.
 
 ## Inhalte pflegen
 
@@ -78,9 +124,9 @@ npm run roadmap:check
 
 Die Kurztexte der Etappen stehen in `scripts/sync-roadmap.mjs`. Der Generator prüft die Versionsfolge, das Datenbankschema und die 61 Laborbeschreibungen. Er schreibt Stand, Meilensteine, Vorschläge und Prüffälle nach `content/roadmap.json`. Die Prüfung vergleicht diese Datei mit den Quellen, ohne etwas zu schreiben. Die erzeugte Datei gehört zur Website, damit der eigenständige Build ohne das übergeordnete Projekt funktioniert.
 
-Nach dem Export prüft `npm run roadmap:browser` den Stand auf der Start- und Projektseite, alle sechs neuen Laborstufen, Versionssuche, mobile Direktlinks und die Lesbarkeit ohne JavaScript. Der Test öffnet die Beispiele auf der Funktionsseite, lädt ihre Bilder und prüft, ob jede umgesetzte Laborstufe verlinkt ist. Er verwendet nur Dateien aus `out/` und setzt lokales Playwright mit Chromium sowie `unzip` für die Prüfung des Übungspakets voraus. Für eine getrennte Testumgebung kann `PLAYWRIGHT_MODULE` auf das vorhandene Playwright-Modul zeigen.
+Nach dem Build prüft `npm run roadmap:browser` den Stand auf der Start- und Projektseite, alle sechs neuen Laborstufen, Versionssuche, mobile Direktlinks und die Lesbarkeit ohne JavaScript. Der Test öffnet die Beispiele auf der Funktionsseite, lädt ihre Bilder und prüft, ob jede umgesetzte Laborstufe verlinkt ist. Er startet einen lokalen Next.js-Server mit temporärer Umfragedatenbank und setzt lokales Playwright mit Chromium sowie `unzip` für die Prüfung des Übungspakets voraus. Für eine getrennte Testumgebung kann `PLAYWRIGHT_MODULE` auf das vorhandene Playwright-Modul zeigen.
 
-Der PDF-Download enthält die Langfristplanung von 9.1 bis 20.0. Bei einer neuen Fassung `../output/pdf/OpenHealth-Roadmap-9.1-20.0.pdf` nach `public/openhealth-roadmap-9.1-20.0.pdf` kopieren. Anschließend die Website neu exportieren.
+Der PDF-Download enthält die Langfristplanung von 9.1 bis 20.0. Bei einer neuen Fassung `../output/pdf/OpenHealth-Roadmap-9.1-20.0.pdf` nach `public/openhealth-roadmap-9.1-20.0.pdf` kopieren. Anschließend die Website neu bauen.
 
 ## Titelbild
 
