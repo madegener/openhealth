@@ -2,22 +2,12 @@ import {randomUUID} from 'node:crypto'
 import type {PoolClient} from 'pg'
 import {z} from 'zod'
 import type {User} from '../../shared/types.js'
-import {moduleManifest,type ModuleEntry,type ModuleField,type ModuleManifest} from '../../shared/modules.js'
-import {ApiError,audit,identifier} from '../helpers.js'
+import {moduleManifest,type ModuleEntry,type ModuleManifest} from '../../shared/modules.js'
+import {moduleFieldSchema} from '../../shared/module-fields.js'
+import {ApiError,audit} from '../helpers.js'
 import {sealJson} from '../data-protection.js'
 import {assertSupported,isBundled} from './catalog.js'
 import {checkMarketModule} from '../marketplace-store.js'
-
-function fieldSchema(field: ModuleField) {
-  switch (field.type) {
-    case 'text': return z.string().trim().min(1).max(500).regex(/^[^\0]+$/)
-    case 'textarea': return z.string().trim().min(1).max(10000).regex(/^[^\0]+$/)
-    case 'number': return z.int().min(field.min ?? Number.MIN_SAFE_INTEGER).max(field.max ?? Number.MAX_SAFE_INTEGER)
-    case 'date': return z.iso.date()
-    case 'select': return z.enum(field.options)
-    case 'reference': return identifier.toLowerCase()
-  }
-}
 
 export function parseEntry(manifest: ModuleManifest, body: unknown) {
   const { formId, values } = z.strictObject({
@@ -33,7 +23,7 @@ export function parseEntry(manifest: ModuleManifest, body: unknown) {
   for (const field of form.fields) {
     const value = values[field.id]
     if (!field.required && (value === undefined || value === '')) continue
-    const result = fieldSchema(field).safeParse(value)
+    const result = moduleFieldSchema(field).safeParse(value)
     if (!result.success) throw new ApiError(400, `Bitte das Feld „${field.label}“ prüfen.`)
     fields[field.id] = result.data
   }

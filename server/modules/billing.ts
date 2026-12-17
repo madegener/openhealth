@@ -7,6 +7,7 @@ import {can} from '../../shared/access.js'
 import {calculateInvoice,canBill,invoiceRevision,methods,toInput,type BillingState,type Draft,type Invoice,
   type InvoiceData,type InvoiceInput,type LedgerRow} from '../../shared/billing.js'
 import {calendarDate} from '../../shared/dates.js'
+import {billingDay as day,billingText as text,invoiceHeader} from '../../shared/billing-schema.js'
 import {formPermission,type ModuleEntry} from '../../shared/modules.js'
 import type {Patient,User} from '../../shared/types.js'
 import {allowedPatients} from '../coverage.js'
@@ -18,12 +19,7 @@ import {readEntries} from './series.js'
 import {billingState} from './billing-state.js'
 import {billingPdf} from './billing-pdf.js'
 
-const text=(max:number)=>z.string().trim().min(1).max(max).regex(/^[^\0-\x09\x0b\x0c\x0e-\x1f\x7f\u202a-\u202e\u2066-\u2069]+$/)
-const day=z.iso.date().refine(value=>value>='0001-01-01')
-const inputSchema=z.strictObject({
-  issuer:text(150),issuerAddress:text(350),taxId:text(60),recipient:text(150),recipientAddress:text(350),
-  terms:text(600),note:z.union([text(1000),z.literal('')]).optional(),due:day,
-  taxRate:z.union([z.literal(0),z.literal(7),z.literal(19)]),exemption:z.union([text(350),z.literal('')]).optional(),
+const inputSchema=invoiceHeader.extend({
   items:z.array(z.unknown()).min(1).max(50),
 })
 const target={invoiceId:identifier,expectedRevision:z.int().nonnegative().optional()}

@@ -10,7 +10,7 @@ import { api, downloadFile, Empty, ErrorBox, formatTimestamp, Loading, padDate, 
 import { RecordHistory, useAmendments } from './RecordHistory'
 import { BillStatus, BookingDialog, RecordDetails, type Booking } from './BillingDetails'
 import { BillingEditor, ServiceDialog, type EditSource } from './BillingEditor'
-import { canBill } from './BillingLines'
+import { canBill } from './invoice-form'
 import './billing.css'
 
 type Props={me:User,module:ModuleInfo,patient:Patient,practice:Practice,initialId?:string}

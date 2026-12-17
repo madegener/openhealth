@@ -92,6 +92,63 @@ test('Baukasten · Auswahl, Verweis, Vergleich und Druck ohne Antworten',{timeou
     const catalog=await send('/modules')
     assert.deepEqual(catalog.find(m=>m.id===manifest.id).forms,manifest.forms)
     assert.equal(catalog.some(m=>m.id===copy.id),false)
+
+    // Exercise the runtime renderer separately from the transient preview.
+    const patient=await send('/patients',{firstName:'Ava',lastName:'Bogen',birthDate:'1999-02-01'})
+    const runtime={...copy,name:'Bogenprobe',forms:[
+      {id:'entry',name:'Testaufnahme',fields:[
+        {id:'title',type:'text',required:true,label:'Anliegen'},
+        {id:'date',type:'date',required:true,label:'Eingangsdatum'},
+        {id:'time',type:'select',required:true,label:'Wunschzeit',options:['Morgens','Abends']},
+        {id:'units',type:'number',required:false,label:'Termine',min:0,max:5},
+        {id:'notes',type:'textarea',required:false,label:'Anmerkungen'},
+      ]},
+      {id:'follow',name:'Testfolge',fields:[{id:'ref',type:'reference',required:true,label:'Erster Bogen',formId:'entry'}]},
+    ]}
+    await send('/modules/import',runtime)
+    const base='/modules/'+runtime.id
+    await send(base+'/activate',{})
+    const path=base+'/patients/'+patient.id+'/entries'
+    await p.setViewportSize({width:1360,height:1010})
+    await p.reload()
+    await btn('Module').waitFor()
+    await p.keyboard.press('Control+k')
+    await modal.locator('input').fill('Ava Bogen')
+    await modal.locator('button.chosen').filter({hasText:'Ava Bogen'}).waitFor()
+    await p.keyboard.press('Enter')
+    await click('Bogenprobe')
+    await click('Testaufnahme')
+    await click('Eintrag speichern')
+    const title=modal.getByLabel('Anliegen')
+    await modal.locator('[aria-invalid=true]').first().waitFor()
+    assert.ok(await title.evaluate(node=>node===document.activeElement && !!document.getElementById(node.getAttribute('aria-describedby'))))
+    await title.fill('  Testantwort  ')
+    await p.keyboard.press('Escape')
+    await modal.getByText(/Eingaben verwerfen/).waitFor()
+    await modal.getByLabel('Eingangsdatum').fill('2026-04-04')
+    await modal.getByText(/Eingaben verwerfen/).waitFor({state:'detached'})
+    await modal.getByLabel('Wunschzeit').selectOption('Abends')
+    await modal.getByLabel('Termine').fill('6')
+    await click('Eintrag speichern')
+    await modal.getByText(/ganze Zahl/).waitFor()
+    assert.deepEqual(await send(path),[])
+    await modal.getByLabel('Termine').fill('')
+    await modal.getByLabel('Termine').press('-')
+    await click('Eintrag speichern')
+    await modal.getByText(/vervollständigen/).waitFor()
+    await modal.getByLabel('Termine').fill('0')
+    await modal.getByLabel('Anmerkungen').fill('   ')
+    await p.setViewportSize({width:360,height:800})
+    await fits()
+    await p.setViewportSize({width:1360,height:1010})
+    await click('Eintrag speichern')
+    await click('Testfolge')
+    const [entry]=await send(path)
+    assert.deepEqual(entry.values,{title:'Testantwort',date:'2026-04-04',time:'Abends',units:0})
+    await modal.getByLabel('Erster Bogen').selectOption(entry.id)
+    await click('Eintrag speichern')
+    await modal.waitFor({state:'detached'})
+    assert.deepEqual((await send(path)).find(e=>e.formId==='follow').values,{ref:entry.id})
     assert.deepEqual(errors,[])
   } catch(e) {
     await snap('fehler')

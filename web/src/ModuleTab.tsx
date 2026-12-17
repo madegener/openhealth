@@ -2,7 +2,7 @@ import {isRemedies} from '../../shared/remedies'
 import {invoiceText} from '../../shared/billing.js'
 import { lazy, Suspense, useState } from 'react'
 import { ClipboardList, Download, Plus } from 'lucide-react'
-import type { ArchivedModule, ModuleEntry, ModuleField, ModuleForm, ModuleInfo, NewModuleEntry } from '../../shared/modules'
+import type { ArchivedModule, ModuleEntry, ModuleForm, ModuleInfo } from '../../shared/modules'
 import { can } from '../../shared/access'
 import { formPermission } from '../../shared/permissions'
 import { quotaAdminForms, quotaSummary } from '../../shared/quota'
@@ -14,8 +14,9 @@ import { Reservations } from './Reservations'
 import { QuotaSeries } from './QuotaSeries'
 import { RecordHistory, useAmendments } from './RecordHistory'
 import type { Patient, User } from '../../shared/types'
-import { Actions, api, Avatar, Empty, ErrorBox, saveFile, formatTimestamp, fullName, Loading, Modal, padDate, useAction, useQuery } from './common'
+import { api, Empty, ErrorBox, saveFile, formatTimestamp, fullName, Loading, Modal, padDate, useAction, useQuery } from './common'
 import './module.css'
+const EntryEditor=lazy(()=>import('./ModuleEntryEditor'))
 const DmpLab=lazy(()=>import('./DmpLab'))
 
 const Hmv=lazy(()=>import('./hmv/Hmv'))
@@ -207,7 +208,7 @@ function ModuleRecord({module, patient, me, archive, goalId}: Props & {archive?:
           saved={()=>setRevision(n=>n+1)}/>
       </article>
     })}
-    {form && <EntryEditor form={form} entries={speech && form.id==='plan'?openGoals:entries} labels={labels} patient={patient} goalInput={goalInput}
+    {form && <Suspense fallback={<Loading/>}><EntryEditor key={form.id} form={form} entries={speech && form.id==='plan'?openGoals:entries} labels={labels} patient={patient} goalInput={goalInput}
       firstGoal={!!module.goalSeries && form.id==='goal' && !goalInput}
       close={() => {setForm(undefined);setGoalInput(undefined)}}
       save={async input => {
@@ -216,64 +217,6 @@ function ModuleRecord({module, patient, me, archive, goalId}: Props & {archive?:
         setGoalInput(undefined)
         setForm(undefined)
         setRevision(r => r + 1)
-      }}/>}
+      }}/></Suspense>}
   </section>
-}
-
-interface Options { entries: ModuleEntry[], labels: Map<string, string> }
-
-function EntryEditor({form, entries, labels, patient, close, save, firstGoal, goalInput}: Options & {
-  form: ModuleForm, patient: Patient, close: () => void, save: (input: NewModuleEntry) => Promise<void>,
-  firstGoal:boolean, goalInput?:GoalInput,
-}) {
-  const action = useAction()
-  const cancel = () => { if (!action.busy) close() }
-  function submit(data: FormData) {
-    const values: NewModuleEntry['values'] = firstGoal ? {kind:'Erstziel'} : {...goalInput?.values}
-    for (const field of fields) {
-      const value = String(data.get('field-' + field.id) ?? '').trim()
-      if (value) values[field.id] = field.type === 'number' ? Number(value) : value
-    }
-    return save({formId: form.id, values})
-  }
-  const fields=form.fields.filter(field=>!(firstGoal && (field.id==='previous' || field.id==='kind')) &&
-    !Object.hasOwn(goalInput?.values??{},field.id))
-  const current=goalInput?.context
-  return <Modal title={firstGoal?'Erstziel':form.name} onClose={cancel}>
-    <form className="form-grid" autoComplete="off" onSubmit={action.submit(submit)}>
-      <div className="wide name"><Avatar name={fullName(patient)}/>{fullName(patient)} · {padDate(patient.birthDate)}</div>
-      {current && <div className="wide goal-context">
-        <strong>{form.id==='goal'?'Bisheriges Ziel':'Ziel'} · {labels.get(current.goal.id)}</strong>
-        <span>Kriterium · {current.goal.values.criterion}</span>
-        {current.latestSession && <span>Maßnahme · {labels.get(current.latestSession.id)}</span>}
-        {current.latestEvaluation && <span>Zielabgleich · {labels.get(current.latestEvaluation.id)}</span>}
-      </div>}
-      {fields.map((field, index) => <label key={field.id}
-        className={field.type === 'date' || field.type === 'number' ? '' : 'wide'}>
-        {field.label}{!field.required && ' (optional)'}
-        <Field field={current && form.id==='goal' && field.id==='kind' && field.type==='select'
-          ? {...field,options:field.options.filter(kind=>kind!=='Erstziel')} : field} focus={index === 0} entries={entries} labels={labels}/>
-      </label>)}
-      <small className="wide">Gespeicherte Einträge bleiben unverändert. Ergänzungen können als neuer Eintrag erfasst werden.</small>
-      <Actions action={action} onClose={cancel} label="Eintrag speichern"/>
-    </form>
-  </Modal>
-}
-
-function Field({field, focus, entries, labels}: Options & {field: ModuleField, focus: boolean}) {
-  const props = { name: 'field-' + field.id, required: field.required, 'data-focus': focus || undefined }
-  switch (field.type) {
-    case 'text': return <input {...props} maxLength={500}/>
-    case 'textarea': return <textarea {...props} rows={3} maxLength={10000}/>
-    case 'date': return <input {...props} type="date" min="0001-01-01" max="9999-12-31"/>
-    case 'number': return <input {...props} type="number" step={1} min={field.min} max={field.max}/>
-    case 'select':
-    case 'reference':
-      return <select {...props} defaultValue="">
-        <option value="">{field.required ? 'Bitte auswählen' : 'Keine Angabe'}</option>
-        {field.type === 'select'
-          ? field.options.map(option => <option key={option}>{option}</option>)
-          : entries.filter(e => e.formId === field.formId).map(e => <option key={e.id} value={e.id}>{labels.get(e.id)}</option>)}
-      </select>
-  }
 }

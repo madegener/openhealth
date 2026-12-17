@@ -7,6 +7,8 @@ Informationen darf die Person dabei sehen? Wann muss der Vorgang anhalten?
 - Für ein neues Formular zuerst die [Modulprobe](docs/sdk.md) ausprobieren.
   Die beiden Dateien eines eigenen Beispiels können außerhalb des
   Projektordners liegen.
+- Für neue Formulare in der React-App sind [React Hook Form und Zod](docs/entwicklung.md#formulare-entwickeln)
+  der Standard. Bestehende Formulare bei fachlichen Änderungen schrittweise umstellen.
 - Bei einer Lücke im SDK den fehlenden Baustein mit zwei Anwendungsfällen
   beschreiben. Entscheidungen über eine neue Schnittstelle oder einen
   geänderten Datenbestand im [Entscheidungsprotokoll](docs/entscheidungen.md)

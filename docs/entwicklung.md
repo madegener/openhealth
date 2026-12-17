@@ -41,6 +41,63 @@ Realm erreicht nur die App in Compose. Beim lokalen Node-Prozess bleibt die
 regelmäßige Sitzungsprüfung aktiv. Beende die Entwicklungsserver mit
 **Strg+C** und Keycloak mit `docker compose stop keycloak`.
 
+## Formulare entwickeln
+
+Neue Eingabeformulare der Praxis-App verwenden React Hook Form und Zod.
+Bestehende Formulare werden bei Änderungen an der Eingabe oder Validierung
+schrittweise umgestellt. Eigene Fachmodule werden weiterhin in JSON oder
+YAML beschrieben. Der [Modul-Editor](../web/src/ModuleEntryEditor.tsx)
+erzeugt die Eingabefelder aus dem Manifest.
+
+Für ein einfaches Formular genügt das folgende Muster. `useAction` zeigt
+Fehler der API über die vorhandenen Dialogaktionen an. `FormField` verbindet
+das Eingabefeld mit der Beschriftung und der jeweiligen Fehlermeldung.
+
+```tsx
+import { z } from 'zod'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { FormField } from '@/components/form-field'
+import { useFormDialog } from '@/components/use-form-dialog'
+import { Actions, ErrorBox, Modal, useAction } from '@/common'
+
+const schema = z.object({ title: z.string().trim().min(1, 'Bitte einen Titel eingeben.') })
+
+function TitleDialog({ save, close }: {
+  save: (values: z.output<typeof schema>) => Promise<void>, close: () => void
+}) {
+  const action = useAction()
+  const { register, handleSubmit, formState: { errors, isDirty } } = useForm({
+    defaultValues: { title: '' }, resolver: zodResolver(schema),
+  })
+  const { cancel, edited, warning } = useFormDialog(action, isDirty, close)
+  return <Modal title="Titel ändern" onClose={cancel}>
+    <form className="form-grid" autoComplete="off" inert={action.busy} onChange={edited}
+      onSubmit={handleSubmit(values => action.run(() => save(values)))}>
+      <FormField wide label="Titel" {...register('title')} error={errors.title?.message} required/>
+      <ErrorBox message={warning}/>
+      <Actions action={action} onClose={cancel}/>
+    </form>
+  </Modal>
+}
+```
+
+- Für Datum und Zahlen `type="date"` und `type="number"` verwenden, für
+  Langtext und Auswahl `as="textarea"` und `as="select"`. Bei Umwandlungen
+  zwischen Eingabe und API die Typen `z.input` und `z.output` unterscheiden.
+  Leere optionale Zahlenfelder auslassen und eingegebene Nullen erhalten.
+- Vollständige Anfangswerte in `defaultValues` setzen. Beim Wechsel der Akte
+  oder des Datensatzes das Formular neu initialisieren. Für wiederholbare
+  Gruppen zeigt der [Rechnungseditor](../web/src/BillingLines.tsx)
+  `useFieldArray` mit stabilen Zeilenschlüsseln.
+- Gemeinsam nutzbare Regeln in `shared/` ablegen, etwa die [Feldprüfung](../shared/module-fields.ts)
+  und den [Rechnungskopf](../shared/billing-schema.ts). Die API prüft weiterhin
+  Eingaben, Berechtigungen und Verweise zur jeweiligen Akte.
+- Die [Formulartests](../web/forms.test.ts) mit `node --import tsx --test web/forms.test.ts`
+  ausführen. Nach dem Build die [Modulformulare](../scripts/form-builder-browser.mjs)
+  und die [Abrechnung](../scripts/billing-browser.mjs) mit Playwright und
+  `TEST_DATABASE_URL` an synthetischen Fällen prüfen.
+
 ## Build prüfen
 
 ```sh

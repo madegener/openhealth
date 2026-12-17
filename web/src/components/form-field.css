@@ -1,0 +1,3 @@
+.form-field { min-width:0 }
+.form-field [aria-invalid=true] { border-color:#b7263a }
+.form-field [role=alert] { display:block; margin-top:5px; font-size:13px; color:#b7263a }
