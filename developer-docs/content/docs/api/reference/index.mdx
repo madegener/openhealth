@@ -1,6 +1,6 @@
 ---
 title: API reference
-description: Browse 100 operations from fourteen versioned OpenAPI contracts for REST API v1.
+description: Browse 109 operations from fifteen versioned OpenAPI contracts for REST API v1.
 icon: BookOpen
 ---
 
@@ -34,7 +34,9 @@ In the [appointment question example](/api/network/), staff invite a patient, re
 
 The [Home appointment exercise](/api/household/) covers four patient operations using a receipt code and two staff operations for proposing and completing a change. The offline readers exchange ride arrangements separately.
 
-The application is an alpha. The fourteen contracts document **part** of its HTTP surface. Their individual versions can predate the current application. Local references are resolved at build time. For example, the module contract links to the pilot contract for preview and upgrade. The five quota operations use stable documentation names because the source has no operation IDs.
+Muster 13 prescriptions require a local demo with synthetic records (`SEED_DEMO=true`) and pilot simulation disabled. From the repository root, run `npm run hmv:data` once, then `npm run demo:hmv` to enable automatic updates. [Check available periods](/api/reference/hmv/getHmvUpdates/) and [request the catalog](/api/reference/hmv/getHmvCatalog/) with the issue date as `date=YYYY-MM-DD`. In automatic mode the server returns 422 if the date lacks complete KBV and GKV data. When [saving an order](/api/reference/hmv/writeHmvOrder/), include `catalogVersion`. If it has changed, the server returns 409. Reload and review the catalog before confirming again. See `docs/heilmittelverordnung-updates.md` for the update schedule and recovery steps.
+
+The application is an alpha. The fifteen contracts document **part** of its HTTP surface. Their individual versions can predate the current application. Local references are resolved at build time. For example, the module contract links to the pilot contract for preview and upgrade. The five quota operations use stable documentation names because the source has no operation IDs.
 
 The [health check](/start/demo/#check-the-connection) and [session bootstrap](/api/sessions/) are covered in guides. Internal maintenance, marketplace and other patient app routes have no dedicated contract here. Check `server/README.md` (German), the router and its tests for behavior outside the published contracts. The reference is read-only. Run requests in your own isolated environment.
 

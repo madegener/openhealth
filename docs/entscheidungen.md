@@ -1,6 +1,6 @@
 # Technische Entscheidungen
 
-Stand 15. Dezember 2026. Die ersten Einträge beschreiben den im
+Stand 17. Dezember 2026. Die ersten Einträge beschreiben den im
 Quellstand umgesetzten Weg. Eine Freigabe für Patientendaten oder die
 Bestätigung durch eine unabhängige Person steht aus.
 
@@ -73,6 +73,32 @@ bei seltenen Treffern. Der [Lasttest](suchmessung.md) erfasst diese Kosten. Der
 Lesevorgang und das gemeinsame Protokoll verwenden getrennte Transaktionen.
 Alle Treffer werden vor Ausgabe protokolliert. Dokumentzuordnung und Freigabe
 werden erneut geprüft. Bei einem Konflikt oder Ausfall bleiben die Ergebnisse gesperrt.
+
+## 006 · Ärztliche Heilmittelverordnung als Prüfmodul
+
+16.12.2026 · Entwicklung · Versuch, fachliche Freigabe offen
+
+Ein deklaratives Formular kann Werte je Eintrag prüfen. Es kann weder die
+Blankoentscheidung von Indikation und Alter abhängig machen noch frühere
+Verordnungen bei der Mengenprüfung transaktional berücksichtigen. Daher
+erhält hmv eigene Routen und getrennte Aktionsrechte. Die verschlüsselten
+Moduleinträge bleiben das Speicherformat. Die bestehende Therapieabrechnung
+bleibt unabhängig. Keine Migration von Therapieserien. Zurück durch
+Deaktivieren, Einträge und Protokoll bleiben erhalten. Nur synthetische Daten
+in der Demo. Prüfungen und offene Abnahmen siehe [Prüfplan](heilmittelverordnung.md).
+
+## 007 · Zeitbezogene Heilmittelstammdaten
+
+17.12.2026 · Entwicklung · Ergänzt 006 in der Testpraxis, fachliche Freigabe offen
+
+Die festen Prüffälle benötigen reproduzierbare Daten. Reguläre Lieferungen
+haben unterschiedliche Gültigkeiten und können vor dem Quartalswechsel
+eintreffen. Deshalb läuft der Abruf im Profil `auto` in einem eigenen Dienst
+ohne Aktenzugriff. Er veröffentlicht unveränderliche Kataloge und ersetzt
+den gemeinsamen Index atomar. Der Server prüft Ausstellungsdatum und
+Katalogversion unter den vorhandenen Modulrechten. Frühere Belege bleiben
+unverändert. Der Wechsel zurück zu `prf` benötigt keine Datenmigration.
+[Start, Tests und Grenzen](heilmittelverordnung-updates.md).
 
 ## Nächsten Eintrag anlegen
 

@@ -46,6 +46,14 @@ export function declaredPermissions(modules:Awaited<ReturnType<typeof listModule
   const permissions = [...core]
   for (const mod of modules) {
     if (mod.id === 'core' || mod.unsupportedReason) continue
+    if (mod.id==='hmv') {
+      const read='hmv.prescription.read'
+      permissions.push(permission('hmv.prepare.write',mod.name,'Entwürfe vorbereiten',read,'core.records.write'),
+        permission('hmv.approval.write',mod.name,'Genehmigungen verwalten',read,'core.records.write'),
+        permission('hmv.cancel.write',mod.name,'Testverordnungen stornieren',read,'core.records.write'),
+        permission('hmv.statistics.read',mod.name,'Eigene Statistik anzeigen',read),
+        permission('hmv.export.read',mod.name,'Statistik exportieren','hmv.statistics.read','core.export.run'))
+    }
     if (mod.series && mod.permissions.includes('entries:write') && mod.permissions.includes('entries:read')) {
       permissions.push(permission(mod.id+'.series.schedule', mod.name,
         'Verordnungen aufnehmen und Termine planen', 'core.calendar.manage'))
@@ -81,7 +89,7 @@ export function declaredPermissions(modules:Awaited<ReturnType<typeof listModule
           invoice:'Rechnungen ausstellen',
           cancellation:'Rechnungen stornieren',
           payment:'Zahlungen, Erstattungen und Korrekturen buchen',
-        } as Record<string,string>)[form.id] : form.name + ' ergänzen'
+        } as Record<string,string>)[form.id] : mod.id==='hmv'?'Testverordnung ausstellen':form.name + ' ergänzen'
         permissions.push(permission(formPermission(mod.id, form.id, 'write'), mod.name,
           action, 'core.records.write', ...new Set([read,...references,...ledger])))
       }

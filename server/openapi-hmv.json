@@ -1,0 +1,1646 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Muster 13 im Demobetrieb",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "SessionCookie": [],
+      "SessionHeader": []
+    }
+  ],
+  "paths": {
+    "/modules/hmv/updates": {
+      "get": {
+        "operationId": "getHmvUpdates",
+        "summary": "Aktualisierungsstatus und verfügbare Zeiträume",
+        "x-required-permissions": [
+          "hmv.prescription.read",
+          "core.records.read",
+          "core.patients.read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Geprüfte Ausgabe im Testbetrieb",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt oder Testbetrieb gesperrt"
+          },
+          "409": {
+            "description": "Daten- oder Modulstand prüfen"
+          }
+        }
+      }
+    },
+    "/modules/hmv/catalog": {
+      "parameters": [
+        {
+          "in": "query",
+          "name": "date",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "description": "Automatikprofil · Ausstellungsdatum, sonst heutiges Datum in Berlin"
+        }
+      ],
+      "get": {
+        "operationId": "getHmvCatalog",
+        "summary": "Heilmittelstammdaten ohne Versichertendaten",
+        "x-required-permissions": [
+          "hmv.prescription.read",
+          "core.records.read",
+          "core.patients.read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Geprüfte Ausgabe im Testbetrieb",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültiges Ausstellungsdatum"
+          },
+          "403": {
+            "description": "Recht fehlt oder Testbetrieb gesperrt"
+          },
+          "409": {
+            "description": "Daten- oder Modulstand prüfen"
+          },
+          "422": {
+            "description": "Kein vollständiger KBV- und GKV-Stand für dieses Ausstellungsdatum"
+          }
+        }
+      }
+    },
+    "/modules/hmv/comparison": {
+      "get": {
+        "operationId": "getHmvComparison",
+        "summary": "Getrennter Vergleichsstand für Januar 2027",
+        "x-required-permissions": [
+          "hmv.prescription.read",
+          "core.records.read",
+          "core.patients.read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Geprüfte Ausgabe im Testbetrieb",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt oder Testbetrieb gesperrt"
+          },
+          "409": {
+            "description": "Daten- oder Modulstand prüfen"
+          }
+        }
+      }
+    },
+    "/modules/hmv/references/{name}": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "name",
+          "required": true,
+          "schema": {
+            "enum": [
+              "heilmittel-2025.pdf",
+              "heilmittel-2027.pdf",
+              "diagnosen.pdf",
+              "rahmen.pdf"
+            ]
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getHmvReference",
+        "summary": "Lokale Referenz",
+        "x-required-permissions": [
+          "hmv.prescription.read",
+          "core.records.read",
+          "core.patients.read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Geprüfte Ausgabe im Testbetrieb",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt oder Testbetrieb gesperrt"
+          },
+          "409": {
+            "description": "Daten- oder Modulstand prüfen"
+          }
+        }
+      }
+    },
+    "/modules/hmv/patients/{patientId}/orders": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "patientId",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getHmvOrders",
+        "summary": "Revision, Person, Entwurf, Genehmigungen und Historie",
+        "x-required-permissions": [
+          "hmv.prescription.read",
+          "core.records.read",
+          "core.patients.read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Geprüfte Ausgabe im Testbetrieb",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt oder Testbetrieb gesperrt"
+          },
+          "409": {
+            "description": "Daten- oder Modulstand prüfen"
+          }
+        }
+      },
+      "post": {
+        "operationId": "writeHmvOrder",
+        "summary": "Änderung in der angegebenen Akte",
+        "description": "Im Automatikprofil sind catalogVersion und bei Genehmigungen und Personalien auch catalogDate erforderlich. Altbelege, Storno und Löschen des Entwurfs sind davon ausgenommen.",
+        "x-required-permissions": [
+          "hmv.prescription.read",
+          "core.records.read",
+          "core.patients.read",
+          "core.records.write"
+        ],
+        "x-action-permissions": {
+          "legacy": "hmv.prescription.write",
+          "manual": "hmv.prepare.write",
+          "proof": "hmv.prepare.write",
+          "issue": "hmv.prescription.write",
+          "prepare": "hmv.prepare.write",
+          "approval": "hmv.approval.write",
+          "cancel": "hmv.cancel.write"
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HmvCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "ID des neuen Eintrags"
+          },
+          "403": {
+            "description": "Aktionsrecht fehlt"
+          },
+          "409": {
+            "description": "Stand geändert"
+          },
+          "422": {
+            "description": "Regelsperre oder fehlende Bestätigung"
+          }
+        }
+      }
+    },
+    "/modules/hmv/patients/{patientId}/orders/{orderId}/pdf": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "patientId",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "in": "path",
+          "name": "orderId",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "in": "query",
+          "name": "mode",
+          "description": "Nur Testaufdruck auf vorhandenem Vordruck",
+          "schema": {
+            "enum": [
+              "overlay"
+            ]
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getHmvOrderPdf",
+        "summary": "Nicht stornierter Testdruck",
+        "x-required-permissions": [
+          "hmv.prescription.read",
+          "core.records.read",
+          "core.patients.read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Geprüfte Ausgabe im Testbetrieb",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt oder Testbetrieb gesperrt"
+          },
+          "409": {
+            "description": "Daten- oder Modulstand prüfen"
+          }
+        }
+      }
+    },
+    "/modules/hmv/statistics": {
+      "get": {
+        "operationId": "getHmvStatistics",
+        "summary": "Eigene aktive Belege in freigegebenen Akten",
+        "x-required-permissions": [
+          "hmv.prescription.read",
+          "core.records.read",
+          "core.patients.read",
+          "hmv.statistics.read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Geprüfte Ausgabe im Testbetrieb",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt oder Testbetrieb gesperrt"
+          },
+          "409": {
+            "description": "Daten- oder Modulstand prüfen"
+          }
+        }
+      },
+      "post": {
+        "operationId": "exportHmvStatistics",
+        "summary": "Auswahl als CSV",
+        "x-required-permissions": [
+          "hmv.prescription.read",
+          "core.records.read",
+          "core.patients.read",
+          "hmv.statistics.read",
+          "hmv.export.read",
+          "core.export.run"
+        ],
+        "responses": {
+          "200": {
+            "description": "Geprüfte Ausgabe im Testbetrieb",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recht fehlt oder Testbetrieb gesperrt"
+          },
+          "409": {
+            "description": "Daten- oder Modulstand prüfen"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "anyOf": [
+                  {
+                    "required": [
+                      "ids"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "includeCanceled"
+                    ],
+                    "properties": {
+                      "includeCanceled": {
+                        "const": true
+                      }
+                    }
+                  }
+                ],
+                "properties": {
+                  "includeCanceled": {
+                    "type": "boolean"
+                  },
+                  "ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "openhealth_session"
+      },
+      "SessionHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-OpenHealth-Session"
+      }
+    },
+    "schemas": {
+      "HmvCommand": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "action": {
+                "type": "string",
+                "const": "legacy"
+              },
+              "legacy": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 7000
+                  }
+                },
+                "required": [
+                  "date",
+                  "source",
+                  "content"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "revision",
+              "action",
+              "legacy"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "catalogVersion": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "catalogDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "action": {
+                "type": "string",
+                "const": "manual"
+              },
+              "card": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "KVK",
+                      "SKT"
+                    ]
+                  },
+                  "Kostentraegerkennung": {
+                    "type": "string",
+                    "pattern": "^\\d{9}$"
+                  },
+                  "Versicherten_ID": {
+                    "type": "string",
+                    "pattern": "^[0-9A-Za-z]{0,12}$"
+                  },
+                  "SKT4124": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "pattern": "^[^\\u0000-\\u001f]*$"
+                  },
+                  "WOP": {
+                    "type": "string",
+                    "pattern": "^\\d{2}$"
+                  },
+                  "Versichertenart": {
+                    "type": "string",
+                    "enum": [
+                      "1",
+                      "3",
+                      "5"
+                    ]
+                  },
+                  "Strasse": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "pattern": "^[^\\u0000-\\u001f]*$"
+                  },
+                  "Hausnummer": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "pattern": "^[^\\u0000-\\u001f]*$"
+                  },
+                  "Postleitzahl": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "pattern": "^[^\\u0000-\\u001f]*$"
+                  },
+                  "Ort": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "pattern": "^[^\\u0000-\\u001f]*$"
+                  },
+                  "Vorname": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "pattern": "^[^\\u0000-\\u001f]*$"
+                  },
+                  "Nachname": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "pattern": "^[^\\u0000-\\u001f]*$"
+                  }
+                },
+                "required": [
+                  "type",
+                  "Kostentraegerkennung",
+                  "Versicherten_ID",
+                  "SKT4124",
+                  "WOP",
+                  "Versichertenart",
+                  "Strasse",
+                  "Hausnummer",
+                  "Postleitzahl",
+                  "Ort",
+                  "Vorname",
+                  "Nachname"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "revision",
+              "action",
+              "card"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "catalogVersion": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "catalogDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "action": {
+                "type": "string",
+                "const": "proof"
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "revision",
+              "action",
+              "date"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "catalogVersion": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "catalogDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "action": {
+                "type": "string",
+                "const": "issue"
+              },
+              "order": {
+                "type": "object",
+                "properties": {
+                  "memo": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "pattern": "^[^\\0]*$"
+                  },
+                  "qualifiers": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "certainty": {
+                            "type": "string",
+                            "enum": [
+                              "",
+                              "G",
+                              "V",
+                              "A",
+                              "Z"
+                            ]
+                          },
+                          "side": {
+                            "type": "string",
+                            "enum": [
+                              "",
+                              "L",
+                              "R",
+                              "B"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "certainty",
+                          "side"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "certainty": {
+                            "type": "string",
+                            "enum": [
+                              "",
+                              "G",
+                              "V",
+                              "A",
+                              "Z"
+                            ]
+                          },
+                          "side": {
+                            "type": "string",
+                            "enum": [
+                              "",
+                              "L",
+                              "R",
+                              "B"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "certainty",
+                          "side"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "context": {
+                    "type": "object",
+                    "properties": {
+                      "basis": {
+                        "type": "string",
+                        "enum": [
+                          "10",
+                          "11",
+                          "14",
+                          "17",
+                          "00",
+                          "01",
+                          "04",
+                          "06",
+                          "07"
+                        ]
+                      },
+                      "team": {
+                        "type": "string",
+                        "pattern": "^(?:\\d{9})?$"
+                      },
+                      "specialty": {
+                        "type": "string",
+                        "pattern": "^(?:\\d{9})?$"
+                      }
+                    },
+                    "required": [
+                      "basis",
+                      "team",
+                      "specialty"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "area": {
+                    "type": "integer",
+                    "minimum": -1,
+                    "maximum": 4
+                  },
+                  "codes": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "string",
+                        "maxLength": 12,
+                        "pattern": "^[^\\0]*$"
+                      },
+                      {
+                        "type": "string",
+                        "maxLength": 12,
+                        "pattern": "^[^\\0]*$"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "diagnosis": {
+                    "type": "string",
+                    "maxLength": 800,
+                    "pattern": "^[^\\0]*$"
+                  },
+                  "group": {
+                    "type": "string",
+                    "maxLength": 12,
+                    "pattern": "^[^\\0]*$"
+                  },
+                  "symptoms": {
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "a",
+                        "b",
+                        "c",
+                        "i"
+                      ]
+                    }
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "pattern": "^[^\\0]*$"
+                  },
+                  "blank": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "primary": {
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500,
+                          "pattern": "^[^\\0]*$"
+                        },
+                        "qty": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 999
+                        },
+                        "note": {
+                          "type": "string",
+                          "maxLength": 120,
+                          "pattern": "^[^\\0]*$"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "qty",
+                        "note"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "extra": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500,
+                            "pattern": "^[^\\0]*$"
+                          },
+                          "qty": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 999
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 120,
+                            "pattern": "^[^\\0]*$"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "qty",
+                          "note"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "combo": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500,
+                            "pattern": "^[^\\0]*$"
+                          },
+                          "qty": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 999
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 120,
+                            "pattern": "^[^\\0]*$"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "qty",
+                          "note"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "parts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 500,
+                      "pattern": "^[^\\0]*$"
+                    }
+                  },
+                  "frequency": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "unit": {
+                            "type": "string",
+                            "enum": [
+                              "einheiten_pro_woche",
+                              "einheiten_pro_tag",
+                              "wochen_zwischen_einheiten"
+                            ]
+                          },
+                          "low": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 999,
+                            "multipleOf": 0.1
+                          },
+                          "high": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "maximum": 999,
+                                "multipleOf": 0.1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "default": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "unit",
+                          "low",
+                          "high"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "acute": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          {
+                            "type": "string",
+                            "const": ""
+                          }
+                        ]
+                      },
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          {
+                            "type": "string",
+                            "const": ""
+                          }
+                        ]
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "visit": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "report": {
+                    "type": "boolean"
+                  },
+                  "urgent": {
+                    "type": "boolean"
+                  },
+                  "goal": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "pattern": "^[^\\0]*$"
+                  },
+                  "prices": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9]\\d{4}$"
+                    },
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 999999
+                    }
+                  }
+                },
+                "required": [
+                  "date",
+                  "area",
+                  "codes",
+                  "diagnosis",
+                  "group",
+                  "symptoms",
+                  "description",
+                  "blank",
+                  "primary",
+                  "extra",
+                  "combo",
+                  "parts",
+                  "frequency",
+                  "acute",
+                  "visit",
+                  "report",
+                  "urgent",
+                  "goal",
+                  "prices"
+                ],
+                "additionalProperties": false
+              },
+              "confirmed": {
+                "type": "boolean",
+                "const": true
+              },
+              "acceptWarnings": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "revision",
+              "action",
+              "order",
+              "confirmed",
+              "acceptWarnings"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "catalogVersion": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "catalogDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "action": {
+                "type": "string",
+                "const": "prepare"
+              },
+              "order": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "memo": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "pattern": "^[^\\0]*$"
+                      },
+                      "qualifiers": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "certainty": {
+                                "type": "string",
+                                "enum": [
+                                  "",
+                                  "G",
+                                  "V",
+                                  "A",
+                                  "Z"
+                                ]
+                              },
+                              "side": {
+                                "type": "string",
+                                "enum": [
+                                  "",
+                                  "L",
+                                  "R",
+                                  "B"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "certainty",
+                              "side"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "certainty": {
+                                "type": "string",
+                                "enum": [
+                                  "",
+                                  "G",
+                                  "V",
+                                  "A",
+                                  "Z"
+                                ]
+                              },
+                              "side": {
+                                "type": "string",
+                                "enum": [
+                                  "",
+                                  "L",
+                                  "R",
+                                  "B"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "certainty",
+                              "side"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "context": {
+                        "type": "object",
+                        "properties": {
+                          "basis": {
+                            "type": "string",
+                            "enum": [
+                              "10",
+                              "11",
+                              "14",
+                              "17",
+                              "00",
+                              "01",
+                              "04",
+                              "06",
+                              "07"
+                            ]
+                          },
+                          "team": {
+                            "type": "string",
+                            "pattern": "^(?:\\d{9})?$"
+                          },
+                          "specialty": {
+                            "type": "string",
+                            "pattern": "^(?:\\d{9})?$"
+                          }
+                        },
+                        "required": [
+                          "basis",
+                          "team",
+                          "specialty"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "date": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "area": {
+                        "type": "integer",
+                        "minimum": -1,
+                        "maximum": 4
+                      },
+                      "codes": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "string",
+                            "maxLength": 12,
+                            "pattern": "^[^\\0]*$"
+                          },
+                          {
+                            "type": "string",
+                            "maxLength": 12,
+                            "pattern": "^[^\\0]*$"
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "diagnosis": {
+                        "type": "string",
+                        "maxLength": 800,
+                        "pattern": "^[^\\0]*$"
+                      },
+                      "group": {
+                        "type": "string",
+                        "maxLength": 12,
+                        "pattern": "^[^\\0]*$"
+                      },
+                      "symptoms": {
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "a",
+                            "b",
+                            "c",
+                            "i"
+                          ]
+                        }
+                      },
+                      "description": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "pattern": "^[^\\0]*$"
+                      },
+                      "blank": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "primary": {
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500,
+                              "pattern": "^[^\\0]*$"
+                            },
+                            "qty": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 999
+                            },
+                            "note": {
+                              "type": "string",
+                              "maxLength": 120,
+                              "pattern": "^[^\\0]*$"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "qty",
+                            "note"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "extra": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500,
+                                "pattern": "^[^\\0]*$"
+                              },
+                              "qty": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 999
+                              },
+                              "note": {
+                                "type": "string",
+                                "maxLength": 120,
+                                "pattern": "^[^\\0]*$"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "qty",
+                              "note"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "combo": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500,
+                                "pattern": "^[^\\0]*$"
+                              },
+                              "qty": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 999
+                              },
+                              "note": {
+                                "type": "string",
+                                "maxLength": 120,
+                                "pattern": "^[^\\0]*$"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "qty",
+                              "note"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "parts": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 500,
+                          "pattern": "^[^\\0]*$"
+                        }
+                      },
+                      "frequency": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "unit": {
+                                "type": "string",
+                                "enum": [
+                                  "einheiten_pro_woche",
+                                  "einheiten_pro_tag",
+                                  "wochen_zwischen_einheiten"
+                                ]
+                              },
+                              "low": {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "maximum": 999,
+                                "multipleOf": 0.1
+                              },
+                              "high": {
+                                "anyOf": [
+                                  {
+                                    "type": "number",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 999,
+                                    "multipleOf": 0.1
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "default": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "unit",
+                              "low",
+                              "high"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "acute": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "string",
+                                "const": ""
+                              }
+                            ]
+                          },
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "string",
+                                "const": ""
+                              }
+                            ]
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "visit": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "report": {
+                        "type": "boolean"
+                      },
+                      "urgent": {
+                        "type": "boolean"
+                      },
+                      "goal": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "pattern": "^[^\\0]*$"
+                      },
+                      "prices": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "pattern": "^[A-Z0-9]\\d{4}$"
+                        },
+                        "additionalProperties": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 999999
+                        }
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "area",
+                      "codes",
+                      "diagnosis",
+                      "group",
+                      "symptoms",
+                      "description",
+                      "blank",
+                      "primary",
+                      "extra",
+                      "combo",
+                      "parts",
+                      "frequency",
+                      "acute",
+                      "visit",
+                      "report",
+                      "urgent",
+                      "goal",
+                      "prices"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "revision",
+              "action",
+              "order"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "action": {
+                "type": "string",
+                "const": "cancel"
+              },
+              "target": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "revision",
+              "action",
+              "target"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "catalogVersion": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "catalogDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "action": {
+                "type": "string",
+                "const": "approval"
+              },
+              "approval": {
+                "type": "object",
+                "properties": {
+                  "carrier": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "^[^\\0]*$"
+                  },
+                  "codes": {
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 12,
+                      "pattern": "^[^\\0]*$"
+                    }
+                  },
+                  "group": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "^[^\\0]*$"
+                  },
+                  "until": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "string",
+                        "const": ""
+                      }
+                    ]
+                  },
+                  "remedies": {
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 500,
+                      "pattern": "^[^\\0]*$"
+                    }
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "pattern": "^[^\\0]*$"
+                  }
+                },
+                "required": [
+                  "carrier",
+                  "codes",
+                  "group",
+                  "until",
+                  "remedies",
+                  "note"
+                ],
+                "additionalProperties": false
+              },
+              "target": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "revision",
+              "action",
+              "approval"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import {communityRouter, checkCommunityActivation} from './community.js'
 import {finishQuotaDraft,quotaDraftRouter} from './quota-drafts.js'
 import {quotaBoardRouter} from './quota-board.js'
+import {hmvRouter} from './hmv.js'
 import {remediesRouter,requireRemedySources} from './remedies.js'
 import {isRemedies} from '../../shared/remedies.js'
 import { writeOnce } from '../operations.js'
@@ -38,6 +39,7 @@ export function createModuleRouter(pool: Pool): Router {
   router.use(quotaDraftRouter(pool))
   router.use(seriesRouter(pool))
   router.use(billingRouter(pool))
+  router.use(hmvRouter(pool))
   router.use(remediesRouter(pool))
   router.use(speechRouter(pool))
   router.use(reservationRouter(pool))
@@ -173,7 +175,7 @@ export function createModuleRouter(pool: Pool): Router {
       const formId = req.body?.formId
       if (manifest.reservations && formId!=='feedback')
         throw new ApiError(403,'Anmeldungen nur über die Platzvergabe vornehmen.')
-      if (isRemedies(manifest)) throw new ApiError(403,'Nur über den Heilmittel-Prüflauf erfassen.')
+      if (manifest.id==='hmv' || isRemedies(manifest)) throw new ApiError(403,'Nur über den Heilmittel-Prüflauf erfassen.')
       if (manifest.invoicing && formId!=='service') {
         throw new ApiError(403,'Finanzvorgänge nur über die Privatabrechnung buchen.')
       }

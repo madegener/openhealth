@@ -17,6 +17,7 @@ import type { Patient, User } from '../../shared/types'
 import { Actions, api, Avatar, Empty, ErrorBox, saveFile, formatTimestamp, fullName, Loading, Modal, padDate, useAction, useQuery } from './common'
 import './module.css'
 
+const Hmv=lazy(()=>import('./hmv/Hmv'))
 const Remedies=lazy(()=>import('./Remedies').then(m=>({default:m.Remedies})))
 
 interface Props { me: User, module: ModuleInfo, patient: Patient }
@@ -42,6 +43,7 @@ export function ModuleTab({module, patient, me, initialCase, initialAction, goal
   if(module.reservations && read('booking') && !can(me,'core.records.read')) {
     return <Reservations key={key} me={me} module={module} patient={patient} entries={[]} saved={()=>{}}/>
   }
+  if (module.id==='hmv'&&read('prescription')) return <Suspense fallback={<Loading/>}><Hmv key={key} me={me} patient={patient}/></Suspense>
   if (isRemedies(module)) return <Suspense fallback={<Loading/>}><Remedies key={key} me={me} patient={patient}/></Suspense>
   if (module.quotaSeries && quotaAdminForms.every(read)) {
     return <QuotaSeries initialCase={initialCase} initialAction={initialAction} key={key} me={me} module={module} patient={patient}/>

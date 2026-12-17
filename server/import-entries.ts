@@ -102,7 +102,7 @@ async function storeForm(db:PoolClient,req:Request,row:Extract<RecordInput,{kind
   if (manifest.version!==row.version) throw new ApiError(409,'Modulversion weicht ab. Zuordnung für die aktive Fassung prüfen.')
   const form=manifest.forms.find(f=>f.id===row.form)
   if (!form) throw new ApiError(400,'Formular fehlt. Modul und Formularversion prüfen.')
-  if (isRemedies(manifest)) throw new ApiError(409,'Heilmittel-Prüfläufe können nicht importiert werden.')
+  if (manifest.id==='hmv' || isRemedies(manifest)) throw new ApiError(409,'Heilmittel-Prüfläufe können nicht importiert werden.')
   if (manifest.reservations) throw new ApiError(409,'Platzvergabe und Rückmeldungen müssen im Modul bestätigt werden.')
   if (manifest.invoicing && form.id!=='service') {
     throw new ApiError(409,'Nur Leistungen lassen sich übernehmen. Rechnungs- und Zahlungsvorgänge erfordern die Privatabrechnung.')

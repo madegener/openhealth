@@ -24,7 +24,7 @@ const required = [
   'server/today','server/modules/goals','server/ai-report','server/form-builder','web/setup','server/waiting','server/document-inbox','web/document-inbox',
   'server/workshop','server/sdk-kit','server/benchmark-report',
   'server/authoring','server/document-scope','server/exchange-lab','server/partner-lab','server/model-trial','server/roadmap',
-  'server/modules/remedies','server/modules/specialty','server/modules/community','server/search',
+  'server/modules/hmv','server/modules/hmv-catalog','server/modules/hmv-updates','server/modules/remedies','server/modules/specialty','server/modules/community','server/search',
   'server/modules/fees','server/modules/billing-contract','server/modules/billing-pdf','server/modules/billing',
   'server/psychotherapy','server/modules/quota-board','server/modules/quota-drafts',
   'server/modules/quota','server/modules/quota-contract','server/quota-access',

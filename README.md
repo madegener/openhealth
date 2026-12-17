@@ -34,6 +34,16 @@ Die [Patienten-App](http://127.0.0.1:5174/patienten-app/) hat einen eigenen Eins
 Mit `npm run demo:stop` beendest du die Demo. Konten und Daten bleiben erhalten.
 Die Demo verlangt keinen zweiten Faktor. Verwende sie nur lokal.
 
+## Ärztliche Heilmittelverordnung in der Testpraxis
+
+Für Muster 13 mit synthetischen Akten zuerst `npm run hmv:data` und dann
+`npm run demo:hmv` ausführen. Unter **Module → Heilmittel verordnen** das
+Modul installieren und aktivieren. **Vorgaben** zeigt den letzten Abruf und
+die verfügbaren Zeiträume. Ohne gültigen Stand bleibt die Ausstellung gesperrt.
+Die [Kurzanleitung](docs/heilmittelverordnung-praxis.md) erklärt auch den
+Start mit festen KBV-Prüfdaten. Die [Docker-Prüfung](docs/heilmittelverordnung-docker.md)
+dokumentiert den Betrieb mit automatischen Aktualisierungen und die Testgrenzen.
+
 ## Neue Abläufe für Psychotherapiepraxen
 
 Der aktuelle Quellstand ergänzt die Basis 10.0 Alpha um drei getrennte Laborfunktionen. Beim Start migriert die Anwendung die Testdatenbank auf **Schema 18**. Die Versionsnummern in der Tabelle beziehen sich auf die [Roadmap](ROADMAP.md).

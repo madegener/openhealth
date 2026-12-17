@@ -148,6 +148,20 @@ for (const op of household) {
     }
   }
 }
+const prescriptions = operations.filter(op => op.group === 'hmv')
+assert.equal(prescriptions.length, 9)
+for (const op of prescriptions) {
+  assert.ok(op.requiresSession, op.slug)
+  for (const permission of ['core.records.read', 'core.patients.read', 'hmv.prescription.read']) {
+    assert.ok(op.permissions.includes(permission), op.slug)
+  }
+}
+const catalog = prescriptions.find(op => op.slug === 'getHmvCatalog')
+assert.ok(catalog.parameters.some(p => p.in === 'query' && p.name === 'date' && p.schema.format === 'date'))
+assert.ok(catalog.responses['422'])
+const writeOrder = prescriptions.find(op => op.slug === 'writeHmvOrder')
+assert.ok(writeOrder.permissions.includes('core.records.write') && writeOrder.responses['409'])
+
 for (const op of operations) {
   const path = '/api/reference/' + op.group + '/' + op.slug + '/'
   const html = pages.get(path)

@@ -14,7 +14,7 @@ Die OpenAPI-Teilverträge der Pilotfassung (Stand je Vertrag) beschreiben
 [Signierte Kopien für die persönliche Mappe](openapi-portfolio.json),
 [Terminfragen, Antworten und Gesprächsnotizen](openapi-network.json),
 [Terminwünsche, Umbuchungen und Übergabe an Home](openapi-household.json),
-[Modulkatalog und Archiv](openapi-modules.json), [Privatabrechnung](openapi-billing.json), [Kontingente und Entwürfe](openapi-quota.json), [Behandlungsteam](openapi-team.json), [Heilmittel und Entwürfe](openapi-lab.json), [Dokumente, Aktensuche und Texterkennung](openapi-documents.json)
+[Modulkatalog und Archiv](openapi-modules.json), [Privatabrechnung](openapi-billing.json), [Kontingente und Entwürfe](openapi-quota.json), [Behandlungsteam](openapi-team.json), [Heilmittel und Entwürfe](openapi-lab.json), [Muster 13](openapi-hmv.json), [Dokumente, Aktensuche und Texterkennung](openapi-documents.json)
 und [Protokoll](openapi-audit.json). Vor dem Wechsel die Clients gemeinsam
 aktualisieren. Ab Schema 10 verbinden `seriesId` und `replacesId` die
 Buchung mit einer Serie bzw. einer Absage. Ein Wartelistenwunsch wird mit
@@ -82,6 +82,7 @@ Ablösetermin für die bisherige Version.
 
 - `POST /record-search` sucht auf den aktuell zugänglichen Quellen. Ein leeres Ergebnis mit `next` hat weitere Abschnitte. Cursor an dieselbe Sitzung, Suchanfrage und Bereichsauswahl binden. [Grenzen und OCR](../docs/suche.md) sowie [Dokumentbereiche](../docs/vertrauliche-dokumente.md).
 - `POST /ai/blueprint` entwirft eine Regel oder ein Formular. Die getrennte Vorschau und Bestätigung im Editor bleiben erforderlich. [Beschreibung und Rechte](../docs/entwurfsassistent.md).
+- `/modules/hmv` dient der [ärztlichen Testverordnung](../docs/heilmittelverordnung-praxis.md) im Demobetrieb. Lesestand, idempotente Aktionen mit Revision, PDF, Statistik und CSV sind im [Teilvertrag](openapi-hmv.json) beschrieben.
 - `GET` und `POST /modules/remedies/patients/{patientId}/review` betreffen ausschließlich den lokalen [Heilmittelprüflauf](../docs/heilmittel.md). Für erneute Anfragen denselben Idempotenzschlüssel verwenden. Der generische Leseweg liefert keinen Testdatensatz.
 - Nach Änderung der Eingaben `node --import tsx scripts/lab-contract.mjs` ausführen und die Antwortbeschreibungen gegen die gemeinsamen Typen prüfen. [Vertragstest](roadmap.test.ts).
 

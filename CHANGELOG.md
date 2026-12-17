@@ -1,5 +1,6 @@
 # Noch nicht veröffentlicht · Schema 18
 
+- [Heilmittel verordnen](docs/heilmittelverordnung-praxis.md) für Muster 13 in der lokalen Testpraxis mit [Prüfung der 39 Pflichtfunktionen](docs/heilmittelverordnung-abnahme.md) und [automatischen KBV- und GKV-Aktualisierungen](docs/heilmittelverordnung-updates.md). Der [Docker-Test](docs/heilmittelverordnung-docker.md) umfasst Ausfälle, Preiswechsel und Quartalsgrenzen. Die fachliche Abnahme und Zulassung stehen aus.
 - [KIM-Labor](docs/kim.md) mit Testpostfächern, Briefprüfung, verschlüsseltem Dateiaustausch, Quittungen, Antworten und Aktenbezug.
 - [Videosprechstunde](docs/video.md) mit lokalem WebRTC, Wartezimmer, widerrufbaren Einladungen und einmaliger Dokumentation eines Einzeltermins.
 - [Sitzungsprotokoll](docs/session-protocol.md) mit manueller Vorlage, optionaler lokaler Zuordnung, Fundstellen, Korrekturen und zwanzig synthetischen Testfällen.

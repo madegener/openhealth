@@ -1,5 +1,7 @@
 # Heilmittelprüfung für die Physiotherapie
 
+Für die ärztliche Ausstellung von Muster 13 gibt es einen eigenen [Umsetzungsplan zur Heilmittelverordnung](heilmittelverordnung.md) mit [KBV-Prüfmatrix](heilmittelverordnung-pruefmatrix.md).
+
 **Nur für synthetische Fälle.** Dieses optionale [Modul](../modules/remedies/manifest.json) prüft eine abgeschlossene Serie und spielt den Austausch mit einer lokalen Gegenstelle durch. Die Testdatei ist ein eigenes JSON-Format. Die technischen Vorgaben, Schlüssel, Annahmestellen und Partnerprüfungen für den [Datenaustausch nach § 302 SGB V](https://www.gkv-datenaustausch.de/leistungserbringer/sonstige_leistungserbringer/sonstige_leistungserbringer.jsp) stehen aus. Es gibt keinen Versand, keinen Zahlungseingang und keine automatische Übernahme in die Privatabrechnung.
 
 ## Schnellstart mit fertiger Serie

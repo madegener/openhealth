@@ -1,0 +1,22 @@
+services:
+  app:
+    environment:
+      HMV_PROFILE: "${HMV_PROFILE:-prf}"
+    volumes:
+      - ./tmp/hmv:/app/tmp/hmv:ro
+  hmv-updater:
+    profiles: [hmv-auto]
+    image: python:3.13-slim-bookworm
+    restart: unless-stopped
+    networks: [hmv-downloads]
+    user: "${HMV_UID:-1000}:${HMV_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["python3", "-B", "/opt/hmv/hmv_update.py", "--watch", "--out", "/updates"]
+    volumes:
+      - ./scripts/hmv_update.py:/opt/hmv/hmv_update.py:ro
+      - ./scripts/hmv_xml.py:/opt/hmv/hmv_xml.py:ro
+      - ./tmp/hmv/updates:/updates
+networks:
+  hmv-downloads: {}

@@ -63,7 +63,7 @@ async function allowedForms(db: PoolClient, user: User, id: string, write: boole
   const modes = write ? ['read','write'] as const : ['read'] as const
   // A correction to an invoice or payment needs a dedicated counter-entry.
   const allowed = manifest.forms.filter(form => {
-    if (write && isRemedies(manifest)) return false
+    if (write && (manifest.id==='hmv' || isRemedies(manifest))) return false
     if (write && manifest.reservations && form.id==='booking') return false
     if (write && manifest.invoicing && form.id!=='service') return false
     if (write && !hasQuotaContext(user,manifest,form.id)) return false

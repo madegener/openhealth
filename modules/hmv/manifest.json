@@ -1,0 +1,25 @@
+{
+  "id": "hmv",
+  "name": "Heilmittel verordnen",
+  "version": "1.0.0",
+  "author": "OpenHealth",
+  "publication": {
+    "source": "OpenHealth · modules/hmv/manifest.json",
+    "license": "AGPL-3.0-only",
+    "changes": [{"version": "1.0.0", "summary": "Muster 13 mit KBV-Prüfdaten in der Testpraxis erproben."}]
+  },
+  "description": "Ärztliche Testverordnung für alle fünf Heilmittelbereiche. Benötigt den lokalen KBV-Prüfbestand und die Demo. Kein Praxiseinsatz.",
+  "kind": "declarative",
+  "apiVersion": 1,
+  "explicitAccess": true,
+  "dependencies": [],
+  "permissions": ["entries:read", "entries:write"],
+  "forms": [{
+    "id": "prescription",
+    "name": "Heilmittelverordnung",
+    "fields": [
+      {"id": "summary", "label": "Vorgang", "type": "text", "required": true},
+      {"id": "data", "label": "Dokumentation", "type": "textarea", "required": true}
+    ]
+  }]
+}

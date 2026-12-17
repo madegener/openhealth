@@ -109,8 +109,8 @@ const operations = pages.files.filter(file => file.type === 'page').map(({ path,
   }
 })
 assert.equal(routes.size, 0)
-assert.equal(groups.length, 14, 'Review the contract count in the API overview')
-assert.equal(operations.length, 100, 'Review the operation count in the API overview')
+assert.equal(groups.length, 15, 'Review the contract count in the API overview')
+assert.equal(operations.length, 109, 'Review the operation count in the API overview')
 assert.equal(operations.filter(o => o.endpoint.endsWith('/{patientId}/entries')).length, 3)
 mkdirSync('.generated', { recursive: true })
 writeFileSync('.generated/reference.json', JSON.stringify({ groups, operations }))
