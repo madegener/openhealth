@@ -5,3 +5,4 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 public/downloads/
+content/docs/germany/hmv-cases.mdx

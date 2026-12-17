@@ -1,6 +1,6 @@
 # OpenHealth developer documentation
 
-English guides and a read-only REST reference for [docs.openhealth.whatifthis.works](https://docs.openhealth.whatifthis.works/). This Next.js project uses Fumadocs Core, UI, MDX and OpenAPI. Its static export runs without a Node server, Keycloak, a database or a search service. The build reads the OpenHealth source checkout.
+English guides, a German certification handbook and a read-only REST reference for [docs.openhealth.whatifthis.works](https://docs.openhealth.whatifthis.works/). This Next.js project uses Fumadocs Core, UI, MDX and OpenAPI. Its static export runs without a Node server, Keycloak, a database or a search service. The build reads the OpenHealth source checkout.
 
 ## Local development
 
@@ -42,11 +42,15 @@ The [country profile guide](content/docs/modules/country-profiles.mdx) covers th
 
 The [discharge handover exercise](content/docs/modules/discharge.mdx) follows a synthetic case across six local workspaces. Check its event log, message types, evidence and personal files against `../shared/discharge*.ts`. The exercise has its own offline archive. It adds no REST operations or SDK commands.
 
-## German certification checklist
+## Zertifizierung in Deutschland
 
-Start with the [physiotherapy pilot](content/docs/germany/physiotherapy.mdx) and [checklist](content/docs/germany/index.mdx). Keep each unchecked ID stable and supply one corresponding row with timing, owner and requested evidence in its guide. Use the existing four-column table format. Keep the chapters in plain Markdown, apart from the download link. The [handbook builder](scripts/germany.mjs) follows the section metadata and generates `downloads/germany-certification.md` with a prefilled planning log and all nine guides. Run `npm run prepare:docs` after edits during development to refresh it.
+Der Bereich [Zertifizierung in Deutschland](content/docs/germany/index.mdx) und der Download sind deutschsprachig. Die [Markteinführung](content/docs/germany/market-access.mdx) erklärt, wie eine Variante eingegrenzt und die Einreichung vorbereitet wird. [KBV](content/docs/germany/kbv.mdx), [gematik](content/docs/germany/telematics.mdx) und die [Physiotherapiepraxis](content/docs/germany/physiotherapy.mdx) haben eigene Prüfwege.
 
-Check the product scope, dates, fees, official links and test cases before each release. The automated checks compare task IDs, evidence rows, local links, search coverage and exported content. They cannot validate legal applicability. Keep completed worksheets and site evidence outside the public source tree and export.
+Die Reihenfolge und fünf aufklappbaren Gruppen stehen in [meta.json](content/docs/germany/meta.json). Jeder Eintrag zwischen drei Bindestrichen eröffnet eine Gruppe. Bestehende URLs und Prüfkennungen beibehalten. Jede Überschrift der Ebene zwei wird auf der Website zu einem geschlossenen Abschnitt. Den Text davor für Geltungsbereich, Warnungen und direkte Einstiege nutzen. Im Download bleiben die Überschriften normaler Markdown-Text.
+
+Für jeden Punkt der Prüfliste genau eine vierteilige Nachweiszeile mit Kennung, Zeitpunkt, Zuständigkeit und Beleg anlegen. Der [Generator](scripts/germany.mjs) erzeugt aus der [Prüfmatrix für Muster 13](../docs/heilmittelverordnung-pruefmatrix.md) die Seite `hmv-cases.mdx` und aus allen Kapiteln das Handbuch `downloads/germany-certification.md`. Die erzeugten Dateien nicht von Hand bearbeiten. Nach jeder Änderung an der Matrix oder den Kapiteln `npm run prepare:docs` ausführen und den Export erneut prüfen.
+
+Vor Veröffentlichung Rechtsstand, Verfahrensversionen, Fristen, Gebühren und Originalquellen fachlich gegenprüfen. Die automatisierten Tests prüfen Zuordnung, Links, Suche und Bedienung. Ausgefüllte Nachweise und Daten einzelner Standorte bleiben außerhalb des öffentlichen Repositorys und des Downloads.
 
 ## Reference maintenance
 
@@ -66,4 +70,3 @@ node -e "const c=require('../server/openapi-modules.json'); console.log(require(
 The target origin lives in `lib/source.ts`. Deploy **only the contents of `out/`** at the domain root. Enable HTTPS, directory indexes, `404.html` for unknown routes and case-sensitive paths. Preserve the Next.js `.txt` files, `_next/` assets, `search.json`, `downloads/` and `sitemap.xml`. Publish the entire export together and keep the previous one for rollback.
 
 After choosing a static host, configure the `docs` DNS record and verify a direct visit to `/api/reference/pilot/previewManifest/`. Check the SDK archive against the published digest. Enable the link from the German site by setting `OPENHEALTH_DOCS_URL=https://docs.openhealth.whatifthis.works/` during its build. No credentials, project backups, demo configuration or hosting configuration are required in the export.
-

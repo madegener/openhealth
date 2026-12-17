@@ -1,0 +1,79 @@
+---
+title: Heilmittel und Muster 13
+description: Vom Prüffall 06 über die KBV- und GKV-Stammdaten bis zur Ergebnisprüfung der ärztlichen Heilmittelverordnung.
+icon: ClipboardList
+---
+
+**Eigenprüfung vom 17.12.2026 · Keine KBV-Zulassung**
+
+Im Projekt wurden 39 Pflichtfunktionen getestet und 23 Anweisungen aus acht Fällen im Browser ausgeführt. Die [vollständige Prüfmatrix](/germany/hmv-cases/) zeigt die einzelnen Erwartungen. Die [Abrechnung durch die behandelnde Praxis](/germany/billing/) hat einen eigenen Ablauf.
+
+## Prüfprofil einrichten
+
+Den [Anforderungskatalog 2.7](https://update.kbv.de/ita-update/Verordnungen/Heilmittel/EXT_ITA_VGEX_Anforderungskatalog_Heilmittel.pdf), das [Prüfpaket 2.5](https://update.kbv.de/ita-update/Verordnungen/Heilmittel/KBV_ITA_AHEX_Pruefpaket_Heilmittel.pdf) und den [Antrag](https://update.kbv.de/ita-update/Verordnungen/Heilmittel/) mit dem Stand im Auftrag vergleichen. Für die feste Testreihe die [Prüfstämme und Testversichertendaten](https://update.kbv.de/ita-update/Abrechnung/Pruefverfahren/) verwenden. Historische Gültigkeiten sind hier gewollt.
+
+Im Projektordner mit Node.js 24, Python 3, curl und Docker Compose zunächst das feste Prüfprofil starten.
+
+```sh
+npm run hmv:data
+npm run demo
+```
+
+In der isolierten Testpraxis unter **Module → Heilmittel verordnen** installieren und aktivieren. Über **Generalprobe → Datenumzug** die beiden Personen aus `tmp/hmv/testpersonen.json` prüfen und einmalig übernehmen. Für PF01, PF06 und PF07 ist XML_22 vorgesehen, sonst XML_05. Mit leerer Verordnungshistorie beginnen. Das Tagesdatum und die abgeleiteten Fristen im Protokoll festhalten.
+
+## Prüffall 06 zuerst durchspielen
+
+Ingrids Testakte öffnen, **Heilmittel verordnen** wählen und die Eingaben mit dem Prüfpaket auf den Seiten 21–23 vergleichen.
+
+| Schritt | Eingabe im Prüfprofil | Erwartung |
+| --- | --- | --- |
+| 06.1 | Physiotherapie, M54.0- und Z98.8, Gruppe WS, Symptome a und b. Blanko wählen, Hausbesuch verneinen, Bericht anfordern. | Testdruck mit BLANKOVERORDNUNG. Mittel, Mengen und Frequenz bleiben frei. |
+| 06.2 | Unter Verlauf übernehmen und selbst festlegen. KG und MT je 3, ergänzend heiße Rolle 6. | Sechs Einheiten und 193,92 Euro Prüfpreis. Die Ergänzung erhöht hier nur den Preis. |
+| 06.3 | Den regulären Beleg übernehmen, Blanko ablehnen, KG und MT je 4 sowie die Ergänzung 8. | Summe über der Grenze von 6. Abschluss gesperrt. |
+| 06.4 | Im offenen Vorgang MT entfernen. KG und Ergänzung je 7. Mengen korrigieren. | Beide Werte werden auf 6 gesetzt. Vorgang verwerfen. Zwei ausgestellte Verordnungen bleiben. |
+
+Die Fortsetzung im offenen Vorgang ist eine interne Auslegung. Vor Einreichung mit der KBV klären, wie die Referenz auf die gesperrte 06.3 nachzuweisen ist. Auch die Texte und Zeitgrenzen in PF01.7–9 und die Filterkombination in PF08.3 abstimmen.
+
+## Pflichtfunktionen und Prüfnachweise
+
+Drei allgemeine Funktionen, sechs zur Datenversorgung und 30 zum Ablauf einzeln gegen Kriterien, Ausnahmen und Wortlaut prüfen. Für die Statistik PF01 bis PF07 in einer frischen Akte je Prüfperson nach Vorgabe wiederholen. Die interne Kontrollrechnung für PF08 ergibt 19 aktive Ausstellungen, 262 Einheiten und 11.647,32 Euro nach Prüfpreisen. Die Werte hängen vom Prüfprofil ab.
+
+Für den technischen Abgleich mit installierten Projektabhängigkeiten, Python mit pypdf und eigener PostgreSQL-Testdatenbank in `TEST_DATABASE_URL` nach dem Datenimport ausführen.
+
+```sh
+npm run hmv:data -- --compare 2027-01-01
+npm run build
+npm run test:hmv:catalog > tmp/hmv/abnahme.log
+python3 scripts/hmv-audit.py --results tmp/hmv/abnahme.log
+npm run test:hmv
+```
+
+Die Protokolle in `docs/heilmittelverordnung-abnahme.md` und `docs/heilmittelverordnung-pruefmatrix.md` beschreiben die Testgrenzen. Offen sind insbesondere der physische Maßvergleich auf Muster 13 für P3-38, ein echter Kartenlesevorgang und die unabhängige fachliche Prüfung.
+
+## Aktualisierungsdienst im Docker-Betrieb
+
+Für den separaten Automatiklauf nach dem Datenimport `npm run demo:hmv` verwenden. Der Dienst liest die [KBV-Stämme](https://update.kbv.de/ita-update/Stammdateien/KBV_Stammdateien/) SDHM, SDHMA, SDICD und SDKT, die [GKV-Daten zur Blankoverordnung](https://www.gkv-datenaustausch.de/leistungserbringer/aerzte/aerzte.jsp) und die [Heilmittelpreise](https://www.gkv-heilmittel.de/fuer_heilmittelerbringer/heilmittelpreise/heilmittelpreise.jsp). Die [Heilmittel-Richtlinie](https://www.g-ba.de/richtlinien/12/) und die PDF-Anlagen zu besonderen Verordnungsbedarfen getrennt aktuell halten.
+
+Der Abruf startet sofort, dann nach Erfolg alle 24 Stunden und nach Fehlern nach einer Stunde. Unter **Vorgaben** den gemeinsamen Zeitraum und die letzte Prüfung kontrollieren. Zum Ausstellungsdatum muss ein vollständiger gültiger Satz vorliegen. Eine Lücke sperrt die Ausstellung. Nach einer Korrektur die geänderte Fassung neu prüfen. [Status](/api/reference/hmv/getHmvUpdates/), [Datumsauswahl](/api/reference/hmv/getHmvCatalog/) und [Speichern](/api/reference/hmv/writeHmvOrder/) sind in der API-Referenz beschrieben.
+
+Im Docker-Versuch am 17.12.2026 blieb der letzte geprüfte Stand bei Netzausfall lesbar. Die Anwendung übernahm den nächsten Abruf ohne Neustart. KBV 2027.1.4 deckte mit den GKV-Daten nur das erste Quartal 2027 ab. Eine fehlerhafte Lieferung und eine Korrektur wurden mit Testdaten und verkürzten Wartezeiten simuliert. Ein vollständiger Tageszyklus und der Wechsel mit zwei amtlichen Quartalsständen bleiben offen. Siehe `docs/heilmittelverordnung-docker.md`.
+
+## Ergebnisprüfung einreichen
+
+Gemäß Prüfpaket 2.5 nach bestätigtem korrektem Antrag bzw. Eingang eines Fehlerbriefs die **Vierwochenfrist** vermerken. Acht fallweise PDFs von `PF01.pdf` bis `PF08.pdf` vorbereiten, Schritte beschriften und Bildschirmaufnahmen vor den jeweiligen Ausdrucken einordnen. Folgende Videos gemäß Abbildung auf Seite 6 prüfen.
+
+```text
+PF01_1.mp4   PF01_4.mp4   PF01_7.mp4   PF01_8.mp4
+PF03_2.mp4   PF05.mp4     PF06_1.mp4   PF06_2.mp4
+```
+
+Alle Belege im Hauptverzeichnis von `Zert_495_<SystemID>.zip` ablegen. Die Kennung anhand der letzten drei Stellen der zugeteilten Prüfnummer kontrollieren. Lesbarkeit, Abspielbarkeit, Testkennzeichnung und verlangte Drucknachweise vor Abgabe klären. Portalprüfung, manuelle Prüfung, Fehlerbrief und Bescheid getrennt dokumentieren. Eine lokale Testdatei darf nicht ungeprüft eingereicht werden.
+
+## Nachweise für die Freigabe
+
+| ID | Zeitpunkt | Zuständig | Beleg |
+| --- | --- | --- | --- |
+| H1 | Vor Testbeginn | Prüfteam | Katalog, Prüfstände, Testpersonen und Versionsnachweise |
+| H2 | Vor Einreichung | Fachprüfung | 39 Kriteriengruppen, 23 Schritte, Auslegungen und Druckvermessung |
+| H3 | Bei jedem Datenwechsel | Datenbetrieb | Gültigkeitsmatrix, Lücken-, Fehler- und Korrekturtest |
+| H4 | In der Antragsfrist | Antragsteller | PDF- und Videoverzeichnis, ZIP-Prüfung, Empfang und Entscheidung |

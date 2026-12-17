@@ -3,14 +3,50 @@ import { readFileSync } from 'node:fs'
 
 const read = file => readFileSync('content/docs/germany/' + file, 'utf8')
 
+// The same reviewed tables power the repository, the site and the download.
+export function prescriptionCases() {
+  const matrix = readFileSync('../docs/heilmittelverordnung-pruefmatrix.md', 'utf8')
+  const rows = matrix.split('\n').filter(line => /^\| P[123]-\d+ \|/.test(line))
+  const steps = matrix.split('\n').filter(line => /^\| PF\d{2}\.\d+ \|/.test(line))
+  assert.equal(rows.length, 39)
+  assert.equal(steps.length, 23)
+  const sections = [
+    '---',
+    'title: Muster 13 im Prüflabor',
+    'description: Alle 39 Pflichtfunktionen und die 23 Schritte der acht Prüffälle aus der OpenHealth-Prüfmatrix.',
+    'icon: ListChecks',
+    '---',
+    '',
+    'Die Tabellen zeigen die **internen Prüferwartungen**. Die Seitenzahlen beziehen sich auf den [Anforderungskatalog 2.7](https://update.kbv.de/ita-update/Verordnungen/Heilmittel/EXT_ITA_VGEX_Anforderungskatalog_Heilmittel.pdf) und das [Prüfpaket 2.5](https://update.kbv.de/ita-update/Verordnungen/Heilmittel/KBV_ITA_AHEX_Pruefpaket_Heilmittel.pdf). Für die Einreichung alle Unterpunkte und Meldungstexte im gültigen Original prüfen.',
+    '',
+    'Zuerst [Prüfprofil und Testpersonen vorbereiten](/germany/hmv/). PF06 lässt sich einzeln üben. Für PF08 die Fälle 01 bis 07 mit leerer Ausgangshistorie vollständig wiederholen. Die Endung .1 bei Einzelanweisungen dient der internen Zuordnung.',
+  ]
+  const cases = ['Physiotherapie', 'Podologie', 'Stimmtherapie', 'Ergotherapie', 'Diagnosekombination', 'Blankoverordnung', 'Ernährungstherapie', 'Statistik und Filter']
+  for (const [i, title] of cases.entries()) {
+    const id = 'PF0' + (i + 1)
+    const group = steps.filter(line => line.startsWith('| ' + id + '.'))
+    assert.ok(group.length, id)
+    sections.push('', '## ' + id + ' · ' + title, '', '| Schritt | Seite | Handlung und Erwartung | Beleg |', '| --- | --- | --- | --- |', ...group)
+  }
+  for (const [i, title] of ['Grundeinstellungen', 'Stammdaten', 'Verordnungsablauf'].entries()) {
+    const id = 'P' + (i + 1)
+    const group = rows.filter(line => line.startsWith('| ' + id + '-'))
+    sections.push('', '## ' + id + ' · ' + title + ' (' + group.length + ')', '',
+      'Die Fallnummern geben an, wo das Prüfpaket die Funktion ausdrücklich nennt. OpenHealth prüft die übrigen Funktionen mit eigenen Tests.', '',
+      '| ID | Seite | Fall | Prüfziel |', '| --- | --- | --- | --- |', ...group)
+  }
+  return sections.join('\n') + '\n'
+}
+
 // The site and the editable handbook share both the questions and the evidence matrix.
 export function germanyHandbook(version) {
   const { pages } = JSON.parse(read('meta.json'))
   const evidence = new Map()
   const chapters = new Map()
-  for (const slug of pages) {
+  for (const slug of pages.filter(page => !page.startsWith('---'))) {
     const source = read(slug + '.mdx')
     const title = source.match(/^title: (.+)$/m)[1]
+    assert.ok(!chapters.has(slug), 'Duplicate German chapter ' + slug)
     const body = source.replace(/^---\n[\s\S]*?\n---\n/, '')
       .replace(/^<a href="\/downloads\/germany-certification\.md".*<\/a>\n*/gm, '')
       .replace(/\]\(\/germany\/(?:([\w-]+)\/)?\)/g, (_, key) => '](#' + (key || 'index') + ')')
@@ -30,22 +66,22 @@ export function germanyHandbook(version) {
   const log = [
     '<a id="evidence-log"></a>',
     '',
-    '## Private evidence log',
+    '## Internes Nachweisregister',
     '',
-    'Save a private copy. Suggested roles and evidence are planning notes. All decisions start open.',
+    'Eine geschützte Kopie anlegen. Die Zuständigkeiten und Nachweise sind Vorschläge. Entscheidungen mit Beleg oder begründetem Ausschluss dokumentieren.',
     '',
-    'Site and release ________  Scope and exclusions ________  Decision owner ________',
+    'Standort und Version ________  Umfang und Ausschlüsse ________  Verantwortliche Person ________',
     '',
-    '| ID | Status | Lead / reviewer | Review point / due | Expected evidence and rationale | Source and version | Reference / review date | Expiry / next review |',
+    '| ID | Status | Zuständig / geprüft durch | Zeitpunkt / Frist | Geforderter Beleg und Begründung | Quelle und Version | Aktenzeichen / Prüfdatum | Ablauf / Wiedervorlage |',
     '| --- | --- | --- | --- | --- | --- | --- | --- |',
     ...ids.map(id => {
       const { when, lead, proof } = evidence.get(id)
-      return '| ' + id + ' | Open | ' + lead + ' / ___ | ' + when + ' | ' + proof + ' | | | |'
+      return '| ' + id + ' | Offen | ' + lead + ' / ___ | ' + when + ' | ' + proof + ' | | | |'
     }),
     '',
-    'Decision and limits ________  Signed by ________  Date ________  Stop criteria and rollback reference ________',
+    'Entscheidung und Grenzen ________  Unterschrift ________  Datum ________  Abbruchkriterien und Rückfallplan ________',
   ]
   chapters.delete('index')
-  const contents = 'Start with the [physiotherapy pilot](#physiotherapy), then use the [checklist](#index) and [private evidence log](#evidence-log).'
-  return ['# OpenHealth certification in Germany', contents, checklist, log.join('\n'), ...chapters.values()].join('\n\n') + '\n'
+  const contents = '[Prüfliste](#index) · [Internes Nachweisregister](#evidence-log) · [Marktzugang](#market-access) · [KBV](#kbv) · [Physiotherapie](#physiotherapy)'
+  return ['# OpenHealth – Zertifizierung in Deutschland', contents, checklist, log.join('\n'), ...chapters.values()].join('\n\n') + '\n'
 }

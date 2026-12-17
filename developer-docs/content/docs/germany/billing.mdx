@@ -1,72 +1,64 @@
 ---
-title: Physiotherapy billing and § 302
-description: Separate provider admission, prescription checks, fee versions and electronic claims. Reproduce the local remedies exercise.
+title: GKV-Abrechnung nach § 302
+description: Heilmittelpraxis, Verordnung, Leistung, Zuzahlung und Übermittlung an die richtige Annahmestelle prüfen.
 icon: ReceiptText
 ---
 
-**Pilot decision — keep billing in the existing practice procedure.** The optional `remedies` module runs in a separate synthetic lab. It has no production sender, accepted interchange implementation or payer approval. Six documented visits in the [pilot](/germany/physiotherapy/) establish neither eligibility nor payment.
+Für Physiotherapiepraxen sind [Zulassung nach § 124 SGB V](https://www.gesetze-im-internet.de/sgb_5/__124.html), Leistungsberechtigung und [Vertrag nach § 125](https://www.gkv-spitzenverband.de/krankenversicherung/125-physiotherapie-36869.html) zuerst zu klären. Die ärztliche Seite nutzt [Muster 13](/germany/hmv/) und gegebenenfalls die [KV-Abrechnung](/germany/kvdt/).
 
-## Check the practice and the order
+## Verordnung vor Behandlungsbeginn prüfen
 
-The provider obtains admission under [§ 124 SGB V](https://www.gesetze-im-internet.de/sgb_5/__124.html) through the competent regional admissions body. Record the approved site, discipline, qualifications, premises, equipment, recognition of the applicable agreements and institutional identifier (Institutionskennzeichen, IK). Check changes of owner, location and staff with that body. A software supplier cannot obtain the practice's admission on its behalf merely by certifying a product.
+Die Praxis gleicht die Verordnung mit der [Heilmittel-Richtlinie des G-BA](https://www.g-ba.de/richtlinien/12/), dem Heilmittelkatalog, dem geltenden Vertrag und den erforderlichen Qualifikationen ab. Versicherte Person, Kasse, Ausstellungsdatum, Arztangaben, Diagnose, Gruppe, Leitsymptomatik, Mittel, Menge, Frequenz und Unterschrift prüfen. Anlass, Zeitpunkt und zulässige Form einer Korrektur festhalten. Besondere Regeln für [Blankoverordnungen](https://www.gesetze-im-internet.de/sgb_5/__125a.html), Entlassmanagement und Hausbesuche getrennt abbilden.
 
-Pin the current [§ 125 agreement and physiotherapy annexes](https://www.gkv-spitzenverband.de/krankenversicherung/125-physiotherapie-36869.html), the [G-BA Heilmittel-Richtlinie and catalogue](https://www.g-ba.de/richtlinien/12/) and the payer's applicable instructions. Keep the document, revision, effective interval, retrieval date and reviewer with each ruleset. Assess [§ 125a blank prescriptions](https://www.gesetze-im-internet.de/sgb_5/__125a.html), discharge management, groups, double sessions and tariff transitions separately. They sit outside the current lab.
+Im Regelfall die Frist von 28 Kalendertagen, bei dringlichem Behandlungsbedarf 14 Tagen mit den Tagen 28/29 und 14/15 testen. Ausnahmen, Unterbrechungen, zulässige Änderungen und Bestätigung jeder Behandlung gemäß anwendbarer Fassung prüfen. Eine ungeklärte Abweichung vor Abrechnung vorlegen.
 
-| Stage | Rule to implement or review | Boundary test |
-| --- | --- | --- |
-| Intake | Verify insured person, payer, prescriber, date, diagnosis group, service, quantity, frequency, urgency, home visit and signatures. Apply the specific correction rules for each missing field. | Omit a required entry. Route to the responsible professional. Never fill in a prescriber decision silently. |
-| Start | For the ordinary route, apply 28 calendar days from prescription, or 14 with urgent need. Check exceptions under [§§ 15–16 HeilM-RL](https://www.g-ba.de/downloads/62-492-3865/HeilM-RL_2025-05-15_iK-2025-08-05.pdf). | Compare days 28 and 29, and 14 and 15 for urgency. Test an unrecognised special order separately. |
-| Treatment | Reconcile delivered service, qualified professional, dates, indications, visit authority, patient confirmation and any contractual limits. Review interruptions over 14 calendar days and require supporting reasons where applicable. | A cancellation contributes zero. Reject a duplicate visit. Refer a long interruption with missing documentation. |
-| Closure | Verify the applicable service and price annex, exemptions, dates, supporting originals, correction authorisation, submission window and payer route. | Change a session after review. Invalidate the previous calculation and require a new review. |
+## Jahreswechsel und Zuzahlung
 
-## Separate three independent clocks
+Ausstellungsdatum, erste Inanspruchnahme und einzelner Leistungstag getrennt erfassen. Die [Vergütungsanlagen des GKV-Spitzenverbands](https://www.gkv-spitzenverband.de/krankenversicherung/125-physiotherapie-36869.html) und die jeweils geltende [Zuzahlung nach § 61](https://www.gesetze-im-internet.de/sgb_5/__61.html) sind maßgeblich. Beispiel für allgemeine Krankengymnastik als Einzelbehandlung bei Zuzahlungspflicht.
 
-**Service price.** Select the fee for the date of each treatment. **Prescription co-payment.** Determine liability under [§ 32](https://www.gesetze-im-internet.de/sgb_5/__32.html) and [§ 61 SGB V](https://www.gesetze-im-internet.de/sgb_5/__61.html). Check exemption evidence and age. **Transfer format.** Use the receiving office's effective interchange version at submission, including transitional acceptance.
+| Tarif | Preis | Anteil pro Einheit | Fester Anteil pro Verordnung |
+| --- | ---: | ---: | ---: |
+| 2026 | 29,63 € | 2,96 € | 10,00 € |
+| [Anlage ab 01.01.2027, S. 2 und 4](https://www.gkv-spitzenverband.de/media/dokumente/krankenversicherung/ambulante-leistungen/heilmittel/vertraege-125abs1/physiotherapie/20261125-physiotherapie-vertrag-125-anlage-2.pdf) | 30,47 € | 3,05 € | 15,00 € |
 
-For a non-exempt adult receiving individual general physiotherapy, use these published fixtures. Verify the annex, legally effective § 61 and applicable transition instructions before any operational use.
+Bei Ausstellung im Dezember und erster Behandlung im Januar den festen Betrag anhand des ersten Leistungstags bestimmen. Beginnt die Behandlung im Dezember, fällt beim Jahreswechsel kein zweiter fester Betrag an. Den Einzelpreis je Behandlungstag ermitteln. Befreiung, Alter, Wechsel des Kostenträgers und Leistungserbringerkennzeichen prüfen. In Cent rechnen. `X0501` ist im Labor ein Platzhalter. Für die Übermittlung die tatsächlich anwendbare Position verwenden.
 
-| Fixture | One session | Patient share per session | Fixed share per order |
-| --- | --- | --- | --- |
-| [2026 Annex 2](https://www.gkv-spitzenverband.de/media/dokumente/krankenversicherung/ambulante-leistungen/heilmittel/vertraege-125abs1/physiotherapie/20251201-physiotherapie-vertrag-125-anlage-2-barrierefrei.pdf) | €29.63 | €2.96 | €10.00 |
-| [Published 2027 Annex 2, pages 2 and 4](https://www.gkv-spitzenverband.de/media/dokumente/krankenversicherung/ambulante-leistungen/heilmittel/vertraege-125abs1/physiotherapie/20261125-physiotherapie-vertrag-125-anlage-2.pdf) | €30.47 | €3.05 | €15.00 |
+## Laborprobe mit Ablehnung und Korrektur
 
-The 2027 annex ties the fixed share to the **first treatment**. Build separate cases for an order issued in December with first service in January, and one that begins in December and continues in January. Keep the fixed share once, pricing each service by its own date. Record the applicable provider status and tariff key. For an ordinary physiotherapist, the 2027 annex lists status prefix 2 and position 20501 for this service. The lab's `X0501` is a placeholder for a position family.
+Außerhalb einer aktiven Pilotsimulation die lokalen Module Physiotherapie und Heilmittel aktivieren. In **Generalprobe → Datenumzug** mit `docs/examples/heilmittel.json` die acht Zeilen prüfen. Beim erneuten Import müssen alle als vorhanden erkennbar sein.
 
-The current implementation in `shared/remedies.ts` is intentionally limited to its 2026 subset. It must block unsupported dates, exemptions that need clarification and changes of tariff until reviewed. Use integer cents and the published line amounts. Do not silently extrapolate 2026 values.
-
-## Reproduce rejection and correction
-
-In a separate, isolated installation outside an active pilot, follow `docs/heilmittel.md`. Install the local physiotherapy and Heilmittel modules. Preview `docs/examples/heilmittel.json` in **Generalprobe → Datenumzug** with its documented fixture account and two free time slots. Confirm only the expected eight rows. Repeating the preview should identify all eight as present.
-
-1. In **Patienten → Robin Übungsfall → Heilmittel**, use `Regulär`, `Pflichtig`, `X0501` on both February 2026 dates and `X9950` for a home visit on the first date only. Check synthetic visit authorisation.
-2. Expect €82.04 total, €18.20 patient share and €63.84 payer share. Compare the source before selecting **Prüffassung freigeben**. Save the test export as `ausgabe.json` in a private working directory.
-3. At the repository root run the first command below with the appropriate file paths. Load the rejection through **Lokale Testrückmeldung**. Record a correction reason, check the revised inputs, approve a new version and export `korrigiert.json`. Then run the second command and review its reply.
+Unter **Patienten → Robin Übungsfall → Heilmittel** regulär und zuzahlungspflichtig wählen. An beiden Februarterminen 2026 X0501 sowie beim ersten Termin den genehmigten Hausbesuch X9950 ansetzen. Erwartet werden 82,04 Euro Gesamtbetrag, 18,20 Euro Eigenanteil und 63,84 Euro Kassenanteil. Die Prüffassung nach Abgleich exportieren und im Projektordner testen.
 
 ```sh
 node --import tsx scripts/remedy-lab.mjs ausgabe.json rueckfrage.json abweisen
+```
+
+Die lokale Testrückmeldung laden, Korrekturgrund angeben, erneut freigeben und die neue Fassung exportieren.
+
+```sh
 node --import tsx scripts/remedy-lab.mjs korrigiert.json antwort.json pruefen
 ```
 
-Inspect [case retrieval](/api/reference/lab/listRemedyCases/) and [review commands](/api/reference/lab/reviewRemedyCase/). Verify rejection of an unrelated identifier or checksum, a stale revision and an unauthorised export. A matching digest correlates the files. It cannot authenticate the receiver. This JSON must never go to an insurer.
+[Fallliste](/api/reference/lab/listRemedyCases/) und [Prüfung](/api/reference/lab/reviewRemedyCase/) mit dem Ursprung abgleichen. Das Labor unterstützt nur einen Ausschnitt von 2026. Der Stammdatenabruf der ärztlichen Verordnung erweitert diesen Abrechnungstarif nicht.
 
-## Prepare a real exchange separately
+## Datenaustausch mit der Annahmestelle
 
-Under [§ 302 SGB V](https://www.gesetze-im-internet.de/sgb_5/__302.html), choose direct delivery or an authorised billing centre. For a centre, specify the mandate, permitted purposes, role analysis, hand-off validation, evidence returns, reconciliation and who handles reversals. For direct submission, nominate the sending entity and responsible operator.
+Unter [§ 302 SGB V](https://www.gesetze-im-internet.de/sgb_5/__302.html) festlegen, ob die Praxis selbst oder ein beauftragtes Rechenzentrum liefert. Institutionskennzeichen, Vollmacht, Empfänger, Kostenträgerdatei, Urbelege, Schlüssel, Transportweg und Zuständigkeit für Korrekturen festhalten.
 
-1. Obtain the [current GKV exchange package](https://www.gkv-datenaustausch.de/leistungserbringer/sonstige_leistungserbringer/sonstige_leistungserbringer.jsp). Implement technical Annex 1, code tables in Annex 3, current payer routing data, transmission and validation appendices and the rules for originals, cover sheets or approved image procedures. Keep routing data separately versioned.
-2. Test the transition. GKV lists version 21 of Annexes 1 and 3 for December 2026. Version 22 applies from **1 February 2027**. The published overlap ends **30 April 2027**. Expect version 22 only from **1 May 2027**. Check corrections, payer exceptions and later amendments before choosing a formatter.
-3. Confirm registration with each receiving office. Arrange the sender's key material and ITSG certificate, renewal and revocation contacts, test mode and accepted transport. Separate sender identity, technical receipt and substantive claim acceptance.
-4. Agree a synthetic test with the recipient. Reconcile batch counts, amounts, duplicate handling, rejected lines, corrected references, cancellation and missing acknowledgements. Query the previous status before resending. Follow the [GKV onboarding instructions](https://www.gkv-datenaustausch.de/media/dokumente/leistungserbringer_1/sonstige_leistungserbringer/20261104_Broschuere_TP5.pdf).
-5. Obtain explicit instructions for any later parallel trial with originals and confirmation of its completion. A trial involving real claims requires a separately authorised environment. Record acceptance by payer, route and version, plus retest triggers. Continue reconciling payment and deductions after transport succeeds.
+Für den Direktversand die [technischen Anlagen der GKV](https://www.gkv-datenaustausch.de/leistungserbringer/sonstige_leistungserbringer/sonstige_leistungserbringer.jsp) anwenden. Bei Anlagen 1 und 3 den Übergang von Version 21 auf 22 ab 01.02.2027 testen. Die veröffentlichte Übergangsfrist läuft bis 30.04.2027. Vor 01.05.2027 Berichtigungen und Annahmetermine nochmals prüfen.
 
-## Keep private billing separate
+Mit der Annahmestelle synthetische Dateien, Summen, Originalbelegzuordnung, Dubletten, Rückweisung, Korrektur, Storno und fehlende Empfangsbestätigung erproben. Bei unklarer Übertragung den Status erfragen. Eine lokale JSON-Antwort ist keine Abnahme durch eine Krankenkasse.
 
-Document the service and fee agreement, estimate likely uncovered costs where required by [§ 630c BGB](https://www.gesetze-im-internet.de/bgb/__630c.html), review VAT treatment under [§ 4 UStG](https://www.gesetze-im-internet.de/ustg_1980/__4.html) and confirm [invoicing](https://www.gesetze-im-internet.de/ustg_1980/__14.html), correction, archiving and [electronic invoice rules](https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html) with the tax adviser. Distinguish patient invoices from domestic business transactions. Sample [GOÄ](https://www.gesetze-im-internet.de/go__1982/__12.html) and [GOP](https://www.gesetze-im-internet.de/gop/__1.html) calculations belong to their respective professional contexts. They supply no default physiotherapy tariff.
+## Privatabrechnung
 
-| Check | When | Lead | Evidence to obtain |
+Honorarvereinbarung, voraussichtliche Eigenkosten nach [§ 630c BGB](https://www.gesetze-im-internet.de/bgb/__630c.html), Umsatzsteuerbefreiung nach [§ 4 UStG](https://www.gesetze-im-internet.de/ustg_1980/__4.html), [Rechnungsangaben](https://www.gesetze-im-internet.de/ustg_1980/__14.html), Storno, Archiv und [E-Rechnung](https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html) mit der Steuerberatung beurteilen. Für ärztliche oder psychotherapeutische Leistungen zusätzlich die jeweilige Gebührenordnung, etwa [§ 12 GOÄ](https://www.gesetze-im-internet.de/go__1982/__12.html) oder [GOP](https://www.gesetze-im-internet.de/gop/__1.html), prüfen.
+
+## Nachweise für die Freigabe
+
+| ID | Zeitpunkt | Zuständig | Beleg |
 | --- | --- | --- | --- |
-| B1 | Before statutory treatment | Practice lead | Admission, applicable contract, service rules, prices and reviewed order boundaries |
-| B2 | Before selecting a sender | Billing lead | IK, mandate, receiver, role allocation, original document and correction workflow |
-| B3 | Before direct exchange | Integration lead | Versioned formatter, payer tables, certificate lifecycle and transport test |
-| B4 | Before changing payer route | Billing lead | Recipient test cases, signed trial outcome, reconciliation and rejection log |
-| B5 | Before issuing invoices | Finance lead | Fee agreement, cost notice, tax treatment, sample correction and archive retrieval |
+| B1 | Vor GKV-Behandlung | Praxisleitung | Zulassung, Vertrag, Leistungsberechtigung und Grenzfälle |
+| B2 | Vor Wahl des Absenders | Abrechnung | IK, Auftrag, Empfänger und Belegweg |
+| B3 | Vor Direktversand | Integration | Format, Kostenträgerdatei, Schlüsselwechsel und Übertragung |
+| B4 | Vor erster Lieferung | Abrechnung | Bestätigte Testannahme und Berichtigungsprotokoll |
+| B5 | Vor Rechnungsstellung | Finanzen | Vereinbarung, Kosteninformation, Steuerprüfung und Storno |

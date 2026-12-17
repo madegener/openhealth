@@ -1,1 +1,1 @@
-{ "title": "Modules", "pages": ["quickstart", "manifest", "lifecycle", "reservations", "discharge", "country-profiles"] }
+{ "title": "Modules", "icon": "Blocks", "pages": ["quickstart", "manifest", "lifecycle", "reservations", "discharge", "country-profiles"] }

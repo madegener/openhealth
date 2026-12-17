@@ -1,56 +1,82 @@
 ---
-title: KBV software certification
-description: Determine the scope of each statutory outpatient function and follow a worked KVDT application from test package to renewal.
+title: KBV-Zertifizierung
+description: Die 15 Themen der Zertifizierungsrichtlinie den Funktionen des Praxisverwaltungssystems zuordnen und das passende Prüfverfahren auswählen.
 icon: FileCheck2
 ---
 
-**Pilot decision — outside the proposed prescribing and KV billing scope.** The physiotherapist receives an existing order and documents the treatment. A therapist's [§ 302 claim](/germany/billing/) takes a different path from a physician's quarterly submission to a Kassenärztliche Vereinigung (KV). Revisit this decision before offering medical or psychotherapeutic practice functions. Dental use needs a separate KZBV assessment.
+Die Kassenärztliche Bundesvereinigung (KBV) prüft definierte Software, Softwareteile und Komponenten. **Für jedes angebotene Thema** sind Produktvariante, Pflichtumfang, Zulieferer und gültige Entscheidung festzuhalten. Die Abrechnung einer Heilmittelpraxis führt in einen [anderen Prüfweg](/germany/billing/).
 
-## Map functions to procedures
+## Alle 15 Themen der Richtlinie
 
-The KBV evaluates defined certification subjects. Document the legal applicant, marketed product, version, modules, sector, intended users and all enabled subjects. Use the current [KBV certification page](https://www.kbv.de/infothek/ita/zertifizierung), its updates, application forms and [certification directive, §§ 1–9](https://update.kbv.de/ita-update/Allgemein/KBV_ITA_RLEX_Zert.pdf). Ask the testing office at `pruefstelle@kbv.de` for a written scope decision if a product combines sectors.
+Die Nummern folgen § 1 Absatz 2 der [Zertifizierungsrichtlinie vom 6. Mai 2024](https://update.kbv.de/ita-update/Allgemein/KBV_ITA_RLEX_Zert.pdf). Für jedes Thema den tatsächlichen Auslöser und die aktuelle Verfahrenslage mit der Prüfstelle klären. Ein Ordner im ITA-Update allein begründet keine Zertifizierungspflicht.
 
-| Function | What to resolve | Example evidence |
+| Nr. | Thema und Anlass | Nächster Schritt |
 | --- | --- | --- |
-| KV claims | KVDT and each required ADT, KADT or SADT evaluation. Map physician billing fields under [§ 295 SGB V](https://www.gesetze-im-internet.de/sgb_5/__295.html). | Exact quarter, tables, validator output, correction run and receipt |
-| Prescribing | Separate medicines, Heilmittel and DiGA prescribing. Check [§ 73 SGB V](https://www.gesetze-im-internet.de/sgb_5/__73.html), permitted sources, required fields and TI prerequisites. | Reference-data version, invalid order rejected, approved print or digital flow |
-| Forms and correspondence | Assess blank-form printing, digital forms, laboratory data communication and electronic doctor's letters separately. | Measured print layout, structured test messages, identity and recipient checks |
-| Programmes and interfaces | Review disease management programmes, quality documentation, secure networks, appointment management, § 370a interfaces and institutional card sector approval where relevant. | Subject-specific fixtures, data checks, test reports and assigned number |
-| Archive and migration | Determine the standard interfaces for export, system switch and interoperability. Check [§§ 371](https://www.gesetze-im-internet.de/sgb_5/__371.html) and [372 SGB V](https://www.gesetze-im-internet.de/sgb_5/__372.html) and the related [conformity procedure](/germany/telematics/). | Independently read the mandated format, compare data and retain the applicable certificate |
+| 1 | Vertragsärztliche Abrechnung bei der KV | [KVDT, ADT, KADT und SADT](/germany/kvdt/) |
+| 2 | Laboraufträge und Befunde | [Labordatenkommunikation und LDT](/germany/forms/) |
+| 3 | Ausdruck des vollständigen Formulars auf Blankopapier | [Blankoformularbedruckung](/germany/forms/), Anlage 2a BMV-Ä |
+| 4 | Digitale Muster, etwa eAU | [Prüfung je Muster](/germany/forms/), Anlage 2b BMV-Ä |
+| 5 | Arzneimittel auswählen und verordnen | [AMV, Arzneimitteldaten und E-Rezept](/germany/prescribing/) |
+| 6 | Heilmittel ärztlich verordnen | [Muster 13 und Prüfpaket](/germany/hmv/) |
+| 7 | Strukturierte Behandlungsprogramme | [Prüfung je DMP](/germany/dmp/) |
+| 8 | Medizinische Dokumentationen und Qualitätssicherung | [eHKS und fachbezogene Verfahren](/germany/dmp/) |
+| 9 | Anbieter von KV-SafeNet, KV-FlexNet oder Netzkopplung im Sicheren Netz der KVen (SNK) | Betreiberrolle und aktuelle Anforderungen bei der [KBV](https://www.kbv.de/infothek/ita/zertifizierung) klären |
+| 10 | Elektronischer Arztbrief | [Nachweis für eArztbrief](/germany/forms/) und KIM-Verbindung |
+| 11 | Terminmanagement nach § 75 Abs. 7 SGB V | [TSS und eTerminservice](https://update.kbv.de/ita-update/TSS/) |
+| 12 | Archiv, Systemwechsel, Interoperabilität | [Schnittstellen und Übernahme](/germany/kvdt/) |
+| 13 | Digitale Gesundheitsanwendungen verordnen | [VDGA und eVDGA](/germany/prescribing/) |
+| 14 | Schnittstelle nach § 370a Abs. 2 SGB V | [Spezifikation und Verfahren](https://update.kbv.de/ita-update/TSS/370A/) für die konkrete Anbindung prüfen |
+| 15 | Sektorzulassung Praxisausweis | [SMC-B-Unterlagen](https://update.kbv.de/ita-update/SMCB/) für die Anbieterrolle prüfen. Die Praxis beantragt ihren Ausweis separat. |
 
-For covered systems check the § 372(3) billing condition separately. A readable OpenHealth exit archive is valuable for rehearsal but does not demonstrate compliance with a particular statutory interface. Also review any [§ 332b framework agreement](https://www.gesetze-im-internet.de/sgb_5/__332b.html) applicable to the supplier, including update and transition commitments.
+## Das richtige Prüfpaket finden
 
-## Example application for quarterly claims
+1. Im [ITA-Update](https://update.kbv.de/ita-update/) das Zielquartal bestimmen. Unter [Allgemein](https://update.kbv.de/ita-update/Allgemein/) Inhaltsübersicht, Änderungen und die Angaben zu Softwarevarianten prüfen. Frühere Lieferungen sind unter [Vorquartale](https://update.kbv.de/ita-update/Vorquartale/) abgelegt.
+2. Anforderungskatalog, Datensatzbeschreibung, technische Anlagen, Formulare, Prüfpaket und alle referenzierten Dokumente mit Versionsstand erfassen. Verweise so lange verfolgen, bis jeder Pflichtverweis einem Beleg oder einem begründeten Ausschluss zugeordnet ist.
+3. [Prüfdateien](https://update.kbv.de/ita-update/Abrechnung/Pruefverfahren/) getrennt von [regulären Stammdateien](https://update.kbv.de/ita-update/Stammdateien/) halten. Nutzungs- und [Lizenzbedingungen](https://update.kbv.de/ita-update/Lizenzvereinbarung/) vor Weitergabe prüfen. Das aktuelle Downloadverzeichnis kann bereits das Folgequartal enthalten.
 
-1. **Freeze the quarter.** Choose initial approval, recertification or extension. Download the matching specifications, code sets, test modules, declaration and current [KVDT test package](https://update.kbv.de/ita-update/Abrechnung/Pruefverfahren/KBV_ITA_AHEX_Pruefpaket_KVDT.pdf). Record revision, issue date, valid quarter and corrections. Check prerequisites again before testing.
-2. **Register the subject.** Start the required procedure in the KBV certification portal. The cited package describes an initial signed KVDT-ADT application to the testing office for new applicants without credentials, followed by portal submission. Confirm that onboarding process with KBV. Check applicant details and retain the acknowledgement.
-3. **Prove prerequisites.** For new KVDT approvals check the VSDM connector confirmation and successful kv.digital eTerminservice audit. Verify whether the package's exception for products without physician-patient contact applies. Record the determination. No general exemption follows from the absence of a particular screen.
-4. **Demonstrate the release.** Book the visual inspection after confirmation. Use the complete runnable version and the prescribed environment. The KVDT package provides for test cases during the inspection. Capture the generated files, reports, finding IDs and actions requested. Other subjects may use a result-based assessment.
-5. **Correct and repeat.** Submit corrected results through the assigned process. A major defect can require another inspection. Wait for manual review and approval. Match the decision, subject, product and Prüfnummer against the KBV approval lists. Keep the approved configuration reproducible.
+## Beantragen und nachbessern
 
-The [directive, §§ 7–9](https://update.kbv.de/ita-update/Allgemein/KBV_ITA_RLEX_Zert.pdf) lists **€68–€4,000** for a result assessment and **€68–€4,000 per visual inspection appointment**. Check current subject costs, expenses and repeat appointments with KBV. These figures exclude engineering, partner and infrastructure costs. The usual maximum term is five years, with possible adjustments. Apply for renewal before expiry. Track earlier changes and extraordinary control reviews.
+Über den [KBV-Einstieg](https://www.kbv.de/infothek/ita/zertifizierung) den Zugang zum [Zertifizierungsportal](https://zertifizierungsportal2.kbv.de/) und den themenspezifischen Antrag klären. Bei fehlendem Zugang die Erstanmeldung im Prüfpaket beachten. Mit der Prüfstelle Neu-, Erweiterungs- oder Rezertifizierung, Systemkennung und abgedeckte Varianten abstimmen. Bei einer automatischen Rezertifizierung die ausdrückliche Zuordnung durch die KBV dokumentieren.
 
-## Exercise a rejection offline
+**Sichtprüfung** bedeutet, dass die Prüfstelle am vollständigen lauffähigen System prüft. Für KVDT den Termin und die Prüfkonfiguration vorbereiten. Bei der **Ergebnisprüfung** wie für Muster 13 liefert der Antragsteller definierte Belege. Ein erfolgreicher automatischer Prüflauf ist ein Zwischenschritt. Fehlerbrief, Frist, korrigierte Lieferung und erneute manuelle Prüfung unter demselben Vorgang führen. Bei schweren Mängeln kann eine Sichtprüfung folgen.
 
-From the repository root with Node.js 24 and dependencies installed, generate an invented quarter in a new directory.
+## Prüfpakete und Abhängigkeiten
 
-```sh
-LAB="$(mktemp -d)"
-node scripts/partner-lab.mjs ebm example --quarter 2026-Q4 --out "$LAB/faelle.json"
-node scripts/partner-lab.mjs ebm check --file "$LAB/faelle.json"
-```
+Vergleich der öffentlich verfügbaren Pakete am 17.12.2026. Die verlinkten Dateien können bei einem Quartalsupdate ersetzt werden. Vor der Anmeldung Version und Frist des tatsächlichen Vorgangs sichern.
 
-Expect **exit 2**, rule `MENGE` on `TEST-ZEILE-0002`. The invented code `TEST-C` has three units where the fixture allows two. Follow `docs/partnerlabor.md` to create a corrected revision against the previous checksum. Preserve both revisions. Exit 0 means the local issue list is empty. This tool has no official EBM table or submittable KVDT export.
+| Prüfpaket | Verfahren und Besonderheit |
+| --- | --- |
+| [KVDT 3.7](https://update.kbv.de/ita-update/Abrechnung/Pruefverfahren/KBV_ITA_AHEX_Pruefpaket_KVDT.pdf) | Sichtprüfung mit Aufgaben im Termin. Vorbedingungen für Neuanträge und Ausnahme bei fehlendem Arzt-Patienten-Kontakt prüfen. |
+| [KVDT TI-Pauschale 1.5](https://update.kbv.de/ita-update/Abrechnung/Pruefverfahren/KBV_ITA_AHEX_Pruefpaket_KVDT_TI-Pauschale.pdf) | Automatisierte Testdatenvalidierung für P2-67. Der Nachweis wird auch im KVDT-Verfahren geprüft. |
+| [1ClickAbrechnung 2.6](https://update.kbv.de/ita-update/Abrechnung/1-Click-Abrechnung/KIM/KBV_ITA_AHEX_Pruefpaket_1ClickAbrechnung.pdf) | Ergebnisprüfung für die Übermittlung über KIM in der TI-Referenzumgebung. KVDT und Testverschlüsselung vorab prüfen. |
+| [Blankoformularbedruckung 3.41](https://update.kbv.de/ita-update/Blankoformulare/KBV_ITA_AHEX_Pruefpaket_BFB.pdf) | Ergebnisprüfung aller beantragten Muster. Musterliste auf das Einsatzgebiet abstimmen. |
+| [Labordatenkommunikation 1.23](https://update.kbv.de/ita-update/Labor/Labordatenkommunikation/KBV_ITA_AHEX_Pruefpaket_LDK.pdf) | Ergebnisprüfung anhand der einschlägigen LDT-Prüfvorgaben. |
+| [eAU 1.63](https://update.kbv.de/ita-update/DigitaleMuster/eAU/KBV_ITA_AHEX_Pruefpaket_eAU.pdf) | Ergebnisprüfung. Testdateien, Darstellung und zugehörige Nachweise der richtigen Profilversion zuordnen. |
+| [eArztbrief 3.7](https://update.kbv.de/ita-update/Abrechnung/eArztbrief/KBV_ITA_AHEX_Pruefpaket_eArztbrief.pdf) | Ergebnisprüfung. Exportierte Brieflieferungen und Bildschirmaufnahmen für Versand und Empfang sichern. |
+| [Arzneimittel 1.12](https://update.kbv.de/ita-update/Verordnungen/Arzneimittel/KBV_ITA_AHEX_Pruefpaket_AMV.pdf) und [E-Rezept 3.8](https://update.kbv.de/ita-update/DigitaleMuster/ERP/KBV_ITA_AHEX_Pruefpaket_eRP.pdf) | Bei Neuzertifizierung Sichtprüfung und elektronische Ergebnisprüfung unter demselben Antrag zusammenführen. |
+| [Heilmittel 2.5](https://update.kbv.de/ita-update/Verordnungen/Heilmittel/KBV_ITA_AHEX_Pruefpaket_Heilmittel.pdf) | Ergebnisprüfung mit PDF- und Videobelegen für Muster 13. |
+| [VDGA 1.5](https://update.kbv.de/ita-update/Verordnungen/VDGA/KBV_ITA_AHEX_Pruefpaket_VDGA.pdf) und [eVDGA 1.9](https://update.kbv.de/ita-update/DigitaleMuster/eVDGA/KBV_ITA_AHEX_Pruefpaket_eVDGA.pdf) | Ergebnisprüfungen. Fehlt bei der elektronischen Variante der Nachweis zur Verordnungsfunktion, auch diesen Vorgang eröffnen. |
+| [eDMP Diabetes Typ 1 1.26](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/Diabetes_m1_m2/KBV_ITA_AHEX_Pruefpaket_eDMP_DM1.pdf) und [eHKS 3.04](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/eHKS/KBV_ITA_AHEX_Pruefpaket_eHKS.pdf) | Eigene Ergebnisprüfungen. Bei weiteren DMP das zur jeweiligen Indikation gehörende Paket verwenden. |
 
-## Maintain the approval
+Für Terminservice, Drittanbieter und Praxisausweise enthält der Abschnitt [TI-Dienste und Nachweise](/germany/ti-services/) weitere Verfahren mit eigenen Unterlagen.
 
-Subscribe to KBV updates. Before each quarter run positive, rejected, amended, duplicate and migration cases with the new reference data. Retain the delivered build and release notes. Do not silently roll forward an expired number. Check corrective releases under the [KBV PVS guidance](https://www.kbv.de/praxis/digitalisierung/praxisverwaltungssystem).
+Die Vierwochenfrist etwa für eAU, eArztbrief, Heilmittel und das genannte Diabetespaket anhand des bestätigten Antrags oder des Eingangs eines Fehlerbriefs terminieren. Die Frist für andere Themen im jeweiligen Auftrag prüfen.
 
-For the medical or psychotherapy site, assign controls by practice size and equipment under [§ 390 SGB V](https://www.gesetze-im-internet.de/sgb_5/__390.html) and the [KBV IT security directive](https://www.kbv.de/praxis/digitalisierung/it-sicherheit). Evidence of practice controls and any certification of an IT service provider have different scopes from software approval.
+## Kosten, Prüfnummer und Laufzeit
 
-| Check | When | Lead | Evidence to obtain |
+Nach §§ 7–9 der Richtlinie liegt der Gebührenrahmen für die Ergebnisprüfung bei 68 bis 4.000 Euro und für die Sichtprüfung bei 68 bis 4.000 Euro **je Termin**. Die konkreten Beträge, Auslagen, Wiederholungen und Partnerkosten pro Thema kalkulieren. Die reguläre Höchstdauer beträgt fünf Jahre. Maßgeblich sind Bescheid, mögliche Anpassungen und Auflagen. Vor Fristablauf den Folgeantrag stellen.
+
+Prüfnummer, Produktbezeichnung, Version und Umfang mit den [Zulassungsverzeichnissen](https://update.kbv.de/ita-update/Service-Informationen/Zulassungsverzeichnisse/) vergleichen. Für jede Änderung die Auswirkung auf zugelassene Funktionen und eine mögliche Kontrollprüfung festhalten. Den KBV-Newsletter und Berichtigungen auch zwischen Quartalen auswerten.
+
+## Drei weitere Verfahren abgrenzen
+
+Die [Rahmenvereinbarung für Praxissoftware](https://www.kbv.de/praxis/digitalisierung/praxisverwaltungssystem) nach [§ 332b SGB V](https://www.gesetze-im-internet.de/sgb_5/__332b.html) ist laut KBV für Anbieter freiwillig. Preise, Service, Updates und Bedienbarkeit gesondert beurteilen. Die [IT-Sicherheitsrichtlinie](https://www.kbv.de/praxis/digitalisierung/it-sicherheit) betrifft die Praxis. Die Qualifikation von IT-Dienstleistern hat einen eigenen Prüfgegenstand. Zusätzlich [gematik und TI](/germany/telematics/) und [HZV-Verträge](/germany/hzv/) prüfen.
+
+## Nachweise für die Freigabe
+
+| ID | Zeitpunkt | Zuständig | Beleg |
 | --- | --- | --- | --- |
-| K1 | Before entering statutory outpatient care | Product lead | Signed matrix of functions, excluded subjects and applicable KBV packages |
-| K2 | Before KV submission | Interface lead | Required format, transfer and restore results and § 372 conformity evidence |
-| K3 | Before enabling the subject | Applicant | Application, dependencies, inspection results, retests, decision, number and listing |
-| K4 | Each quarter and before expiry | Release lead | Update subscription, versioned regression log, impact decision and renewal application |
+| K1 | Vor der Produktplanung | Produktleitung | Zuordnung aller 15 Themen einschließlich Ausschlüssen |
+| K2 | Vor KV-Abrechnung | Schnittstellenteam | Nachweis nach § 372, Testexport, Import und Wiederherstellung |
+| K3 | Vor Aktivierung | Antragsteller | Antrag, Vorbedingungen, Fehlerbriefe, Bescheid und Listeneintrag |
+| K4 | Pro Quartal und vor Ablauf | Versionsmanagement | Änderungsprotokoll, Prüfläufe und Wiedervorlage |

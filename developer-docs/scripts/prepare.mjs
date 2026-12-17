@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { germanyHandbook } from './germany.mjs'
+import { germanyHandbook, prescriptionCases } from './germany.mjs'
 import { createOpenAPI } from 'fumadocs-openapi/server'
 
 const json = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -119,6 +119,7 @@ console.log(groups.length, 'contracts,', operations.length, 'operations')
 const downloads = resolve('public/downloads')
 mkdirSync(downloads, { recursive: true })
 
+writeFileSync('content/docs/germany/hmv-cases.mdx', prescriptionCases())
 writeFileSync(join(downloads, 'germany-certification.md'), germanyHandbook(version))
 
 // Build exactly the official kit, including its source, schemas and license files.
@@ -138,4 +139,3 @@ try {
 } finally {
   rmSync(temp, { recursive: true, force: true })
 }
-

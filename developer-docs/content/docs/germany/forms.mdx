@@ -1,0 +1,44 @@
+---
+title: Formulare, eAU und eArztbrief
+description: Vordruck, Blankoformular und digitales Muster getrennt prüfen. Laborbefunde und Arztbriefe bis zum Empfang verfolgen.
+icon: Printer
+---
+
+Für jedes angebotene Muster festhalten, ob das System einen Vordruck befüllt, ein vollständiges Formular erzeugt oder strukturierte Daten übermittelt. Auch ein zugekaufter Druck- oder Kommunikationsdienst gehört in die [Produktabgrenzung](/germany/market-access/).
+
+## Vordruck und Blankoformularbedruckung
+
+Beim vorhandenen Vordruck den [Anforderungskatalog Formularbedruckung](https://update.kbv.de/ita-update/Abrechnung/KBV_ITA_VGEX_Anforderungskatalog_Formularbedruckung.pdf) heranziehen. Personalienfeld, Kostenträger, Versichertenstatus, Datumsfelder, Stempel, lange Namen, Umlaute und Zeilenumbrüche auf einem echten Testvordruck vermessen. Gerät, Treiber, Format, Skalierung und Versatz dokumentieren.
+
+Bei der **Blankoformularbedruckung (BFB)** erzeugt die Software das Formular selbst. Für jedes unterstützte Muster die [KBV-Unterlagen zur BFB](https://update.kbv.de/ita-update/Blankoformulare/) mit technischem Handbuch, Kodiertabelle, Mustersatz, PTV-Handbuch und Prüfpaket abgleichen. Papiervorgabe, Ausfertigungen, Positionen, maschinenlesbare Codes und Wiederholungsdruck am vorgesehenen Gerät prüfen. Freigabe auf die geprüften Muster begrenzen.
+
+Eine **Blankoverordnung** überlässt bestimmte Therapieentscheidungen der Heilmittelpraxis. Diese fachliche Entscheidung in [Muster 13](/germany/hmv/) ist unabhängig vom Druckverfahren.
+
+## eAU und weitere digitale Muster
+
+Bei der [elektronischen Arbeitsunfähigkeitsbescheinigung](https://update.kbv.de/ita-update/DigitaleMuster/eAU/) technische Anlage, FHIR-Profile zur Validierung, Stylesheet, Testfälle und Prüfpaket aufeinander abstimmen. Testdaten für Erst- und Folgebescheinigung, Korrektur und Storno anlegen. Zeitraum, Diagnose, Empfänger und Inhalte jeder Ausfertigung vor Signatur kontrollieren.
+
+Ein vollständiger Test geht vom signierten Datensatz über KIM bis zur fachlichen Rückmeldung. Für eine fehlende Quittung zuerst den Status ermitteln. Eine fehlerhafte Zuordnung darf weder einen weiteren Versand noch einen falschen Akteneintrag erzeugen. Das je Störung vorgeschriebene Ersatzverfahren, Ausdrucke und spätere Nachsendung protokollieren.
+
+Unter [Digitale Muster](https://update.kbv.de/ita-update/DigitaleMuster/) zusätzlich FOR und die [digitalen Verordnungen](/germany/prescribing/) einzeln einordnen. Eine installierte KIM-Komponente deckt nur einen Teil des Übertragungswegs ab.
+
+## eArztbrief und KIM
+
+Den [Anforderungskatalog und das Prüfpaket eArztbrief](https://update.kbv.de/ita-update/Abrechnung/eArztbrief/) getrennt für Versand und Empfang abarbeiten. Beispieldokument mit Empfänger, Patientenbezug, strukturierten Angaben und Anlagen erzeugen. Signaturstatus und KIM-Adresse prüfen. Den Brief im Partnersystem öffnen, zuordnen und lesbar archivieren. Falscher Empfänger, unbekannte Person, doppelte Nachricht, defekte Anlage und temporärer Ausfall gehören in die Gegenprobe.
+
+Im [Prüfpaket eArztbrief ab Seite 8](https://update.kbv.de/ita-update/Abrechnung/eArztbrief/KBV_ITA_AHEX_Pruefpaket_eArztbrief.pdf#page=8) Versand mit und ohne automatische Abrechnung getrennt nachstellen. Für den Empfang die Fallzuordnung und erwarteten Abrechnungsdaten je Konstellation vergleichen. Die Brieflieferungen exportieren und zusammen mit den Bildschirmaufnahmen der Ein- und Ausgabemasken beilegen.
+
+Die Zuordnung zum KIM-Anbieter, Verzeichnisdienst und zu [TI-Nachweisen](/germany/ti-services/) dokumentieren. Für OpenHealth liegen für diesen Weg ausschließlich lokale Übungen vor.
+
+## Laborauftrag und Laborbefund
+
+Für [Labordatenkommunikation](https://update.kbv.de/ita-update/Labor/Labordatenkommunikation/) die Rollen von Praxis und Labor, LDT-Version, Testdateien und passende Prüfmodule festlegen. Auftragskennung und Probe über Teil-, End- und Korrekturbefund verfolgen. Einheit, Referenzbereich, Kennzeichen und Anlagen beim Empfang mit dem Sender vergleichen. Eine Dublette, falsche Person oder unbekannte Einheit muss erkennbar bleiben. Unklare Befunde kontrolliert zur Klärung vorlegen, bevor sie in die Akte gelangen.
+
+## Nachweise für die Freigabe
+
+| ID | Zeitpunkt | Zuständig | Beleg |
+| --- | --- | --- | --- |
+| F1 | Vor Druckfreigabe | Druckprüfung | Maßblatt je Muster, Gerät, Treiber und Konfiguration |
+| F2 | Je digitalem Muster | Formularteam | Validierungsbericht, Signatur, Rückmeldung und Ersatzverfahren |
+| F3 | Vor KIM-Betrieb | Kommunikationsteam | Gesendeter und empfangener Testbrief samt Fehlerfällen |
+| F4 | Vor Laboranbindung | Laborpartner | LDT-Prüflauf, Zuordnung und korrigierter Befund |

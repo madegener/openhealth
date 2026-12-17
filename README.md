@@ -157,7 +157,7 @@ Die [Weboberfläche](web/src) nutzt React und TypeScript. Die
 Fachmodule lassen sich mit dem [Modul-SDK](docs/sdk.md) als JSON oder YAML beschreiben.
 
 - [Entwicklungsumgebung einrichten und Tests ausführen](docs/entwicklung.md)
-- [Englische Entwicklerdokumentation](developer-docs/README.md) und [Beispiel für ein eigenes Modul](docs/examples/sprachwerkstatt/manifest.json)
+- [Entwicklerdokumentation](developer-docs/README.md), [Zertifizierung in Deutschland](developer-docs/content/docs/germany/index.mdx) und [Beispiel für ein eigenes Modul](docs/examples/sprachwerkstatt/manifest.json)
 - [Beiträge und Fehlerberichte](CONTRIBUTING.md) · [Sicherheitsprobleme vertraulich melden](SECURITY.md)
 
 ## Lizenz

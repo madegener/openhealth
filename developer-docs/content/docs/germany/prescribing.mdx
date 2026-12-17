@@ -1,0 +1,42 @@
+---
+title: Arzneimittel, E-Rezept und DiGA
+description: Verordnungsentscheidung, elektronische Übermittlung und Erstattung haben eigene Anforderungen.
+icon: Pill
+---
+
+Für eine ärztliche Verordnungssoftware zuerst [§ 73 SGB V](https://www.gesetze-im-internet.de/sgb_5/__73.html), den aktuellen [KBV-Verordnungsbereich](https://update.kbv.de/ita-update/Verordnungen/) und je Ausgabeweg die [digitalen Muster](https://update.kbv.de/ita-update/DigitaleMuster/) prüfen. Die lokale Muster-13-Demo deckt keine Arzneimittelverordnung ab.
+
+## Arzneimittel auswählen und verordnen
+
+Beim [AMV-Prüfpaket und AVWG-Katalog](https://update.kbv.de/ita-update/Verordnungen/Arzneimittel/) beginnen. Für die verwendete Arzneimitteldatenbank Herkunft, Nutzungsrechte, Änderungsdienst und jeweils gültigen Stand belegen. Die Verantwortlichkeiten zwischen Datenanbieter, PVS und externem Verordnungsmodul festhalten.
+
+Mit synthetischen Testpersonen die Schritte von der neutralen Suche über die Auswahl bis zur Aufbewahrung des ausgestellten Belegs nachvollziehen. Handelsname und Wirkstoff, Packung und Kennung, Kostenträger, Rabatt- und Ersetzungshinweise, Dosierungsangabe, Verordnungseinschränkungen und Wiederholung anhand des einschlägigen Katalogs prüfen. Bei einer geänderten Datenbasis eine alte Verordnung öffnen, den historischen Beleg vergleichen und die neue Auswahl erneut bewerten. Für Arzneimitteltherapiesicherheit und patientenspezifische Empfehlungen die [Zweckbestimmung](/germany/medical-devices/) gesondert beurteilen.
+
+Bei Neuzertifizierung die beiden Prüfvorgänge „AMV-Sichtprüfung“ und „AMV-eRezept“ demselben Antrag zuordnen. Beide müssen für die AMV-Prüfnummer erfolgreich sein. Die Aufgaben zur Sichtprüfung werden im Termin gestellt. Für die Ergebnisprüfung die Bestätigung der gematik zum E-Rezept gemäß Abschnitt 2.5 des elektronischen Prüfpakets berücksichtigen. Für die Rezertifizierung beschreibt Seite 5 des AMV-Pakets 1.12 einen abweichenden Ablauf. Die aktuellen Vorgaben vor Anmeldung bestätigen lassen.
+
+Für den [bundeseinheitlichen Medikationsplan](https://update.kbv.de/ita-update/Verordnungen/Arzneimittel/BMP/) Einlesen, Bearbeiten und Ausdruck prüfen. Beim Abgleich mit der ePA Herkunft, Konflikte, Versionsstand und Berechtigungen protokollieren.
+
+## E-Rezept über die TI
+
+[§ 360 SGB V](https://www.gesetze-im-internet.de/sgb_5/__360.html) unterscheidet Verordnungsarten. Die für den Testfall einschlägigen Ausnahmen und Ersatzwege festhalten. Das [KBV-Paket ERP](https://update.kbv.de/ita-update/DigitaleMuster/ERP/) enthält technische Anlage, FHIR-Profile, Beispiele und Vorlage für den Patientenausdruck. Zusätzlich die [gematik-Verfahren](/germany/ti-services/) für das Primärsystem einplanen.
+
+1. Verordnung mit den gültigen Profilen validieren. Die Vorschau mit den tatsächlich zu signierenden Daten vergleichen.
+2. Identität und Signatur prüfen, Testverordnung am Fachdienst einstellen und Status sowie Zugriffsinformationen geschützt zuordnen.
+3. Abruf im Partnersystem, Abbruch vor und nach Übermittlung, bereits eingelöstes Rezept, Storno und Neuausstellung testen. Bei unklarer Antwort den Status klären, bevor ein weiterer Auftrag erzeugt wird.
+4. Übermittlung, Fehler, Rückkehr aus dem Ersatzverfahren und Zuordnung im Prüfprotokoll nachvollziehbar machen. Keine Rezeptzugriffsdaten in allgemeine Protokolle schreiben.
+
+## Digitale Gesundheitsanwendungen
+
+Für die ärztliche Auswahl den [VDGA-Katalog](https://update.kbv.de/ita-update/Verordnungen/VDGA/), für die elektronische Übermittlung das [Prüfpaket eVDGA](https://update.kbv.de/ita-update/DigitaleMuster/eVDGA/) einplanen. Verzeichniseintrag, Indikation, Auswahl, Gültigkeit, Kennung, Signatur und Patientenausdruck testen. Bei ausgelaufener Listung oder nicht passender Indikation das geforderte Verhalten zeigen. Wer selbst eine Anwendung zur Erstattung anbietet, braucht zusätzlich eine eigene [Bewertung als DiGA](/germany/patient-apps/).
+
+## Heilmittel und weitere Verordnungsarten
+
+Für Heilmittel [Muster 13](/germany/hmv/) mit den Prüfprofilen bearbeiten. Häusliche Krankenpflege, außerklinische Intensivpflege, Soziotherapie, Hilfsmittel und weitere Verordnungsarten je nach Zielgruppe separat auf Rechtsstand, elektronische Form, unterstützte Dienste und Übergang prüfen. Für nicht unterstützte Varianten die Abgabe technisch sperren und den Ausweichweg erklären.
+
+## Nachweise für die Freigabe
+
+| ID | Zeitpunkt | Zuständig | Beleg |
+| --- | --- | --- | --- |
+| V1 | Vor AMV-Prüfung | Verordnungsteam | Datenlizenz, AMV-Prüfbelege und Medikationsplan |
+| V2 | Vor elektronischer Abgabe | TI-Team | FHIR-Prüfung, Signatur, Abruf, Storno und Ausfalltest |
+| V3 | Vor DiGA-Verordnung | Verordnungsteam | VDGA- und eVDGA-Nachweise je Ausgabeweg |

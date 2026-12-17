@@ -9,8 +9,8 @@ const paths = [
   { icon: Braces, href: '/api/reference/', title: 'Explore REST API v1', detail: 'Find an endpoint, check permissions and inspect request and response schemas.' },
 ]
 
-export function Notice() {
-  return <div className="notice"><FlaskConical size={16} aria-hidden />Prototype · Use synthetic data only</div>
+export function Notice({ german = false }: { german?: boolean }) {
+  return <div className="notice"><FlaskConical size={16} aria-hidden />{german ? 'Prototyp · Nur synthetische Daten' : 'Prototype · Use synthetic data only'}</div>
 }
 
 export function Kit() {
@@ -49,7 +49,7 @@ export function Home() {
       </div>
       <div>
         <h2>Go deeper</h2>
-        <Link href="/germany/physiotherapy/"><FlaskConical />Physiotherapy pilot in Germany<ArrowRight /></Link>
+        <Link href="/germany/" lang="de"><FlaskConical />Zertifizierung in Deutschland<ArrowRight /></Link>
         <Link href="/modules/country-profiles/"><Globe />Compare two country profiles<ArrowRight /></Link>
         <Link href="/modules/discharge/"><Hospital />Rehearse a discharge handover<ArrowRight /></Link>
         <Link href="/api/household/"><House />Rehearse an appointment change<ArrowRight /></Link>

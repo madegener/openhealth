@@ -1,3 +1,4 @@
+import type { Folder } from 'fumadocs-core/page-tree'
 import { loader, type StaticSource, type PageData, type MetaData } from 'fumadocs-core/source'
 import { lucideIconsPlugin } from 'fumadocs-core/source/plugins/lucide-icons'
 import { defineDocs } from 'fumadocs-mdx/macro'
@@ -31,8 +32,24 @@ export const source = loader({
   baseUrl: '/',
   source: { guide: docs.toFumadocsSource(), api },
   plugins: [lucideIconsPlugin()],
+  // Turn the section markers into folders without changing any page URLs.
+  pageTree: { transformers: [{
+    folder(node, path) {
+      if (path !== 'germany') return node
+      const children: Folder['children'] = []
+      let group: Folder | undefined
+      for (const item of node.children) {
+        if (item.type === 'separator') {
+          group = { ...item, name: item.name, type: 'folder', children: [], defaultOpen: false }
+          children.push(group)
+        } else {
+          (group?.children ?? children).push(item)
+        }
+      }
+      return { ...node, children }
+    },
+  }] },
   url: slugs => slugs.length ? '/' + slugs.join('/') + '/' : '/',
 })
 
 export const origin = 'https://docs.openhealth.whatifthis.works'
-

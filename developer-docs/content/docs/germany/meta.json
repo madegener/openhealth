@@ -1,4 +1,18 @@
 {
-  "title": "Certification in Germany",
-  "pages": ["physiotherapy", "index", "pilot-evidence", "safeguards", "billing", "telematics", "kbv", "medical-devices", "patient-apps", "distribution"]
+  "title": "Zertifizierung in Deutschland",
+  "icon": "ClipboardCheck",
+  "defaultOpen": false,
+  "pages": [
+    "index",
+    "---Marktzugang und Betrieb---",
+    "market-access", "safeguards", "distribution", "pilot-evidence",
+    "---KBV und Vertragsärzte---",
+    "kbv", "kvdt", "forms", "prescribing", "hmv", "hmv-cases", "dmp", "hzv",
+    "---Telematikinfrastruktur---",
+    "telematics", "ti-services",
+    "---Heilmittelpraxen---",
+    "physiotherapy", "billing",
+    "---Medizinprodukte und KI---",
+    "medical-devices", "patient-apps"
+  ]
 }

@@ -1,0 +1,66 @@
+---
+title: KVDT und Systemwechsel
+description: Den Weg vom Behandlungsfall zur KV-Abrechnung vorbereiten und die Pflichtschnittstellen beim Praxiswechsel prüfen.
+icon: Files
+---
+
+Zuerst die Fachgruppe, Betriebsstätten und die zuständige Kassenärztliche Vereinigung (KV) festlegen. Die Datenübermittlung nach [§ 295 SGB V](https://www.gesetze-im-internet.de/sgb_5/__295.html) und die [Abrechnung der Heilmittelerbringer](/germany/billing/) haben unterschiedliche Empfänger und Formate. Für OpenHealth ist keine KVDT-Zulassung belegt.
+
+## Antrag und Vorbedingungen
+
+Die [KBV-Unterlagen zur Abrechnung](https://update.kbv.de/ita-update/Abrechnung/) enthalten eigene Anträge für ADT, KADT und SADT. Mit der Prüfstelle die benötigten Teilbereiche klären. Der folgende Ablauf bezieht sich auf das [KVDT-Prüfpaket 3.7, Abschnitt 1.2](https://update.kbv.de/ita-update/Abrechnung/Pruefverfahren/KBV_ITA_AHEX_Pruefpaket_KVDT.pdf#page=4).
+
+1. Für KVDT-ADT ohne Portalzugang zunächst den unterzeichneten Antrag nach Vorgabe der Prüfstelle einreichen. Nach Zugang den Vorgang im Portal eröffnen, Stammdaten kontrollieren und den Antrag zuordnen.
+2. Bei Neuzertifizierung die Bestätigung der Konnektorschnittstelle für das Versichertenstammdatenmanagement (VSDM) und das erfolgreiche eTerminservice-Audit der kv.digital nachweisen. Die im Paket genannte Ausnahme für Systeme ohne Arzt-Patienten-Kontakt für das konkrete Produkt klären.
+3. Nach Bestätigung den Termin zur Sichtprüfung vereinbaren. Testumgebung, Rechte, Druck und Datenexport am vollständigen Produkt vorbereiten. Die maßgeblichen Prüfaufträge werden während der Sichtprüfung gestellt.
+4. Ergebnis, Mängel, Korrekturlieferung, Frist und Wiederholung dokumentieren. Den zugelassenen Umfang gegen die [Verzeichnisse](https://update.kbv.de/ita-update/Service-Informationen/Zulassungsverzeichnisse/) prüfen.
+
+## Vom Katalog bis zur Abrechnungsdatei
+
+| Arbeitsschritt | Unterlagen und Test |
+| --- | --- |
+| Anforderungen erfassen | [KVDT-Katalog 6.11](https://update.kbv.de/ita-update/Abrechnung/KBV_ITA_VGEX_Anforderungskatalog_KVDT.pdf) je ID und Verweis abarbeiten. Bedingte Pflichten nach Fachgruppe, Kontaktsituation und Modulen kennzeichnen. |
+| Fall anlegen | Karte und Ersatzverfahren, Kassenwechsel, Versicherungsstatus, Betriebsstättennummer, lebenslange Arztnummer, Überweisung und Quartalsgrenze im Prüfprofil abbilden. |
+| Diagnosen und Gebühren | [ICD-10](https://update.kbv.de/ita-update/Abrechnung/KBV_ITA_VGEX_Anforderungskatalog_ICD-10.pdf), [Kodierunterstützung](https://update.kbv.de/ita-update/Abrechnung/Kodierunterstuetzung/) und EBM-Stamm mit gültigem Stand prüfen. Zusatzkennzeichen, Begründungen und Mengen kontrollieren. |
+| Datei bilden | In der [Datensatzbeschreibung](https://update.kbv.de/ita-update/Abrechnung/KBV_ITA_VGEX_Datensatzbeschreibung_KVDT.pdf) Satzfolge, Feldkennungen, Wiederholungen, Längen und Zeichensatz nachschlagen. Eine Datei unabhängig einlesen und mit Fall und Summen abgleichen. |
+| Fehler beheben | Das zum Abrechnungsquartal passende KBV-Prüfmodul ausführen. Für einen absichtlich fehlerhaften Fall die Meldung bis zum Eingabefeld verfolgen, korrigieren, Datei neu erzeugen und beide Protokolle archivieren. |
+| Abgeben | Verschlüsselung, Versandweg, Empfangsquittung und Berichtigung mit der KV abstimmen. [1-Click-Abrechnung](https://update.kbv.de/ita-update/Abrechnung/1-Click-Abrechnung/), TI-Pauschale im [Prüfverfahren](https://update.kbv.de/ita-update/Abrechnung/Pruefverfahren/), [eEB](https://update.kbv.de/ita-update/Abrechnung/eEB/) und [Hybrid-DRG](https://update.kbv.de/ita-update/Abrechnung/Hybrid-DRG/) je Angebot gesondert bewerten. |
+
+## Zwei konkrete Querverweise prüfen
+
+Beim Kostenträgerwechsel die Punkte P2-220, P2-230 und P2-260 im [KVDT-Katalog ab Seite 45](https://update.kbv.de/ita-update/Abrechnung/KBV_ITA_VGEX_Anforderungskatalog_KVDT.pdf#page=45) bis zur Verordnung und zum Ausdruck verfolgen. Fusion, Auflösung und abgelaufene Kennung getrennt testen. Die gespeicherte Kennung und der aufgedruckte Kassenname können bei einer Fusion unterschiedliche Bezugsstände haben.
+
+Für P2-67 den Nachweis der TI-Anwendungen und Komponenten über das Thema [KVDT-TI-Pauschale](https://update.kbv.de/ita-update/Abrechnung/Pruefverfahren/KBV_ITA_AHEX_Pruefpaket_KVDT_TI-Pauschale.pdf) erproben. Die verschlüsselte Abrechnungsdatei im vorgegebenen ZIP einreichen und das automatische Prüfprotokoll sichern. Das Paket 1.5 beschreibt dafür eine Testdatenvalidierung ohne manuelle Abnahme. P2-67 bleibt Gegenstand der KVDT-Prüfung.
+
+## 1ClickAbrechnung über KIM
+
+Nach dem [Prüfpaket 2.6](https://update.kbv.de/ita-update/Abrechnung/1-Click-Abrechnung/KIM/KBV_ITA_AHEX_Pruefpaket_1ClickAbrechnung.pdf) den Zugang zur TI-Referenzumgebung, Testkarten für SMC-B und eHBA, Kartenterminal und KIM-Adresse einplanen. Den Transport mit den im Paket zugewiesenen KVen testen. Vorher eine fehlerfreie Testabrechnung, gegebenenfalls die Sammelerklärung und die XKM-Testverschlüsselung sicherstellen. Technische und fachliche Rückmeldungen der korrekten Sendung zuordnen und als Beleg sichern. Inhaltliche KVDT-Prüfung und Übermittlungsnachweis getrennt abnehmen.
+
+## Eigene Fehlerprobe ohne Echtdaten
+
+Im Projektordner mit Node.js 24 und installierten Abhängigkeiten ausführen.
+
+```sh
+LAB="$(mktemp -d)"
+node scripts/partner-lab.mjs ebm example --quarter 2026-Q4 --out "$LAB/faelle.json"
+node scripts/partner-lab.mjs ebm check --file "$LAB/faelle.json"
+```
+
+Der lokale Test endet absichtlich mit Rückgabewert 2. Die Regel `MENGE` beanstandet auf `TEST-ZEILE-0002` drei Einheiten bei zwei erlaubten. Gemäß `docs/partnerlabor.md` die Korrektur an die vorherige Prüfsumme binden und erneut prüfen. Der Beispielcode stammt aus dem Labor. Für die offizielle Abgabe fehlen hier amtlicher EBM und KVDT-Datei.
+
+## Archivierung und Wechsel des PVS
+
+Für [§ 371](https://www.gesetze-im-internet.de/sgb_5/__371.html) und [§ 372 SGB V](https://www.gesetze-im-internet.de/sgb_5/__372.html) Spezifikation, verbindliche Festlegung, Anwendungsbereich und Einführungsfrist dokumentieren. Die Abrechnungsbedingung in § 372 Abs. 3 mit der [Konformitätsbewertung nach § 387](/germany/telematics/) abgleichen.
+
+Die [Archivierungs- und Wechselschnittstelle](https://update.kbv.de/ita-update/371-Schnittstellen/PVS-Archivierungs-Wechsel-Schnittstelle/) mit Informationsmodell, FHIR-Paketen, Beispielen und Validierung prüfen. Für gekoppelte Produkte die [Verordnungssoftware-Schnittstelle](https://update.kbv.de/ita-update/371-Schnittstellen/Verordnungssoftware-Schnittstelle/) berücksichtigen.
+
+Einen Wechsel in beide Richtungen mit einem zweiten System durchführen. Personen, Fallbezug, Diagnosen, Verordnungen, Anhänge, Änderungen und Zeitbezug abstimmen. Verlust, unbekannte Codes und doppelte Datensätze sichtbar melden. Altarchiv lesbar halten und Rückkehr nach abgebrochenem Import üben. Der eigene OpenHealth-Export belegt lediglich die projektspezifische Datenrückgabe.
+
+## Nachweise für die Freigabe
+
+| ID | Zeitpunkt | Zuständig | Beleg |
+| --- | --- | --- | --- |
+| A1 | Vor KVDT-Antrag | Verfahrensleitung | ADT-Umfang, VSDM, eTerminservice oder bestätigte Ausnahme |
+| A2 | Je Zielquartal | Abrechnungsteam | Testfall, Datei, Modulbericht und Korrekturlauf |
+| A3 | Vor Echtversand | KV-Anbindung | Annahmetest, Quittung, Dublettenschutz und Korrektur |
+| A4 | Vor Wechsel | Integration | Validierung, Importvergleich und Rückkehrprotokoll |

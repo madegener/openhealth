@@ -1,0 +1,60 @@
+---
+title: Weg zur Markteinführung
+description: Welche Nachweise braucht die konkrete Produktversion vor Angebot, Auslieferung, Abrechnung und erstem Einsatz?
+icon: Route
+---
+
+**OpenHealth 10.0.0-alpha.1** ist zum Stand 17.12.2026 nur für synthetische Übungen vorgesehen. Für eine Praxis mit echten Daten gibt es hier keine Freigabe. Die [Prüfliste mit Nachweisregister](/germany/) ist eine Planungshilfe. Die zuständigen Stellen entscheiden über ihren jeweiligen Gegenstand.
+
+## 1. Das angebotene Produkt festlegen
+
+Auf eine Seite gehören Anbieter und verantwortlicher Hersteller, Produktname, Versionskennung, Installationsart, Zielgruppe, medizinische Aussagen, unterstützte Prozesse und deaktivierte Funktionen. Dazu gehören auch die Aussagen auf der Website. Den Installationsstand mit Prüfsumme, Abhängigkeiten, Konfiguration und einem Datenflussbild archivieren. Bei einer Kombination aus Kern, Erweiterungen und zugekauften Services den Verantwortlichen pro Schnittstelle festhalten.
+
+| Geplante Auslieferung | Wer muss was klären? |
+| --- | --- |
+| Terminplanung und Dokumentation in der Physiotherapie | Die Praxis prüft [Zulassung und Abrechnung](/germany/billing/). Der Hersteller klärt die Einordnung als Heilmittelerbringer-Verwaltungssystem bei der [gematik](/germany/telematics/). |
+| Ärztliches Praxisverwaltungssystem (PVS) mit GKV-Abrechnung | Hersteller ordnet [KBV-Themen](/germany/kbv/) zu. Die Praxis klärt Fachgruppe, Betriebsstätte, zuständige KV und abrechenbare Leistungen. |
+| Eigenständiges Verordnungsmodul für ein Fremdsystem | Modul, Trägerprodukt und Varianten mit der Prüfstelle abstimmen. Schnittstellen, Druck, Aktualisierung und Support vertraglich zuordnen. |
+| Hausarztvertrag oder weitere Selektivverträge | Vertrag, Region, Krankenkasse, Softwarefreigabe und Teilnahme der Praxis [getrennt nachweisen](/germany/hzv/). |
+| Entscheidungsunterstützung, Patienten-App oder Cloud | [Zweckbestimmung](/germany/medical-devices/), [KI und Erstattung](/germany/patient-apps/) sowie [Auftragsverarbeitung](/germany/safeguards/) vor dem Angebot klären. |
+
+## 2. Die zuständige Stelle früh einbeziehen
+
+Je Produktvariante eine Anfrage mit Funktionsliste, Bedienablauf, Beispieldatei, Schnittstellenversion und geplanten Terminen vorbereiten. Schriftlich bestätigen lassen, welche Verfahren, Zuliefernachweise und Übergangsregeln greifen. Die Antwort mit der angefragten Version verbinden. Bei einem zugekauften Modul die Abdeckung der konkreten Integration prüfen.
+
+Vier Entscheidungen getrennt dokumentieren. Darf diese Version in Verkehr gebracht und gehalten werden? Darf sie an die TI angeschlossen werden? Darf die Praxis darüber die gewünschte Leistung abrechnen? Kann der Standort sie sicher betreiben? [§ 388 SGB V](https://www.gesetze-im-internet.de/sgb_5/__388.html), die [KBV-Verfahren](https://www.kbv.de/infothek/ita/zertifizierung) und die [EU-Medizinprodukteverordnung](https://eur-lex.europa.eu/eli/reg/2017/745/oj/deu) haben unterschiedliche Anwendungsbereiche.
+
+## 3. Einreichungsmappe auf Deutsch führen
+
+| Teil | Inhalt |
+| --- | --- |
+| Deckblatt | Firma, ladungsfähige Anschrift, Ansprechperson, Vertretungsbefugnis, System-ID, Produktstand, Variante, Thema und gewünschter Umfang |
+| Quellenverzeichnis | Herausgeber, Fundstelle und Seite, Version, gültig von und bis, Korrekturstand, Abruf und Prüfsumme |
+| Anforderungsmatrix | Je Pflicht, bedingter Pflicht und Option die ID, Auslöser, Umsetzung, Testdaten, Soll, Ist, Beleg und Begründung eines Ausschlusses |
+| Prüfprotokoll | Testumgebung, Systemzeit, Schritte, Testperson, Datum, Ergebnis, Abweichung, Korrekturversion und unabhängige Nachprüfung |
+| Lieferung | Geforderte Dateien im vorgeschriebenen Format, unterschriebene Formulare, Portalbestätigung, Aktenzeichen und Fristen |
+| Entscheidung | Bescheid, Geltungsbereich, Auflagen, Veröffentlichung, Ablauf, verantwortliche Person und Vertretung |
+
+Die echte Einreichung folgt den Formularen und Sprachvorgaben der jeweiligen Stelle. Die Markdown-Datei bleibt intern. Vor der Abgabe Belege auf lesbare Schrift, Vollständigkeit, richtige Reihenfolge und unzulässige Inhalte prüfen. Keine echten Akten, Schlüssel oder Zugangsdaten in Beispiele, Tickets oder das öffentliche Repository aufnehmen.
+
+## 4. Eine Entscheidung dokumentieren
+
+**Beispiel aus dem Prüflabor** · Funktion P3-38, Muster 13, Probedruck auf vorbereitetem Vordruck. Die PDF-Vorschau wurde kontrolliert. Der Maßvergleich am Drucker steht aus. Entscheidung **offen**. Die verantwortliche Person prüft mit Datum und Gerätemodell alle Positionen, legt das Ergebnis ab und fordert die Zweitprüfung an. Bis dahin bleibt der Echtbetrieb gesperrt.
+
+Für jedes anwendbare Verfahren Bestätigung und Auflagen prüfen. Fehlende zwingende Nachweise sperren den betroffenen Umfang. Eine technisch abgetrennte Teilversion erhält eine eigene Bewertung. Abweichungen mit Frist, Risiko und Verantwortlichen festhalten. Interne Risikoakzeptanz ersetzt keine gesetzliche Voraussetzung.
+
+## 5. Ausliefern und Änderungen verfolgen
+
+Vor der ersten echten Akte Verträge, Datenübernahme, Schulung, Benutzerrechte, Ausfallbetrieb, Wiederherstellung und Rückgabe der Daten praktisch abnehmen. Ansprechpartner für Sicherheitsmeldungen, Fristen, erreichbaren Support und Betriebsende benennen. Testsystem und Produktionsumgebung strikt trennen.
+
+Bei Änderungen an Modulen, Regeln, Schnittstellen, Hosting, Hersteller oder Zweck erneut entscheiden, welche Nachweise fortgelten. [Vertrieb und Wartung](/germany/distribution/) und [Praxisprobe](/germany/pilot-evidence/) liefern die wiederkehrenden Aufgaben.
+
+## Nachweise für die Freigabe
+
+| ID | Zeitpunkt | Zuständig | Beleg |
+| --- | --- | --- | --- |
+| Z1 | Vor Angebot | Geschäftsführung | Produktblatt, Rechtsrollen und abgegrenzte Varianten |
+| Z2 | Vor Antrag | Verfahrensleitung | Stellen, schriftliche Antworten, Geltungsbereich und Terminplan |
+| Z3 | Vor Abgabe | Qualitätssicherung | Geprüfte Einreichungsmappe, Versionsliste und Empfangsbeleg |
+| Z4 | Vor Auslieferung | Freigabeverantwortliche | Freigabeprotokoll mit Einschränkungen, offenen Punkten und Sperren |
+| Z5 | Vor der ersten echten Akte | Praxisleitung | Abnahme, Schulung, Datenabgleich und erprobter Rückfallplan |

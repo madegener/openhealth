@@ -1,61 +1,54 @@
 ---
-title: TI, ePA and gematik
-description: Determine whether an HVS needs an interoperability certificate, plan the practice connection and test each TI application separately.
+title: gematik und ePA
+description: Systemkategorie, verbindliche Interoperabilitätsanforderungen, Konformitätsbewertung und Fristen für die elektronische Patientenakte klären.
 icon: Network
 ---
 
-The [physiotherapy pilot](/germany/physiotherapy/) has no live Telematikinfrastruktur (TI) traffic. Treat three decisions separately. The **practice** connects and authorises staff. The **manufacturer** establishes conformity for the product and each applicable interface. A **service operator** must hold the required approvals for its own components or services.
+Ein Primärsystem kann bereits vor dem ersten Praxisbetrieb Nachweise benötigen. Für jedes Produkt die angebotene Fassung und die Adressaten mit [Anlage 1 GIGV](https://www.gesetze-im-internet.de/gigv_2024/anlage_1.html) abgleichen. Die [Bestätigung einzelner TI-Anwendungen](/germany/ti-services/) separat planen.
 
-## Resolve the HVS question first
+## Welche Regeln gelten für das Produkt?
 
-gematik's [primary system taxonomy](https://fachportal.gematik.de/zielgruppen/primaersystemhersteller) distinguishes Heil- und Hilfsmittelerbringer-Verwaltungssysteme (HVS) from physician practice systems (PVS). The proposed therapy-only configuration resembles an HVS. [GIGV Annex 1](https://www.gesetze-im-internet.de/gigv_2024/anlage_1.html) lists PVS, dental PVS, hospital systems and pharmacy systems for ID 003. It does **not** name HVS as a separate category there. A multi-sector build or a wider marketed purpose may change the result. The public code, disabled interfaces and the word “pilot” cannot settle that question.
+Die [gematik](https://fachportal.gematik.de/zielgruppen/primaersystemhersteller) unterscheidet unter anderem ärztliche Praxisverwaltungssysteme (PVS) und Verwaltungssysteme für Heil- und Hilfsmittelerbringer (HVS). Für den [Physiotherapieversuch](/germany/physiotherapy/) ist HVS eine Arbeitshypothese. Eine deaktivierte ePA-Funktion klärt die rechtliche Einordnung der angebotenen Software noch nicht.
 
-Prepare this request for the Kompetenzzentrum für Interoperabilität im Gesundheitswesen (KIG) through the [official procedure and contact page](https://www.ina.gematik.de/kompetenzzentrum/wirkungsfelder-im-ueberblick/konformitaetsbewertung/konformitaetsbewertung-im-rahmen-des-rollouts-der-epa-fuer-alle). Save the answer and the exact materials reviewed. This draft has not been submitted.
+Bei einem System für personenbezogene Gesundheitsdaten mit verbindlichen Festlegungen nach § 385 die Voraussetzungen für das Inverkehrbringen und Inverkehrhalten nach [§ 388 SGB V](https://www.gesetze-im-internet.de/sgb_5/__388.html) prüfen. Vor einer erfassten Bereitstellung die [Konformitätsbewertung nach § 387](https://www.gesetze-im-internet.de/sgb_5/__387.html) nachweisen. Ausnahmen für Forschung, Gemeinnützigkeit oder gesetzliche Aufgaben öffentlich-rechtlicher Träger konkret begründen. Eine freie Softwarelizenz allein belegt keine Ausnahme.
 
-> We are assessing OpenHealth 10.0.0-alpha.1, a locally deployed application with Physiotherapie 1.1.0 at one German physiotherapy site. The proposed scope receives existing orders and records scheduling and treatment. It excludes physician prescribing, statutory claim transmission, TI access and ePA medication functions. Other sectors exist as separate lab modules. Which primary system category, binding requirement IDs, transition dates and product boundaries apply to this distribution? Does enabling another module or supplying a separate connector change the assessment? Which test environment, application and evidence are required before supply?
+## Anfrage an das Kompetenzzentrum
 
-Attach the legal supplier and distribution model, build and feature matrix, sample screens, enabled interfaces, data map and planned launch date. Include no patient information, credentials or private keys.
+Folgender Entwurf für das [Kompetenzzentrum für Interoperabilität im Gesundheitswesen (KIG)](https://www.ina.gematik.de/kompetenzzentrum/wirkungsfelder-im-ueberblick/konformitaetsbewertung/konformitaetsbewertung-im-rahmen-des-rollouts-der-epa-fuer-alle) wurde nicht versandt.
 
-## Track the right deadlines
+> Wir prüfen die lokale Auslieferung von OpenHealth 10.0.0-alpha.1 mit Physiotherapie 1.1.0 an einen Standort. Das System erfasst bestehende Verordnungen, Termine und Behandlungen. Ärztliches Verordnen, Abrechnungsversand, TI und ePA-Medikation sind in dieser Variante deaktiviert. Welche Systemkategorie, Anforderungs-IDs und Übergangsfristen gelten? Ändert ein separat angebotenes Verordnungsmodul den Umfang? Welche Nachweise und Testzugänge brauchen wir vor Bereitstellung?
 
-| Event | Affected party and decision |
+Hersteller, Vertrieb, geplantes Datum, Funktions- und Schnittstellenliste, Installationsgrenzen, Datenflüsse und anonymes Bildschirmbeispiel beilegen. Antwort, Datum und Versionsbezug sichern.
+
+## Stichtage für ePA und Heilmittel
+
+Die folgenden Daten sind Prüfpunkte zum Redaktionsstand 17.12.2026. Gesetz, Übergangsregelungen und technischen Rollout vor einer Zusage nochmals vergleichen.
+
+| Termin | Zu klärende Pflicht |
 | --- | --- |
-| 31 December 2026 | Covered primary systems must complete ePA Medication Service stage 3 under ID 003, ePA 3.1.3, digital medication process (dgMP), guide 1.3.0. Check the transition from ID 001 and the old electronic medication list. A stage 2 result alone cannot show stage 3 compliance. |
-| 1 January 2027 | [§ 360(7) SGB V](https://www.gesetze-im-internet.de/sgb_5/__360.html) specifies electronic Heilmittel prescribing and providers' ability to deliver against electronic orders. Check the specific technical exceptions for issuance, transmission or retrieval. |
-| 30 September 2027 | Annex 1 ID 004 covers nursing primary systems. Assess separately if entering nursing. ID 002 concerns hospital interoperability. Neither is a general therapy deadline. |
-| 1 October 2027 | [§ 360(8) and (15)](https://www.gesetze-im-internet.de/sgb_5/__360.html) specifies TI connection for Heilmittel providers and allows ministerial extensions. Verify ordinances, amendments, rollout and applicable contractual instructions before relying on either § 360 date. |
+| 31.12.2026 | Für bestätigungsrelevante Systeme der ID 003 gilt laut [gematik-Verfahren zur ePA](https://www.ina.gematik.de/kompetenzzentrum/wirkungsfelder-im-ueberblick/konformitaetsbewertung/konformitaetsbewertung-im-rahmen-des-rollouts-der-epa-fuer-alle) die KOB Stufe 3 zum digital gestützten Medikationsprozess. ePA 3.1.3, Leitfaden 1.3.0 und Übergang von ID 001 prüfen. |
+| 01.01.2027 | [§ 360 Abs. 7 SGB V](https://www.gesetze-im-internet.de/sgb_5/__360.html) nennt die elektronische Ausstellung von Heilmittelverordnungen und Leistungserbringung auf dieser Grundlage. Technische Ausnahmen für den Einzelfall dokumentieren. |
+| 30.09.2027 | ID 004 betrifft die Pflege. ID 002 betrifft Krankenhäuser. Den Adressaten vor Übernahme einer Frist prüfen. |
+| 01.10.2027 | § 360 Abs. 8 nennt den TI-Anschluss der Heil- und Hilfsmittelerbringer. Verlängerungen nach Abs. 15 und tatsächliche Abrufmöglichkeit prüfen. |
 
-The two § 360 dates address different duties. Do not treat the later connection date as an automatic postponement of the earlier prescription date. Ask the provider and contracting parties how to maintain an authorised fallback. Record the law in force, exceptions used and next review. Keep the existing compliant workflow available.
+Der spätere Anschlusstermin verschiebt den Verordnungstermin nicht automatisch. Vor dem Umstieg mit Vertragspartnern, TI-Anbieter und Praxis die Zwischenzeit und ein zulässiges Ersatzverfahren klären.
 
-## Apply for interoperability assessment
+## Konformitätsbewertung beantragen
 
-1. **Establish the trigger.** Match binding requirements and interface rules to the delivered system under [§ 387](https://www.gesetze-im-internet.de/sgb_5/__387.html) and [§ 388 SGB V](https://www.gesetze-im-internet.de/sgb_5/__388.html). If applicable, obtain the certificate before placing or keeping it on the market. Document any specific research, public-benefit or statutory public-body exception to § 388(1). Public-benefit status requires the statutory evidence. AGPL distribution alone is insufficient.
-2. **Choose the authorised route.** Check KIG or an eligible accredited assessment body for the exact requirement. Submit an accredited body's certificate to KIG. For KIG use the published forms under [§ 13 GIGV](https://www.gesetze-im-internet.de/gigv_2024/__13.html). Record applicant and date, EU or EEA recipient representative, technical contact, product name, version and sector, initial or repeat assessment, third-party rights declaration, reports, requirement IDs, previous certificate where applicable and publication consent. Supply requested missing material within three months of receiving the request.
-3. **Run the applicable KOB suite.** Follow the [ePA test instructions](https://www.ina.gematik.de/kompetenzzentrum/wirkungsfelder-im-ueberblick/konformitaetsbewertung/konformitaetsbewertung-im-rahmen-des-rollouts-der-epa-fuer-alle). Freeze the approved suite, test identity, environment, client and record system versions. Select role-specific cases. Record expected and actual responses and explain deviations. Suite 2.0.6 opened for uploads on 7 December 2026. Verify the currently accepted window in Titus before every run and submission.
-4. **Review the decision.** Match supplier, product version, requirement IDs, specification, conditions and dates to the [published primary system register](https://fachportal.gematik.de/zulassung/zulassungs-und-bestaetigungsuebersichten/primaersysteme). [§ 14 GIGV](https://www.gesetze-im-internet.de/gigv_2024/__14.html) normally limits the KIG term to 18 months. The statutory maximum in § 387(4) is three years. Schedule renewal from the actual expiry, including any earlier transition.
-5. **Control change.** Notify KIG before implementing a material change in production using the prescribed electronic form. Describe the affected requirements, regression tests and impact. Resolve conditions, repeat assessment or suspension before enabling the change. See [§ 15 GIGV](https://www.gesetze-im-internet.de/gigv_2024/__15.html). Log the agreed assessment cost, tooling, test access, partner effort and renewal separately. Check [gematik charges](https://fachportal.gematik.de/zulassung/kosten/zulassung-von-komponenten) for the corresponding service. A component price cannot estimate the whole integration.
+Die verbindliche Anforderungs-ID mit Normversion, Rolle und Produktgrenze erfassen. Beim KIG nach [§ 13 GIGV](https://www.gesetze-im-internet.de/gigv_2024/__13.html) Antragsformular, Vertretung, Systembeschreibung, Rechteerklärung und Prüfberichte vorbereiten. Alternativ die Akkreditierung einer geeigneten Stelle für den konkreten Prüfgegenstand verifizieren. Deren Zertifikat dem KIG vorlegen und die Vorlage belegen.
 
-## Plan the practice connection
+Für die ePA die aktuell zugelassene Testsuite, Testidentitäten, Aktensysteme und Schnittstellenversion festlegen. Laut gematik wurde die Suite 2.0.6 am 07.12.2026 für den Upload im Titus-Portal geöffnet. Vor jedem Lauf das zulässige Zeitfenster prüfen. Ergebnisse samt Abweichungen, Auflagen und Bescheid sichern. Den tatsächlichen Produktstand mit dem [Verzeichnis der Primärsysteme](https://fachportal.gematik.de/zulassung/zulassungs-und-bestaetigungsuebersichten/primaersysteme) vergleichen.
 
-Confirm the site's institutional identity, eligible professionals, current card or identity issuance process, secure TI access provider, terminals where needed, connection model, secure messaging account and support. Validate commissioning, current certificates, renewal and revocation. Check reimbursement eligibility and documentary evidence separately under [§ 380 SGB V](https://www.gesetze-im-internet.de/sgb_5/__380.html) and the [physiotherapy TI financing agreement](https://www.gkv-spitzenverband.de/media/dokumente/krankenversicherung/digitalisierung/telematik/20240409-ti-vereinbarung-physiotherapeuten-gkv-sv.pdf). Verify current amendments before budgeting.
+## Frist und Änderung überwachen
 
-Use the [gematik manufacturer portal](https://fachportal.gematik.de/zielgruppen/primaersystemhersteller) to determine which confirmations apply. Coordinate the partner's approved service and OpenHealth's own integration proof. Check the practice authorisation for every action under [§ 339](https://www.gesetze-im-internet.de/sgb_5/__339.html), [§ 352 SGB V](https://www.gesetze-im-internet.de/sgb_5/__352.html) and the [current ePA implementation guide](https://gemspec.gematik.de/docs/gemILF/gemILF_PS_ePA/).
+[§ 14 GIGV](https://www.gesetze-im-internet.de/gigv_2024/__14.html) sieht für das KIG im Regelfall höchstens 18 Monate vor. Die gesetzliche Obergrenze von drei Jahren nach § 387 Abs. 4 und den konkreten Bescheid beachten. Folgeprüfung vor dem frühesten relevanten Termin ansetzen. Wesentliche Änderungen gemäß [§ 15 GIGV](https://www.gesetze-im-internet.de/gigv_2024/__15.html) vor Umsetzung im Produktivsystem anzeigen. Betroffene Kriterien, Prüfprotokolle und Entscheidung über eine erneute Bewertung dokumentieren.
 
-| Application | Procedure to check | Minimum partner tests |
-| --- | --- | --- |
-| Insurance master data (VSDM), emergency and medication functions | Applicable connector confirmation and audit | Wrong identity, stale card, unavailable service and recorded outcome |
-| Secure messaging (KIM) | Connector interface audit, approved provider and configured practice mailbox | Confirm recipient, preview attachment, send once, reconcile timeout, handle non-delivery |
-| Electronic prescriptions | Applicable application profile and Tiger-based confirmation where specified | Authorised issue versus retrieval, cancellation, duplicate retrieval and defined downtime procedure. Obtain the actual Heilmittel profile before implementation. |
-| ePA | Role-specific access and applicable interoperability assessment (KOB) | Allowed document, denied category, patient objection, expired permission and audit event without clinical content |
+## Nachweise für die Freigabe
 
-Start with `node scripts/partner-lab.mjs ti routes` and `docs/partnerlabor.md` for local state transitions only. The lab records fictional identifiers and events. Repeat with test identities in the designated reference environment, retain partner results and verify that failed transmission never marks a task delivered. No real TI connection is part of this exercise.
-
-| Check | When | Lead | Evidence to obtain |
+| ID | Zeitpunkt | Zuständig | Beleg |
 | --- | --- | --- | --- |
-| T1 | Immediately | Manufacturer | System category, applicable Annex 1 IDs, transition and decision for the stage 3 deadline |
-| T2 | Before relying on electronic orders | Practice lead | Current § 360 dates, extensions, retrieval and fallback plan with the provider |
-| I1 | Before offering the product | Regulatory lead | Signed applicability analysis with supplier, covered distribution and basis of any exception |
-| I2 | Before covered market supply | Manufacturer | Application record, suite and reports, decision, conditions and evidence of submission to KIG |
-| I3 | Before updates or expiry | Release lead | Register match, version impact review, notification, retest and renewal schedule |
-| I4 | Before enabling each service | Integration lead | Service matrix with operator approval, practice identities, interface confirmations and versions |
-| I5 | Before external acceptance | Partner test lead | End-to-end test report, denials, retries, revocation and documented downtime operation |
+| T1 | Sofort | Hersteller | Systemkategorie, ID, Übergang und KOB-Entscheidung |
+| T2 | Vor elektronischer Verordnung | Praxisleitung | Rechtsstand, Abruf und vereinbarter Ausweichweg |
+| I1 | Vor Angebot | Verfahrensleitung | Rechtsgrund und dokumentierter Anwendungsbereich |
+| I2 | Vor Inverkehrbringen | Hersteller | Antrag, Testsuite, Bescheid und gegebenenfalls Vorlage beim KIG |
+| I3 | Vor Änderungen und Ablauf | Versionsmanagement | Registerabgleich, Änderungsanzeige und Wiedervorlage |

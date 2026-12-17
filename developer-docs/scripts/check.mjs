@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { germanyHandbook } from './germany.mjs'
+import { germanyHandbook, prescriptionCases } from './germany.mjs'
 
 const read = file => readFileSync(file, 'utf8')
 const release = JSON.parse(read('.generated/release.json'))
@@ -24,7 +24,15 @@ for (const path of paths) {
   const html = read('out' + path + 'index.html')
   assert.ok(html.includes('rel="canonical" href="' + base + path + '"'), 'Canonical mismatch ' + path)
   const article = html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/)?.[1]
-  assert.ok(article?.includes('<h1') && article.includes('Use synthetic data only'), 'Missing static article ' + path)
+  const german = path.startsWith('/germany/')
+  assert.ok(article?.includes('<h1') && article.includes(german ? 'Nur synthetische Daten' : 'Use synthetic data only'), 'Missing static article ' + path)
+  if (german) {
+    assert.match(html, /<article\b[^>]*lang="de"/)
+    const sections = article.match(/<details class="guide-section"><summary><h2 id="/g)
+    assert.ok(sections && sections.length === article.match(/<h2\b/g)?.length, 'Unfolded section ' + path)
+    assert.equal(article.match(/<td\b/g)?.length, article.match(/<td\b[^>]*data-label="[^"]+"/g)?.length, path)
+    assert.doesNotMatch(article, /Use synthetic data only|Download the|Private evidence log|Physiotherapy pilot|Build your first module|Follow a request/)
+  }
   assert.ok(html.includes('lang="en"'))
   pages.set(path, html)
 }
@@ -174,25 +182,36 @@ const worksheet = 'germany-certification.md'
 const checklist = read('out/downloads/' + worksheet)
 const checks = [...checklist.matchAll(/^- \[ \] \*\*([A-Z]\d+)\*\*/gm)].map(([, id]) => id)
 assert.equal(checklist, germanyHandbook(release.version), 'Stale or modified handbook')
-assert.equal(checks.length, 42)
+assert.equal(checks.length, 81)
+assert.ok(pages.get('/germany/').includes(checks.length + ' Prüfpunkte'))
+assert.equal(paths.filter(path => path.startsWith('/germany/')).length, 19)
+assert.equal(pages.get('/germany/kbv/').match(/<td data-label="Nr\.">\d+<\/td>/g)?.length, 15)
+assert.equal(read('content/docs/germany/hmv-cases.mdx'), prescriptionCases())
+assert.equal(new Set([...checklist.matchAll(/^\| (P[123]-\d+) \|/gm)].map(m => m[1])).size, 39)
+assert.equal(new Set([...checklist.matchAll(/^\| (PF\d{2}\.\d+) \|/gm)].map(m => m[1])).size, 23)
+assert.match(checklist, /## Internes Nachweisregister/)
+for (const term of ['KVDT', 'eArztbrief', 'eHKS', 'HÄVG', 'Prüffall 06', 'eAU', 'Konformitätsbewertung']) {
+  assert.ok(checklist.includes(term) && search.includes(term), term)
+}
 assert.equal(new Set(checks).size, checks.length)
-assert.deepEqual([...checklist.matchAll(/^\| ([A-Z]\d+) \| Open \|/gm)].map(([, id]) => id), checks)
+assert.deepEqual([...checklist.matchAll(/^\| ([A-Z]\d+) \| Offen \|/gm)].map(([, id]) => id), checks)
 assert.doesNotMatch(checklist, /^---$|<a href=|^- \[x\]|\]\(\//im)
 for (const [, id] of checklist.matchAll(/\]\(#([^)]+)\)/g)) assert.ok(checklist.includes('id="' + id + '"'), id)
 const germany = pages.get('/germany/')
 assert.ok(germany.includes('href="/downloads/' + worksheet + '"') && search.includes('Heilmittel'))
 assert.equal(germany.match(/type="checkbox"/g)?.length, checks.length)
 for (const slug of JSON.parse(read('content/docs/germany/meta.json')).pages) {
-  if (slug === 'index') continue
+  if (slug === 'index' || slug.startsWith('---')) continue
   const path = '/germany/' + slug + '/'
   assert.ok(pages.has(path) && germany.includes('href="' + path + '"'), path)
   assert.ok(search.includes('"page_id":' + JSON.stringify(path.slice(0, -1))), 'Missing search page ' + path)
 }
 const officialOrigins = new Set([
+  'https://www.haev.de', 'https://www.haevg.de', 'https://docs.haevg-rz.de', 'https://www.gkv-heilmittel.de',
   'https://www.gesetze-im-internet.de', 'https://www.bfarm.de', 'https://www.g-ba.de',
   'https://www.gkv-datenaustausch.de', 'https://www.gkv-spitzenverband.de',
   'https://www.ina.gematik.de', 'https://fachportal.gematik.de',
-  'https://www.kbv.de', 'https://update.kbv.de', 'https://eur-lex.europa.eu',
+  'https://www.kbv.de', 'https://update.kbv.de', 'https://zertifizierungsportal2.kbv.de', 'https://eur-lex.europa.eu',
   'https://health.ec.europa.eu', 'https://digital-strategy.ec.europa.eu', 'https://www.iso.org',
   'https://gemspec.gematik.de', 'https://www.bundesfinanzministerium.de',
 ])
@@ -324,4 +343,3 @@ try {
 } finally {
   rmSync(cwd, { recursive: true, force: true })
 }
-

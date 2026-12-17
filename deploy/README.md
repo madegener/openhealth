@@ -7,7 +7,7 @@ der Zertifikatsresolver `letsencrypt` vorhanden sein. Die drei Hosts werden übe
 Labels konfiguriert. In Dokploy keine zusätzlichen Domain-Router erzeugen.
 
 - https://openhealth.whatifthis.works/ liefert die deutsche Website.
-- https://docs.openhealth.whatifthis.works/ liefert die englische Dokumentation.
+- https://docs.openhealth.whatifthis.works/ liefert die englische Entwicklerdokumentation mit dem deutschsprachigen Bereich [Zertifizierung in Deutschland](https://docs.openhealth.whatifthis.works/germany/).
 - https://demo.openhealth.whatifthis.works/ öffnet die Startseite mit erfundenen Terminen und Aufgaben.
 
 Drei DNS-A-Einträge ohne Proxy auf den Dokploy-Server setzen. Vor dem ersten
