@@ -13,6 +13,14 @@ test('Studio · zwei Praxisansichten, verspätete Zusage, Auswertungsplan und Pr
     await button('Module').click()
     await button('OpenHealth Studio').click()
     await button('Connect & Research',modal).click()
+    const discharge=modal.getByRole('region',{name:'Entlassung',exact:true})
+    for(const name of ['entlassung.html','uebersicht.html','landesmodule.html']){
+      const area=name==='landesmodule.html'?modal.getByRole('region',{name:'Landesmodule',exact:true}):discharge
+      const [item]=await Promise.all([page.waitForEvent('download'),area.locator('a[download="'+name+'"]').click()])
+      assert.equal(item.suggestedFilename(),name)
+      assert.deepEqual(await readFile(await item.path()),await readFile('dist/client/'+name))
+      await item.delete()
+    }
     const lab=modal.getByRole('region',{name:'Partnerprobe'})
     const connect=lab.locator('details').filter({hasText:'OpenHealth Connect'})
     const research=lab.locator('details').filter({hasText:'OpenHealth Research'})

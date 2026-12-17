@@ -1,0 +1,77 @@
+{
+  "format": "openhealth-country-v1",
+  "apiVersion": 1,
+  "synthetic": true,
+  "license": "AGPL-3.0-only",
+  "permissions": [],
+  "dependencies": [],
+  "id": "country-xz",
+  "country": "XZ",
+  "name": "Insel Auen",
+  "version": "1.1.0",
+  "labels": {
+    "de": {
+      "receipt": "Sitzungsnachweis",
+      "regionalId": "Kennung"
+    },
+    "en": {
+      "receipt": "Session record",
+      "regionalId": "ID"
+    }
+  },
+  "prefix": "XZ",
+  "timeZone": "Atlantic/Reykjavik",
+  "dateFormat": "YYYY-MM-DD",
+  "decimal": ".",
+  "addressFormat": "house-first",
+  "maintenance": {
+    "team": "Team B",
+    "contact": "team-b@landesprobe.invalid",
+    "until": "2028-12-31"
+  },
+  "rules": [
+    {
+      "id": "xz-session",
+      "version": "1.0.0",
+      "source": "Prüftafel XZ 2026 · Zeile 1",
+      "from": "2026-01-01",
+      "until": "2027-01-15",
+      "code": "XZ-1"
+    },
+    {
+      "id": "xz-session",
+      "version": "1.1.0",
+      "source": "Prüftafel XZ 2027 · Zeile 2",
+      "from": "2027-01-15",
+      "until": null,
+      "code": "XZ-2"
+    }
+  ],
+  "tests": [
+    {
+      "day": "2026-01-01",
+      "version": "1.0.0",
+      "code": "XZ-1"
+    },
+    {
+      "day": "2027-01-10",
+      "version": "1.0.0",
+      "code": "XZ-1"
+    },
+    {
+      "day": "2027-01-14",
+      "version": "1.0.0",
+      "code": "XZ-1"
+    },
+    {
+      "day": "2027-01-15",
+      "version": "1.1.0",
+      "code": "XZ-2"
+    },
+    {
+      "day": "2027-01-20",
+      "version": "1.1.0",
+      "code": "XZ-2"
+    }
+  ]
+}

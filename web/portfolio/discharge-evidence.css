@@ -1,0 +1,16 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+.evidence{min-width:0;overflow-wrap:anywhere;container-type:inline-size}
+.evidence .row>*{min-width:0}
+.evidence .note>*+*{margin-top:.45em}
+.evidence .personal article+article{margin-top:1.2em}
+.evidence-grid,.evidence-stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9em}
+.evidence-mark{font-size:1.5em;display:block;color:#115e54;letter-spacing:-.03em}
+.evidence-stages{list-style:none;padding:0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.evidence-stages li{display:flex;align-items:flex-start;gap:.45em;font-size:.95em}
+.evidence-stages svg{margin-top:.18em}
+.evidence form{padding:1em;border:1px solid var(--line);border-radius:.75em}
+.evidence form>*+*{margin-top:.85em}
+.evidence select{width:100%}
+@container(max-width:50em){.evidence-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:32em){.evidence-grid{grid-template-columns:minmax(0,1fr)}.evidence .note{padding:.8em}}
+@container(max-width:23em){.evidence-stages{grid-template-columns:minmax(0,1fr)}.evidence form{padding:.8em}}

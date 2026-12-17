@@ -2,7 +2,7 @@
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -35,6 +35,19 @@ test('SDK · Node allein im leeren Arbeitsordner, Referenz, Rechte, YAML und ge�
   const { kit, cwd, run, fails } = workspace(t)
   const diagnosis = run('diagnose')
   assert.equal(diagnosis.reference.checks.length, 6)
+  assert.equal(diagnosis.household.pending,1)
+  const rule=join(kit,'beispiele','abfahrtsregel.json')
+  const result=run('rule',rule)
+  assert.equal(result.deviceCalls,0)
+  assert.deepEqual(result.unassigned,['display','light','button'])
+  assert.deepEqual(result.scenarios.map((row:{skipped:string|null})=>row.skipped),
+    ['Durch Umbuchung ersetzt',null,'Abgesagt','Ruhezeit'])
+  const invalid=join(cwd,'fremd.json')
+  const example=readFileSync(rule,'utf8')
+  writeFileSync(invalid,example.replace('{','{"key":"Test",'))
+  assert.match(fails('rule',invalid),/Vorlage/)
+  writeFileSync(invalid,example.replace('{','{"light":false,'))
+  assert.match(fails('rule',invalid),/doppelte/)
   assert.ok(diagnosis.reserved.includes('physiotherapy'))
   assert.ok(!existsSync(join(kit, 'node_modules')))
   assert.ok(!existsSync(join(kit, 'source', 'node_modules.nosync')))
@@ -89,6 +102,49 @@ test('SDK · Probe weist falsche Referenzen, ungenügende Fälle und ausführbar
   assert.match(fails('check', id), /Laufzeit/)
   writeFileSync(join(dir, 'index.cjs'), 'throw Error("Fremdcode ausgeführt")')
   assert.match(fails('check', id), /nur Manifest/)
+})
+
+test('SDK · eigenständiges Landesprofil prüfen, Regel ergänzen und Pflege übergeben', t => {
+  const { kit, cwd, run, fails } = workspace(t)
+  const file = (version: string) => join(kit, 'beispiele', 'country', 'xz-' + version + '.json')
+  const original = readFileSync(file('1.0.0'))
+  const diagnosis = run('diagnose')
+  assert.equal(diagnosis.responsibilities.length, 3)
+  assert.equal(diagnosis.country.length, 6)
+  assert.deepEqual(run('country', file('1.0.0')), diagnosis.country[3])
+  const initial = run('country', file('1.0.0'), file('1.1.0'))
+  assert.equal(initial.previous.sha256, createHash('sha256').update(original).digest('hex'))
+  assert.deepEqual(initial.checks.slice(2, 4).map((row: { code: string }) => row.code), ['XZ-1', 'XZ-2'])
+  const fix = run('country', file('1.1.0'), file('1.1.1'))
+  assert.equal(fix.previous.teamChanged, true)
+  assert.equal(fix.previous.retainedTests, 5)
+  assert.equal(fix.previous.retainedRules, 2)
+  assert.deepEqual(fix.checks, initial.checks)
+  assert.equal(fix.liveApproval, false)
+  assert.match(fails('country', file('1.1.1'), file('1.1.0')), /neuer/)
+
+  const mine = JSON.parse(original.toString('utf8'))
+  const path = join(cwd, 'ufer.json')
+  mine.id = 'country-ufer'
+  mine.prefix = 'UF'
+  mine.name = 'Ufer'
+  mine.rules[0].code = 'UF-A'
+  writeFileSync(path, JSON.stringify(mine))
+  assert.match(fails('country', path), /Prüffall/)
+  for (const test of mine.tests) test.code = 'UF-A'
+  writeFileSync(path, JSON.stringify(mine))
+  assert.equal(run('country', 'ufer.json').id, mine.id)
+  assert.match(fails('country', path, file('1.1.0')), /Modulkennung/)
+  assert.deepEqual(readFileSync(file('1.0.0')), original)
+  writeFileSync(path, '{"\\u0069d":"country-ufer",' + original.toString('utf8').slice(1))
+  assert.match(fails('country', path), /doppelte/)
+  writeFileSync(path, Buffer.alloc(65537))
+  assert.match(fails('country', path), /64 KiB/)
+  const link = join(cwd, 'kopie.json')
+  symlinkSync(file('1.1.1'), link)
+  assert.match(fails('country', link), /reguläre/)
+  writeFileSync(join(kit, 'beispiele', 'country', 'de-1.0.0.json'), '{}')
+  assert.match(fails('diagnose'), /de-1.0.0.json/)
 })
 
 test('SDK · Import ohne Aktivierung, Zusatzrolle und Verweise in derselben Akte',

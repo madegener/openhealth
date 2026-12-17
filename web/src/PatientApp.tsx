@@ -174,7 +174,21 @@ export function PatientApp() {
             <h2>Meine Unterlagen</h2>
             <p>Signierte Kopien von der Praxis erhalten und auf dem eigenen Gerät verwahren.
               Die heruntergeladene Datei im Browser öffnen. Sie funktioniert auch ohne Portalzugang.</p>
+            <details>
+              <summary>Nach der Entlassung · Deutsch / English</summary>
+              <p>Öffnen Sie die persönliche Testdatei der Klinik mit dem getrennten Kennwort im heruntergeladenen Leser.
+                Kontrollieren Sie den Stand vor der Weitergabe einer Notfallübersicht.</p>
+              <a className="btn" href="/uebersicht.html" download="uebersicht.html">Entlassungsübersicht herunterladen</a>
+            </details>
             <a className="btn" href="/unterlagen.html" download="unterlagen.html">Offline-Leser herunterladen</a>
+            <details>
+              <summary>Abholung und Testgeräte</summary>
+              <p>Für eine Fahrt im Offline-Leser unter „Haushalt“ eine Anfrage erstellen.
+                Der Begleitperson nur ihre Anfrage, den getrennten Code und den folgenden Leser geben.</p>
+              <a className="btn" href="/begleitung.html" download="begleitung.html">Leser für die Begleitung</a>
+              <p>Die Testanzeige öffnet nur neutrale Signalpläne. Keine Mappe oder Praxisdaten übergeben.</p>
+              <a className="btn" href="/anzeige.html" download="anzeige.html">Testanzeige herunterladen</a>
+            </details>
           </section>
           <p>Weitere Praxis? Öffnen Sie deren eigene Adresse separat. Prüfen Sie vor jeder Eingabe den Praxisnamen und die Adresse.
             Hier werden keine Codes gespeichert.</p>

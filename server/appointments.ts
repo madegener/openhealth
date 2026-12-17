@@ -49,10 +49,11 @@ const version = z.int().positive()
 const appointmentPatch = appointmentInput.partial().extend({revision:version}).refine(fields => Object.keys(fields).length > 1)
 const cancel = z.strictObject({revision:version,reason:z.string().trim().min(1).max(500)})
 
-export const fields = `id, revision, patient_id AS "patientId", user_id AS "userId", to_char(day, 'YYYY-MM-DD') AS date,
+const appointmentFields = (video: boolean) => `id, revision, patient_id AS "patientId", user_id AS "userId", to_char(day, 'YYYY-MM-DD') AS date,
   to_char(starts_at, 'HH24:MI') AS start, to_char(ends_at, 'HH24:MI') AS "end", type, room, protected_data, status,
-  series_id AS "seriesId",replaces_id AS "replacesId",session_id IS NOT NULL AS locked,
+  series_id AS "seriesId",replaces_id AS "replacesId",(session_id IS NOT NULL${video ? ' OR video_entry_id IS NOT NULL' : ''}) AS locked,
   cancelled_at AS "cancelledAt",cancelled_by AS "cancelledBy",cancellation_reason`
+export const fields = appointmentFields(true)
 
 export type StoredAppointment = Omit<Appointment,'notes'|'seriesId'|'replacesId'|'locked'|'cancelledAt'|'cancelledBy'|'cancellationReason'> & {
   protected_data:Buffer,seriesId:string|null,replacesId:string|null,locked:boolean,
@@ -103,7 +104,7 @@ export async function insertAppointment(db: PoolClient, input: NewAppointment, i
   const { patientId, userId, date, start, end, type, room, notes, status, seriesId, replacesId } = input
   const { rows } = await db.query<StoredAppointment>(`
     INSERT INTO appointments (id, patient_id, user_id, day, starts_at, ends_at, type, room, protected_data, status, series_id, replaces_id)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING ${fields}`,
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING ${appointmentFields(migrations.length >= 18)}`,
   [id, patientId, userId, date, start, end, type, room, sealJson('appointment/'+patientId+'/'+id,notes), status, seriesId, replacesId])
   return decode(rows[0])
 }
@@ -124,6 +125,35 @@ async function editable(db:PoolClient,req:Request,id:string,revision:number,patc
     throw new ApiError(409,'Bei übernommenen Terminen ist die Zuordnung unveränderlich. Bitte absagen und neu planen.')
   }
   return decode(current)
+}
+
+// Portal moves use the same series lock, conflict checks, audit and
+// invitation withdrawal as edits in the calendar. No second booking.
+export async function lockBooking(db:PoolClient,req:Request,id:string,revision:number,patientId:string,
+    patch?:Partial<NewAppointment>) {
+  const current=await editable(db,req,id,revision,patch)
+  if(current.patientId!==patientId || current.status!=='planned')
+    throw new ApiError(409,'Der Termin kann nicht umgebucht werden.')
+  return current
+}
+
+export async function updateBooking(db:PoolClient,req:Request,current:Appointment,patch:Partial<NewAppointment>) {
+  const id=current.id
+  const input = { ...current, ...patch }
+  if ((current.seriesId || current.replacesId) && input.patientId!==current.patientId) {
+    throw new ApiError(409,'Die Person eines verknüpften Termins kann nicht gewechselt werden.')
+  }
+  await checkAvailability(db, input, id)
+  const { patientId, userId, date, start, end, type, room, notes, status } = input
+  const { rows: [updated] } = await db.query<StoredAppointment>(`
+    UPDATE appointments SET patient_id = $2, user_id = $3, day = $4, starts_at = $5, ends_at = $6,
+      type = $7, room = $8, protected_data = $9, status = $10, revision = revision + 1 WHERE id = $1 RETURNING ${fields}`,
+  [id, patientId, userId, date, start, end, type, room, sealJson('appointment/'+patientId+'/'+id,notes), status])
+  await audit(db, req.user.id, 'appointment.updated', id, updated.patientId)
+  if(patientId!==current.patientId || userId!==current.userId || date!==current.date ||
+     start!==current.start || end!==current.end)
+    await withdrawForAppointment(db,current.patientId,id,req.user.id)
+  return decode(updated)
 }
 
 async function imported(db:PoolClient,id:string) {
@@ -257,21 +287,7 @@ export function appointmentRouter(pool: Pool) {
     const {revision,...patch} = appointmentPatch.parse(req.body)
     const result = await writeOnce(req,pool, async db => {
       const current=await editable(db,req,id,revision,patch)
-      const input = { ...current, ...patch }
-      if ((current.seriesId || current.replacesId) && input.patientId!==current.patientId) {
-        throw new ApiError(409,'Die Person eines verknüpften Termins kann nicht gewechselt werden.')
-      }
-      await checkAvailability(db, input, id)
-      const { patientId, userId, date, start, end, type, room, notes, status } = input
-      const { rows: [updated] } = await db.query<StoredAppointment>(`
-        UPDATE appointments SET patient_id = $2, user_id = $3, day = $4, starts_at = $5, ends_at = $6,
-          type = $7, room = $8, protected_data = $9, status = $10, revision = revision + 1 WHERE id = $1 RETURNING ${fields}`,
-      [id, patientId, userId, date, start, end, type, room, sealJson('appointment/'+patientId+'/'+id,notes), status])
-      await audit(db, req.user.id, 'appointment.updated', id, updated.patientId)
-      if(patientId!==current.patientId || userId!==current.userId || date!==current.date ||
-         start!==current.start || end!==current.end)
-        await withdrawForAppointment(db,current.patientId,id,req.user.id)
-      return decode(updated)
+      return updateBooking(db,req,current,patch)
     })
     res.json(result)
   })

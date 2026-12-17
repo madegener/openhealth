@@ -16,6 +16,7 @@ import { identifier, transaction } from './helpers.js'
 import { migrateModules } from './modules/index.js'
 import { insertEntry, insertPatient } from './patients.js'
 import { migrations } from './schema.js'
+import { videoSchema } from './video-schema.js'
 
 async function seedStaff(db: PoolClient, admin: User, issuer: string) {
   const users = [admin]
@@ -111,6 +112,8 @@ export async function migrate(pool: Pool, identity: BootstrapIdentity, seedDemo:
         ADD FOREIGN KEY (module_id) REFERENCES module_installations(id)`)
     }
     if (current < 15 && migrations.length>=15) await migrateWaitingPreferences(db)
+    // On fresh installations the calendar and chart foreign keys are created above.
+    if (current < 18 && migrations.length>=18) await db.query(videoSchema)
     await syncAccess(db, current < 4)
     if (examples) await seedExamples(db, examples)
   })

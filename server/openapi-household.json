@@ -1,0 +1,284 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenHealth Home · Terminabgleich",
+    "version": "8.0.0-alpha.1",
+    "description": "Lokaler Versuch mit erfundenen Daten. Erfordert ein eingeschaltetes Terminportal. Anonyme Aufrufe ohne Praxisanmeldung, Code nur im JSON-Körper. Für den Empfang gilt praxisweiter Zugriff. Termine in deutscher Ortszeit. WishFile und AppointmentFile sind unsignierte lokale Dateien ohne Zugriffsrechte. Quelle und Inhalt separat prüfen. Ablauf in docs/terminabgleich.md."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "SessionCookie": [],
+      "SessionHeader": []
+    }
+  ],
+  "paths": {
+    "/portal/wishes": {
+      "post": {
+        "operationId": "submitPortalWish",
+        "summary": "Bestätigten Wunschzeitraum anfragen",
+        "description": "Wunschdatei lokal prüfen. Nur die bestätigte Zeit mit Kontakt und zufälligem Beleg aus 24 Bytes senden. Beginn vor Ende, innerhalb der nächsten 180 Tage. Gleiche Eingabe und gleicher Beleg ergeben dieselbe Anfrage. Der Empfang muss eine Freigabe vorschlagen und die Zustimmung abwarten.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WishRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Anfrage eingegangen, keine Reservierung.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Geänderter Stand oder Zeitfenster nicht mehr verfügbar. Erneut abrufen."
+          },
+          "423": {
+            "description": "Zugang während der Pilotsimulation gesperrt."
+          },
+          "default": {
+            "$ref": "openapi-modules.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/portal/status": {
+      "post": {
+        "operationId": "checkPortalRequest",
+        "summary": "Stand einer Anfrage mit Abrufbeleg prüfen",
+        "description": "Bei einer vorgeschlagenen Umbuchung bleibt slot bis zur abschließenden Bestätigung verbindlich. Bei review ist die Ausgabe einer Datei bis zur Klärung gesperrt. Ein direkt im Kalender geänderter Termin erfordert Rücksprache.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Query"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Zeit und Stand, gegebenenfalls Umbuchungsvorschlag.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Geänderter Stand oder Zeitfenster nicht mehr verfügbar. Erneut abrufen."
+          },
+          "423": {
+            "description": "Zugang während der Pilotsimulation gesperrt."
+          },
+          "default": {
+            "$ref": "openapi-modules.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/portal/move": {
+      "post": {
+        "operationId": "answerPortalMove",
+        "summary": "Zur vorgeschlagenen Umbuchung Stellung nehmen",
+        "description": "Antwort mit Beleg und aktueller Revision senden. Zustimmung allein verschiebt den Termin noch nicht. Eine Ablehnung entfernt den Vorschlag.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveResponse"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aktualisierter Stand der bisherigen Buchung.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Geänderter Stand oder Zeitfenster nicht mehr verfügbar. Erneut abrufen."
+          },
+          "423": {
+            "description": "Zugang während der Pilotsimulation gesperrt."
+          },
+          "default": {
+            "$ref": "openapi-modules.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/portal/appointment": {
+      "post": {
+        "operationId": "exportPortalAppointment",
+        "summary": "Bestätigung, Vorschlag oder Absage für Home abrufen",
+        "description": "Erfordert geprüften Stand. Antwort nur für die ursprüngliche Buchung. Kennung pro Buchung, ohne Zugriffswirkung. Nur proposed enthält proposal mit abweichender Zeit. Bei Absage ist die Dateirevision um eins höher als die Abrufrevision.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Datei zur lokalen Prüfung in Home.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentFile"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Geänderter Stand oder Zeitfenster nicht mehr verfügbar. Erneut abrufen."
+          },
+          "423": {
+            "description": "Zugang während der Pilotsimulation gesperrt."
+          },
+          "default": {
+            "$ref": "openapi-modules.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/portal-staff/bookings": {
+      "get": {
+        "operationId": "listPortalBookings",
+        "summary": "Geplante Portalbuchungen für Umbuchungen lesen",
+        "description": "Nur künftige, unveränderte und passende Portalbuchungen. Zeiten über die Freigaben aus GET /portal-staff zuordnen.",
+        "x-required-permissions": [
+          "core.patients.read",
+          "core.calendar.read",
+          "core.calendar.manage"
+        ],
+        "responses": {
+          "200": {
+            "description": "Buchungen mit Versionsständen und Vorschlägen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bookings"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Zugang während der Pilotsimulation gesperrt."
+          },
+          "default": {
+            "$ref": "openapi-modules.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/portal-staff/requests/{id}/move": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "managePortalMove",
+        "summary": "Umbuchung vorschlagen, Antwort am Telefon erfassen, zurückziehen oder abschließen",
+        "description": "offer nutzt eine andere freigegebene Zeit gleicher Terminart. phone gilt nur bei telefonisch angelegten Anfragen. withdraw verwirft den Vorschlag. commit verschiebt nach Zustimmung denselben Kalendereintrag. Abgleich aller drei Revisionen. Wiederholungen mit identischem Idempotency-Key und Inhalt senden.",
+        "x-required-permissions": [
+          "core.patients.read",
+          "core.calendar.read",
+          "core.calendar.manage"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aktuelle Revision der Anfrage.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Geänderter Stand oder Zeitfenster nicht mehr verfügbar. Erneut abrufen."
+          },
+          "423": {
+            "description": "Zugang während der Pilotsimulation gesperrt."
+          },
+          "default": {
+            "$ref": "openapi-modules.json#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie": {
+        "$ref": "openapi-pilot.json#/components/securitySchemes/SessionCookie"
+      },
+      "SessionHeader": {
+        "$ref": "openapi-pilot.json#/components/securitySchemes/SessionHeader"
+      }
+    },
+    "schemas": {
+      "WishRequest":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"code":{"type":"string","pattern":"^[0-9a-f]{48}$"},"contact":{"type":"object","properties":{"firstName":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\p{Cc}\\p{Cf}]+$"},"lastName":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\p{Cc}\\p{Cf}]+$"},"birthDate":{"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},"phone":{"type":"string","pattern":"^[0-9+() /.-]{3,48}$"}},"required":["firstName","lastName","birthDate","phone"],"additionalProperties":false},"confirmed":{"type":"boolean","const":true},"wish":{"type":"object","properties":{"date":{"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},"start":{"type":"string","pattern":"^(?:[01]\\d|2[0-3]):[0-5]\\d$"},"end":{"type":"string","pattern":"^(?:[01]\\d|2[0-3]):[0-5]\\d$"}},"required":["date","start","end"],"additionalProperties":false}},"required":["code","contact","confirmed","wish"],"additionalProperties":false},
+      "MoveCommand":{"$schema":"https://json-schema.org/draft/2020-12/schema","oneOf":[{"type":"object","properties":{"revision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"confirmed":{"type":"boolean","const":true},"appointmentRevision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"patientRevision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"action":{"type":"string","const":"offer"},"slotId":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}},"required":["revision","confirmed","appointmentRevision","patientRevision","action","slotId"],"additionalProperties":false},{"type":"object","properties":{"revision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"confirmed":{"type":"boolean","const":true},"appointmentRevision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"patientRevision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"action":{"type":"string","const":"phone"},"accept":{"type":"boolean"}},"required":["revision","confirmed","appointmentRevision","patientRevision","action","accept"],"additionalProperties":false},{"type":"object","properties":{"revision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"confirmed":{"type":"boolean","const":true},"appointmentRevision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"patientRevision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"action":{"type":"string","const":"withdraw"}},"required":["revision","confirmed","appointmentRevision","patientRevision","action"],"additionalProperties":false},{"type":"object","properties":{"revision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"confirmed":{"type":"boolean","const":true},"appointmentRevision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"patientRevision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"action":{"type":"string","const":"commit"}},"required":["revision","confirmed","appointmentRevision","patientRevision","action"],"additionalProperties":false}]},
+      "MoveResponse":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"code":{"type":"string","pattern":"^[0-9a-f]{48}$"},"revision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"accept":{"type":"boolean"},"confirmed":{"type":"boolean","const":true}},"required":["code","revision","accept","confirmed"],"additionalProperties":false},
+      "ExportRequest":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"code":{"type":"string","pattern":"^[0-9a-f]{48}$"},"revision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"status":{"type":"string","enum":["booked","cancelled"]},"confirmed":{"type":"boolean","const":true}},"required":["code","revision","status","confirmed"],"additionalProperties":false},
+      "AppointmentFile":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"day":{"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},"time":{"type":"string","pattern":"^(?:[01]\\d|2[0-3]):[0-5]\\d$"},"format":{"type":"string","const":"openhealth-appointment-v1"},"synthetic":{"type":"boolean","const":true},"id":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"revision":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"status":{"type":"string","enum":["confirmed","proposed","cancelled"]},"proposal":{"type":"object","properties":{"day":{"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},"time":{"type":"string","pattern":"^(?:[01]\\d|2[0-3]):[0-5]\\d$"}},"required":["day","time"],"additionalProperties":false}},"required":["day","time","format","synthetic","id","revision","status"],"additionalProperties":false},
+      "WishFile":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"format":{"type":"string","const":"openhealth-wish-v1"},"synthetic":{"type":"boolean","const":true},"day":{"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},"start":{"type":"string","pattern":"^(?:[01]\\d|2[0-3]):[0-5]\\d$"},"end":{"type":"string","pattern":"^(?:[01]\\d|2[0-3]):[0-5]\\d$"}},"required":["format","synthetic","day","start","end"],"additionalProperties":false},
+      "Query":{"type":"object","additionalProperties":false,"required":["code"],"properties":{"code":{"$ref":"#/components/schemas/WishRequest/properties/code"}}},
+      "Receipt":{"type":"object","additionalProperties":false,"required":["revision","status","slot"],"properties":{"revision":{"type":"integer","minimum":1},"status":{"enum":["requested","offered","agreed","booked","declined","withdrawn","conflict","changed","cancelled"]},"slot":{"$ref":"#/components/schemas/WishRequest/properties/wish"},"move":{"type":"object","additionalProperties":false,"required":["slot","agreed","available"],"properties":{"slot":{"$ref":"#/components/schemas/WishRequest/properties/wish"},"agreed":{"type":"boolean"},"available":{"type":"boolean"}}},"review":{"const":true}}},
+      "Booking":{"type":"object","additionalProperties":false,"required":["id","revision","channel","contact","appointmentRevision","patientRevision","slotId"],"properties":{"id":{"type":"string","format":"uuid"},"revision":{"type":"integer","minimum":1},"channel":{"enum":["web","phone"]},"contact":{"$ref":"#/components/schemas/WishRequest/properties/contact"},"appointmentRevision":{"type":"integer","minimum":1},"patientRevision":{"type":"integer","minimum":1},"slotId":{"type":"string","format":"uuid"},"move":{"type":"object","additionalProperties":false,"required":["slotId","agreed","available"],"properties":{"slotId":{"type":"string","format":"uuid"},"agreed":{"type":"boolean"},"available":{"type":"boolean"}}}}},
+      "Bookings":{"type":"array","items":{"$ref":"#/components/schemas/Booking"}},
+      "Result":{"type":"object","additionalProperties":false,"required":["revision"],"properties":{"revision":{"type":"integer","minimum":1}}}
+    }
+  }
+}

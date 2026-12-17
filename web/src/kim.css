@@ -1,0 +1,10 @@
+.kim .ops-actions > p {flex:1 1 270px}
+.kim [aria-pressed=true] {border-color:var(--dark-blue);color:var(--dark-blue);background:var(--subtle)}
+.kim .btn {white-space:normal;min-height:38px;height:auto}
+.kim .ops-actions label {max-width:100%}
+.kim-letter,.kim-log {display:grid;gap:6px;min-width:0;line-height:1.55}
+.kim-letter {border:1px solid var(--border,#d6dee7);padding:16px;border-radius:10px}
+.kim-letter > div {white-space:pre-wrap;background:var(--subtle);padding:12px;border-radius:6px}
+.kim-log {grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));color:var(--dark-blue)}
+.kim-review {min-width:0}
+.kim [role=status] {font-weight:600;color:var(--dark-blue)}

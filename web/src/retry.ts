@@ -4,6 +4,7 @@ const pending = new Map<string,string>()
 export function resetRetries() { pending.clear() }
 
 const localMutations = [
+  /^\/portal-staff\/requests\/[a-f0-9-]+\/move$/,
   /^\/modules\/[a-z0-9-]+\/patients\/[a-f0-9-]+\/quota-drafts\/[a-f0-9-]+\/(?:session|report)$/,
   /^\/modules\/remedies\/patients\/[a-f0-9-]+\/review$/,
   /^\/pilots(?:\/[a-f0-9-]+(?:\/(?:report|stop))?)?$/,

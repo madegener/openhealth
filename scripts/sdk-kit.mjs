@@ -44,8 +44,15 @@ function add(name, bytes = readFileSync(name)) {
 }
 add('sdk.cjs', result.outputFiles[0].contents)
 add('README.md', readFileSync('docs/sdk-werkstatt.md'))
+add('landesmodul-sdk.md', readFileSync('docs/landesmodul-sdk.md'))
 add('LICENSE')
 add('modules/manifest.schema.json')
+add('modules/household.schema.json', readFileSync('docs/examples/household.schema.json'))
+add('beispiele/abfahrtsregel.json', readFileSync('docs/examples/abfahrtsregel.json'))
+const countryFolder = 'docs/examples/country/'
+const countryFiles = ['de', 'xz'].flatMap(id => ['1.0.0', '1.1.0', '1.1.1'].map(v => id + '-' + v + '.json'))
+add('modules/country.schema.json', readFileSync(countryFolder + 'country.schema.json'))
+for (const name of countryFiles) add('beispiele/country/' + name, readFileSync(countryFolder + name))
 const schemas = ['modulprobe', 'academy', 'reservations'].map(id => id + '.schema.json')
 for (const name of schemas) add('modules/' + name, readFileSync('docs/examples/' + name))
 const reference = 'docs/examples/sprachwerkstatt/'
@@ -59,6 +66,8 @@ for (const name of [...packages, 'esbuild']) {
     (name === 'esbuild' ? '/LICENSE.md' : '/LICENSE')))
 }
 for (const name of [...inputs.filter(name => !name.startsWith('node_modules/')), 'scripts/sdk-kit.mjs',
+  'docs/landesmodul-sdk.md', ...['country.schema.json', ...countryFiles].map(name => countryFolder + name),
+  'docs/examples/household.schema.json', 'docs/examples/abfahrtsregel.json', 'shared/household-office.ts',
   'package.json', 'package-lock.json', 'tsconfig.json', 'docs/sdk-werkstatt.md', reference + 'manifest.json', reference + 'probe.json',
   'modules/manifest.schema.json', ...[...schemas, ...group].map(name => 'docs/examples/' + name), 'LICENSE']) {
   add('source/' + name, readFileSync(name))

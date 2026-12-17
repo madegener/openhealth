@@ -1,8 +1,9 @@
 import type {SearchTarget} from '../../shared/search'
 import { ReportAssistant } from './ReportAssistant'
+import type { ProtocolAcceptance } from '../../shared/session-protocol'
 import type { ReportPassage } from '../../shared/ai-report'
 import { berlinTime, fromBerlin } from '../../shared/records'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CircleCheck, ClipboardList, FileVolume2, LoaderCircle, LockKeyhole, Plus, Search, Sparkles } from 'lucide-react'
 import type { ChartEntry, Patient, User } from '../../shared/types'
 import type { Draft, Practice } from '../../shared/practice'
@@ -11,6 +12,7 @@ import { ArchiveButton, RecordHistory, useAmendments } from './RecordHistory'
 import { api, ApiError, Avatar, Empty, err, ErrorBox, fileApi, formatTimestamp, fullName, Loading, Modal, padDate, useAction, useQuery } from './common'
 
 type RecordProps = {patient:Patient,me:User}
+const SessionProtocol=lazy(()=>import('./SessionProtocol').then(m=>({default:m.SessionProtocol})))
 const maxFile = 10*1024*1024
 export { Documents } from './Documents'
 
@@ -59,7 +61,7 @@ type EditorProps = RecordProps & {path:string,practice:Practice,close:()=>void}
 function DraftLoader(props:EditorProps) {
   const {data,error} = useQuery<Draft>(props.path+'/draft')
   if (!data) return <Modal title="Akteneintrag" onClose={props.close}><Loading error={error}/></Modal>
-  return <NoteEditor {...props} initial={data}/>
+  return <NoteEditor key={props.path} {...props} initial={data}/>
 }
 
 function NoteEditor({patient,me,path,practice,initial,close}: EditorProps & {initial:Draft}) {
@@ -92,6 +94,7 @@ function NoteEditor({patient,me,path,practice,initial,close}: EditorProps & {ini
   },[proposal,stale])
   const assistant = useAction()
   const [report,setReport]=useState(false)
+  const [protocol,setProtocol]=useState(false)
   const [adopting,setAdopting]=useState(false)
   const ai = useQuery<{model:string|null,whisper:boolean}>(can(me,'core.ai.use')?'/ai':null)
 
@@ -128,12 +131,13 @@ function NoteEditor({patient,me,path,practice,initial,close}: EditorProps & {ini
   },[title,content,treated,stale])
   const keep=()=>stale ? askLeave(true) : action.run(async()=>{ await flush();close() })
   const busy = action.busy || assistant.busy || adopting
-  async function acceptPassage({text,token}:ReportPassage) {
+  async function acceptPassage(passage:ReportPassage|ProtocolAcceptance) {
     setAdopting(true)
     try {
       await flush()
-      const saved=await api<{revision:number,content:string}>(path+'/ai/report/accept','POST',
-        {text,token,revision:rev.current,confirmed:true})
+      const session='corrected' in passage
+      const saved=await api<{revision:number,content:string}>(path+(session?'/ai/session/accept':'/ai/report/accept'),'POST',
+        {text:passage.text,token:passage.token,revision:rev.current,confirmed:true,...(session && {corrected:passage.corrected})})
       rev.current=saved.revision
       last.current={...last.current,content:saved.content}
       setContent(saved.content)
@@ -143,7 +147,7 @@ function NoteEditor({patient,me,path,practice,initial,close}: EditorProps & {ini
   const hasText = !!(title||content||treated)
   return <Modal title="Akteneintrag" className="note-editor" onClose={()=>!busy && keep()}>
     <form className="form-grid" onSubmit={action.submit(async()=>{
-      if (stale || busy || proposal || report) return
+      if (stale || busy || proposal || report || protocol) return
       await flush()
       await save(path+'/entries','POST',{title,content,treatedAt:treated?fromBerlin(treated):undefined,draftRevision:rev.current})
       close()
@@ -163,7 +167,17 @@ function NoteEditor({patient,me,path,practice,initial,close}: EditorProps & {ini
       </label>
       <label className="wide">Dokumentation<textarea required readOnly={stale} disabled={busy} rows={8} maxLength={30000} value={content} onChange={e=>setContent(e.target.value)}/></label>
       <small className="wide note-status"><LockKeyhole size={14}/>{stale ? 'Lokale Fassung' : saving || 'Persönlicher Entwurf'} · Nur für Sie sichtbar</small>
-      {!stale && (ai.data?.model || ai.data?.whisper) && <section className="wide suggestion">
+      {!stale && !proposal && !report && <div className="wide record-buttons">
+        <button type="button" className="btn" disabled={busy} aria-expanded={protocol} onClick={()=>setProtocol(!protocol)}>
+          <ClipboardList/>{protocol?'Protokoll schließen':'Sitzungsprotokoll'}
+        </button>
+      </div>}
+      {!stale && protocol && <Suspense fallback={<Loading/>}><SessionProtocol path={path} ai={ai.data} disabled={busy} content={content}
+        accept={acceptPassage} append={text=>{
+          if (!title) setTitle('Sitzungsprotokoll')
+          setContent([content,text].filter(Boolean).join('\n\n'))
+        }}/></Suspense>}
+      {!stale && !protocol && (ai.data?.model || ai.data?.whisper) && <section className="wide suggestion">
         <div className="record-buttons">
           {ai.data?.model && !proposal && <button type="button" className="btn" disabled={busy} aria-expanded={report}
             onClick={()=>setReport(!report)}><Sparkles/>{report?'Berichtshilfe schließen':'Bericht mit Fundstellen'}</button>}
@@ -218,7 +232,7 @@ function NoteEditor({patient,me,path,practice,initial,close}: EditorProps & {ini
         }}>{discard?'Wirklich verwerfen?':'Entwurf verwerfen'}</button>}
         <span className="grow"/>
         <button type="button" className="btn" onClick={keep} disabled={busy}>Schließen</button>
-        <button className="btn primary" disabled={busy || !!proposal || report}><CircleCheck/>Eintrag freigeben</button>
+        <button className="btn primary" disabled={busy || !!proposal || report || protocol}><CircleCheck/>Eintrag freigeben</button>
       </footer>}
     </form>
   </Modal>

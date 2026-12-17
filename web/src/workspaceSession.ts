@@ -1,16 +1,16 @@
 import type { User } from '../../shared/types'
 import { api, ApiError, setSessionId } from './common'
 
-type Account = { user: User, accountUrl: string, adminUrl?: string, catalogRevision?: string }
+type Account = { user: User, accountUrl: string, adminUrl?: string, catalogRevision?: string, environment?: 'test'|'practice' }
 type Session = Account & { sessionId: string, idleSeconds: number, idleUntil: string, expiresAt: string, serverNow?: string }
-export type Me = (Session | { user: null }) & { environment?: 'test'|'practice' }
+export type Me = Session | { user: null, environment?: Account['environment'] }
 export type WorkspaceSession = Account & { lock: () => void, logout: () => void, switchUser: () => void }
 type LoginState = { locked?: boolean, error?: string, retry?: () => void }
 export type Screen = WorkspaceSession | LoginState | undefined
 
 export function openWorkspace(session: Session, show: (screen: Screen) => void) {
   const { sessionId, user, accountUrl, adminUrl, catalogRevision } = session
-  let workspace: WorkspaceSession = { user, accountUrl, adminUrl, catalogRevision,
+  let workspace: WorkspaceSession = { user, accountUrl, adminUrl, catalogRevision, environment:session.environment,
     lock: () => end('lock'), logout: () => end('logout'), switchUser: () => end('switch') }
   // The backend caps the session at the first grant expiry. Compensate for
   // workstation clock drift, including when browser activity extends idle time.
@@ -118,9 +118,9 @@ export function openWorkspace(session: Session, show: (screen: Screen) => void) 
       if (epoch !== visibilityEpoch || document.hidden) return
       covered = false
       document.documentElement?.classList.remove('coverage-await')
-      if (current.catalogRevision !== workspace.catalogRevision ||
+      if (current.catalogRevision !== workspace.catalogRevision || current.environment !== workspace.environment ||
           JSON.stringify(current.user) !== JSON.stringify(workspace.user)) {
-        workspace = { ...workspace, user: current.user, catalogRevision: current.catalogRevision, adminUrl: current.adminUrl }
+        workspace = { ...workspace, user: current.user, catalogRevision: current.catalogRevision, adminUrl: current.adminUrl, environment:current.environment }
         show(workspace)
       }
       scheduleLock(Date.parse(current.idleUntil) + offset)

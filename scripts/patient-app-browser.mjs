@@ -70,6 +70,12 @@ test('Patienten-App · zwei Installationsbereiche, Termin, Plan, befristete Einz
     assert.equal(reader.suggestedFilename(),'unterlagen.html')
     assert.equal((await readFile(await reader.path())).equals(await readFile('dist/client/unterlagen.html')),true)
     await reader.delete()
+    await p.getByText('Nach der Entlassung · Deutsch / English',{exact:true}).click()
+    const [overview]=await Promise.all([p.waitForEvent('download'),
+      p.getByRole('link',{name:'Entlassungsübersicht herunterladen'}).click()])
+    assert.equal(overview.suggestedFilename(),'uebersicht.html')
+    assert.deepEqual(await readFile(await overview.path()),await readFile('dist/client/uebersicht.html'))
+    await overview.delete()
     const inspection=await profile.newCDPSession(p)
     assert.deepEqual((await inspection.send('Page.getAppManifest')).errors,[])
     assert.deepEqual((await inspection.send('Page.getInstallabilityErrors')).installabilityErrors,[])

@@ -1,32 +1,38 @@
-# OpenHealth 7.0.0-alpha.1
+# Noch nicht veröffentlicht · Schema 18
 
-15. Dezember 2026 · Entwicklungsstand für synthetische Daten.
+- [KIM-Labor](docs/kim.md) mit Testpostfächern, Briefprüfung, verschlüsseltem Dateiaustausch, Quittungen, Antworten und Aktenbezug.
+- [Videosprechstunde](docs/video.md) mit lokalem WebRTC, Wartezimmer, widerrufbaren Einladungen und einmaliger Dokumentation eines Einzeltermins.
+- [Sitzungsprotokoll](docs/session-protocol.md) mit manueller Vorlage, optionaler lokaler Zuordnung, Fundstellen, Korrekturen und zwanzig synthetischen Testfällen.
+- Die Migration von Schema 17 erhält bestehende Akten. Bei der Wiederherstellung verfallen Videoeinladungen und der Videodienst wird abgeschaltet. Der unabhängige Archivleser unterstützt zusätzlich Schema 18.
+
+# OpenHealth 10.0.0-alpha.1
+
+16. Dezember 2026 · Entwicklungsstand für synthetische Daten.
 
 ## Umfang
 
-Mit [OpenHealth Home](docs/home.md) bereitet Maja Testfall ihren nächsten
-Termin vor. Die Schritte 6.1 bis 6.6 reichen vom privaten Wochenziel bis
-zu einer geprüften Gesprächsnotiz. Die Physiotherapie bleibt erster Pilotbereich.
+Die [Landesprobe](docs/landesmodule.md) verbindet die Schritte 9.1 bis 9.6.
+Zwei lokale Testpraxen planen und bestätigen sechs Physiotherapietermine
+einschließlich eines Ersatzes. Sie vergleichen die gemeinsamen Fakten und
+die erwarteten Unterschiede ihrer regionalen Belege.
 
 ## Änderungen
 
-- [Offline-Tagebuch](docs/tagebuch.md) mit Planbezug, Erinnerung,
-  Messwerten von Hand und kontrollierter Übernahme aus zwei Dateiformaten.
-- Quellenbezogene lokale Suche, Themen und Wochenrückblick mit offenen Tagen.
-- Priorisierte Fragen, getrennte Papier- und Dateivorschau und optionale Anlage.
-- [Terminfragen](docs/praxisfragen.md) mit Einladungen, erneuter Zustellung,
-  gesondertem Eingangsbeleg, Antwort und bewusstem Akteneintrag.
-- Eigene Notiz, Vereinbarung und Gesprächsstatus in der privaten Mappe.
+- [Landesvertrag und SDK](docs/landesmodul-sdk.md) mit zeitabhängigen
+  Regeln, lokalisierten Bezeichnungen und eigenem Profil für die erfundene
+  Insel Auen. Eine Sprache lässt sich unabhängig vom Profil wählen.
+- Signierte Testfassungen mit Regelquellen und Prüffällen. Schlüsselwechsel,
+  Übergabe der Betreuung und Rückkehr zur vorherigen Fassung.
+- [Wiederholbarer Paketbau](docs/landesmodule-paketbau.md) und eigener
+  Vergleich der Archive. Musterbelege und getrennte, kleine Prüfergebnisse.
 
 ## Migration
 
-Ausgangspunkt ist 6.0.0-alpha.1 mit Schema 17 und REST-API v1.
-Es ist keine Schemaänderung erforderlich. Den [Wechsel auf 7.0](docs/wartung.md#wechsel-auf-70-alpha)
-mit Testdaten durchführen. Die neue Leserfassung übernimmt private Dateien
-aus 6.0. Frühere Dateien aufbewahren. Nach dem Speichern ist die neue
-Leserfassung erforderlich. Die Praxis sichert ihre eigenen Daten getrennt.
-Die Patienten-App erweitert ihren bestehenden Funktionsschalter um Terminfragen.
-Die [Ausgabe signierter Kopien](docs/mappen-ausgabe.md) bleibt optional.
+Ausgangspunkt ist 9.0.0-alpha.1 mit Schema 17 und REST-API v1.
+Es ist keine Schemaänderung erforderlich. Den [Wechsel auf 10.0](docs/wartung.md#wechsel-auf-100-alpha)
+mit Testdaten durchführen. Bisherige Leser und Dateien getrennt behalten.
+Landesmodule verwenden ein eigenes Format. Nur die Übungsseite öffnet
+diese Pakete. Gespeicherte Übungsstände bleiben außerhalb des Praxisservers.
 
 Für die Probe dieselben Datenbank-, Keycloak- und Proxy-Images
 und dasselbe Profil verwenden. Die letzte vollständige Sicherung
@@ -50,6 +56,24 @@ Installation und den Sicherungszeitplan erst nach Kontrolle umstellen.
 Bei laufender Pilotsimulation den angehaltenen Zustand prüfen.
 
 ## Bekannte Grenzen
+
+Beide Profile und alle Regeln sind Übungsbeispiele. Schlüssel und
+Pflegezusagen gehören zu simulierten Teams. Belege, Übungsstände und
+Vergleichsdateien sind lesbar und unsigniert. Die Prüfung mit unabhängigen
+Betreuungsteams und lokalen Fachleuten steht aus. Keine Abrechnung,
+Zulassung oder Ländereinführung.
+
+Der Übungsfall ist vorgegeben. Rollenwechsel und unsignierte Übergaben
+prüfen keine Identität. Die Nachrichten und Belege sind im Klartext.
+Die persönliche Übersicht und gespeicherte Stände sind Momentaufnahmen.
+Ausdrucke und bestehende Kopien lassen sich nicht zurückrufen. Fachliche
+Prüfung, Übersetzungsabnahme und externe Partner stehen aus.
+
+Der Abgleich erfolgt durch persönliche Dateiübergabe. Termin-, Wunsch-,
+Signal- und Tasterdateien sind unverschlüsselt und unsigniert. Die Steuerung
+erfährt Änderungen erst beim Einlesen der aktuellen Fassung. Bis zum Abgleich
+ausschalten. Die Probe mit virtuellen Geräten ersetzt keine Prüfung in einem
+Haushalt. Eine Sprachwiedergabe hängt von den installierten lokalen Stimmen ab.
 
 Die öffentlichen Einladungen im Übungspaket dienen nur dem Offlineversuch.
 Für echte Testinstallationen eigene Einladungen ausstellen. Die beidseitig

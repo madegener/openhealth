@@ -47,6 +47,9 @@ export async function reconcile(pool:Pool,data:unknown) {
     }
     await db.query('DELETE FROM sessions')
     await db.query('DELETE FROM oidc_flows')
+    // A snapshot must never bring back usable room invitations or live connections.
+    await db.query('DELETE FROM video_rooms')
+    await db.query('UPDATE video_service SET enabled=false')
     const {rows}=await db.query('UPDATE users SET active=false WHERE id=ANY($1::uuid[]) AND active RETURNING id',[disable])
     if (rows.length!==disable.length) throw new Error('Sperrliste stimmt nicht mit aktiven Konten überein.')
     for(const row of rows) await audit(db,owner,'recovery.blocked',row.id)

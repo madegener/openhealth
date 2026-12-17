@@ -89,7 +89,10 @@ test('Ausstieg mit unabhängiger Kontrolle von Wiederholungsimport, Dokumenten, 
     if (message.begin) await call('/patients',{firstName:'Neue',lastName:'Aufnahme',birthDate:'2005-01-03'})
   })
   // Every new table needs an explicit export decision.
-  const excluded=['sessions','oidc_flows','oidc_logout_events','data_protection','saved_operations','event_consumers']
+  // The permanent appointment link is exported. Temporary room credentials and
+  // the switch that enables a conference service belong to this installation.
+  const excluded=['sessions','oidc_flows','oidc_logout_events','data_protection','saved_operations','event_consumers',
+    'video_service','video_rooms']
   const actual=await pool.query('SELECT tablename FROM pg_tables WHERE schemaname=current_schema()')
   assert.deepEqual([...exported,...excluded].sort(),actual.rows.map(r=>r.tablename).sort())
   assert.equal((await call('/exit')).counts.patients,3)
@@ -119,7 +122,7 @@ with open(sys.argv[1],'xb') as f:
   assert.equal(read(path,'--table','import_records').length,20)
   assert.equal(read(path,'--table','module_installations')[0].active,false)
   assert.equal(read(path,'--table','rehearsal_runs')[0].protocol.profile.site,'Probe')
-  assert.equal(receipt.schema,17)
+  assert.equal(receipt.schema,18)
   const versions=read(path,'--table','workflow_versions')
   assert.equal(versions.length,1)
   assert.equal(versions[0].original_rule,rule.id)
@@ -151,15 +154,22 @@ with open(sys.argv[1],'xb') as f:
   const mutate=spawnSync('python3',['-I','-B','-c',`import json,sys,zipfile,hashlib
 with zipfile.ZipFile(sys.argv[1]) as z:
     original={path:z.read(path) for path in z.namelist()}
-for case in ('damaged','missing','cross','unsafe','old','previous','schema13','schema15','schema16','future','nopilot','badlink','badteam','badactor','gap',
+for case in ('damaged','missing','cross','unsafe','old','previous','schema13','schema15','schema16','schema17','future','nopilot','badlink','badteam','badactor','gap',
              'noversions','badversion','badrevision','badnotify','badcondition','migration','deleted'):
     files=original.copy()
     info=json.loads(files['manifest.json'])
     def update(key,rows):
         data=files[key]=''.join(json.dumps(row)+'\\n' for row in rows).encode()
         info['files'][key].update(rows=len(rows),bytes=len(data),sha256=hashlib.sha256(data).hexdigest())
+    if case in ('old','previous','schema13','schema15','schema16','schema17'):
+        key='tables/appointments.jsonl'
+        update(key,[{k:v for k,v in json.loads(line).items() if k!='video_entry_id'} for line in files[key].splitlines()])
     if case in ('old','previous','schema13','schema15'):
         del files['tables/extension_records.jsonl'],info['files']['tables/extension_records.jsonl']
+    if case=='schema17':
+        info.update(schema=17,version='10.0.0-alpha.1')
+        key='tables/schema_versions.jsonl'
+        update(key,[json.loads(line) for line in files[key].splitlines()][:17])
     if case=='schema16':
         info.update(schema=16,version='3.0.0-alpha.1')
         key='tables/schema_versions.jsonl'
@@ -215,7 +225,7 @@ for case in ('damaged','missing','cross','unsafe','old','previous','schema13','s
         update(versions,[version,dict(version,action='deleted',revision=2,id=unknown)] if case=='deleted' else [version])
         update(rules,[] if case=='deleted' else [rule])
     if case=='future':
-        info['schema']=18
+        info['schema']=19
     if case in ('badlink','badteam','badactor','gap'):
         key='tables/pilot_runs.jsonl'
         row=json.loads(files[key])
@@ -247,6 +257,7 @@ for case in ('damaged','missing','cross','unsafe','old','previous','schema13','s
             archive.writestr(name,data)
 `,path,read(path,'--list').find((p:{id:string})=>p.id!==pid).id],{encoding:'utf8'})
   assert.equal(mutate.status,0,mutate.stderr)
+  assert.equal(read(path+'schema17').schema,17)
   assert.equal(read(path+'schema16').schema,16)
   assert.equal(read(path+'schema15').schema,15)
   assert.equal(read(path+'schema13').schema,13)
@@ -356,7 +367,7 @@ test('Ausstieg · Rechnung, Storno und Gegenbuchungen behalten Beträge und Leis
   assert.equal(module_entries.find((r:{values:{kind:string}})=>r.values.kind==='Korrektur').values.corrects,paymentId)
 })
 
-test('Ausstieg · Schema 17 mit beantworteter Planfrage und freiem Portalfenster im unabhängigen Leser',pg,async t=>{
+test('Ausstieg · Schema 18 mit beantworteter Planfrage und freiem Portalfenster im unabhängigen Leser',pg,async t=>{
   const {pool,user,call,folder}=await setup(t)
   const mod='/modules/physiotherapy'
   await call(mod+'/install',{})
@@ -383,7 +394,7 @@ test('Ausstieg · Schema 17 mit beantworteter Planfrage und freiem Portalfenster
   const chart=await exportedChart(pool,user,folder,id)
   const file=join(folder,'case.zip')
   const receipt=read(file)
-  assert.equal(receipt.schema,17)
+  assert.equal(receipt.schema,18)
   const all=read(file,'--table','extension_records','--sha256',receipt.sha256)
   assert.equal(all.length,2)
   assert.ok(!JSON.stringify(all).includes(code))

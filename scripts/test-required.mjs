@@ -11,6 +11,10 @@ const files = ['server','shared','web'].flatMap(dir =>
   readdirSync(dir, {recursive:true}).filter(file => file.endsWith('.test.ts')).map(file => dir + '/' + file))
 // Auto-discovery alone would also be green if a suite was accidentally deleted.
 const required = [
+  'server/kim','server/video','server/session-protocol','server/upgrade18',
+  'web/country-profile','web/country-lab','server/country-profiles',
+  'web/discharge','web/discharge-evidence','web/discharge-personal',
+  'server/household-office','web/household','web/household-bridge','web/household-rides',
   'server/home-network','web/home','web/home-diary',
   'server/portfolio-issuer','web/portfolio',
   'server/modules/reservations','server/academy','server/studio','server/partner-exchange',
@@ -33,7 +37,9 @@ const required = [
 ]
 const missing = required.filter(name => !files.includes(name + '.test.ts'))
 if (missing.length) throw new Error('Pflichtprüfungen fehlen für ' + missing.join(', '))
-const result = spawnSync(process.execPath, ['--import','tsx','--test','--test-reporter=tap',...files.sort()], {
+// Bound simultaneous test files. Each database suite already creates its own
+// connections and some also start child processes. Keep per-test limits intact.
+const result = spawnSync(process.execPath, ['--import','tsx','--test','--test-concurrency=3','--test-reporter=tap',...files.sort()], {
   encoding:'utf8', stdio:['ignore','pipe','inherit'], maxBuffer:16*1024*1024,
 })
 if (result.error) throw result.error

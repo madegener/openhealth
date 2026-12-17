@@ -1,0 +1,13 @@
+{
+  "format": "openhealth-household-rule-v1",
+  "synthetic": true,
+  "travelMinutes": 30,
+  "quiet": {
+    "start": "22:00",
+    "end": "07:00"
+  },
+  "display": true,
+  "voice": false,
+  "light": true,
+  "button": true
+}

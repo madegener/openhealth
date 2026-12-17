@@ -1,0 +1,51 @@
+{
+  "roots": {
+    "DE": {
+      "team": "Team A",
+      "key": "BB0WOCDqo/JyTFjT67Hyu825ug5KuyLCRSE9tfF7IoS+cZ6vPEaJuxqfE9Tzms5rM281Xj1OMBWe+Ux8yZ/nctY="
+    },
+    "XZ": {
+      "team": "Team B",
+      "key": "BAh2IL9dFxxnYT43gz4+Hz1IHPdVFgJp/Z3eJ7+1+moBL4m2X88t80/mFqcrmNgaS0YC4dqXuiQiGPde9wAI96M="
+    }
+  },
+  "releases": {
+    "de-1.0.0": {
+      "format": "openhealth-country-release-v1",
+      "key": "BB0WOCDqo/JyTFjT67Hyu825ug5KuyLCRSE9tfF7IoS+cZ6vPEaJuxqfE9Tzms5rM281Xj1OMBWe+Ux8yZ/nctY=",
+      "previous": null,
+      "signature": "ftSyMcpbf1SepziA8/Pyk906meaelJZDhcl4MjQIUuLS0cuMBuDR4almHf2DGHhzpbAJWyaElL1VSkn0MRow7Q=="
+    },
+    "de-1.1.0": {
+      "format": "openhealth-country-release-v1",
+      "key": "BB0WOCDqo/JyTFjT67Hyu825ug5KuyLCRSE9tfF7IoS+cZ6vPEaJuxqfE9Tzms5rM281Xj1OMBWe+Ux8yZ/nctY=",
+      "previous": "46e9a80ae8ec9ca34f89fcf5cf3caa207cb86e4730207a9942e9c5454d0bce8c",
+      "signature": "AyoMPqqt0flph7IXdsT+NTix0MQqgZH+7qmkp08iGeY4Nj3zIT3EXm5B3hnkyvaZonySIqnAh/kXtqyC4iwu8A=="
+    },
+    "de-1.1.1": {
+      "format": "openhealth-country-release-v1",
+      "key": "BB0WOCDqo/JyTFjT67Hyu825ug5KuyLCRSE9tfF7IoS+cZ6vPEaJuxqfE9Tzms5rM281Xj1OMBWe+Ux8yZ/nctY=",
+      "previous": "45f3182193cae829d9c5a1742aa5edcc93bd2b096f064f26edc00b86db78dfef",
+      "signature": "crAm9GiPmzifRm4CVulqifCCX+3CG3WAqF1pGZ+IetbAiztus+kkiAelW/Vv/Rygn8H26xL0Vifp/rOsz62SNg=="
+    },
+    "xz-1.0.0": {
+      "format": "openhealth-country-release-v1",
+      "key": "BAh2IL9dFxxnYT43gz4+Hz1IHPdVFgJp/Z3eJ7+1+moBL4m2X88t80/mFqcrmNgaS0YC4dqXuiQiGPde9wAI96M=",
+      "previous": null,
+      "signature": "3ziBvDenb47jsuui37rHs3bH2YK8tidNaUgqC2OPICz7ifEUNpHrZvjzf00cS8+FislatzsoMPsXVeBVhh8IEA=="
+    },
+    "xz-1.1.0": {
+      "format": "openhealth-country-release-v1",
+      "key": "BAh2IL9dFxxnYT43gz4+Hz1IHPdVFgJp/Z3eJ7+1+moBL4m2X88t80/mFqcrmNgaS0YC4dqXuiQiGPde9wAI96M=",
+      "previous": "a8bb32f7f303603828bde3076116147b61c949481825f4e5f2522ef7741f41f3",
+      "signature": "n0to/++4wzni6FhguOVCQ0wxwfjQi3mpbeC+BgiQw0KNFkH6MsdBkCNreOnGzdi5NaUhzepxe7T+did/XBbVaQ=="
+    },
+    "xz-1.1.1": {
+      "format": "openhealth-country-release-v1",
+      "key": "BI8y6HJ1HNik0JrfC+SwUiztgFE8gLpwB5ZGGlk+Z9xVl0q5PeodpZtKAOYCKxYrFzLs/IpSxxVpObRrjpBknmQ=",
+      "previous": "2caa4cfaf9b2d58f51854bebb6739c45fc90d9f34b482213d54378c9ea842478",
+      "signature": "YJPkNDd8CSf7n69jq7+OJsKifhICFE8SmJUisHs3C4efe+a86OJl/NQSK4IlNlfknhL24daoQ8KJwl8iZeQaig==",
+      "transfer": "5ihQ5BhBLj3Z4rGllCy+uUxpYJIq8pCqC8JFJBpjeCrGj3ta/TyHVXLhZ5jedD/WN3oNTm5HQGzcQETtlNWIvg=="
+    }
+  }
+}

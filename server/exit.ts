@@ -116,7 +116,7 @@ const projections:Record<string,Table>={
   },
   appointments:{
     select:`id,revision,patient_id,user_id,day::text,starts_at::text,ends_at::text,type,room,status,series_id,
-      session_id AS treatment_entry_id,replaces_id,cancelled_at::text,cancelled_by,cancellation_reason,protected_data FROM appointments`,
+      session_id AS treatment_entry_id,video_entry_id,replaces_id,cancelled_at::text,cancelled_by,cancellation_reason,protected_data FROM appointments`,
     transform:({protected_data,...r})=>({...r,notes:readJson('appointment/'+r.patient_id+'/'+r.id,protected_data),
       cancellation_reason:r.cancellation_reason && readJson('cancellation/'+r.patient_id+'/'+r.id,r.cancellation_reason)}),
   },

@@ -6,6 +6,23 @@ benötigt ausschließlich den Projektstand und die [SDK-Werkstatt](sdk-werkstatt
 Abrechnung, Raumplanung und Einträge im zentralen Kalender gehören nicht
 zur Platzvergabe. Der unabhängige Versuch durch externe Teams ist offen.
 
+## Landesmodule ab 10.0 Alpha
+
+Unter **Connect & Research → Landesmodule laden** die HTML-Datei
+speichern. In der [Landesprobe](landesmodule.md) übernehmen zwei getrennte
+Testpraxen je sechs bestätigte Sitzungen in einen lokalen Beleg.
+Das Profil bestimmt die Ortszeit und die Codes. Die Sprachwahl bleibt
+unabhängig. Eine signierte Testkorrektur übergibt die Betreuung eines
+Profils, ohne die aktuelle Installation oder ihre Rechte zu verändern.
+
+## Entlassungsprobe ab 9.0 Alpha
+
+Unter **Connect & Research → Nach der Entlassung** die beiden HTML-Dateien
+lokal speichern. Die [Entlassungsprobe](entlassung.md) führt durch sechs
+getrennte Beispieldatenbestände. **Für Lea ausgeben** erzeugt die Datei für
+die [persönliche Übersicht](notfalluebersicht.md). Weder das Gruppenprojekt
+noch ein Patientenbestand werden übernommen.
+
 ## Praxis A · Projekt mit sechs Plätzen
 
 Als Praxisleitung **Module → OpenHealth Studio** öffnen. Das Beispiel

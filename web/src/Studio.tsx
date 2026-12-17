@@ -109,7 +109,24 @@ export function Studio({modules,accept,done}:Props) {
       <ErrorBox message={check.error || action.error}/>
       {checked && page==='Rollenvorschau' && <RolePreview project={checked}/>}
       {checked && page==='Academy' && <Academy capacity={s.capacity} waitlist={s.waitlist} lesson={project.lesson}/>}
-      <div hidden={page!=='Connect & Research'}><PartnerLab/></div>
+      <div hidden={page!=='Connect & Research'}>
+        <section className="partner-box" aria-label="Landesmodule">
+          <h3>Eine Serie in zwei Landesprofilen</h3>
+          <p>Sechs Sitzungen in Deutschland und auf der erfundenen Insel Auen planen. Regelwechsel,
+            Belege und Übergabe an ein neues Team mit erfundenen Daten offline prüfen.</p>
+          <a className="btn primary" download="landesmodule.html" href="/landesmodule.html">Landesmodule laden</a>
+        </section>
+        <section className="partner-box" aria-label="Entlassung">
+          <h3>Nach der Entlassung</h3>
+          <p>Sechs getrennte Teststellen koordinieren den ersten Pflegebesuch, zwei Planstände und einen offenen Befund.
+            Beide Dateien lokal öffnen. Ihre Praxisdaten bleiben außerhalb der Übung.</p>
+          <div className="studio-row">
+            <a className="btn primary" download="entlassung.html" href="/entlassung.html">Entlassungsprobe laden</a>
+            <a className="btn" download="uebersicht.html" href="/uebersicht.html">Persönliche Übersicht laden</a>
+          </div>
+        </section>
+        <PartnerLab/>
+      </div>
       {checked && page===review && <>
         <Handover project={checked}/>
         <div className="studio-row">

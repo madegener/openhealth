@@ -123,3 +123,23 @@ Die alte innere Fassung `openhealth-personal-v1` wird ohne Tagebuch und
 Gesprächsverlauf eingelesen. Beim Sichern entsteht eine neue Datei.
 Ein Leser von 6.0 kann diese nicht öffnen. Der unabhängige Austausch der
 signierten Dokumente und Berichtigungen behält sein bisheriges Format.
+
+Seit 8.0 speichert der Leser den Inhalt `openhealth-personal-v3` in
+derselben Hülle. Beim Öffnen von v1 und v2 fehlen Termine im privaten
+Tagesplan, Begleitungen und Kopplungen. Signierte Terminkopien verbleiben
+in der Zeitleiste. Sie lösen keine Abfahrt aus. Nach erneutem Sichern
+ist der Leser aus 8.0 erforderlich. Die ursprüngliche Mappe behalten.
+
+- `household` enthält bis zu 500 persönliche Termine mit letztem Stand,
+  möglicher Vorfassung, eigener Abholfassung und jeweiligem Hinweis.
+  Dazu kommen die Regel und optional der Kanal mit letztem Signalplan.
+  Ein überholter Plan bleibt zur Kontrolle markiert, bis eine aktuelle
+  Ausgabe erstellt wurde. Ob sie auf der Steuerung eingelesen wurde,
+  muss die Person dort prüfen.
+- `rides` enthält bis zu 500 Anfragen einschließlich privater Bezeichnungen
+  und Codes sowie höchstens einen Zeitvergleich. Eine offene oder zugesagte
+  Fahrt muss zur aktuellen Abholung passen. Beim Einlesen werden Kennungen
+  und Fassungen sowie Tag und Uhrzeit verglichen.
+- Die [Haushaltsprobe](haushalt.md) erklärt die getrennten Austauschdateien.
+  Die verschlüsselte Hülle schützt weder deren Klartext noch alte Stände.
+  Den bisherigen Dateistand und die aktuelle Steuerung vor dem Wechsel prüfen.

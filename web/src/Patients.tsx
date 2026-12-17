@@ -20,6 +20,7 @@ import { SeriesTab } from './Series'
 import { tone } from './schedule'
 
 const ReportHandover=lazy(()=>import('./ReportHandover').then(m=>({default:m.ReportHandover})))
+const KimFiledLetters=lazy(()=>import('./Kim').then(m=>({default:m.KimFiledLetters})))
 const PortfolioIssuer=lazy(()=>import('./PortfolioIssuer').then(m=>({default:m.PortfolioIssuer})))
 const HomeNetwork=lazy(()=>import('./HomeNetwork').then(m=>({default:m.HomeNetwork})))
 const Billing=lazy(()=>import('./Billing').then(m=>({default:m.Billing})))
@@ -61,12 +62,13 @@ export type RecordTarget = {
 }
 type RecordProps = {
   patient: Patient, modules: ModuleInfo[], me: User, practice:Practice,
+  kim?: boolean,
   revision: number,
   source?:SearchTarget
   target?:RecordTarget, users:User[], refresh:()=>void,
   open:(id:string,moduleId?:string)=>void, editPatient: () => void, edit: (apt: Appointment) => void,
 }
-export function RecordView({patient:p, modules, me, practice, editPatient, edit, revision,open,users,target,source,refresh}: RecordProps) {
+export function RecordView({patient:p, modules, me, practice, editPatient, edit, revision,open,users,target,source,refresh,kim}: RecordProps) {
   const owner=me.roles?.includes('admin')
   const clinical = can(me,'core.records.read')
   const handover=owner && clinical && !me.coverageOnly && !me.teamOnly && featureEnabled(me,'handover')
@@ -91,6 +93,7 @@ export function RecordView({patient:p, modules, me, practice, editPatient, edit,
       <div className="section-head">
         <div className="name"><Avatar name={fullName(p)} size={50}/><div><h2>{fullName(p)}</h2><small>Geboren am {padDate(p.birthDate)}</small></div></div>
         <div className="record-buttons">
+          {kim && <Suspense fallback={null}><KimFiledLetters patientId={p.id}/></Suspense>}
           {can(me,'core.export.run') && <Exchange patient={p}/>}
           {can(me,'core.patients.write') && <TabletTransfer patient={p} saved={refresh}/>}
           {can(me,'core.patients.write') && <button className="btn" onClick={editPatient}><Pencil/>Stammdaten</button>}

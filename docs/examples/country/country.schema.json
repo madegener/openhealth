@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "openhealth-country-v1"
+    },
+    "apiVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "synthetic": {
+      "type": "boolean",
+      "const": true
+    },
+    "license": {
+      "type": "string",
+      "const": "AGPL-3.0-only"
+    },
+    "permissions": {
+      "maxItems": 0,
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dependencies": {
+      "maxItems": 0,
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^country-[a-z][a-z0-9-]{0,54}$"
+    },
+    "country": {
+      "type": "string",
+      "enum": [
+        "DE",
+        "XZ"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} .·()/-]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})$"
+    },
+    "labels": {
+      "type": "object",
+      "properties": {
+        "de": {
+          "type": "object",
+          "properties": {
+            "receipt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96,
+              "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} .·()/-]*$"
+            },
+            "regionalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96,
+              "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} .·()/-]*$"
+            }
+          },
+          "required": [
+            "receipt",
+            "regionalId"
+          ],
+          "additionalProperties": false
+        },
+        "en": {
+          "type": "object",
+          "properties": {
+            "receipt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96,
+              "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} .·()/-]*$"
+            },
+            "regionalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96,
+              "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} .·()/-]*$"
+            }
+          },
+          "required": [
+            "receipt",
+            "regionalId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "de",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "prefix": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,6}$"
+    },
+    "timeZone": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[A-Za-z_]+(?:\\/[A-Za-z0-9_+-]+){1,2}$"
+    },
+    "dateFormat": {
+      "type": "string",
+      "enum": [
+        "DD.MM.YYYY",
+        "YYYY-MM-DD"
+      ]
+    },
+    "decimal": {
+      "type": "string",
+      "enum": [
+        ",",
+        "."
+      ]
+    },
+    "addressFormat": {
+      "type": "string",
+      "enum": [
+        "street-first",
+        "house-first"
+      ]
+    },
+    "maintenance": {
+      "type": "object",
+      "properties": {
+        "team": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} .·()/-]*$"
+        },
+        "contact": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[a-z][a-z0-9.-]{0,39}@[a-z][a-z0-9-]{0,46}\\.invalid$"
+        },
+        "until": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+        }
+      },
+      "required": [
+        "team",
+        "contact",
+        "until"
+      ],
+      "additionalProperties": false
+    },
+    "rules": {
+      "minItems": 1,
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})$"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} .·()/-]*$"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]{1,19}$"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "source",
+          "from",
+          "until",
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tests": {
+      "minItems": 1,
+      "maxItems": 80,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})$"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]{1,19}$"
+          }
+        },
+        "required": [
+          "day",
+          "version",
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "apiVersion",
+    "synthetic",
+    "license",
+    "permissions",
+    "dependencies",
+    "id",
+    "country",
+    "name",
+    "version",
+    "labels",
+    "prefix",
+    "timeZone",
+    "dateFormat",
+    "decimal",
+    "addressFormat",
+    "maintenance",
+    "rules",
+    "tests"
+  ],
+  "additionalProperties": false
+}

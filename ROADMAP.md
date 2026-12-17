@@ -1,10 +1,32 @@
 # OpenHealth · Roadmap für den Praxiseinsatz
 
-**Planungsstand 15. Dezember 2026** · Deutschland · Ausgangsversion 0.1.0 · Diskussionsentwurf
+**Planungsstand 16. Dezember 2026** · Deutschland · Ausgangsversion 0.1.0 · Diskussionsentwurf
 
-**Aktueller Entwicklungsstand** · [7.0.0-alpha.1 und Status aller 15 Kapitel](docs/roadmap-stand.md) mit Schema 17 für synthetische Fälle. Die [Abnahmekriterien von 1.0](docs/meilenstein-10.md) gelten weiterhin. Eine Pilotpraxis, unabhängige Prüfungen und verbindliche Wartung stehen aus. Es gibt keine Freigabe für echte Daten.
+**Aktueller Entwicklungsstand** · [10.0.0-alpha.1 und Status aller 15 Kapitel](docs/roadmap-stand.md) mit Schema 17 für synthetische Fälle. Die [Abnahmekriterien von 1.0](docs/meilenstein-10.md) gelten weiterhin. Eine Pilotpraxis, unabhängige Prüfungen und verbindliche Wartung stehen aus. Es gibt keine Freigabe für echte Daten.
 
-**Im Labor** · Der [Profilwechsel für 2.0](server/profile-handover.test.ts) und die [Standortprobe für 3.0](docs/standortprobe.md) laufen mit getrennten Testbeständen. Die [Probe für 4.0](docs/it-wechsel.md) setzt die Serie auf einem Ersatzsystem fort. Das [Installationsabbild](docs/openhealth-os.md) ist eine optionale Laborvariante. In der [Gruppenprobe für 5.0](docs/studio.md) übernimmt eine zweite Testpraxis das Modul mit eigener Platzgrenze. Wer die [Demo](README.md#demo-ausprobieren) aus dem aktuellen Quellstand neu aufbaut, kann alle drei Rollen durchspielen. Beim [Praxiswechsel für 6.0](docs/unterlagenmappe.md) erhält Maja eine persönliche Offline-Mappe und übergibt zwei ausgewählte Unterlagen an ein [separates Empfangsprogramm](docs/empfangsprogramm.md). In [7.0](docs/home.md) bereitet sie den nächsten Termin offline vor und teilt eine ausgewählte Frage mit der Praxis.
+### Was nach 10.0 Vorrang hat
+
+Im **Quellstand mit Schema 18** lassen sich drei Abläufe vorab erproben. Das [KIM-Labor](docs/kim.md), die [Videosprechstunde](docs/video.md) und das [Sitzungsprotokoll](docs/session-protocol.md) arbeiten mit synthetischen Fällen. Die Nummern 13.0 bis 15.0 bezeichnen die Ziele der Roadmap. Die [Basisversion 10.0](docs/landesmodule.md) bleibt separat nachvollziehbar.
+
+Der [Funktionsvergleich](website/content/comparison.ts) vom 16. Dezember 2026 zeigt, wo zwischen dem Laborstand und dem Angebot von Elefant, EPIKUR e-therapie, psyprax und RED medical noch Arbeit liegt. Die nächsten fünf Ziele konzentrieren sich auf die Psychotherapie. Die **erste Praxisfreigabe für Physiotherapie** behält ihren eigenen Prüfweg.
+
+| Priorität | Beispiele aus dem Vergleich | Was OpenHealth noch fehlt | Nächster Nachweis |
+| --- | --- | --- | --- |
+| Zuerst · 11.0 | [RED medical](https://software-psychotherapie.de/) übernimmt Bewilligungen aus PTV 2. [Elefant](https://hasomed.de/produkte/elefant/) erfasst Zahlungen und Mahnungen. | Ein geprüfter Ablauf vom Termin über Antrag und Sitzungsdokumentation bis zum Zahlungseingang. | [10.1 bis 10.6](docs/roadmap-10-20.md#110--vom-termin-zur-privatrechnung) prüfen getrennt ein Therapiekontingent und eine Privatrechnung mit Teilzahlung. |
+| Zuerst · 12.0 | [EPIKUR](https://www.epikur.de/fachrichtungen/psychotherapeutische-praxis/) bietet ab BASIS die KV-Abrechnung mit Prüfmodul an. | Das Labor verwendet fiktive Gebührenpositionen. Die unabhängige Prüfung eines Quartals fehlt. | [11.1 bis 11.6](docs/roadmap-10-20.md#120--kv-abrechnung-für-psychotherapie) führen vom EBM-Regelstand zur geprüften KVDT-Testdatei mit Korrekturlauf. |
+| Zuerst · 13.0 | [psyprax](https://www.psyprax.de/praxisverwaltung/funktionen/) hat ein KIM-Postfach. [Elefant](https://www.elefant-praxissoftware.de/praxissoftware/kim) versendet Arztbriefe über KIM. | Das Labor tauscht verschlüsselte Testdateien aus. Der Anschluss an die TI und die Signaturprüfung mit einer unabhängigen Gegenstelle stehen aus. | [12.1 bis 12.6](docs/roadmap-10-20.md#130--kim-und-earztbrief) prüfen den Briefwechsel mit zwei KIM-Testpostfächern. |
+| Danach · 14.0 | [RED medical](https://software-psychotherapie.de/) integriert RED connect. [psyprax](https://www.psyprax.de/pvs/webprax/) bindet webPRAX an. | Die lokale Videoverbindung ist erprobt. Es fehlen ein zertifizierter Anbieter und die Abrechnungsprüfung. | [13.1 bis 13.6](docs/roadmap-10-20.md#140--videosprechstunde-aus-dem-kalender) prüfen Einladung, Umbuchung, Abbruch und einmalige Dokumentation mit dem Anbieter. |
+| Danach · 15.0 | [Elefant](https://www.elefant-praxissoftware.de/praxissoftware/ki-doku-assistent) bietet einen KI-Dokumentationsassistenten als Zusatzmodul an. | Für die lokale Schreibassistenz fehlen ein geprüftes Sitzungsprotokoll und ein Zeitvergleich auf Zielhardware. | [14.1 bis 14.6](docs/roadmap-10-20.md#150--lokale-ki-für-sitzungsprotokolle) vergleichen zwanzig Fallpaare mit der manuellen Vorlage einschließlich Korrekturzeit. |
+
+**Wann gilt eine Lücke als geschlossen?** Das Fachteam dokumentiert je Funktion die geprüfte Version, das Ergebnis und die offenen Voraussetzungen im [Prüfprotokoll](docs/roadmap-stand.md). Nach einem erfolgreichen Labortest erhält die Funktion im Vergleich den Laborstatus. Erst wenn die erforderlichen Partnerprüfungen und Freigaben vorliegen und die Praxis den vollständigen Ablauf abgenommen hat, gilt sie für den geprüften Einsatz als verfügbar.
+
+**Erster Arbeitsauftrag ab 10.1.** Empfang und Behandlung spielen eine Absage mit zwei gleichnamigen Testpersonen durch. Die Entwicklung verbindet die bestätigte Sitzung mit einem eindeutigen Leistungsvorschlag. Die Abrechnungsfachkraft prüft, dass Wiederholung und Absage keinen zweiten Vorschlag erzeugen. Parallel klärt die Projektleitung die Testzugänge für KV, KIM und Video. Ohne externen Nachweis bleibt der jeweilige Austausch offen.
+
+**Was bleibt.** Eigenbetrieb, offene Lizenz und lokale Arbeitsfähigkeit bleiben erhalten. Die [weiteren Prüffälle](docs/roadmap-weitere-prueffaelle.md) sichern die bisherigen Pläne für Praxisumzug, Heilmittel, lokale KIM-Proben, Rehabilitation und regionale Terminvermittlung. Umzug und Heilmittel können mit einem Partner parallel weiterlaufen.
+
+### Übersicht aller Etappen
+
+**Im Labor** · Der [Profilwechsel für 2.0](server/profile-handover.test.ts) und die [Standortprobe für 3.0](docs/standortprobe.md) laufen mit getrennten Testbeständen. Die [Probe für 4.0](docs/it-wechsel.md) setzt die Serie auf einem Ersatzsystem fort. Das [Installationsabbild](docs/openhealth-os.md) ist eine optionale Laborvariante. In der [Gruppenprobe für 5.0](docs/studio.md) übernimmt eine zweite Testpraxis das Modul mit eigener Platzgrenze. Wer die [Demo](README.md#demo-ausprobieren) aus dem aktuellen Quellstand neu aufbaut, kann alle drei Rollen durchspielen. Beim [Praxiswechsel für 6.0](docs/unterlagenmappe.md) erhält Maja eine persönliche Offline-Mappe und übergibt zwei ausgewählte Unterlagen an ein [separates Empfangsprogramm](docs/empfangsprogramm.md). In [7.0](docs/home.md) bereitet sie den nächsten Termin offline vor und teilt eine ausgewählte Frage mit der Praxis. In [8.0](docs/haushalt.md) plant sie nach einer Umbuchung ihre Fahrt und wählt Hinweise für den Haushalt. In [9.0](docs/entlassung.md) verfolgt Lea drei Aufgaben nach ihrer Entlassung. Für [10.0](docs/landesmodule.md) prüfen zwei Testpraxen eine Physiotherapieserie mit getrennten Landesprofilen.
 
 | Etappen | Ziel für die Erprobung |
 | --- | --- |
@@ -18,11 +40,11 @@
 | [7.1 bis 7.6](#vorschlag-ab-71) | [8.0 · Ein Haushalt organisiert einen verschobenen Termin gemeinsam](#zielbild-80) |
 | [8.1 bis 8.6](#vorschlag-ab-81) | [9.0 · Nach dem Klinikaufenthalt ist jede offene Aufgabe jemandem zugeordnet](#zielbild-90) |
 | [9.1 bis 9.6](docs/roadmap-10-20.md#100--unabhängige-landesmodule) | **10.0** · Zwei Teams pflegen Landesmodule mit demselben Kern. |
-| [10.1 bis 10.6](docs/roadmap-10-20.md#110--wechsel-aus-einem-fremdsystem) | **11.0** · Eine Physiotherapiepraxis zieht mit laufenden Serien um und erprobt den Rückweg. |
-| [11.1 bis 11.6](docs/roadmap-10-20.md#120--heilmittelabrechnung-bis-zum-zahlungsabgleich) | **12.0** · Die Testabrechnung lässt sich bis zum letzten Euro abgleichen. |
-| [12.1 bis 12.6](docs/roadmap-10-20.md#130--kim-mit-simulierten-postfächern) | **13.0** · Zwei gleichnamige Vorgänge werden in simulierten Postfächern richtig zugeordnet. |
-| [13.1 bis 13.6](docs/roadmap-10-20.md#140--gemeinsame-rehabilitationsplanung) | **14.0** · Drei Fachrichtungen arbeiten an einem gemeinsamen Alltagsziel. |
-| [14.1 bis 14.6](docs/roadmap-10-20.md#150--regionale-terminvermittlung) | **15.0** · Eine Person findet und bucht einen Platz bei einer von drei Praxen. |
+| [10.1 bis 10.6](docs/roadmap-10-20.md#110--vom-termin-zur-privatrechnung) | **11.0** · Zwei Fälle verbinden Kalender, Antrag, Sitzungsbericht und Privatrechnung. |
+| [11.1 bis 11.6](docs/roadmap-10-20.md#120--kv-abrechnung-für-psychotherapie) | **12.0** · Die Teststelle bestätigt zehn Quartalsfälle nach zwei Korrekturen. |
+| [12.1 bis 12.6](docs/roadmap-10-20.md#130--kim-und-earztbrief) | **13.0** · Ein Arztbrief und die Antwort erreichen die richtigen Testakten. |
+| [13.1 bis 13.6](docs/roadmap-10-20.md#140--videosprechstunde-aus-dem-kalender) | **14.0** · Nach Umbuchung und Abbruch wird eine Videositzung einmal dokumentiert. |
+| [14.1 bis 14.6](docs/roadmap-10-20.md#150--lokale-ki-für-sitzungsprotokolle) | **15.0** · Das Team misst Zeit und Fehler beim Protokollieren mit und ohne Assistenz. |
 | [15.1 bis 15.6](docs/roadmap-10-20.md#160--zugängliche-und-mehrsprachige-bedienung) | **16.0** · Menschen mit unterschiedlichen Hilfsmitteln prüfen und bestätigen ihre Eingaben. |
 | [16.1 bis 16.6](docs/roadmap-10-20.md#170--standorte-ohne-verbindung) | **17.0** · Eine Zweigstelle arbeitet bei Netzausfall begrenzt weiter und klärt Konflikte. |
 | [17.1 bis 17.6](docs/roadmap-10-20.md#180--kontrollierter-modellwechsel) | **18.0** · Eine Praxis erkennt einen Modellfehler und wechselt zur geprüften Fassung zurück. |
@@ -247,6 +269,8 @@ Der [automatisierte Vergleich](server/standortprobe.test.ts) spielt denselben Fa
 
 **Umfang der ersten Probe.** Mit einem simulierten Taster und einer Anzeige beginnen. Eine echte Home-Assistant-Anbindung erst an einer getrennten Testinstallation prüfen. Die Praxis kann Terminänderungen über den vereinbarten Weg mitteilen. Welche Regeln, Geräte oder Hilfspersonen jemand zu Hause nutzt, entscheidet die Person selbst. Die Erweiterung dient der Alltagsorganisation. Medizinische Geräte, Notfallalarme und eine automatische Überwachung von Personen liegen außerhalb dieses Versuchs.
 
+**Laborstand** · Die [Haushaltsprobe](docs/haushalt.md) verbindet den [Terminabgleich](docs/terminabgleich.md) mit der [Fahrtanfrage](docs/begleitung.md). Für die [Haussteuerung](docs/haussteuerung.md) gibt es eine getrennte Testanzeige und einen lokalen Adapter. Ein unabhängiger Test mit Personen und den jeweiligen Haushaltsgeräten steht aus.
+
 ### Zielbild 8.0
 
 **Ein verschobener Termin, eine passende Fahrt und genau ein aktueller Hinweis.** Zwei Personen im Haushalt und eine externe Begleitperson spielen den folgenden Fall mit erfundenen Daten durch.
@@ -275,6 +299,8 @@ Der [automatisierte Vergleich](server/standortprobe.test.ts) spielt denselben Fa
 
 **Vorarbeiten nutzen.** Die [Hausarztbeispiele](docs/examples/family-care.json) enthalten bereits Olgas zwei Medikationsstände und Nellis Laborauftrag `TEST-L3`. Beide Beispiele getrennt als Vorproben verwenden. Für die gemeinsame Übung eine neue erfundene Person mit eigenen Kennungen anlegen. Das [Austauschlabor](docs/austauschlabor.md) dient als Ausgangspunkt für Wiederholungen und unklare Zuordnungen. Die [Aufgabenübergabe](docs/arbeitsbereich.md) innerhalb einer Praxis bleibt ein eigener Vorgang.
 
+**Laborstand** · Die [Entlassungsprobe](docs/entlassung.md) verbindet sechs lokale Übungsbestände, den [Plan- und Befundabgleich](docs/plan-und-befund.md) und die [persönliche Übersicht](docs/notfalluebersicht.md). Unabhängige Einrichtungen, fremde Systeme und Testpersonen sind noch einzubeziehen.
+
 ### Zielbild 9.0
 
 **Drei offene Punkte bleiben nach der Entlassung auch bei einer Ablehnung oder Korrektur nachvollziehbar.** Der Test verwendet getrennte Übungsbestände für Klinik, Hausarztpraxis, Pflegedienste, Apotheke und Labor. Er erprobt die Organisation einer Entlassung mit synthetischen Angaben. Medizinische Entscheidungen, tatsächliche Versorgung und Übertragungen an reale Empfänger sind ausgeschlossen.
@@ -292,8 +318,8 @@ Der [automatisierte Vergleich](server/standortprobe.test.ts) spielt denselben Fa
 
 Im [Langfristplan mit allen 66 Zwischenstufen](docs/roadmap-10-20.md) hat jede Hauptversion sechs konkrete Prüffälle und eine gemeinsame Zielprobe. Die Nummern ordnen die Vorhaben. Die Auswahl der nächsten Arbeit richtet sich nach verfügbaren Testdaten, Partnern und den Ergebnissen des ersten Praxisversuchs.
 
-- **10.0 bis 13.0** führen vom gemeinsam gepflegten Kern über den Praxisumzug zur Heilmittelabrechnung und zur Erprobung von KIM. Die Vorbereitungen mit deutschen Partnern können parallel zum ersten Pilotversuch beginnen.
-- **14.0 bis 16.0** verbinden mehrere Fachrichtungen, die freiwillige Vermittlung freier Termine und die selbstständige Bedienung mit unterschiedlichen Hilfsmitteln.
+- **10.0 bis 13.0** führen von den Landesmodulen über Therapieanträge und Privatrechnungen zur KV-Abrechnung und zum Austausch per KIM.
+- **14.0 bis 16.0** ergänzen die Videosprechstunde, lokale KI für Sitzungsprotokolle und die Bedienung mit unterschiedlichen Hilfsmitteln.
 - **17.0 bis 20.0** erproben den Weiterbetrieb einer Zweigstelle ohne Verbindung, den kontrollierten Wechsel lokaler KI-Modelle, die gemeinsame Auswertung von Abläufen und die Übergabe einer Praxis mit langfristig lesbarem Archiv.
 
 ### Weitere Entscheidungen mit Partnern
@@ -302,7 +328,7 @@ Im [Langfristplan mit allen 66 Zwischenstufen](docs/roadmap-10-20.md) hat jede H
 | --- | --- | --- |
 | **Patientenportal und Online-Termine** | Als getrennte, optionale Anwendung eine Terminanfrage und deren Bestätigung erproben. Zwei Anfragen konkurrieren um denselben Platz. Der lokale Kalender bleibt auch bei Ausfall des Portals bedienbar. | Ein Praxisteam und Testpersonen für Identitätsprüfung, Stornierung und Rückfragen sowie eine unabhängige Prüfung des externen Zugangs. |
 | **Hausarzt und Labor** | Einen synthetischen Laborauftrag mit Eingang, Zuordnung, Rückfrage und dokumentierter Kenntnisnahme durchspielen. Eine wiederholte Lieferung und ein uneindeutiger Personenbezug bleiben nachvollziehbar. | Hausarztpraxis und Laborpartner mit Testexporten und vereinbarten Zuständigkeiten. |
-| **Abrechnung und TI** | Jeweils einen [abgegrenzten Vorgang](#13-datenaustausch-abrechnung-und-ti) einschließlich Ablehnung und Korrektur testen. Bei Heilmitteln zuerst den lokalen Export mit einer Testannahmestelle abgleichen. | Fachpartner, passende Testzugänge und ein geklärter Prüfweg je Verfahren. |
+| **Abrechnung und TI** | Jeweils einen [abgegrenzten Vorgang](#13-datenaustausch-abrechnung-und-ti) einschließlich Ablehnung und Korrektur testen. Bei der KV-Abrechnung Testfälle und Prüflauf vereinbaren. Für KIM eine unabhängige Gegenstelle anbinden. | Fachpartner, passende Testzugänge und ein geklärter Prüfweg je Verfahren. |
 
 ### So ist der Zeitplan zu lesen
 
@@ -579,7 +605,7 @@ Eine benannte Fachperson, drei vollständige Fälle einschließlich mindestens e
 
 **Stand 1.2.0-alpha.1** · Die [Privatabrechnung](docs/privatabrechnung.md) ist als eigenständiges Modul im Labor verfügbar. Die [Browserprobe](scripts/billing-browser.mjs) umfasst einen Modulwechsel mit Altdaten, Rechnung, Teilzahlung, Gegenbuchung, vollständiges Storno und Erstattung. Die [API-Tests](server/modules/billing.test.ts) prüfen unter anderem doppelte Anfragen, Zugriff und gleichzeitige Bearbeitung.
 
-Als Nächstes den Testlauf für Heilmittel mit einem Fachpartner vorbereiten. EBM und TI erhalten eigene Zeitpläne, sobald Fachpartner, Testschnittstellen und Prüfwege feststehen. Ein Datensatz wird erst nach fachlicher Prüfung und ausdrücklicher Freigabe an einen externen Dienst übergeben. Ausfälle externer Verbindungen dürfen die lokale Arbeit nicht blockieren.
+Ab 10.1 die fachliche Prüfung der Privatabrechnung vorbereiten und Teststellen für EBM und KIM suchen. Für die Physiotherapie parallel die [Heilmittelprobe](docs/roadmap-weitere-prueffaelle.md#heilmittelabrechnung-bis-zum-zahlungsabgleich) mit einem Fachpartner vereinbaren. Ein Datensatz wird erst nach fachlicher Prüfung und ausdrücklicher Freigabe an einen externen Dienst übergeben. Ausfälle externer Verbindungen dürfen die lokale Arbeit nicht blockieren.
 
 **Stand 1.3** · Die [Heilmittelprüfung](docs/heilmittel.md) umfasst Preisstand, Fristen, Zuzahlung, Testausgabe und Korrekturlauf. Für [GDT, LDT, DICOM und FHIR](docs/austauschlabor.md) gibt es getrennte Konvertierungsbeispiele. Das [Partnerlabor](docs/partnerlabor.md) simuliert Quartalsabrechnung und TI-Vorgänge mit erfundenen Daten. Alle drei Abläufe bleiben lokal.
 

@@ -42,7 +42,7 @@ export function SessionGate({children}: {children: (session: WorkspaceSession) =
 
   if (!screen) return <div className="center"><Brand/><Loading/></div>
   const marker = <span className={'environment '+(environment ?? 'unknown')}>
-    {environment==='test'?'Testbetrieb · Nur Testdaten':environment==='practice'?'Praxiskonfiguration · 7.0 Alpha · Nur Testdaten':'Betriebsart unbekannt'}
+    {environment==='test'?'Testbetrieb · Nur Testdaten':environment==='practice'?'Praxiskonfiguration · 10.0 Alpha · Nur Testdaten':'Betriebsart unbekannt'}
   </span>
   if ('user' in screen) return <>{marker}{children(screen)}</>
   return <main className="auth">

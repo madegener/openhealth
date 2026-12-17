@@ -1,6 +1,11 @@
 # Ein eigenes Fachmodul ohne Änderung am Kern erproben
 
-**Entwicklungsstand 7.0.0-alpha.1 · Manifest-API 1 · Nur erfundene Daten.**
+**Entwicklungsstand 10.0.0-alpha.1 · Manifest-API 1 · Nur erfundene Daten.**
+
+Der [Vertrag für Landesmodule](landesmodul-sdk.md) definiert eigene regionale Angaben,
+Regeln und Prüfbeispiele für die [Landesprobe](landesmodule.md).
+`node sdk.cjs country` prüft eine Landesdatei im entpackten SDK.
+Der Austausch funktioniert ohne Verbindung zu einer Praxis.
 
 Für begrenzte Plätze bietet [OpenHealth Studio](studio.md) ein
 [Gruppenbeispiel](examples/gruppenangebot/manifest.json) mit Warteliste und

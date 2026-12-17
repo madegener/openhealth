@@ -7,6 +7,8 @@
 !LICENSE
 !docs/examples/umzug.json
 !docs/examples/modulprobe.ts
+!docs/examples/country-approval.json
+!docs/examples/country/*.json
 !scripts/build-inputs.mjs
 !web/
 !web/**

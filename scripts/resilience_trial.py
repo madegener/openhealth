@@ -291,7 +291,7 @@ def trial(temp):
                 projects.append(failed)
                 check(not failed.call('ps','-q'),'Fehlerhafter Stand läuft.')
                 failed.call('up','-d','--wait','--no-build','--pull','never','db')
-                check(failed.sql('db',"SELECT to_regclass('public.failure_probe') IS NULL AND (SELECT max(version) FROM schema_versions)=17")=='t',
+                check(failed.sql('db',"SELECT to_regclass('public.failure_probe') IS NULL AND (SELECT max(version) FROM schema_versions)=18")=='t',
                       'Migration nicht zurückgerollt.')
                 failed.call('stop','db')
                 print('Fehlerhafte Migration abgewiesen. Altes Schema erhalten. Keine Freigabe.')

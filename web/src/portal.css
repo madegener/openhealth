@@ -46,3 +46,10 @@
   .portal-list button b,.portal-list button span { grid-column:1 }
   .portal-stack .btn { height:auto; white-space:normal; min-height:38px; max-width:100%; overflow-wrap:anywhere }
 }
+
+.portal-public .portal-info summary {cursor:pointer;font-weight:600}
+.portal-public .portal-info summary svg {vertical-align:middle;margin-right:.45em}
+.portal-public details.portal-info[open]>*+* {margin-top:.65em}
+.portal-public .portal-info input {width:100%;min-width:0}
+.portal-public .portal-booking {margin-top:12px}
+.portal-public .portal-info .btn {max-width:100%;white-space:normal;height:auto;padding-block:9px}

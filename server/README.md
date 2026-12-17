@@ -13,6 +13,7 @@ Die OpenAPI-Teilverträge der Pilotfassung (Stand je Vertrag) beschreiben
 [Platzvergabe und Pflege von Gruppenmodulen](openapi-reservations.json),
 [Signierte Kopien für die persönliche Mappe](openapi-portfolio.json),
 [Terminfragen, Antworten und Gesprächsnotizen](openapi-network.json),
+[Terminwünsche, Umbuchungen und Übergabe an Home](openapi-household.json),
 [Modulkatalog und Archiv](openapi-modules.json), [Privatabrechnung](openapi-billing.json), [Kontingente und Entwürfe](openapi-quota.json), [Behandlungsteam](openapi-team.json), [Heilmittel und Entwürfe](openapi-lab.json), [Dokumente, Aktensuche und Texterkennung](openapi-documents.json)
 und [Protokoll](openapi-audit.json). Vor dem Wechsel die Clients gemeinsam
 aktualisieren. Ab Schema 10 verbinden `seriesId` und `replacesId` die
@@ -45,7 +46,7 @@ verlinkten Router maßgeblich.
 
 | Bereich | Endpunkte |
 | --- | --- |
-| [Terminportal](portal.ts) | Ohne Praxissitzung `GET /portal/slots` und `POST /portal/{requests,status,respond}`. Empfang unter `/portal-staff` mit Zeitfenstern, Telefon und Entscheidungen je Anfrage. |
+| [Terminportal](portal.ts) | Ohne Praxissitzung `GET /portal/slots` und `POST /portal/{requests,wishes,status,respond,move,appointment}`. Empfang unter `/portal-staff` mit Zeitfenstern und Entscheidungen je Anfrage. [Terminabgleich](../docs/terminabgleich.md) über `GET /portal-staff/bookings` und `POST /portal-staff/requests/:id/move`. |
 | [Übungen und Sprache](exercises.ts) | `GET` und `POST` auf `/modules/physiotherapy/patients/:patientId/series/:seriesId/exercises` und dem benachbarten Pfad `voice`. Ohne Praxissitzung nur `POST /exercises/access` mit Freigabecode. |
 | [Hausbesuche](visits.ts) | `GET /visits?date=YYYY-MM-DD` und `POST /visits/:id/{travel,prepare,review,resume,rebase,apply,discard}` mit Terminbezug und Prüfkennung. |
 | [Standorte](sites.ts) | `GET /practice` und `PUT /practice` mit optionalen `travelMinutes` und `locations[].staffIds`. `POST /appointments/suggest` prüft Patient, Fachkraft, Raum und Uhrzeiten. |

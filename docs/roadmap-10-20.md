@@ -1,23 +1,27 @@
 # OpenHealth · Roadmap bis Version 20.0
 
-**Diskussionsentwurf vom 15. Dezember 2026** · [Gesamtplan](../ROADMAP.md) · [Entwicklungsstand 1.5 Alpha](roadmap-stand.md) · [Ausgangspunkt 9.0](../ROADMAP.md#zielbild-90)
+**Diskussionsentwurf vom 16. Dezember 2026** · [Gesamtplan](../ROADMAP.md) · [Entwicklungsstand 10.0 Alpha](roadmap-stand.md) · [Ausgangspunkt 9.0](../ROADMAP.md#zielbild-90)
 
-**Wer kann den nächsten Schritt eigenständig übernehmen?** Diese Frage verbindet den Einstieg aus einem Altsystem mit dem letzten Schritt, der Übergabe einer Praxis. Dazwischen stehen konkrete Aufgaben für Empfang und Behandlung, gemeinsam genutzte Dienste und ein verlässlicher Betrieb bei Ausfällen.
+**Welche Lücken behindern eine Psychotherapiepraxis im Alltag?** Im [Produktvergleich](../website/content/comparison.ts) stehen OpenHealth, Elefant, EPIKUR e-therapie, psyprax und RED medical nebeneinander. Die [Quellen der Anbieter](../website/app/vergleich/page.tsx) beschreiben unterschiedliche Tarife. Eine fehlende Angabe bleibt eine offene Frage. Die Reihenfolge richtet sich nach den Folgen für den Praxisbetrieb und den fachlichen Abhängigkeiten.
 
-Die elf Hauptversionen haben jeweils sechs Zwischenstufen. So führen 9.1 bis 9.6 zu 10.0 und 19.1 bis 19.6 zu 20.0. Jede Zeile nennt ein Vorhaben und einen Prüffall. Die Zielprobe am Ende eines Abschnitts verbindet die sechs Schritte. Alle beschriebenen Erfolge und Fehler sind **erwartete Ergebnisse mit erfundenen Daten**. Die Versionsnummern enthalten keine Termin- oder Freigabezusage.
+Die Schritte **9.1 bis 9.6** lassen sich in der [Landesprobe für 10.0 Alpha](landesmodule.md) mit erfundenen Daten testen. Das [Prüfprotokoll](roadmap-stand.md#prüfprotokoll-für-100-alpha) dokumentiert die Ergebnisse und die noch ausstehende unabhängige Prüfung.
 
-**Was in Deutschland früher beginnen kann.** Sobald Testexporte oder geeignete Partner verfügbar sind, können die Arbeiten für 11.0 bis 13.0 parallel zur ersten Physiotherapieprobe beginnen. Zugänglichkeit, Schutz der Daten, Wiederanlauf und Ausstieg gehören in jede Version. Die späteren Zielproben vertiefen diese Aufgaben. Die [Kriterien für die erste Praxisfreigabe](abschlusspruefung.md) bleiben bestehen.
+**Die 60 Schritte ab 10.1 sind Vorschläge.** Die ersten 30 konzentrieren sich auf die Lücken im Vergleich. Ohne korrekt zugeordnete Leistungen kann die Praxis keine verlässliche Rechnung prüfen. Deshalb bauen Privat- und KV-Abrechnung auf derselben bestätigten Sitzung auf. KIM folgt mit einem zweiten Testsystem. Video und KI bleiben optionale Ergänzungen. Eine Erprobung mit synthetischen Daten belegt keine Einsatzfreigabe. Liefertermine sind offen.
+
+**Parallel ab 10.1.** Für die KV-Abrechnung, KIM und Video frühzeitig Teststellen gewinnen und die Prüfwege festhalten. Solange Zugänge fehlen, kann das Team lokal Fehlerfälle nachstellen. Die jeweilige Partnerprüfung bleibt dabei offen. Der [erste Physiotherapie-Pilot](abschlusspruefung.md) behält seine eigenen Kriterien. [Umzug, Heilmittelabrechnung und drei weitere Prüffälle](roadmap-weitere-prueffaelle.md) bleiben separat erhalten.
+
+**Prüfgrundlagen für Deutschland.** Die Fachverantwortlichen prüfen die zu ihrem Verfahren passenden Fassungen der [PTV-Hinweise](https://www.kbv.de/praxis/patientenversorgung/psychotherapie/faq-psychotherapie), der [PVS-Vorgaben](https://www.kbv.de/praxis/digitalisierung/praxisverwaltungssystem), der [gematik-Unterlagen für Primärsysteme](https://fachportal.gematik.de/zielgruppen/primaersystemhersteller) und der [KBV-Hinweise zur Videosprechstunde](https://www.kbv.de/praxis/digitalisierung/anwendungen/videosprechstunde). Sie dokumentieren Version, Prüfumfang, offene Punkte und die Entscheidung für jedes Verfahren getrennt.
 
 **Gemeinsame technische Grundlage.** Der [Kern](../ROADMAP.md#was-im-kern-bleibt) bleibt lokal und ohne Cloud nutzbar. Neue Fachabläufe sollen sich als eigene Module über die [dokumentierte API](../server/README.md) anschließen lassen. Änderungen am Kern brauchen einen begründeten, wiederverwendbaren Anwendungsfall. Für jeden Wechsel werden Datenübernahme, Rechteentzug, Lesbarkeit alter Einträge und der Rückweg mitgeprüft.
 
 | Stufen | Ziel der Hauptversion | Beteiligte und Voraussetzungen |
 | --- | --- | --- |
 | 9.1 bis 9.6 | [10.0 · Unabhängige Landesmodule](#100--unabhängige-landesmodule) | Fachteam für das zweite Landesprofil und zusätzliche Paketbetreuung |
-| 10.1 bis 10.6 | [11.0 · Wechsel aus einem Fremdsystem](#110--wechsel-aus-einem-fremdsystem) | Testexport und Rückweg mit dem Altanbieter |
-| 11.1 bis 11.6 | [12.0 · Heilmittelabrechnung bis zum Zahlungsabgleich](#120--heilmittelabrechnung-bis-zum-zahlungsabgleich) | Testannahmestelle und Abrechnungsfachkraft |
-| 12.1 bis 12.6 | [13.0 · KIM mit simulierten Postfächern](#130--kim-mit-simulierten-postfächern) | Synthetische Nachrichten und unabhängige Partnerprüfung |
-| 13.1 bis 13.6 | [14.0 · Gemeinsame Rehabilitationsplanung](#140--gemeinsame-rehabilitationsplanung) | Fachpersonen aus Physiotherapie, Ergotherapie und Logopädie |
-| 14.1 bis 14.6 | [15.0 · Regionale Terminvermittlung](#150--regionale-terminvermittlung) | Praxen mit freiwillig freigegebenen Terminangeboten |
+| 10.1 bis 10.6 | [11.0 · Vom Termin zur Privatrechnung](#110--vom-termin-zur-privatrechnung) | Psychotherapie und Abrechnungsfachkraft mit geprüften Musterfällen |
+| 11.1 bis 11.6 | [12.0 · KV-Abrechnung für Psychotherapie](#120--kv-abrechnung-für-psychotherapie) | Abrechnungsfachkraft, Testquartal, Prüfmodul und unabhängige Gegenstelle |
+| 12.1 bis 12.6 | [13.0 · KIM und eArztbrief](#130--kim-und-earztbrief) | TI-Partner mit zwei unabhängigen Testpostfächern und Testidentitäten |
+| 13.1 bis 13.6 | [14.0 · Videosprechstunde aus dem Kalender](#140--videosprechstunde-aus-dem-kalender) | Videodienst mit Testschnittstelle und Testpersonen an zwei Geräten |
+| 14.1 bis 14.6 | [15.0 · Lokale KI für Sitzungsprotokolle](#150--lokale-ki-für-sitzungsprotokolle) | Zwei Fachkräfte, lokale Zielhardware und zwanzig synthetische Fälle |
 | 15.1 bis 15.6 | [16.0 · Zugängliche und mehrsprachige Bedienung](#160--zugängliche-und-mehrsprachige-bedienung) | Nutzende mit eigener assistiver Technik und geprüfte Übersetzungen |
 | 16.1 bis 16.6 | [17.0 · Standorte ohne Verbindung](#170--standorte-ohne-verbindung) | Zweite Testinstallation und vereinbartes Ersatzverfahren |
 | 17.1 bis 17.6 | [18.0 · Kontrollierter Modellwechsel](#180--kontrollierter-modellwechsel) | Lokale Zielhardware und geprüfte Referenzfälle |
@@ -41,90 +45,90 @@ Eine Praxis in Deutschland und ein zweites Team mit einem fiktiven Landesprofil 
 
 **Offen** Das zweite Landesprofil ist erfunden. Für ein reales Land braucht es ein örtliches Fachteam, eine eigene Prüfung der vorgesehenen Verfahren und eine verbindliche [Wartungszusage](wartung.md).
 
-## 11.0 · Wechsel aus einem Fremdsystem
+## 11.0 · Vom Termin zur Privatrechnung
 
-Die fiktive Physiotherapiepraxis Am Mühlbach möchte nach dem Wechsel am Wochenende alle laufenden Serien fortsetzen. Aufbauend auf der [Umzugsprobe](umzug.md) und dem [Wiederanlauf](wiederanlauf.md) prüft das Team den gesamten Praxisbestand. Bis zum letzten Abgleich arbeitet es ausschließlich im Altsystem. Dafür braucht es einen dokumentierten Testexport des bisherigen Anbieters, stabile Quellkennungen und ein getrenntes Ersatzgerät.
-
-| Stufe | Vorhaben | Prüffall |
-| --- | --- | --- |
-| **10.1 · Bestand erfassen** | Für jede Datenart festlegen, was übernommen wird und was im lesbaren Altarchiv bleibt. | Ein unbekanntes Formular erscheint mit Quelle und zuständiger Person auf der Klärungsliste. |
-| **10.2 · Dubletten klären** | Ähnliche Stammdaten zur manuellen Prüfung vorlegen. | Zwei Personen namens Kim Berg bleiben getrennt, während ein bestätigter Doppeleintrag derselben Person auf eine Zielakte verweist. |
-| **10.3 · Serien übertragen** | Verordnungen, Nachweise, Räume und künftige Termine gemeinsam abgleichen. | Kims Serie zeigt drei von sechs Einheiten und eine Absage ohne Verbrauch einer Einheit. |
-| **10.4 · Änderungen nachziehen** | Seit dem ersten Abzug nur neue, geänderte oder ausdrücklich zurückgenommene Vorgänge übernehmen. | Eine vierte Sitzung und ein verschobener Montagstermin erscheinen auch nach Wiederholung genau einmal. |
-| **10.5 · Tagesbetrieb wechseln** | Nach dem letzten Abgleich allein OpenHealth für neue Eingaben verwenden. | Der Empfang sieht die neue Uhrzeit und die Behandlung bestätigt die fünfte Einheit. |
-| **10.6 · Rückweg üben** | Bei Abbruch Eingaben stoppen und alle seit dem Wechsel erfassten Vorgänge mit dem Altsystem abgleichen. | Die fünfte Einheit bleibt samt Nachweis erhalten und der frühere Termin bleibt frei. |
-
-**Zielprobe 11.0** Am Montag fällt das Testsystem nach der fünften Einheit aus. Zwei Teammitglieder prüfen den Rückweg anhand unabhängiger Bestandslisten. Im wieder führenden Altsystem lässt sich die sechste Einheit genau einmal abschließen. Die zweite Akte bleibt unverändert.
-
-**Offen** Anbieter und Praxis müssen die Übernahme für die eingesetzte Softwareversion prüfen. Bei einer Lücke im Änderungsverlauf bleibt das Altsystem führend.
-
-## 12.0 · Heilmittelabrechnung bis zum Zahlungsabgleich
-
-Die Praxis möchte erkennen, welche Positionen einer Sammelabrechnung noch offen sind. Die [Heilmittelprüfung](heilmittel.md) liefert dafür den lokalen Ausgangspunkt. Eine Testannahmestelle und eine Abrechnungsfachkraft vereinbaren Dateifassung, Antwortmuster und fiktive Beträge für drei Positionen A, B und C. Alle Bewegungen bleiben im Testbestand.
+In der [Psychotherapie](psychotherapie.md) erfasst das Team Bewilligungen von Hand. Die [Privatabrechnung](privatabrechnung.md) kennt Zahlungen und Stornos. Als Nächstes sollen Empfang, Behandlung und Abrechnung ohne erneute Eingabe zusammenarbeiten. Die Testpraxis begleitet zwei getrennte Fälle. Sam braucht einen Therapieantrag, Kim eine Privatrechnung.
 
 | Stufe | Vorhaben | Prüffall |
 | --- | --- | --- |
-| **11.1 · Testpaket bilden** | Jede Position mit der freigegebenen Leistung und der Paketfassung verknüpfen. | A, B und C ergeben mit erfundenen Beträgen von 80, 45 und 25 Euro zusammen 150 Euro. |
-| **11.2 · Eingang abgleichen** | Die technische Eingangsbestätigung getrennt von der Entscheidung über einzelne Positionen anzeigen. | Eine doppelte Quittung lässt alle drei Positionen offen. |
-| **11.3 · Teilannahme prüfen** | Die Rückmeldung der Testannahmestelle den ursprünglichen Positionen zuordnen. | A und B werden angenommen, während C wegen eines abweichenden Leistungsdatums zur Prüfung zurückkommt. |
-| **11.4 · Korrektur vorlegen** | Nach Belegprüfung ausschließlich die beanstandete Position mit Korrekturgrund erneut vorlegen. | Die Teststelle bestätigt C in der zweiten Fassung und eine verspätete Ablehnung der ersten bleibt im Verlauf. |
-| **11.5 · Zahlungen zuordnen** | Simulierte Gutschriften anhand ihrer Referenzen den angenommenen Positionen zuweisen. | 125 Euro für A und B sowie 24 Euro für C lassen einen Euro offen. |
-| **11.6 · Differenz klären** | Unklare Zahlungen getrennt halten und die Zuordnung nach Gegenprüfung dokumentieren. | Ein Euro ohne Referenz bleibt ungeklärt, bis die Teststelle den Bezug zu C bestätigt. |
+| **10.1 · Termin und Leistung verbinden** | Aus dem Kalender die passende Akte öffnen, eine Sitzung bestätigen und die Leistung zur Prüfung vormerken. | Zwei Personen heißen Kim Berg. Nach einer Absage rückt genau eine nach. Nur die bestätigte Sitzung der richtigen Kim erzeugt einen Leistungsvorschlag. |
+| **10.2 · Therapieantrag vorbereiten** | Für Sam die Angaben zum PTV-Formular aus der Akte übernehmen, fehlende Felder markieren und einen prüfbaren Entwurf für PTV 2 erzeugen. | Ein fehlender Pflichtwert sperrt die Ausgabe. Nach Korrektur stimmt die Vorschau mit der freigegebenen Testvorlage überein. Private Notizen fehlen. |
+| **10.3 · Kontingent fortschreiben** | Bewilligung, verbrauchte und geplante Einheiten trennen. Vor Ausschöpfung eine Wiedervorlage zum Folgeantrag anbieten. | Bei sechs bewilligten und fünf bestätigten Einheiten bleibt eine frei. Zwei gleichzeitige Anfragen für die letzte Einheit führen zu einer Reservierung und einer Wiedervorlage. Eine Absage verbraucht nichts. |
+| **10.4 · Protokoll und Brief trennen** | Eigene Textbausteine und Vorlagen für Sitzungsprotokoll und Bericht versionieren. Die Fachkraft wählt die freigegebenen Teile für den Brief. | Der Empfang sieht den Bearbeitungsstand, aber keine Gesprächsnotizen. Eine spätere Vorlagenänderung lässt den bestätigten Brief unverändert. |
+| **10.5 · Privatrechnung prüfen** | Kims bestätigte Leistung mit dem gültigen Stand der [Gebührenauswahl](gebuehren.md), Faktor und Begründung in den Rechnungsentwurf übernehmen. | Die Abrechnungsfachkraft rechnet einen vorab vereinbarten Satz von GOÄ- und GOP-Fällen centgenau nach. Eine doppelte Leistung und eine fehlende Begründung stoppen die Ausgabe. |
+| **10.6 · Offene Posten und Mahnungen** | Teilzahlungen und Fälligkeit im Rechnungsausgang zeigen. Für den geprüften Restbetrag einen Mahnentwurf anbieten und strittige Fälle zurückstellen. | Von 120 Euro sind 80 bezahlt. Der Entwurf nennt 40 Euro. Eine weitere Zahlung oder ein Storno sperrt den bisherigen Entwurf vor der Ausgabe. |
 
-**Zielprobe 12.0** Die Abrechnungsstelle spielt alle Antworten und Gutschriften erneut ein. Die Praxis kann jede der drei Leistungen bis zum Nachweis zurückverfolgen. Der offene Betrag bleibt null und die erste Fassung von C bleibt lesbar.
+**Zielprobe 11.0** Das Team bearbeitet beide Fälle in getrennten Rollen. Sams Antrag und Restkontingent stimmen mit der Kontrollliste überein. Kims Rechnung enthält genau eine Leistung, nach der letzten Zahlung ist der Saldo null. Weder der Empfang noch die Rechnung zeigen den vertraulichen Verlauf.
 
-**Offen** Partnerprüfung und fachliche Abnahme stehen aus. Die Probe löst weder Forderungen noch Zahlungen aus.
+**Offen** Das Fachteam prüft Formularfassungen und Rollen. Abrechnungsfachkraft und steuerliche Beratung prüfen Gebühren, Belege und Mahnablauf. Die Testausgaben bleiben ohne Versand und ohne echte Forderung.
 
-## 13.0 · KIM mit simulierten Postfächern
+## 12.0 · KV-Abrechnung für Psychotherapie
 
-Die Praxis möchte eine Rückfrage zu einem Therapiebericht über den Dienst Kommunikation im Medizinwesen (KIM) beantworten. Die Probe verbindet das [Partnerlabor](partnerlabor.md) mit der [Dokumentprüfung](dokumente.md). Der Partner stellt synthetische Nachrichten und erwartete Antworten für zwei simulierte Postfächer bereit. Alle Nachrichten bleiben im lokalen Testaufbau.
-
-| Stufe | Vorhaben | Prüffall |
-| --- | --- | --- |
-| **12.1 · Eingang prüfen** | Eingehende Testnachrichten samt Herkunft und Anlagen zunächst getrennt von den Akten aufbewahren. | Zwei Lieferungen derselben Nachricht ergeben einen Eingang, während eine veränderte Anlage unter gleicher Kennung eine Rückfrage auslöst. |
-| **12.2 · Akte zuordnen** | Mehrdeutige Zuordnungen vor der Ablage klären und Anlagen einzeln prüfen. | Der Brief zu Sam Winter bleibt bei zwei passenden Akten gesperrt, bis die Teststelle eine eindeutige Zuordnung ermöglicht. |
-| **12.3 · Antwort vorbereiten** | Eine Antwort mit Bezug zur Ausgangsnachricht und ausdrücklich ausgewählten Anlagen entwerfen. | Ein vertraulicher Gesprächsvermerk fehlt in der Vorschau und im Testpaket. |
-| **12.4 · Empfänger bestätigen** | Die Freigabe an Empfänger, Text und Anlagen binden. | Ein Wechsel zwischen zwei ähnlich benannten Testpostfächern macht die bisherige Freigabe ungültig. |
-| **12.5 · Rückmeldung zuordnen** | Ausstehende Bestätigung und fachliche Antwort getrennt verfolgen. | Nach einer simulierten Unterbrechung wird die verspätete Bestätigung erkannt und kein zweiter Ausgang erzeugt. |
-| **12.6 · Verlauf archivieren** | Eingang, Antwort, Freigabe und Anlagen mit ihren jeweiligen Zugriffsrechten lesbar erhalten. | Nach Abschalten des Testpostfachs kann die berechtigte Person den Vorgang prüfen, während dem Empfang der vertrauliche Inhalt verborgen bleibt. |
-
-**Zielprobe 13.0** Zwei Rückfragen zu Sam Winter tragen denselben Betreff. Die Antworten treffen in umgekehrter Reihenfolge ein. Beide landen über ihren Nachrichtenbezug beim richtigen Vorgang. Eine Antwort ohne Bezug bleibt zur Klärung offen.
-
-**Offen** Die technische und fachliche KIM-Partnerprüfung steht aus. ePA und eRezept erfordern jeweils einen eigenen Prüfweg und eine gesonderte Freigabe.
-
-## 14.0 · Gemeinsame Rehabilitationsplanung
-
-„Ich möchte beim Vereinsfrühstück wieder Gäste empfangen.“ Nach der [Übergabe aus 9.0](../ROADMAP.md#zielbild-90) plant Mira mit drei Praxen, was sie in den nächsten Wochen ausprobieren möchte. Dafür brauchen die Beteiligten eigene Testkonten, ein benanntes [Behandlungsteam](behandlungsteam.md) und getrennte Freigaben für den gemeinsamen Plan.
+Das [Quartalslabor](partnerlabor.md) arbeitet mit erfundenen Gebührenpositionen. Für die Abrechnung mit der Kassenärztlichen Vereinigung (KV) soll die Praxis einen vollständigen Testfall mit einer unabhängigen Prüfstelle abgleichen. Bereits ab 10.1 klärt das Abrechnungsteam die benötigten Vorgaben, Prüfmodule und Zugänge für ein konkretes Quartal.
 
 | Stufe | Vorhaben | Prüffall |
 | --- | --- | --- |
-| **13.1 · Eigenes Alltagsziel** | Mira beschreibt in eigenen Worten, was ihr wichtig ist und woran sie Fortschritt erkennt. | Sie übernimmt „Zwei Gäste am Eingang begrüßen“ und lässt einen zweiten Vorschlag offen. |
-| **13.2 · Beiträge der Fachrichtungen** | Physiotherapie, Ergotherapie und Logopädie verknüpfen ihre Beiträge mit demselben Ziel und vereinbaren einen Auswertungstag. | Mira sieht den Weg zum Eingang, das Vorbereiten der Namensschilder und die Begrüßung mit jeweils eigener Ansprechperson. |
-| **13.3 · Private Bereiche** | Mira entscheidet für jede eigene Notiz, wer sie sehen darf und wie lange. | Eine nur für die Ergotherapie bestimmte Skizze fehlt in der gemeinsamen Suche, im Ausdruck und nach Widerruf auch beim erneuten Abruf. |
-| **13.4 · Aufgaben übertragen** | Das Team schlägt einen Wechsel der Zuständigkeit vor und hält die Annahme fest. | Lehnt die Vertretung ab, bleiben die Aufgabe und ihre Frist bei der bisherigen Ansprechperson sichtbar. |
-| **13.5 · Ziel ändern** | Mira prüft Änderungen im Vergleich zur letzten Vereinbarung und kann einzelne Vorschläge ablehnen. | Zwei gleichzeitig bearbeitete Fassungen bleiben bis zu ihrer Entscheidung getrennt. |
-| **13.6 · Gemeinsam auswerten** | Mira und die Beteiligten halten ihre Einschätzungen getrennt fest und vereinbaren den nächsten Schritt. | Mira pausiert einen Beitrag, während die beiden anderen mit neuem Prüftermin weiterlaufen. |
+| **11.1 · Prüfumfang vereinbaren** | Testquartal, KV-Bereich, verfügbare EBM-Stände, Prüfverfahren und Zuständigkeit für Aktualisierungen festlegen. | Ein gültiger und ein veralteter Regelstand liegen vor. Nur der zum Quartal passende Stand kann den Prüflauf beginnen. |
+| **11.2 · Abrechnungsfall anlegen** | Versichertenangaben, Kostenträger, Betriebsstätte und behandelnde Person einem Quartalsfall zuordnen. Fehlende Angaben im Arbeitsbereich bündeln. | Ein Wechsel des Kostenträgers bleibt nachvollziehbar. Ungeklärte Angaben sperren den betroffenen Fall und führen zur passenden Eingabestelle. |
+| **11.3 · Leistungen prüfen** | Aus bestätigten Sitzungen EBM-Leistungen vorschlagen. Zeit, Bewilligung, Kontingent und vereinbarte Ausschlüsse vor der Übernahme prüfen. | Eine Sitzung ohne passende Bewilligung, eine Dublette und ein unzulässiges Ziffernpaar erscheinen getrennt. Eine Privatrechnung fehlt im KV-Bestand. |
+| **11.4 · KVDT-Testdatei erstellen** | Für das festgelegte Quartal einen reproduzierbaren Export erzeugen und mit dem vorgesehenen Prüfmodul in der Testumgebung prüfen. | Die Prüfstelle liest die Datei ein. Fallzahl und Leistungsmenge stimmen mit der Kontrollliste überein. Ein absichtlich falsches Feld erscheint im Prüfprotokoll. |
+| **11.5 · Prüfmeldung auflösen** | Aus dem Prüfprotokoll zum betroffenen Fall springen. Nach der Korrektur eine neue, nachvollziehbare Fassung erstellen. | Der gezielte Fehler verschwindet. Die ursprüngliche Fassung bleibt lesbar und die Prüfstelle bestätigt unveränderte Werte für alle anderen Fälle. |
+| **11.6 · Quartal abschließen** | Abgleich, Freigabe und Rückmeldung der Teststelle getrennt anzeigen. Eine Korrektur nach Abschluss braucht einen dokumentierten Grund. | Bei unterbrochener Übergabe bleibt der Eingang ungeklärt. Eine doppelte Quittung erzeugt keinen zweiten Abschluss. Ein Nachzügler wird einmal erfasst. |
 
-**Zielprobe 14.0** Nach zwei Frühstücken möchte Mira die Gäste am Tisch begrüßen. Sie bestätigt den neuen Treffpunkt und eine Kollegin übernimmt die Vorbereitung. Alle drei Praxen sehen dieselbe aktuelle Vereinbarung, die frühere Fassung und genau eine Zuständigkeit je offener Aufgabe. Miras private Notizen bleiben geschützt.
+**Zielprobe 12.0** Von zehn synthetischen Fällen gehen acht ohne Befund durch. Das Team korrigiert zwei gezielt eingebaute Fehler. Die unabhängige Gegenprüfung bestätigt alle zehn Fälle, dieselben Leistungssummen und keine offenen Sperren. Ein erneuter Lauf mit demselben Bestand ergibt dieselben fachlichen Werte.
 
-**Offen** Die drei Praxen müssen die Sichtbarkeit gemeinsamer und persönlicher Angaben mit Testpersonen prüfen.
+**Offen** Ohne passende Prüfstelle bleibt der externe Nachweis offen. Die für den Einsatz nötigen KBV-Verfahren, Konformitätsbewertungen, die Pflege der Quartalsstände und die Betriebsfreigabe sind gesondert nachzuweisen. Es erfolgt keine echte Einreichung.
 
-## 15.0 · Regionale Terminvermittlung
+## 13.0 · KIM und eArztbrief
 
-Sam sucht einen freien Nachmittagstermin in der Nähe. Eine Mitarbeiterin hilft am Telefon. Drei erfundene Praxen stellen freiwillig einzelne Zeiten aus ihren [lokalen Kalendern](kalender.md) bereit. Die Vermittlung soll ohne zentrale Patientenakte auskommen. Jede Praxis entscheidet selbst, welche Angebote sie veröffentlicht und welche Buchung sie bestätigt.
+Im [KIM-Labor](kim.md) prüfen zwei Testsysteme verschlüsselte Briefdateien, Quittungen und Antworten. Der Aktenverlauf verweist auf die zugeordnete Nachricht im geschützten Postfach. Der nächste Nachweis ist der Austausch mit einer unabhängigen Gegenstelle über Kommunikation im Medizinwesen (KIM) in der Testumgebung der Telematikinfrastruktur (TI).
 
 | Stufe | Vorhaben | Prüffall |
 | --- | --- | --- |
-| **14.1 · Plätze anbieten** | Eine Praxis veröffentlicht ausgewählte Zeitfenster mit Ort, Terminart, Dauer und Ablaufzeit. | Von fünf freien Zeiten erscheinen nur die zwei ausgewählten im regionalen Verzeichnis. |
-| **14.2 · Passende Zeiten finden** | Sam grenzt die Suche nach Ort, Tageszeit und stufenlosem Zugang ein. | Die Suche funktioniert ohne Namen, Diagnose oder Aktennummer und kennzeichnet fehlende Angaben zum Zugang. |
-| **14.3 · Unterstützung wählen** | Sam lässt sich Angebote vorlesen und prüft, welche Kontaktdaten erst bei der Buchung an die ausgewählte Praxis gehen. | Beim Abbruch vor der Freigabe erhält keine Praxis Sams Kontaktdaten. |
-| **14.4 · Platz reservieren** | Der Kalender der anbietenden Praxis entscheidet über konkurrierende Anfragen und vergibt eine befristete Reservierungsnummer. | Bei gleichzeitiger Anfrage per Telefon und Browser erhält genau eine Person die Reservierung, die andere sieht Alternativen. |
-| **14.5 · Buchung bestätigen** | Sam bestätigt die Auswahl und kann bei einer unterbrochenen Verbindung den Buchungsstand erneut abrufen. | Geht die Antwort verloren, liefert ein erneuter Versuch dieselbe Bestätigung für genau einen Kalendereintrag. |
-| **14.6 · Angebot zurückziehen** | Beim Rückzug eines Angebots bleiben offene Reservierungen bis zum angezeigten Ablauf gültig. | Ein veraltetes Suchergebnis erlaubt keine neue Reservierung und eine bestätigte Buchung bleibt bestehen. |
+| **12.1 · Testpostfächer anbinden** | Mit einem TI-Partner Testidentitäten, Zugangsrechte, zwei Postfächer und den Nachweis für das Primärsystem festlegen. | Zwei unabhängige Testsysteme erreichen ihre Postfächer. Bei einem Ausfall bleiben Kalender und lokale Akte bedienbar. |
+| **12.2 · Eingang sichten** | Herkunft, Signaturstatus und Anlagen prüfen. Eingänge mit unklarer Zuordnung getrennt von der Akte halten. | Zwei Postfächer liefern denselben Brief. Er erscheint einmal. Ein gleich benannter Anhang mit verändertem Inhalt löst eine Prüfung aus. |
+| **12.3 · Akte zuordnen** | Die berechtigte Person prüft die Identität und übernimmt den eArztbrief mit Herkunft und Bezug zum Vorgang. | Bei zwei Personen namens Sam Winter bleibt die Ablage bis zur eindeutigen Klärung gesperrt. Die zweite Akte bleibt unverändert. |
+| **12.4 · Brief freigeben** | Aus einem geprüften Bericht den eArztbrief vorbereiten. Empfänger aus dem Verzeichnis, freigegebene Anlagen und Signatur gemeinsam prüfen. | Eine interne Sitzungsnotiz fehlt im Brief. Nach Änderung von Empfänger oder Anlage braucht es eine neue Bestätigung. |
+| **12.5 · Versand und Fehler klären** | Freigabe, Versand, technische Rückmeldung und fachliche Antwort als getrennte Ereignisse anzeigen. | Der Partner empfängt den Brief, die Quittung verspätet sich. Der Status bleibt sichtbar ungeklärt. Nach Abgleich liegt genau ein Brief im Zielpostfach. |
+| **12.6 · Antwort und Verlauf sichern** | Antworten über die Nachrichtenkennung mit dem Vorgang verbinden und die Zuordnung nach Wiederherstellung prüfen. | Zwei Antworten mit gleichem Betreff kommen in umgekehrter Reihenfolge. Beide erreichen die richtige Akte und bleiben nach Neustart auffindbar. |
 
-**Zielprobe 15.0** Sam lässt eine Reservierung verstreichen und wählt telefonisch ein anderes Angebot. Währenddessen zieht die erste Praxis ihren Platz zurück. Nach einem Verbindungsabbruch kann Sam den bestätigten Termin wiederfinden und bei Bedarf direkt absagen. Nur die ausgewählte Praxis hat die freigegebenen Kontaktdaten erhalten.
+**Zielprobe 13.0** Eine unabhängige Gegenstelle öffnet den synthetischen Brief, bestätigt die vereinbarten Inhalte und antwortet. Nach einem Verbindungsabbruch gleichen beide Seiten Eingänge und Ausgänge ab. Es gibt keine doppelte Zustellung, keine falsche Ablage und keine vertrauliche Zusatzanlage.
 
-**Offen** Für die Erprobung außerhalb des Labors müssen die beteiligten Praxen Zuständigkeit, Fristen und den Umgang mit abgebrochenen Buchungen festlegen.
+**Offen** Der Austausch mit der Gegenstelle, das jeweilige Bestätigungs- und Prüfverfahren sowie der Betrieb müssen belegt sein. ePA und E-Rezept brauchen eigene Prüfungen. Die Testpostfächer bleiben vom Versorgungsnetz getrennt.
+
+## 14.0 · Videosprechstunde aus dem Kalender
+
+Die [lokale Videosprechstunde](video.md) verbindet zwei Browser per WebRTC. Der Kalender widerruft veraltete Einladungen. Die Fachkraft prüft den Zutritt und bestätigt nach dem Gespräch die Dauer und den Akteneintrag. Die Probe bucht keine Leistung. Die Anbindung eines zertifizierten Anbieters bleibt offen.
+
+| Stufe | Vorhaben | Prüffall |
+| --- | --- | --- |
+| **13.1 · Videodienst auswählen** | Mit einem zertifizierten Anbieter Testzugang, Schnittstelle, Datenumfang, Ausfallweg und Kündigung klären. Die Anbindung bleibt optional. | Ohne eingerichteten Dienst bleibt die normale Terminplanung nutzbar. Die Testverbindung lässt sich abschalten und ihre Berechtigung entziehen. |
+| **13.2 · Videotermin anlegen** | Terminart, Zeit und zuständige Fachkraft im Kalender wählen. Nur die für die Konferenz vereinbarten Angaben weitergeben. | Ein wiederholter Klick legt nur einen Raum an. Weder Diagnose noch Aktennotiz stehen in Einladung, Protokoll oder Übergabe an den Dienst. |
+| **13.3 · Einladung und Umbuchung** | Den Zugang über einen geprüften Weg bereitstellen. Bei Umbuchung oder Absage die bisherige Einladung zurückziehen. | Die alte Einladung öffnet keinen Raum mehr. Der neue Zugang gehört zum richtigen Termin. Eine fehlgeschlagene Sperre bleibt als Aufgabe sichtbar. |
+| **13.4 · Sitzung starten** | Vor dem Beitritt Bild und Ton prüfen. Die Fachkraft ordnet die wartende Person dem Termin zu und bestätigt den Zutritt. | Zwei aufeinanderfolgende Sitzungen bleiben getrennt. Ein anonymer Testgast erhält ohne Bestätigung keinen Zutritt. |
+| **13.5 · Abbruch und Ersatzweg** | Einen Verbindungsabbruch sichtbar machen und Wiederaufnahme, Rückruf oder Ersatztermin anbieten. | Nach einem Ausfall kann die Praxis lokal weiterarbeiten. Eine abgebrochene Verbindung erzeugt keine automatische Leistungsbuchung. |
+| **13.6 · Sitzung abschließen** | Gesprächsform und tatsächliche Dauer im Protokoll bestätigen. Die Leistung über den gewählten Abrechnungsweg prüfen lassen. | Ein wiederaufgenommener Termin erscheint einmal in der Akte. Ein ausgefallener Termin bleibt ohne Verbrauch und ohne Abrechnungsposition. |
+
+**Zielprobe 14.0** Eine Testperson öffnet die Einladung am Smartphone. Nach einer Umbuchung ist der alte Zugang gesperrt. Die Fachkraft setzt die unterbrochene Sitzung fort und bestätigt sie einmal. Der Abgleich ergibt einen Termin, ein Protokoll und höchstens eine freigegebene Leistung.
+
+**Offen** Vor einem Einsatz sind Anbieterstatus, Schnittstelle, Datenschutz, fachlicher Umfang und Abrechnungsregeln zu prüfen. Die Videofunktion zeichnet keine Gespräche auf. Die optionale KI-Probe arbeitet getrennt.
+
+## 15.0 · Lokale KI für Sitzungsprotokolle
+
+Das [Sitzungsprotokoll](session-protocol.md) verbindet ein geprüftes Testdiktat und ausgewählte Notizen mit der manuellen Vorlage. Die optionale lokale KI ordnet Originalzeilen zu. Erst nach Einzelprüfung übernimmt die Fachkraft einen Abschnitt in ihren Entwurf. Die Messung an zwanzig Fallpaaren auf der Zielhardware steht aus.
+
+| Stufe | Vorhaben | Prüffall |
+| --- | --- | --- |
+| **14.1 · Vergleich festlegen** | Mit dem Fachteam zwanzig synthetische Fälle, Pflichtangaben, kritische Fehler und den manuellen Zeitbedarf nach der [Modellprobe](modellprobe.md) festhalten. | Zu jedem Fall liegen erwartete Aussagen und unzulässige Ergänzungen vor. Zwei Prüfende dokumentieren ihre Entscheidungen unabhängig. |
+| **14.2 · Lokal transkribieren** | Die lokale Transkription mit dem persönlichen Sitzungsentwurf verbinden. Die Fachkraft prüft das Testdiktat vor der Übernahme. | Ohne Internet gelingt die Transkription. Ein abgebrochenes Diktat hinterlässt weder einen Akteneintrag noch eine abrufbare Tondatei. |
+| **14.3 · Entwurf strukturieren** | Ein konkretes lokales Modell füllt die gewählte Vorlage aus den ausgewählten Quellen. Leere Felder und widersprüchliche Angaben bleiben sichtbar. | Eine verneinte Aussage bleibt verneint. Für eine fehlende Uhrzeit erfindet das Modell keinen Wert. Die Nachbarakte trägt nichts zum Entwurf bei. |
+| **14.4 · Belege und Rechte prüfen** | Die Fachkraft prüft, korrigiert oder verwirft jede Passage an der Fundstelle. Vor Übernahme die Berechtigung erneut prüfen. | Eine zurückgezogene Quelle lässt sich nicht mehr übernehmen. Ohne Bestätigung entsteht kein Eintrag. Der Empfang sieht keinen Entwurf. |
+| **14.5 · Nutzen messen** | Die Bearbeitungszeit einschließlich Prüfung, Korrekturen und Wartezeit mit der manuellen Vorlage vergleichen. Kritische Fehler separat zählen. | Der Median der Bearbeitungszeiten liegt mit Assistenz mindestens ein Fünftel unter dem manuellen Vergleichswert. Eine falsche Person oder erfundene Leistung stoppt die Erprobung. |
+| **14.6 · Manuell fortsetzen** | Bei Modellfehler oder Ausfall die Assistenz abschalten und den bestätigten Teil im normalen Editor weiterbearbeiten. | Nach dem Neustart bleiben bestätigte Passagen erhalten. Ein verspäteter Vorschlag überschreibt keine manuelle Änderung. |
+
+**Zielprobe 15.0** Zwei Fachkräfte vergleichen alle zwanzig Protokolle mit den Quellen. Nur bei vollständigen Pflichtangaben, null kritischen Fehlern und erreichtem Zeitziel empfehlen sie eine weitere Erprobung. Andernfalls bleibt die manuelle Vorlage der Standard und jeder Fehler wird zum neuen Prüffall.
+
+**Offen** Die Messgrenzen sind Vorschläge für den Test. Modellwahl, Lizenz, Zweckbestimmung, fachliche Bewertung, Datenschutz und Betrieb auf der Zielhardware bleiben zu klären. Die Assistenz trifft keine Behandlungs- oder Abrechnungsentscheidungen.
 
 ## 16.0 · Zugängliche und mehrsprachige Bedienung
 
@@ -162,7 +166,7 @@ In der [Standortprobe für 3.0](standortprobe.md) arbeiten Nord und Süd am selb
 
 ## 18.0 · Kontrollierter Modellwechsel
 
-Zwei Praxen möchten denselben lokalen Schreibdienst mit einem anderen Modell erproben. Sie tauschen das Modellpaket und synthetische Referenzfälle aus. Aufbauend auf der [Modellprobe](modellprobe.md) braucht jede Praxis eigene Prüfkriterien, einen begrenzten Testarbeitsplatz und einen Rückweg zur bisherigen [lokalen Schreibassistenz](ai.md).
+Zwei Praxen möchten denselben lokalen Schreibdienst mit einem anderen Modell erproben. Sie tauschen das Modellpaket und synthetische Referenzfälle aus. Nach der [Protokollprobe aus 15.0](#150--lokale-ki-für-sitzungsprotokolle) braucht jede Praxis eigene Prüfkriterien, einen begrenzten Testarbeitsplatz und einen Rückweg zur bisherigen [lokalen Schreibassistenz](ai.md).
 
 | Stufe | Vorhaben | Prüffall |
 | --- | --- | --- |

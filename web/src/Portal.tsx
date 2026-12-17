@@ -11,11 +11,10 @@ import type {ModuleInfo} from '../../shared/modules'
 import type {SeriesState} from '../../shared/series'
 import {api,Brand,canTreat,Empty,err,ErrorBox,formatDay,formatTimestamp,fullName,Loading,Modal,padDate,useAction,useQuery} from './common'
 import {useDirectory} from './directory'
+import {BookingReceipt,Bookings,WishPanel,moment,publicRequest,slotName} from './PortalAppointments'
 import './portal.css'
 
 const desk='/portal-staff'
-const moment=(t:PortalTime)=>padDate(t.date)+' · '+t.start+' – '+t.end
-const slotName=(s:PortalSlot,users:User[])=>[moment(s),users.find(u=>u.id===s.userId)?.name,s.site,s.room].filter(Boolean).join(' · ')
 const secret=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('')
 const entry=(form:FormData)=>({slotId:form.get('slotId'),contact:{firstName:form.get('firstName'),lastName:form.get('lastName'),
   birthDate:form.get('birthDate'),phone:form.get('phone')}})
@@ -36,15 +35,6 @@ function Secret({code}:{code:string}) {
   </div>
 }
 
-// Public surface. Deliberately separate from the workbench API client,
-// identity lookups and its persistent login.
-async function publicRequest<T>(path:string,body?:object):Promise<T> {
-  const response=await fetch('/api/v1/portal/'+path,{method:body?'POST':'GET',cache:'no-store',redirect:'error',
-    headers:body?{'Content-Type':'application/json'}:undefined,body:JSON.stringify(body),signal:AbortSignal.timeout(12000)})
-  const result=await response.json()
-  if(!response.ok) throw new Error(result.error||'Bitte in der Praxis nachfragen.')
-  return result
-}
 const messages:Record<Receipt['status'],string>={
   requested:'Ihre Anfrage ist eingegangen. Erst die Praxis bestätigt den Termin.',
   booked:'Die Praxis hat den Termin verbindlich eingetragen.',
@@ -71,7 +61,10 @@ export function PublicBooking({clear}:{clear:()=>void}) {
   const [slots,show]=useState<PublicSlot[]>()
   const [problem,warn]=useState('')
   const [revision,reload]=useState(0)
-  const [chosen,select]=useState<PublicSlot>()
+  const [chosen,select]=useState<PublicSlot|PortalTime>()
+  const [wish,filter]=useState<PortalTime>()
+  const freeWish=chosen&&!('id' in chosen)
+  const matches=slots?.filter(slot=>!wish||slot.date===wish.date&&slot.start>=wish.start&&slot.end<=wish.end)
   const [code,keep]=useState('')
   const [receipt,set]=useState<Receipt>()
   const action=useAction()
@@ -110,6 +103,7 @@ export function PublicBooking({clear}:{clear:()=>void}) {
             {accept?'Vorschlag annehmen':'Vorschlag ablehnen'}</button>)}
         </div>}
       </>}
+      {receipt&&<BookingReceipt key={receipt.status+receipt.revision} receipt={receipt} code={code} show={set}/>}
       <Secret code={code}/>
       <small>Der Beleg gilt bis {receiptDays} Tage nach dem zuletzt angefragten Termin. Diese Ansicht schließt nach fünf Minuten.</small>
       <div className="portal-buttons">
@@ -129,7 +123,9 @@ export function PublicBooking({clear}:{clear:()=>void}) {
       <form className="form-grid" autoComplete="off" onSubmit={action.submit(async form=>{
         const value=secret()
         try {
-          const result=await publicRequest<Receipt>('requests',{...entry(form),code:value})
+          const result=freeWish
+            ?await publicRequest<Receipt>('wishes',{code:value,contact:entry(form).contact,wish:chosen,confirmed:form.has('checked')})
+            :await publicRequest<Receipt>('requests',{...entry(form),code:value})
           keep(value);set(result)
         } catch(e) {
           // A lost response must not make the user submit a second request.
@@ -140,8 +136,10 @@ export function PublicBooking({clear}:{clear:()=>void}) {
           throw e
         }
       })}>
-        <input type="hidden" name="slotId" value={chosen.id}/>
+        {'id' in chosen&&<input type="hidden" name="slotId" value={chosen.id}/>}
         <ContactFields/>
+        {wish&&<label className="portal-check wide"><input required type="checkbox" name="checked"/>
+          Ich möchte {freeWish?'diesen Wunschzeitraum':'nur den gewählten Platz'} und meine Kontaktdaten an den Empfang senden.</label>}
         <small className="wide">Keine Behandlungsangaben eintragen. Diese Anfrage reserviert noch keinen Termin.</small>
         <div className="wide portal-buttons">
           <button type="button" className="btn" onClick={()=>{select(undefined);action.clear();reload(n=>n+1)}}>Zurück</button>
@@ -151,9 +149,11 @@ export function PublicBooking({clear}:{clear:()=>void}) {
     </article> : <>
       <h1>Wann passt es Ihnen?</h1>
       <p>Wählen Sie ein Zeitfenster. Der Empfang bestätigt den Termin oder schlägt eine Alternative vor. Sie können auch anrufen.</p>
+      <WishPanel wish={wish} set={filter} choose={()=>{if(wish)select(wish)}}/>
+      {wish&&<b>Passende freie Zeiten für {moment(wish)}</b>}
       <ErrorBox message={problem}/>
-      {!problem && (!slots?<Loading/>:!slots.length?<Empty icon={Clock3}>Zurzeit sind keine Zeiten freigegeben.</Empty>:
-        <div className="portal-list">{slots.map(s=><button key={s.id} onClick={()=>select(s)}>
+      {!problem && (!matches?<Loading/>:!matches.length?<Empty icon={Clock3}>{wish?'Kein passender Platz. Sie können den Zeitraum selbst anfragen.':'Zurzeit sind keine Zeiten freigegeben.'}</Empty>:
+        <div className="portal-list">{matches.map(s=><button key={s.id} onClick={()=>select(s)}>
           <span>{formatDay(s.date,{weekday:'long',day:'numeric',month:'long'})}</span>
           <b>{s.start} – {s.end}</b><ChevronRight size={17}/>
         </button>)}</div>)}
@@ -173,7 +173,7 @@ export function PortalDesk({refresh,me}:{refresh:()=>void,me:User}) {
   const board=useQuery<PortalBoard>(desk,revision)
   const staff=useQuery<User[]>('/users',revision)
   const practice=useQuery<Practice>('/practice',revision)
-  const [slotsView,mode]=useState(false)
+  const [view,mode]=useState<'requests'|'slots'|'bookings'>('requests')
   function update(text:string) {
     open(undefined)
     show(text)
@@ -209,12 +209,13 @@ export function PortalDesk({refresh,me}:{refresh:()=>void,me:User}) {
       </div>
     </div>
     <div className="portal-tabs">
-      <button className="btn" aria-pressed={!slotsView} onClick={()=>mode(false)}>Anfragen ({requests.length})</button>
-      <button className="btn" aria-pressed={slotsView} onClick={()=>mode(true)}>Freigaben ({active.length})</button>
+      <button className="btn" aria-pressed={view==='requests'} onClick={()=>mode('requests')}>Anfragen ({requests.length})</button>
+      <button className="btn" aria-pressed={view==='slots'} onClick={()=>mode('slots')}>Freigaben ({active.length})</button>
+      <button className="btn" aria-pressed={view==='bookings'} onClick={()=>mode('bookings')}>Buchungen</button>
     </div>
     <div role="status">{notice}</div>
     {!sheet && <ErrorBox message={action.error}/>}
-    {slotsView?<><p>Eine Freigabe reserviert keine Zeit. Die Praxis kann weiter direkt im Kalender buchen.</p>
+    {view==='bookings'?<Bookings key={revision} {...{slots,users,revision,update}}/>:view==='slots'?<><p>Eine Freigabe reserviert keine Zeit. Die Praxis kann weiter direkt im Kalender buchen.</p>
       {!active.length?<Empty icon={Clock3}>Keine aktuellen Freigaben.</Empty>:active.map(s=><article className="card portal-row" key={s.id}>
         <div><b>{slotName(s,users)}</b><p>{s.type} · {s.available?'Für Anfragen offen':'Belegt oder nicht mehr verfügbar'}</p></div>
         <button className="btn" disabled={busy} onClick={()=>action.run(async()=>{
@@ -229,7 +230,7 @@ export function PortalDesk({refresh,me}:{refresh:()=>void,me:User}) {
           <div>
             <small>{r.channel==='phone'?'Telefon':'Portal'} · {formatTimestamp(r.createdAt)}</small>
             <h3>{fullName(r.contact)} · {padDate(r.contact.birthDate)}</h3>
-            <p>{slot?slotName(slot,users):'Zeitfenster abgelaufen'}</p>
+            <p>{slot?slotName(slot,users):r.wish?'Wunschzeitraum · '+moment(r.wish):'Zeitfenster abgelaufen'}</p>
           </div>
           <div className="portal-buttons">
             <span className={'chip'+(r.conflict?' orange':'')}>{portalLabels[r.conflict?'conflict':r.status]}</span>
@@ -245,12 +246,12 @@ export function PortalDesk({refresh,me}:{refresh:()=>void,me:User}) {
       <form className="form-grid" autoComplete="off" inert={busy} onSubmit={action.submit(async form=>{
         if(release) {
           await api(desk+'/slots','POST',Object.fromEntries(form))
-          mode(true)
+          mode('slots')
           update('Zeitfenster freigegeben.')
         } else {
           const code=secret()
           await api(desk+'/phone','POST',{...entry(form),code})
-          mode(false)
+          mode('requests')
           update('Telefonanfrage erfasst.')
           keep(code)
         }
@@ -306,7 +307,7 @@ function Review({request,slot,original,choices,users,me,update,close}:{
     !state.data?.entries.some(c=>c.formId==='close' && c.values.series===e.id))
   const path=desk+'/requests/'+request.id+'/'
   const alternatives=choices.filter(s=>s.id!==slot?.id)
-  const [mode,choose]=useState<'confirm'|'counter'|'decline'>(request.conflict?'counter':'confirm')
+  const [mode,choose]=useState<'confirm'|'counter'|'decline'>(request.conflict||!slot?'counter':'confirm')
   function act(endpoint:string,message:string,fields:object={}) {
     return action.run(async()=>{
       await api(path+endpoint,'POST',{revision,...fields})
@@ -319,12 +320,13 @@ function Review({request,slot,original,choices,users,me,update,close}:{
         <small>{channel==='phone'?'Telefon':'Portal'} · {portalLabels[status]}</small>
         <h3>{fullName(contact)} · {padDate(contact.birthDate)}</h3>
         <span>Rückruf · {contact.phone}</span>
+        {request.wish&&<b>Wunschzeitraum · {moment(request.wish)}</b>}
         {original && original.id!==slot?.id && <small>Ursprünglich · {moment(original)}</small>}
         {slot && <b>{slotName(slot,users)} · {slot.type}</b>}
         {request.conflict && <strong>Der Platz ist nicht mehr frei. Die Anfrage bleibt offen.</strong>}
       </div>
       <div className="portal-tabs">
-        {!request.conflict && <button className="btn" aria-pressed={mode==='confirm'} onClick={()=>choose('confirm')}>
+        {slot && !request.conflict && <button className="btn" aria-pressed={mode==='confirm'} onClick={()=>choose('confirm')}>
           {status==='offered'?'Antwort':'Bestätigen'}</button>}
         <button className="btn" aria-pressed={mode==='counter'} onClick={()=>choose('counter')}>Gegenvorschlag</button>
         <button className="btn" aria-pressed={mode==='decline'} onClick={()=>choose('decline')}>Ablehnen</button>

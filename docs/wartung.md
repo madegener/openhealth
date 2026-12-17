@@ -1,12 +1,15 @@
 # Wartung und dringende Korrekturen
 
-Planungsstand 15. Dezember 2026. Dieser Entwurf gilt für den lokalen
+Planungsstand 16. Dezember 2026. Dieser Entwurf gilt für den lokalen
 Entwicklungszweig. Eine verantwortliche Organisation, ein verbindliches
 Budget, öffentliche Kontakte und Verträge stehen noch aus.
 
 | Stand | Geplanter Pflegeumfang |
 | --- | --- |
-| 7.0.0-alpha.1 | Aktuelle Laborfassung mit Schema 17 für [Home und Terminfragen](home.md). Bedienung, unabhängige Prüfung und Erprobung mit Geräten offen. |
+| 10.0.0-alpha.1 | Aktuelle Laborfassung mit Schema 17 für die [Landesprobe](landesmodule.md). Echte Trägerschaft, Fremdprüfung und Freigabe offen. |
+| 9.0.0-alpha.1 | Laborfassung mit Schema 17 für die [Entlassungsprobe](entlassung.md). Unabhängige Einrichtungen, reale Systeme und Sprachprüfung offen. |
+| 8.0.0-alpha.1 | Laborfassung mit Schema 17 für [Haushalt und Terminabgleich](haushalt.md). Erprobung im Haushalt und mit einer Praxis offen. |
+| 7.0.0-alpha.1 | Laborfassung mit Schema 17 für [Home und Terminfragen](home.md). Bedienung, unabhängige Prüfung und Erprobung mit Geräten offen. |
 | 6.0.0-alpha.1 | Laborfassung mit Schema 17 für den [Praxiswechsel](unterlagenmappe.md). Abnahme mit Testpersonen und externer Praxissoftware offen. |
 | 5.0.0-alpha.1 | Laborfassung mit Schema 17 für die [Modulübergabe](studio.md). Unabhängige Entwicklung und Abnahme offen. |
 | 4.0.0-alpha.1 | Laborfassung mit Schema 17 für den [IT-Wechsel](it-wechsel.md). Erprobung auf konkreten Geräten, unabhängige Übergabe und Betriebsverantwortung offen. |
@@ -18,6 +21,60 @@ Budget, öffentliche Kontakte und Verträge stehen noch aus.
 | 1.0.0-rc.1 | Referenz für den engen Physiotherapieablauf ab 15. Dezember 2026 bis zum nächsten ausgewiesenen Nachfolger. Fehlerkorrekturen im jeweils jüngsten Prüfkandidaten. Monatliche Prüfung der Abhängigkeiten und erneute Ausfallprobe nach Änderungen am Betrieb. |
 | 0.9 und älter | Vergleich, Übernahme und Rückweg mit passenden Archiven im isolierten Labor. Keine geplanten parallelen Korrekturzweige. |
 | Pilot und stabile Versionen | Vor Beginn gesondert Laufzeit, Vorankündigung des Pflegeendes, unterstützte Plattformen und Erreichbarkeit vereinbaren. |
+
+## Wechsel auf 10.0 Alpha
+
+1. Für frühere Installationen die Schritte bis [9.0](#wechsel-auf-90-alpha)
+   beachten. Bisherige Pakete, Schlüssel und Daten sichern und den
+   Wiederanlauf in einem leeren Testziel prüfen.
+2. Mit demselben Profil und Schema 17 den Kandidaten in einem getrennten
+   Ziel aufbauen. Anmeldung, Kalender, Physiotherapieserie und die
+   bisherigen Downloads prüfen.
+3. Über **OpenHealth Studio → Connect & Research** die [Landesprobe](landesmodule.md)
+   speichern. Die Übung mit den Daten des Pakets ausführen. Für einen
+   Rückwechsel der Modulpflege den bisherigen Stand mit der geänderten
+   Fassung vergleichen und die Vorversion wiederherstellen.
+4. Zum Rückweg des Servers das bisherige Paket mit seiner Sicherung in ein
+   leeres Ziel einspielen. Spätere Änderungen und Sperren prüfen. Für
+   Übungsstände das zugehörige Offline-Paket behalten. Eine Änderung der
+   Modulpflege in der Übung ändert keine Berechtigung im Praxisserver.
+
+## Wechsel auf 9.0 Alpha
+
+1. Für frühere Installationen die Schritte bis [8.0](#wechsel-auf-80-alpha)
+   beachten. Bisherigen Stand samt Schlüsseln und Daten sichern und den
+   Wiederanlauf in einem leeren Testziel prüfen. Mappen separat behalten.
+2. Neues Paket im selben Profil mit Schema 17 einspielen. Anmelden,
+   Patientenzugang und bisherigen Mappenleser prüfen. Die neuen Seiten
+   für die [Entlassungsprobe](entlassung.md) und die [persönliche Übersicht](notfalluebersicht.md)
+   herunterladen. Sie brauchen keine Daten aus der Praxis.
+3. Pro Stelle einen eigenen Testbestand speichern und mit Kennwort wieder
+   öffnen. Vor und nach einer Berichtigung aktuelle Fassung und ausstehende
+   Belege abgleichen. Bereits ausgegebene Kopien separat ersetzen.
+4. Zum Rückweg früheres Paket mit seiner Sicherung in ein frisches Ziel
+   einspielen. Spätere Änderungen prüfen. Die neuen HTML-Dateien für die
+   zugehörigen Übungsbestände aufbewahren. 8.0 liest diese Formate nicht.
+
+## Wechsel auf 8.0 Alpha
+
+1. Für frühere Installationen die Schritte bis [7.0](#wechsel-auf-70-alpha)
+   beachten. Datenbank, Schlüssel und bisherigen Serverstand sichern. Die
+   persönliche Datei mit ihrem Leser getrennt aufbewahren.
+2. In einem leeren Testziel das bisherige Profil und Schema 17 verwenden.
+   Den [Terminabgleich](terminabgleich.md) über das vorhandene Portal üben.
+   Bei offenen Vorschlägen müssen Empfang und Testperson die bestätigte
+   Zeit gemeinsam abgleichen. Nach einer Wiederherstellung neue Belege
+   nach Rücksprache ausstellen, alte Zugänge bleiben gesperrt.
+3. Über die Patienten-App die drei Offline-Dateien neu laden. Eine frühere
+   Mappe öffnen und ohne Gerätezuordnung prüfen. Eine neu gesicherte
+   Mappe im Format v3 mit dem aktuellen Leser wieder öffnen.
+4. Steuerung vor der Änderung anhalten, aktuellen Plan manuell abgleichen
+   und erst dann neu starten. Vor Gerätewechsel einen leeren Plan auf dem
+   bisherigen Gerät einlesen. Dessen Verlauf und Zuordnung prüfen.
+5. Für den Rückweg das frühere Paket mit seiner eigenen Sicherung in ein
+   leeres Ziel einspielen. Spätere Änderungen, Belege und Vorschläge
+   gesondert abgleichen. Für v3 den 8.0-Leser behalten. Gerätepläne aus einer
+   älteren Datei nicht erneut ausführen.
 
 ## Wechsel auf 7.0 Alpha
 

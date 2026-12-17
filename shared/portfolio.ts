@@ -8,17 +8,20 @@ import {demand,parseFile,verifyCopy,type Verified} from './portfolio-copy.js'
 export * from './portfolio-copy.js'
 import {diarySchema,emptyDiary,validateDiary,type DiaryState} from './home-diary.js'
 import {conversationSchema,emptyConversation,validateConversation,type ConversationState} from './home-conversation.js'
+import {emptyHousehold,householdSchema,validateHousehold,type Household} from './household.js'
+import {emptyRides,ridesSchema,type RideState} from './household-rides.js'
 const memo=z.strictObject({id:z.uuid(),doc:z.uuid(),start:z.int().nonnegative(),quote:z.string().min(1).max(500),
   kind:z.enum(['Frage','Hinweis','Bitte um Prüfung']),text:z.string().trim().min(1).max(1000)})
 const record=z.strictObject({id:z.uuid(),channel:z.enum(['paper','file']),recipient:z.string().min(1).max(200),
   createdAt:z.iso.datetime(),ids:z.array(z.uuid()).min(1).max(30),receipt:receiptSchema.optional()})
 const legacy=z.strictObject({format:z.literal('openhealth-personal-v1'),copies:z.array(signedSchema).max(150),
   notes:z.array(memo).max(500),history:z.array(record).max(500)})
-const saved=legacy.extend({format:z.literal('openhealth-personal-v2'),diary:diarySchema,conversation:conversationSchema})
+const personal=legacy.extend({format:z.literal('openhealth-personal-v2'),diary:diarySchema,conversation:conversationSchema})
+const saved=personal.extend({format:z.literal('openhealth-personal-v3'),household:householdSchema,rides:ridesSchema})
 export type Note=z.infer<typeof memo>
 export type Sent=z.infer<typeof record>
-export type Folder={copies:Verified[],notes:Note[],history:Sent[],diary:DiaryState,conversation:ConversationState}
-export function emptyFolder():Folder{return {copies:[],notes:[],history:[],diary:emptyDiary(),conversation:emptyConversation()}}
+export type Folder={copies:Verified[],notes:Note[],history:Sent[],diary:DiaryState,conversation:ConversationState,household:Household,rides:RideState}
+export function emptyFolder():Folder{return {copies:[],notes:[],history:[],diary:emptyDiary(),conversation:emptyConversation(),household:emptyHousehold(),rides:emptyRides()}}
 
 export function addCopy(folder:Folder,copy:Verified,expected:string):Folder {
   const {item:d,fingerprint}=copy
@@ -102,10 +105,11 @@ export function loadReceipt(folder:Folder,input:unknown):Folder {
 }
 export function serialize(folder:Folder) {
   validateDiary(folder.diary,folder.copies.filter(c=>c.item.kind==='plan').map(c=>c.item.id))
-  return JSON.stringify(saved.parse({...folder,format:'openhealth-personal-v2',copies:folder.copies.map(c=>c.signed)}))
+  validateHousehold(folder.household,folder.rides)
+  return JSON.stringify(saved.parse({...folder,format:'openhealth-personal-v3',copies:folder.copies.map(c=>c.signed)}))
 }
 export async function deserialize(json:string) {
-  const data=z.discriminatedUnion('format',[saved,legacy]).parse(parseFile(json))
+  const data=z.discriminatedUnion('format',[saved,personal,legacy]).parse(parseFile(json))
   let folder=emptyFolder()
   for(const input of data.copies) {
     const copy=await verifyCopy(input)
@@ -118,11 +122,16 @@ export async function deserialize(json:string) {
     folder.history.unshift({...h,receipt:undefined})
     if(h.receipt) folder=loadReceipt(folder,h.receipt)
   }
-  if(data.format==='openhealth-personal-v2') {
+  if(data.format!=='openhealth-personal-v1') {
     validateDiary(data.diary,folder.copies.filter(c=>c.item.kind==='plan').map(c=>c.item.id))
     await validateConversation(data.conversation,folder.copies)
     folder.diary=data.diary
     folder.conversation=data.conversation
+  }
+  if(data.format==='openhealth-personal-v3'){
+    validateHousehold(data.household,data.rides)
+    folder.household=data.household
+    folder.rides=data.rides
   }
   return folder
 }

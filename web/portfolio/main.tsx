@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {createRoot} from 'react-dom/client'
 import {useEffect,useRef,useState} from 'react'
-import {NotebookPen,MessagesSquare,ArrowDownToLine,ArrowUpRight,BookOpenCheck,FolderLock,History,LockKeyhole,Plus,Type} from 'lucide-react'
+import {House,NotebookPen,MessagesSquare,ArrowDownToLine,ArrowUpRight,BookOpenCheck,FolderLock,History,LockKeyhole,Plus,Type} from 'lucide-react'
 import {demand,emptyFolder,type Folder} from '../../shared/portfolio'
 import {checkSize,createLock,openFolder,seal,type Lock} from '../../shared/portfolio-lock'
 import {Diary,DiaryReminder} from './Diary'
 import {Conversation} from './Conversation'
+import {HouseholdPanel,PersonalAlert} from './Household'
 import {Timeline} from './Timeline'
 import {Receipts,Transfer} from './Delivery'
 import {Check,Import,date,download,read,task} from './parts'
@@ -55,9 +56,9 @@ function Entrance({unlock,buffer,renew}:{unlock:Enter,buffer:string,renew?:Folde
   </section>
 }
 
-const sections=['Zeitleiste','Tagebuch','Gespräch','Weitergeben','Empfang'] as const
+const sections=['Zeitleiste','Tagebuch','Gespräch','Haushalt','Weitergeben','Empfang'] as const
 function Workspace({folder,update,renew}:{renew:()=>void}&Props) {
-  const [tab,go]=useState<typeof sections[number]>(!folder.copies.length||folder.diary.entries.length?'Tagebuch':'Zeitleiste')
+  const [tab,go]=useState<typeof sections[number]>(folder.household.appointments.length?'Haushalt':!folder.copies.length||folder.diary.entries.length?'Tagebuch':'Zeitleiste')
   const [selected,select]=useState<string>(),[adding,open]=useState(false)
   const person=folder.copies[0]?.item.subject
   return <>
@@ -67,15 +68,17 @@ function Workspace({folder,update,renew}:{renew:()=>void}&Props) {
         {!adding&&<button className="primary" onClick={()=>open(true)}><Plus/>Kopie hinzufügen</button>}
       </div>
       {!adding&&<nav aria-label="Mappe">{sections.map((s,i)=>{
-        if(!person&&s!=='Tagebuch'&&s!=='Gespräch')return null
-        const Icon=[History,NotebookPen,MessagesSquare,ArrowUpRight,BookOpenCheck][i]
+        if(!person&&s!=='Tagebuch'&&s!=='Gespräch'&&s!=='Haushalt')return null
+        const Icon=[History,NotebookPen,MessagesSquare,House,ArrowUpRight,BookOpenCheck][i]
         return <button aria-current={s===tab?'page':undefined} key={s} onClick={()=>go(s)}><Icon/>{s}</button>
       })}</nav>}
     </div>
     <DiaryReminder diary={folder.diary}/>
+    <PersonalAlert {...{folder,update}}/>
     {adding?<Import folder={folder} update={update} close={id=>{
       open(false);if(id){select(id);go('Zeitleiste')}
     }}/>:tab==='Tagebuch'?<Diary {...{folder,update}} select={id=>{select(id);go('Zeitleiste')}}/>:
+      tab==='Haushalt'?<HouseholdPanel {...{folder,update}}/>:
       tab==='Gespräch'?<Conversation {...{folder,update}}/>:
       tab==='Zeitleiste'?<Timeline {...{folder,update,selected,select}}/>:
       tab==='Weitergeben'?<Transfer {...{folder,update}}/>:<Receipts {...{folder,update}}/>}
@@ -163,7 +166,7 @@ function App(){
           return true
         }}/>}
     </div>
-    <footer className="screen">OpenHealth · Labor 7.0 · Nur erfundene Daten · Keine Verbindung zu einem Portal</footer>
+    <footer className="screen">OpenHealth · Labor 9.0 · Nur erfundene Daten · Keine Verbindung zu einem Portal</footer>
   </div>
 }
 createRoot(document.getElementById('reader')!).render(<App/>)

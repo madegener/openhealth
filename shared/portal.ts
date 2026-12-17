@@ -18,6 +18,8 @@ export type RequestState='requested'|'offered'|'agreed'|'booked'|'declined'|'wit
 export interface Receipt {
   revision:number
   slot:PortalTime
+  move?:{slot:PortalTime,agreed:boolean,available:boolean}
+  review?:true
   status:RequestState|'conflict'|'changed'|'cancelled'
 }
 export const portalLabels:Record<Receipt['status'],string>={
@@ -35,6 +37,17 @@ export interface PortalRequest {
   originalId:string
   status:RequestState
   conflict:boolean
+  wish?:PortalTime
+}
+export interface PortalBooking {
+  id:string
+  revision:number
+  channel:PortalRequest['channel']
+  contact:PortalContact
+  appointmentRevision:number
+  patientRevision:number
+  slotId:string
+  move?:{slotId:string,agreed:boolean,available:boolean}
 }
 export interface PortalBoard {slots:PortalSlot[],requests:PortalRequest[]}
 export function matchesContact(person:PatientSummary,contact:PortalContact) {

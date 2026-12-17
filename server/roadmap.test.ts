@@ -14,7 +14,7 @@ test('API v1 · Platzvergabe, Heilmittel und Entwürfe entsprechen den veröffen
   assert.deepEqual(api.components.schemas.Blueprint,z.toJSONSchema(authoringRequest))
   assert.deepEqual(read('server/openapi-reservations.json').components.schemas.ReservationRequest,z.toJSONSchema(reservationRequest))
   const ids=new Set(contract().permissions.map(p=>p.id))
-  for(const name of ['lab','documents','reservations','portfolio','network']) {
+  for(const name of ['lab','documents','reservations','portfolio','network','household']) {
     const file=read('server/openapi-'+name+'.json')
     for(const [,object] of Object.entries(file.paths)) {
       for(const [method,detail] of Object.entries(object as Record<string,{'x-required-permissions'?:string[]}>)) {

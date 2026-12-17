@@ -5,7 +5,9 @@ Lokale Laborprobe mit erfundenen Angaben · [Kalender](kalender.md) · [Standort
 Die Praxis gibt einzelne Zeiten für Anfragen frei. Erst eine bestätigte
 Zuordnung am Empfang erzeugt einen Kalendereintrag. Ein Anruf und eine
 Online-Anfrage können denselben Platz betreffen. Beide bleiben bis zur
-Entscheidung sichtbar.
+Entscheidung sichtbar. Der [Terminabgleich mit Home](terminabgleich.md)
+erweitert den Ablauf um einen bestätigten Zeitwunsch und die gemeinsame
+Abstimmung einer Umbuchung.
 
 ## Mit zwei getrennten Browserprofilen testen
 
@@ -25,7 +27,8 @@ Entscheidung sichtbar.
    ist der Zugang zum Anfragestand. Er wird in der Oberfläche nicht als
    Link, Browser-Speichereintrag oder Teil der Adresse abgelegt. Die
    Anwendung speichert nur einen Prüfwert. Wer den Code kennt, kann
-   auch auf einen Gegenvorschlag antworten.
+   auch auf einen Gegenvorschlag antworten, einer Umbuchung zustimmen
+   oder den Stand als Datei speichern.
 4. Am Empfang unter **Telefonanfrage** denselben Termin für eine zweite
    Testperson erfassen. Den Beleg bei Bedarf nur der anrufenden Person
    mitteilen. Die Praxis kann die weitere Abstimmung auch vollständig
@@ -42,7 +45,7 @@ Entscheidung sichtbar.
    Hinweis **Platz nicht mehr frei** sichtbar.
 7. Im öffentlichen Profil **Anfrage abrufen** und den Beleg der ersten
    Person eingeben. Die Bestätigung bleibt auch nach Schließen des
-   Browsers abrufbar. Ein geänderter Termin erfordert Rücksprache mit
+   Browsers abrufbar. Eine direkte Änderung im Kalender erfordert Rücksprache mit
    der Praxis. Nach Absage, Löschung oder Wechsel der zugeordneten Person
    verliert die bisherige Bestätigung ihre Gültigkeit. Ein fremder
    oder neuer Termin wird nicht angezeigt.
@@ -76,9 +79,9 @@ Datensätze gehören zum lokalen Bestand. Ein entschlüsselter Gesamtausstieg
 kann Kontaktangaben enthalten und erfordert entsprechenden Schutz.
 
 Während einer aktiven oder pausierten [Pilotsimulation](pilotbetrieb.md)
-sperrt der Server alle vier öffentlichen Portalwege mit HTTP 423.
-Das gilt für freie Zeiten, neue und wiederholte Anfragen, den Abruf
-mit Beleg und beide Antworten auf einen Gegenvorschlag. Auch Abrufe,
+sperrt der Server alle öffentlichen Portalwege mit HTTP 423.
+Das gilt für freie Zeiten, neue und wiederholte Anfragen, Wunschzeiträume,
+den Abruf mit Beleg, Antworten, Umbuchungen und Termindateien. Auch Abrufe,
 die auf den Abschluss eines gleichzeitigen Pilotstarts warten, erhalten
 keine Daten. Nach Abschluss der Simulation lässt sich der unveränderte
 Stand mit einem noch gültigen Beleg erneut abrufen.
@@ -105,9 +108,12 @@ zusätzlich das Planungsrecht des Moduls.
 | `GET /portal/slots` | Freie, einzeln veröffentlichte Zeitfenster lesen. |
 | `POST /portal/requests` | `slotId`, `contact` und vor dem Senden erzeugten zufälligen `code` mit 24 Bytes in Hex übergeben. Derselbe Beleg mit identischen Eingaben erzeugt keine zweite Anfrage. |
 | `POST /portal/status`, `POST /portal/respond` | Stand mit `code` lesen oder mit zusätzlicher `revision` und `accept` auf einen Gegenvorschlag antworten. |
+| `POST /portal/wishes` | Bestätigten Zeitraum mit Kontakt und Abrufbeleg anfragen. |
+| `POST /portal/move`, `POST /portal/appointment` | Zur Umbuchung antworten oder eine einzelne Termindatei für Home abrufen. |
 | `GET /portal-staff` | Freigaben, offene Anfragen und Konflikte prüfen. |
 | `POST /portal-staff/slots`, `POST /portal-staff/slots/:id/close` | Freigabe anlegen oder zurücknehmen. |
 | `POST /portal-staff/phone` | Telefonische Anfrage mit denselben Eingaben wie im Portal aufnehmen. |
 | `POST /portal-staff/requests/:id/{accept,counter,respond,decline}` | Mit aktueller Revision buchen, andere Zeit vorschlagen, telefonische Antwort erfassen oder ablehnen. |
+| `GET /portal-staff/bookings`, `POST /portal-staff/requests/:id/move` | Umbuchbare Termine sehen, Änderungen vorschlagen, die telefonische Antwort erfassen, zurückziehen oder abschließen. |
 
 [API-Probe](../server/portal.test.ts) · [Browserprobe](../scripts/portal-browser.mjs)

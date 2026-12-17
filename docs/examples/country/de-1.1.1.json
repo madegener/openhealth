@@ -1,0 +1,77 @@
+{
+  "format": "openhealth-country-v1",
+  "apiVersion": 1,
+  "synthetic": true,
+  "license": "AGPL-3.0-only",
+  "permissions": [],
+  "dependencies": [],
+  "id": "country-de",
+  "country": "DE",
+  "name": "Deutschland",
+  "version": "1.1.1",
+  "labels": {
+    "de": {
+      "receipt": "Leistungsbeleg",
+      "regionalId": "Regionskennung"
+    },
+    "en": {
+      "receipt": "Service receipt",
+      "regionalId": "Regional ID"
+    }
+  },
+  "prefix": "DE",
+  "timeZone": "Europe/Berlin",
+  "dateFormat": "DD.MM.YYYY",
+  "decimal": ",",
+  "addressFormat": "street-first",
+  "maintenance": {
+    "team": "Team A",
+    "contact": "team-a@landesprobe.invalid",
+    "until": "2028-12-31"
+  },
+  "rules": [
+    {
+      "id": "de-session",
+      "version": "1.0.0",
+      "source": "Prüftafel DE 2026 · Zeile 1",
+      "from": "2026-01-01",
+      "until": "2027-01-15",
+      "code": "DE-A"
+    },
+    {
+      "id": "de-session",
+      "version": "1.1.0",
+      "source": "Prüftafel DE 2027 · Zeile 2",
+      "from": "2027-01-15",
+      "until": null,
+      "code": "DE-B"
+    }
+  ],
+  "tests": [
+    {
+      "day": "2026-01-01",
+      "version": "1.0.0",
+      "code": "DE-A"
+    },
+    {
+      "day": "2027-01-10",
+      "version": "1.0.0",
+      "code": "DE-A"
+    },
+    {
+      "day": "2027-01-14",
+      "version": "1.0.0",
+      "code": "DE-A"
+    },
+    {
+      "day": "2027-01-15",
+      "version": "1.1.0",
+      "code": "DE-B"
+    },
+    {
+      "day": "2027-01-20",
+      "version": "1.1.0",
+      "code": "DE-B"
+    }
+  ]
+}

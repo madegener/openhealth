@@ -1,0 +1,26 @@
+.modal.video-modal {width:min(610px,96vw)}
+.video-guest {min-height:100dvh;padding:clamp(16px,5vw,56px) 12px;background:var(--subtle)}
+.video-guest>section {max-width:600px;margin:auto;background:white;border-radius:16px;border:1px solid var(--border);padding:clamp(16px,4vw,36px);box-shadow:var(--shadow)}
+.video-guest .brand {margin:0 0 12px}
+.video-guest h1 {font-size:24px}
+.video-guest>.video-stack>p {color:var(--charcoal)}
+.video-stack,.video-stack label {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.video-stack label {gap:5px}
+.video-stack .video-check {grid-template-columns:auto 1fr;align-items:center;gap:8px}
+.video-info {background:var(--tint);padding:12px 14px;border-radius:10px;color:#213e73}
+.video-info output {display:block;font:600 26px/1.6 monospace;letter-spacing:.12em}
+.video-actions,.video-status {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.video-status {border-top:1px solid var(--line);padding-top:14px;justify-content:space-between}
+.video-copy {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.video-copy small {grid-column:1/-1}
+.video-copy .btn {height:38px}
+.video-streams {display:flex;gap:8px;align-items:flex-start}
+.video-streams video {width:100%;min-width:0;max-height:38dvh;background:#162337;border-radius:12px;aspect-ratio:4/3}
+.video-streams video+video {width:28%}
+.video-disable {border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--muted)}
+.video-disable summary {cursor:pointer}
+.video-disable p {margin-block:12px}
+@media (max-width:480px) {
+  .video-stack .btn {white-space:normal;height:auto;min-height:40px}
+  .video-copy {grid-template-columns:minmax(0,1fr)}
+}

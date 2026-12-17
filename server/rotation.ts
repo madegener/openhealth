@@ -121,7 +121,7 @@ async function start(db:PoolClient,target:Buffer|null,statusOnly:boolean) {
   return transaction(db,async()=>{
     const {rows:[status]}=await db.query(`SELECT max(version) AS version,
       to_regclass('openhealth_key_rotation') IS NOT NULL AS paused FROM schema_versions`)
-    check(status.version===17 && status.version===migrations.length,'Nicht unterstütztes Datenbankschema.')
+    check(status.version===18 && status.version===migrations.length,'Nicht unterstütztes Datenbankschema.')
     const {rows:[row]}=await db.query('SELECT sentinel FROM data_protection FOR UPDATE')
     if (statusOnly && target && !status.paused) {
       try {

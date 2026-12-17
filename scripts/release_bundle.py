@@ -68,7 +68,8 @@ def sha(data):
 
 def app_inputs(sources):
     return {name:sha(content) for name,content in sources.items() if name in INPUTS or
-            name.startswith(('server/','shared/','web/','modules/'))}
+            name=='docs/examples/country-approval.json' or
+            name.startswith(('server/','shared/','web/','modules/','docs/examples/country/'))}
 
 
 def validate_sources(sources):
@@ -85,6 +86,11 @@ def validate_sources(sources):
             key,sep,value = line.partition('=')
             check(sep and value==defaults.get(key,''), 'Konfigurationsvorlage enthält lokale Werte.')
     package = json.loads(sources['package.json'])
+    if 'web/country-data.ts' in sources:
+        profiles = {f'docs/examples/country/{country}-{version}.json'
+                    for country in ('de','xz') for version in ('1.0.0','1.1.0','1.1.1')}
+        check(profiles | {'docs/examples/country-approval.json','docs/examples/country/country.schema.json'}
+              <= sources.keys(), 'Landesmodule unvollständig.')
     if not re.match(r'^(?:0\.|1\.[012]\.)',package['version']):
         check({'compose.ocr.yaml','scripts/ocr-container.sh','scripts/ocr-service.py'}<=sources.keys(),
               'OCR-Quellen unvollständig.')

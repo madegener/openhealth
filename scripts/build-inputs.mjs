@@ -15,5 +15,5 @@ function collect(path) {
 }
 for (const name of ['package.json','package-lock.json','LICENSE','tsconfig.json','tsconfig.server.json',
   'tsconfig.tests.json','vite.config.ts','docs/examples/umzug.json','docs/examples/modulprobe.ts','scripts/build-inputs.mjs',
-  'server','shared','web','modules']) collect(name)
+  'docs/examples/country-approval.json','docs/examples/country','server','shared','web','modules']) collect(name)
 process.stdout.write(JSON.stringify(inputs))

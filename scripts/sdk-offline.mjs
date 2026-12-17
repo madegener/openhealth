@@ -5,6 +5,9 @@ import { lstatSync, readFileSync, readdirSync, mkdirSync, writeFileSync } from '
 import { join, resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
+import { parseFile } from '../shared/portfolio-copy.ts'
+import { rehearseRule, ruleSchema } from '../shared/household-rules.ts'
+import { checkUpgrade, countrySchema, parseProfile, responsibilities, ruleFor } from '../shared/country-profile.ts'
 import { moduleProbe } from '../docs/examples/modulprobe.ts'
 import { academyLesson, attempt, reservationProbe, runProbe, startExercise } from '../shared/academy.ts'
 import { moduleManifest, formPermission } from '../shared/modules.ts'
@@ -14,7 +17,7 @@ import { parseEntry } from '../server/modules/entries.ts'
 // The bundle's prelude restricts the server's import-time catalogue scan to
 // the kit's modules/ (schema only). Resolve arguments in the caller's cwd.
 process.chdir(sdkCaller)
-const usage = 'node sdk.cjs diagnose | new <kennung> "<Name>" | check <Ordner> | probe <Ordner>'
+const usage = 'node sdk.cjs diagnose | new <kennung> "<Name>" | check <Ordner> | probe <Ordner> | rule <Vorlage.json> | country <Profil.json> [Folgefassung.json]'
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const print = result => console.log(JSON.stringify(result, null, 2))
 function ensure(ok, message) {
@@ -144,8 +147,61 @@ function inspect(directory, probe) {
     independentReview: 'pending', liveApproval: false }
 }
 
+function loadProfile(path) {
+  const file = resolve(path)
+  const stat = lstatSync(file)
+  ensure(stat.isFile() && stat.size <= 65536, 'Eine reguläre Landesmoduldatei bis 64 KiB angeben.')
+  const bytes = readFileSync(file)
+  const input = parseFile(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+  return { profile: parseProfile(input), sha256: sha(bytes) }
+}
+
+function countryReport(current, previous) {
+  const p = current.profile
+  if (previous) checkUpgrade(previous.profile, p)
+  const checks = p.tests.map(({ day }) => {
+    const { version, source, code } = ruleFor(p, day)
+    return { day, version, source, code }
+  })
+  return {
+    format: 'openhealth-country-check-v1', synthetic: true, sdk: sdkVersion,
+    id: p.id, country: p.country, version: p.version, sha256: current.sha256, checks,
+    permissions: p.permissions, maintenance: p.maintenance,
+    ...(previous && { previous: {
+      version: previous.profile.version, sha256: previous.sha256,
+      teamChanged: previous.profile.maintenance.team !== p.maintenance.team,
+      retainedRules: previous.profile.rules.length, retainedTests: previous.profile.tests.length,
+    } }),
+    independentReview: 'pending', liveApproval: false,
+  }
+}
+
+function countryExamples() {
+  return ['de', 'xz'].flatMap(id => {
+    let previous
+    return ['1.0.0', '1.1.0', '1.1.1'].map(version => {
+      const current = loadProfile(join(__dirname, 'beispiele', 'country', id + '-' + version + '.json'))
+      ensure(current.profile.country === id.toUpperCase() && current.profile.version === version,
+        'Landesbeispiel passt nicht zum Dateinamen.')
+      const report = countryReport(current, previous)
+      previous = current
+      return report
+    })
+  })
+}
+
 function main([command, arg, title, ...extra]) {
-  if (command === 'new' && arg && title && !extra.length) {
+  if (command === 'country' && arg && !extra.length) {
+    const first = loadProfile(arg)
+    print(title === undefined ? countryReport(first) : countryReport(loadProfile(title), first))
+  } else if (command === 'rule' && arg && title === undefined) {
+    const file = resolve(arg)
+    const stat = lstatSync(file)
+    ensure(stat.isFile() && stat.size <= 8192, 'Eine reguläre Regeldatei bis 8 KiB angeben.')
+    const bytes = readFileSync(file)
+    const input = parseFile(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+    print({ ...rehearseRule(input), sha256: sha(bytes) })
+  } else if (command === 'new' && arg && title && !extra.length) {
     const manifest = validate(moduleManifest.parse(starter(arg, title)))
     // The core's id rule rejects separators, dot segments and reserved names.
     mkdirSync(manifest.id, { mode: 0o700 })
@@ -163,11 +219,13 @@ function main([command, arg, title, ...extra]) {
       ensure(sha(readFileSync(join(__dirname, name))) === hash, 'Datei weicht von der Lieferung ab: ' + name)
     }
     for (const [file, schema] of [['manifest', moduleManifest], ['modulprobe', moduleProbe],
-      ['academy', academyLesson], ['reservations', reservationProbe]]) {
+      ['academy', academyLesson], ['reservations', reservationProbe], ['household', ruleSchema], ['country', countrySchema]]) {
       const expected = JSON.parse(readFileSync(join(__dirname, 'modules', file + '.schema.json'), 'utf8'))
       ensure(isDeepStrictEqual(expected, z.toJSONSchema(schema)), 'Abweichendes Schema für ' + file)
     }
     print({ verifiedFiles: Object.keys(files).length, reserved: sdkReserved,
+      country: countryExamples(), responsibilities,
+      household: rehearseRule(readCase(join(__dirname, 'beispiele'), 'abfahrtsregel.json').data),
       reference: inspect(join(__dirname, 'beispiele', 'sprachwerkstatt'), true),
       reservations: inspect(join(__dirname, 'beispiele', 'gruppenangebot'), true) })
   } else throw new Error(usage)

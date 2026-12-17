@@ -2,6 +2,20 @@
 
 Die Patienten-App bündelt [Terminanfragen](terminportal.md) und [freigegebene Übungspläne](uebungen.md). Die Probe verwendet ausschließlich erfundene Angaben. Jede Praxis betreibt ihren eigenen Server. Es gibt weder ein gemeinsames Konto noch einen zentralen Dienst zum Wechseln der Praxis.
 
+## Nach der Entlassung
+
+Unter **Meine Unterlagen → Nach der Entlassung · Deutsch / English**
+die [persönliche Übersicht](notfalluebersicht.md) herunterladen. Die
+Übungsdatei `.ohsicht` separat von der [Testklinik](entlassung.md)
+erhalten und offline mit dem vereinbarten Kennwort öffnen. Bei Änderungen
+eine neue Ausgabe anfordern. Die Patienten-App vermittelt keine Klinikdaten.
+
+## Abholung und Geräte
+
+Unter **Meine Unterlagen** den Offline-Leser speichern. **Abholung und Testgeräte** aufklappen, um die beiden zusätzlichen HTML-Dateien für die [Haushaltsprobe](haushalt.md) herunterzuladen. Die [Begleitung](begleitung.md) kann ihren eigenen Leser ohne Praxiszugang verwenden. Die Testanzeige öffnet nur Signalpläne.
+
+Unter **Meine Termine** einen freiwillig ausgewählten Zeitraum laden oder den Stand einer Buchung mit dem persönlichen Beleg abrufen. Den [Termin für Home speichern](terminabgleich.md), mit dem Tagesplan vergleichen und im Offline-Leser bestätigen. Ein Vorschlag lässt den bestätigten Termin bis zum verbindlichen Abschluss bestehen.
+
 ## Eine Terminfrage übermitteln
 
 In [OpenHealth Home](home.md) mit einer Einladung und dem getrennten Termincode eine Frage vorbereiten. Nur die entstandene Datei `Terminfrage.json` in **Terminfrage übermitteln** auswählen. Praxis und Kennung vergleichen, den Vorgang bestätigen und `Beleg.json` in der zugehörigen Mappe unter **Gespräch → Meine Terminfragen** öffnen. Nach Abbruch oder zum Abholen der Antwort dieselbe Frage-Datei erneut vorlegen. Den Code und die persönliche Mappe bei sich behalten. [Fristen, Widerruf und persönliche Übergabe](praxisfragen.md) mit der Behandlung besprechen.

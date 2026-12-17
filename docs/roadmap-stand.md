@@ -1,8 +1,59 @@
 # Umsetzungsstand der Roadmap
 
-**15. Dezember 2026 · OpenHealth 7.0.0-alpha.1 · Schema 17 · Nur synthetische Daten**
+**16. Dezember 2026 · OpenHealth 10.0.0-alpha.1 · Schema 17 · Basisversion für synthetische Daten**
+
+## Zusätzliche Laborfunktionen im Quellstand mit Schema 18
+
+Die drei folgenden Versuche sind im Entwicklungszweig unabhängig von den Abrechnungsschritten 11.0 und 12.0 nutzbar. Die Nummern bezeichnen die jeweiligen Ziele. Für den Testbetrieb der ersten beiden Funktionen braucht die Installation `SEED_DEMO=true`. Die bisherigen 61 Laborschritte der Basisversion sind unten getrennt dokumentiert.
+
+| Ziel | Im Quellstand erprobt | Nächster Nachweis |
+| --- | --- | --- |
+| [13.0 · KIM und eArztbrief](kim.md) | Zwei Testbestände tauschen verschlüsselte Briefdateien aus. Freigabe, Quittung, Antwort und bestätigte Aktenzuordnung bleiben getrennt. Unklare Identitäten und abweichende Anlagen sperren die Übernahme. | TI-Testzugang, unabhängige Gegenstelle, Signatur und Prüfung des Primärsystems |
+| [14.0 · Videosprechstunde](video.md) | Zwei Browser verbinden sich per WebRTC. Nach Abbruch, neuer Zutrittsprüfung und Fortsetzung erhält der Termin genau einen Akteneintrag. Die Buchung einer Leistung bleibt offen. | Anbieteranbindung, zwei physische Geräte und fachliche Abrechnungsprüfung |
+| [15.0 · Sitzungsprotokoll](session-protocol.md) | Die Fachkraft prüft jeden vorgeschlagenen Abschnitt am Original. Bei Ausfall des lokalen Modells bleibt der Entwurf manuell bearbeitbar. Die automatisierten Tests verwenden simulierte Modellausgaben. | Auf Zielhardware zwanzig Fallpaare bearbeiten, Zeiten und Korrekturen erfassen und durch zwei Fachkräfte prüfen lassen |
+
+Die Anwendung migriert beim Start auf Schema 18. Eine Wiederherstellung entfernt alte Videoeinladungen und deaktiviert den Testdienst. Der Archivleser prüft die Bezüge zwischen Videoterminen und Einträgen. Der Aktenverlauf enthält für KIM nur den Herkunftsnachweis. Die Briefinhalte bleiben im getrennt geschützten Postfach.
 
 Die [Roadmap](../ROADMAP.md) hat 15 Kapitel. Die Versionsnummer kennzeichnet den Entwicklungszweig. Für eine Praxisfreigabe von 1.0 fehlen weiterhin ein Pilotstandort, die Beobachtungszeit, unabhängige Prüfungen und verbindliche Verantwortung. Die neuen Laborfunktionen erweitern diesen Freigabeumfang nicht.
+
+## Laborstand 10.0 Alpha
+
+Zwei getrennte Praxen erfassen [dieselbe Physiotherapieserie](landesmodule.md). Der Termin vom 13. Januar wird am 14. nachgeholt. Beide Testbelege enthalten sechs bestätigte Sitzungen und 180 Minuten.
+
+| Schritt | Anleitung | Im Labor |
+| --- | --- | --- |
+| 9.1 | [Zuständigkeiten](landesmodule.md) | Der Kern verwaltet Termine und zählt bestätigte Sitzungen. Das Fachmodul erstellt den Leistungsbeleg. Das Landesmodul liefert die regionale Kennung. |
+| 9.2 | [Regionale Angaben](landesmodule.md) | Deutschland und die erfundene Insel Auen verwenden eigene Adressformen, Ortszeiten und Zahlenformate. Ein Sprachwechsel lässt das Profil und die gespeicherten Werte unverändert. |
+| 9.3 | [Regeln mit Gültigkeit](landesmodul-sdk.md) | Für drei Sitzungen vor und drei ab dem 15. Januar 2027 gilt jeweils die Regel des Leistungstags. Jede Zeile behält Fassung und Herkunft. |
+| 9.4 | [Unabhängige Entwicklung](landesmodul-sdk.md) | Das zweite Profil lässt sich mit dem entpackten SDK ohne die deutsche Installation prüfen. |
+| 9.5 | [Unabhängiger Paketbau](landesmodule.md) | Zwei getrennte Bauverzeichnisse verwenden dieselben Quellen und festgelegten Abhängigkeiten. Die Prüfung vergleicht Inhalte und fertige Archive. |
+| 9.6 | [Pflegewechsel](landesmodule.md) | Team C übernimmt das Inselprofil mit Prüffällen, Meldeweg und Pflegefrist. Die Praxis prüft die Korrektur und kann zur vorherigen Fassung zurückkehren. |
+
+## Laborstand 9.0 Alpha
+
+In der [Entlassungsprobe](entlassung.md) sieht Lea Testfall Hafen, wer nach ihrer Rückkehr die offenen Aufgaben übernimmt. Eine Berichtigung öffnet nur den betroffenen Punkt erneut.
+
+| Schritt | Anleitung | Im Labor |
+| --- | --- | --- |
+| 8.1 | [OpenHealth Hospital](entlassung.md) | Die Klinik stellt die Unterlagen und Fristen zusammen. Die endgültige Fassung bleibt bei verspäteter Zustellung aktuell. Rückfragen behalten ihren Bezug. |
+| 8.2 | [OpenHealth Care](entlassung.md) | Pflege Nord gibt die Anfrage zurück. Erst die Zusage von Pflege Süd und die Bestätigung der Klinik ergeben einen vereinbarten Besuch. Die Durchführung bleibt offen. |
+| 8.3 | [OpenHealth Pharmacy](plan-und-befund.md) | Die Apotheke erhält den ausgewählten Ausschnitt. Die Praxis prüft die Antwort für die richtige Fassung und dokumentiert die Klärung. |
+| 8.4 | [OpenHealth Lab](plan-und-befund.md) | Eingang, Zuordnung, Kenntnisnahme und Rückmeldung bleiben getrennt. Eine Berichtigung erfordert eine neue Prüfung durch das zuständige Team. |
+| 8.5 | [OpenHealth Emergency](notfalluebersicht.md) | Lea wählt Kontakte und geprüfte Angaben für eine eigene Offline-Ausgabe aus. Offene Widersprüche und Ausgabestand bleiben erkennbar. |
+| 8.6 | [OpenHealth International](notfalluebersicht.md) | Die persönliche Übersicht wechselt zwischen Deutsch und Englisch. Zeitpunkte, Einheiten, Dokumentbezüge und Zuständigkeiten bleiben erhalten. |
+
+## Laborstand 8.0 Alpha
+
+Im [Haushaltsversuch](haushalt.md) stimmt Maja eine Abholung neu ab. Die Praxis verarbeitet die Buchung und den gewählten Terminwunsch. Die persönliche Mappe verwaltet die Fahrt und die optionalen Hinweise unabhängig von der Haussteuerung.
+
+| Schritt | Anleitung | Im Labor |
+| --- | --- | --- |
+| 7.1 | [Lokale Geräteanbindung](haussteuerung.md) | Ein getrenntes Programm steuert ausdrücklich zugeordnete virtuelle Testgeräte in Home Assistant. Die Praxis benötigt keinen Zugang zum Hausnetz. |
+| 7.2 | [Eigene Alltagsregeln](haushalt.md) | Die Vorschau berechnet aus Wegezeit und Ruhezeiten alle Hinweise. Drei Testtermine zeigen eine Umbuchung, eine Absage und eine Ruhezeit. |
+| 7.3 | [Gemeinsame Zeitfenster](begleitung.md) | Zwei Personen vergleichen ausgewählte Zeiten. Die gemeinsame Stunde von 11 bis 12 Uhr lässt sich als einzelner Wunsch in der Patienten-App prüfen. |
+| 7.4 | [Begleitung organisieren](begleitung.md) | Nach der bestätigten Umbuchung auf 11:30 Uhr ist eine neue Zusage für die Abholung um 11 Uhr erforderlich. Eine Absage der Fahrt lässt den Termin bestehen. |
+| 7.5 | [Bedienung im Alltag](haushalt.md) | Große Schaltflächen, optionale lokale Sprachausgabe und neutrale Lichtsignale ergänzen die persönliche Liste. Eine zugeordnete Taste ändert nur den eigenen Hinweis. |
+| 7.6 | [Regeln mitnehmen](sdk-werkstatt.md) | Die Werkstatt prüft die Vorlage mit synthetischen Terminen. Persönliche Zeiten, Zugangsdaten und Gerätekennungen fehlen. Geräte müssen neu zugeordnet werden. |
 
 ## Laborstand 7.0 Alpha
 
@@ -146,9 +197,10 @@ Der Test prüft die erneute Zusage der Begleitperson, den Abgleich
 nach dem Neustart und die Trennung von privaten und gemeinsam
 sichtbaren Angaben.
 
-[Von 8.1 bis 8.6](../ROADMAP.md#vorschlag-ab-81) stehen die Zusammenarbeit
-von Klinik, Hausarztpraxis, Pflege, Apotheke und Labor sowie eine
-freiwillige Notfallübersicht und weitere Sprachen zur Diskussion.
+[Von 8.1 bis 8.6](../ROADMAP.md#vorschlag-ab-81) erproben Klinik,
+Hausarztpraxis, Pflege, Apotheke und Labor eine gemeinsame Übergabe im
+[Übungsfall](entlassung.md). Lea kann eine freiwillige Notfallübersicht
+in deutscher oder englischer Sprache zusammenstellen.
 Im [Zielbild 9.0](../ROADMAP.md#zielbild-90) bleiben bei der Entlassung
 drei Aufgaben nachvollziehbar. Die Probe unterscheidet Zustellung,
 Annahme und Abschluss. Eine spätere Laborkorrektur öffnet nur den
@@ -161,8 +213,12 @@ Pflege länderspezifischer Module bis zur Praxisnachfolge. Eine
 deutschen Partnerproben, die Zusammenarbeit mehrerer Praxen und
 den langfristigen Betrieb ein.
 
-Die Planung ab 7.1 enthält Vorschläge ohne Liefertermin. Die Tabellen oben
-zeigen für die Schritte bis 6.6 den bereits verfügbaren Laborumfang.
+Die Tabellen oben dokumentieren 61 Laborschritte bis einschließlich 9.6.
+In der [Landesprobe für 10.0 Alpha](landesmodule.md) vergleichen zwei
+Testpraxen Noras Belege für Deutschland und die erfundene Insel Auen.
+Die unabhängige Prüfung durch ein zweites Fachteam steht aus.
+
+Ab 10.1 liegt der Schwerpunkt auf den [Lücken im Vergleich mit Praxissoftware für Psychotherapie](../ROADMAP.md#was-nach-100-vorrang-hat). Die fünf nächsten Vorschläge betreffen Anträge und Privatrechnungen, KV-Abrechnung, KIM, Videosprechstunden und lokale KI für Sitzungsprotokolle. Diese Planung ergänzt keine Laborergebnisse und hat keinen Liefertermin. [Praxisumzug und Heilmittelabrechnung](roadmap-weitere-prueffaelle.md) bleiben als eigene Partnerproben erhalten.
 
 ## Neu in 1.5 Alpha
 
@@ -179,15 +235,15 @@ Schema 14 speichert die Entwürfe in `module_drafts`. Der
 [Schlüsselwechsel](schluesselwechsel.md) umfasst auch diese Daten.
 Die Aktenkopie lässt persönliche Entwürfe aus. Im [vollständigen
 Offline-Ausstieg](ausstieg.md) sind sie lesbar enthalten. Der unabhängige
-Leser der aktuellen Laborfassung unterstützt Archive der Schemata 11 bis 17.
+Leser der aktuellen Laborfassung unterstützt Archive der Schemata 11 bis 18.
 
 ## In der Demo ausprobieren
 
 Eine aus dem Quellstand neu erstellte [Demo](../README.md#demo-ausprobieren)
-verwendet 7.0 Alpha und Schema 17. Nach der Anmeldung lassen sich **Wochenvergleich**, **Wartung**,
+verwendet 10.0 Alpha und Schema 17. Nach der Anmeldung lassen sich **Wochenvergleich**, **Wartung**,
 **Geräteeingang** und **Marktplatz** direkt öffnen. Die Patienten-App startet
 unter `/patienten-app/`. Vor dem Wechsel einer älteren Installation die
-[Sicherung und Migrationsprobe](wartung.md#wechsel-auf-70-alpha) auf einem
+[Sicherung und Migrationsprobe](wartung.md#wechsel-auf-100-alpha) auf einem
 getrennten Ziel durchführen. Bereits installierte Fachmodule behalten ihre
 Version, bis die Praxis ein Update bestätigt.
 
@@ -206,6 +262,12 @@ Version, bis die Praxis ein Update bestätigt.
 
 10. [OpenHealth Home](home.md) im heruntergeladenen Leser öffnen. Eine Woche anlegen und eine Gesprächsliste drucken. Für die Netzwerkprobe eine Einladung zur Testakte erstellen. Mit einer getrennten Patienten-App die Frage übergeben und den Beleg in der Mappe öffnen.
 
+11. Unter **Haushalt** die [Abfahrt planen](haushalt.md). Die neue Uhrzeit erst nach [bestätigter Umbuchung](terminabgleich.md) einlesen. Über **Begleitung** eine neue Abholung vereinbaren. Für die virtuelle Anzeige nur den geprüften neutralen Signalplan ausgeben.
+
+12. Unter **Module → OpenHealth Studio → Connect & Research** die [Entlassungsprobe](entlassung.md) und die **Persönliche Übersicht** laden. In der Klinik drei Aufträge vorbereiten. Nach der Zusage von Pflege Süd den Besuch bestätigen und **Für Lea ausgeben** wählen. Die Datei in der zweiten HTML-Seite öffnen. Ohne Praxisserver ist die gesamte Übung auch im entpackten Übungspaket möglich.
+
+13. Über **Module → OpenHealth Studio → Connect & Research → Landesmodule laden** die [Landesprobe](landesmodule.md) öffnen. Beide Profile getrennt durchspielen. Zwischendurch die Sprache wechseln und die Prüfdateien vergleichen. Auf der Insel die Betreuung an Team C übergeben und den Rückwechsel prüfen.
+
 ## Abgleich aller Kapitel
 
 | Kapitel | Lokaler Nachweis | Noch zu erbringen |
@@ -222,8 +284,8 @@ Version, bis die Praxis ein Update bestätigt.
 | 10 · Pilot und 1.0 | [Stopp, Abgleich und Wiederaufnahme](pilotbetrieb.md), [Abschlussprüfung](abschlusspruefung.md) | Schriftliche Entscheidung, vier aufeinanderfolgende Wochen, 30 tatsächlich abgeschlossene Serien und [zweiter Standort](zweiter-standort.md) |
 | 11 · Erweiterungen | [Offline-SDK mit Prüfauftrag](sdk-werkstatt.md), [Integrationstest](sdk.md), [Marktplatz](marktplatz.md), [Katalog und Archiv](modulkatalog.md), [Signatur, Spiegel, Sperren und Wasm-Probe](community.md), [OCR-Dienst](suche.md) | Eigenständige Entwicklung durch eine externe Person, unabhängige Gegenprüfung, Vertrauensanker, Rückrufbetrieb und Überprüfung der Isolation |
 | 12 · Fachrichtungen | [Psychotherapie 1.2.0](psychotherapie.md) mit [rollengetrennter Arbeitsliste](kontingentliste.md) und [Entwürfen](modulentwuerfe.md) sowie [fünf deklarative Module](fachmodule.md) | Fachperson pro Disziplin, Rollen, Ausnahmen und Fallabnahmen. Die Augenheilkunde ist ein Beispiel für eine Facharztpraxis |
-| 13 · Austausch und Abrechnung | [Privatabrechnung](privatabrechnung.md), [Heilmittelprüfung](heilmittel.md), [Geräteeingang](geraeteadapter.md), [GDT, LDT, DICOM und FHIR](austauschlabor.md), [Quartals- und TI-Probe](partnerlabor.md) | Tarife und Steuerfälle abnehmen, Herstellerprofile, Geräte, Annahmestellen, tatsächliche Übertragung und Rückmeldungen je Verfahren mit Partnern testen |
-| 14 · Oberfläche und KI | [Übungswoche und Terminfrage](home.md), [Wochenvergleich](wochenvergleich.md), [Patienten-App](patienten-app.md), [Tastatur und schmale Ansicht](tastatur.md), [Arbeitsbereiche](arbeitsbereich.md), [Workflow-Editor](workflows.md), [Aktenfundstellen und OCR](suche.md), [Suchmessung](suchmessung.md), [Entwürfe](entwurfsassistent.md) und [Modelltests](modellprobe.md) | Bedienung mit Nutzenden, Screenreadern und Browserzoom testen, Barrierefreiheit vollständig prüfen, Modelle auf Zielhardware messen und fachlich abnehmen |
+| 13 · Austausch und Abrechnung | [Entlassung mit Plan- und Befundabgleich](entlassung.md), [Privatabrechnung](privatabrechnung.md), [Heilmittelprüfung](heilmittel.md), [Geräteeingang](geraeteadapter.md), [GDT, LDT, DICOM und FHIR](austauschlabor.md), [Quartals- und TI-Probe](partnerlabor.md) | Tarife und Steuerfälle abnehmen, Herstellerprofile, Geräte, Annahmestellen, tatsächliche Übertragung und Rückmeldungen je Verfahren mit Partnern testen |
+| 14 · Oberfläche und KI | [Zweisprachige persönliche Übersicht](notfalluebersicht.md), [Haushalt und Abfahrt](haushalt.md), [Übungswoche und Terminfrage](home.md), [Wochenvergleich](wochenvergleich.md), [Patienten-App](patienten-app.md), [Tastatur und schmale Ansicht](tastatur.md), [Arbeitsbereiche](arbeitsbereich.md), [Workflow-Editor](workflows.md), [Aktenfundstellen und OCR](suche.md), [Suchmessung](suchmessung.md), [Entwürfe](entwurfsassistent.md) und [Modelltests](modellprobe.md) | Bedienung mit Nutzenden, Screenreadern und Browserzoom testen, Barrierefreiheit vollständig prüfen, Modelle auf Zielhardware messen und fachlich abnehmen |
 | 15 · Verantwortung | [Entscheidungen](entscheidungen.md), [Wartungsentwurf](wartung.md), [Paketverfahren](releasepaket.md), [Meldeverfahren](../SECURITY.md) | Zuständigkeiten, Budget, getesteter Meldeweg, veröffentlichte Prüfschlüssel und Pflegefristen verbindlich zusagen |
 
 ## Reichweite der Labore
@@ -236,6 +298,7 @@ Der Katalog im Browser bleibt auf deklarative Module beschränkt. Die Wasm-Probe
 
 ## Nächste Entscheidungen
 
+- **Ab 10.1 für Psychotherapie.** Den [ersten Termin- und Abrechnungsfall](roadmap-10-20.md#110--vom-termin-zur-privatrechnung) zwischen Empfang, Behandlung und Abrechnung aufteilen. PTV-Muster, Gebührenfälle und erwartete Ergebnisse vorab mit dem Fachteam abgleichen. Teststellen, Prüfwege und offene Voraussetzungen für KV, KIM und Video getrennt dokumentieren.
 - **Nächste 30 Tage.** Den Sechs-Einheiten-Fall mit einer interessierten Physiotherapiepraxis anhand erfundener Daten durchgehen. Geräte, vorhandene Software und Zuständigkeiten erfassen. Für die drei häufigsten Abweichungen Nachtests mit erwartetem Ergebnis vereinbaren. Ohne Standort bleiben diese Angaben offen. Parallel die SDK-Werkstatt unabhängig erproben lassen und die Lastproben auf einem weiteren Gerät wiederholen.
 - **Erstes Quartal nach Standortwahl.** Testexport, Zielumgebung, Berechtigungsentzug, Rücksicherung und Ausfallverfahren mit zwei Verantwortlichen prüfen. Abweichungen beheben und wiederholen. Keine Übernahme echter Daten allein aufgrund der Laborergebnisse.
 - **Folgequartal.** Nur nach dokumentierter Zustimmung aller zuständigen Stellen den begrenzten Pilotumfang starten. Beobachtungszeit und Serien anhand der [Kriterien](abschlusspruefung.md) ermitteln. Die Psychotherapie getrennt mit eigenem Fachteam prüfen. Fach- und Partnerfunktionen bleiben unabhängig freizugeben.
@@ -249,6 +312,74 @@ sind es 93 Einträge. Nach dem Schlüsselwechsel müssen die erneute Ausgabe
 bytegleich und alle ursprünglichen Zuordnungen erhalten sein. Nach
 Deaktivierung der sechs Erweiterungen werden Bestand, Prüffassung und
 Zielkennungen mit dem unabhängigen Leser abgeglichen.
+
+## Prüfprotokoll für 10.0 Alpha
+
+16. Dezember 2026 · Zwei erfundene Landesprofile und eine gemeinsame
+Physiotherapieserie. Die Rollen der Herausgeber, die Schlüssel und die
+Pflegefrist sind simuliert. Der [Beobachtungsbogen für eine spätere
+unabhängige Prüfung](landesmodule.md#wiederholung-und-unabhängige-prüfung)
+bleibt offen.
+
+| Prüfung | Beobachtung im Labor |
+| --- | --- |
+| [Praxis-API](../server/country-profiles.test.ts) | Zwei getrennte Bestände mit eigenen Konten. Nach der Absage des 13. Januar und dem Ersatz am 14. Januar zählte jede Praxis sechs Sitzungen und 180 Minuten. Ein zweiter Ersatz und eine siebte Leistung wurden abgewiesen. |
+| [Sprachwechsel und Übergabe](../scripts/country-browser.mjs) | Chromium und WebKit arbeiteten mit zwei getrennten Browserkontexten ohne Netzwerk. Sprache, Bildschirmbreite und Systemzeitzone änderten die gespeicherten Werte nicht. Beide Seiten verglichen die Dateien. Eine falsche Gegenstelle und eine andere Minutensumme wurden abgewiesen. |
+| [Regeln und Format](../web/country-profile.test.ts) | Die ersten drei Leistungen verwendeten die bisherige Regel, die letzten drei die neue. Die Leistung vom Stichtag fiel unter die neue Fassung. Der gemeinsame Kern und die elf regionalen Felder wurden getrennt geprüft. |
+| [Entwicklung mit dem SDK](../scripts/country-author.mjs) | Der Erstellungsprozess erhielt die eigene Aufgabenbeschreibung und einen leeren Ausgabeordner. Die anschließende SDK-Prüfung verwendete die drei erzeugten Inselprofile. Alle drei stimmten mit den Referenzen überein. Das deutsche Profil blieb unverändert. |
+| [Paketvergleich](../scripts/country-build.mjs) | Zwei getrennte Arbeitsordner, andere Pfadlängen, Zeitzonen und Sprachen, derselbe Quellstand und dieselben festgelegten Abhängigkeiten. 54 Nutzdateien und beide ZIP-Dateien waren bytegleich. Geänderte Quelle, veraltete Prüfsumme und zusätzlicher ZIP-Kommentar wurden einzeln abgewiesen. |
+| [Pflegewechsel](../web/country-lab.test.ts) | Übernahme mit geändertem Schlüssel und Bestätigung von Team B. Die Vorschau von Team C trägt die neue Bezeichnung. Nach dem Rückwechsel bleibt das Original der Fassung 1.1.0 unverändert. Manipulierte Pakete und unzulässige Übergaben wurden abgewiesen. |
+| [Wiederherstellung](landesmodule-serverprobe.md) | Je Praxis ein eigenes leeres Wiederherstellungsziel. Die vorherige Sitzung blieb gesperrt. Dem Empfang fehlte weiterhin der Zugriff auf die Verlaufsnotizen. Serie, lokaler Beleg und Ereigniskette stimmten nach Wiederherstellung überein. |
+
+Die beteiligten Testprozesse liefen auf einem Rechner. Für die spätere
+Partnerprüfung sind getrennte Organisationen, Geräte, Herkunftsnachweise
+und erreichbare Verantwortliche erforderlich. Die Übung enthält keine
+anerkannten Länder- oder Abrechnungsregeln.
+
+## Prüfprotokoll für 9.0 Alpha
+
+16. Dezember 2026 · Getrennte Übungsbestände mit festgelegten Testdaten.
+Der [Beobachtungsbogen für unabhängige Einrichtungen](entlassung-partnerprobe.md)
+ist für eine spätere Durchführung vorbereitet.
+
+| Prüfung | Beobachtung im Labor |
+| --- | --- |
+| [Entlassung im Browser](../scripts/discharge-browser.mjs) | Drei Anfragen blieben nach der Zustellung offen. Nach der Absage durch Pflege Nord und der Annahme der zwei Praxisaufträge waren es weiterhin drei. Mit dem vereinbarten Besuch blieben zwei, nach der Planklärung einer und nach der Rückmeldung keiner. Nur der berichtigte Laborvorgang öffnete sich erneut. |
+| [Bericht und Ziel](../web/discharge.test.ts) | Die verspätete Kopie verdrängte den Endbericht nicht. Die Frage behielt die erste Fassung als Bezug. Falsche Fallkennung, Empfänger und fremde Anhänge wurden abgewiesen. |
+| [Plan und Befund](../web/discharge-evidence.test.ts) | Eine alte Planantwort blieb an ihrer Quelle. Die Zuordnung zu H9-14 scheiterte. Prüfung und Rückmeldung für H9-41 blieben nach einer Berichtigung an der früheren Fassung. |
+| [Ausfall und Wiederanlauf](../scripts/discharge-recovery.mjs) | Sechs verschlüsselte Stellenbestände wurden an vier Haltepunkten wieder geöffnet. Nach Belegverlust, Doppelzustellung und verspäteter Meldung stimmten die Stände nach dem Abgleich mit der ungestörten Probe überein. |
+| [Persönliche Ausgabe](../scripts/discharge-personal-browser.mjs) | Chromium und WebKit prüften Übersetzung, unveränderte Zeiten auch in einer anderen Systemzeitzone, Sperre und Auswahl. Auf dem A4-Beispiel blieben der ausgewählte Kontakt, der Besuch und der offene Planwiderspruch sichtbar. Der Befund und die übrigen Kontakte fehlten. |
+| [Wechsel von 8.0](../scripts/discharge-transition.mjs) | Beide Browser öffneten Majas bisherige Mappe und danach die vier getrennten Ausgaben für Lea. Nach Abschluss, Berichtigung und erneuter Rückmeldung waren nacheinander null, ein und null Punkte offen. Die ursprüngliche Mappe blieb unverändert. |
+| Umfang | 444 von 444 Anwendungstests auf PostgreSQL 16 sowie 17, 57 Browserabläufe und 60 Prüfungen der Betriebswerkzeuge bestanden. Der lokale Webauftritt führt 55 Laborbeschreibungen zu 20 Zielen und 121 Stufen. Die englische Entwicklerdokumentation enthält 126 Artikel und 100 API-Operationen. |
+
+Ein Gerät zeigt den zuletzt eingelesenen Stand. Keine der Testdateien
+bestätigt die Identität des Absenders. Die JSON-Übergaben sind lesbar.
+Bestätigte Besuche sind noch nicht durchgeführt. Fachliche Einordnung,
+sprachliche Verständlichkeit, externe Systeme und unabhängige Erprobung
+stehen aus.
+
+## Prüfprotokoll für 8.0 Alpha
+
+15. Dezember 2026 · Getrennte Testinstallationen mit erfundenen Daten.
+Die [Übung für Personen](haushalt.md#beobachtungsbogen-für-eine-spätere-unabhängige-probe)
+enthält leere Felder für die spätere Beobachtung.
+
+| Prüfung | Beobachtung im Labor |
+| --- | --- |
+| [Wunsch und Buchung](../scripts/household-office-browser.mjs) | Das Einlesen des Wunsches löste keine Anfrage aus. Erst mit Bestätigung wurden Zeitraum und Kontakt übergeben. Die Zustimmung zur Umbuchung allein ließ den Praxistermin unverändert. Am Empfang blieb nach dem Abschluss derselbe Termin um 11:30 Uhr. |
+| [Zwei Personen](../scripts/household-rides-browser.mjs) | Aus der Zeitüberschneidung ließ sich ein kürzerer Wunsch wählen. Die Fahrtanfrage enthielt Abholtag, Uhrzeit und Treffpunkt. Eine alte Antwort bestätigte die neue Abholung nicht. |
+| [Tagesplan und Testanzeige](../scripts/household-browser.mjs) | In beiden Durchläufen mit Termindatei mussten keine Termin- oder Abholzeiten erneut eingetippt werden. Die neue Fahrt erforderte jeweils eine eigene Zusage. Bei Neustart um 10:15 Uhr erschien kein alter Hinweis. Um 11 Uhr gab es genau einen pro Kanal. Die Taste von A ließ B unverändert. |
+| [Home Assistant](../scripts/household-bridge-ha.mjs) | Version 2026.12.2 mit virtueller Lampe und Taste, ohne externes Netz. Ein Lampenaufruf und eine zugeordnete Rückmeldung. In der separaten [Schnittstellenprobe](../scripts/household-bridge-test.mjs) unterblieb die Wiederholung nach unklarem Lampenergebnis. |
+| [Bedienung](../scripts/household-usability.mjs) | Chromium und WebKit mit 375, 768 und 1.024 Pixeln Breite, großer Schrift, Touch, Tastatur und Sperre. Unter den simulierten Stimmen wurde nur die lokale deutsche ausgewählt. |
+| [Wechsel von 7.0](../scripts/household-transition.mjs) | Fünf Kopien, Tagebuch und drei Fragen blieben erhalten. Nach Schlüsselwechsel und tatsächlicher Rücksicherung auf einer getrennten PostgreSQL-Instanz war die Umbuchung erhalten. Alte Sitzungen und Beleg waren gesperrt. Die persönliche Mappe behielt Fahrt und Quittierung. |
+| Umfang | 426 Anwendungstests auf PostgreSQL 16 und 17, 54 Browserabläufe und 60 Prüfungen der Betriebswerkzeuge bestanden. Der lokale Webauftritt führt 49 Laborstufen zu 20 Zielen und 121 Schritten. Die englische API-Referenz beschreibt 100 Operationen. |
+
+Die Dateiübergabe erfordert einen bewussten Abgleich bei jeder Änderung.
+Ein überholter Plan muss in der Steuerung ersetzt werden. Die separate
+Übungsuhr steuert nur die Anzeige. Eine fehlende oder verspätete Meldung
+ist möglich. Für echte Endgeräte, Stimmen, barrierefreie Bedienung,
+den Nutzen im gemeinsamen Haushalt und die Erprobung im Praxisbetrieb
+liegen keine Abnahmen vor.
 
 ## Prüfprotokoll für 7.0 Alpha
 

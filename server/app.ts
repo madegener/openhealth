@@ -1,6 +1,8 @@
 import {marketplaceRouter} from './marketplace.js'
 import {maintenanceRouter} from './maintenance.js'
 import {devicesRouter} from './devices.js'
+import {kimRouter} from './kim.js'
+import {videoRouters} from './video.js'
 import {planningRouter} from './planning.js'
 import {patientAppRouter} from './patient-app.js'
 import {searchRouter} from './search.js'
@@ -104,11 +106,15 @@ export function createApp(pool: Pool, provider: IdentityProvider) {
   api.use('/portal',requireFeature('portal'),portal.portal)
   api.use(publicExercisesRouter(pool))
   api.use(patientAppRouter(pool))
+  const video=videoRouters(pool)
+  api.use(video.guest)
   api.use(authRouter(pool, provider))
   api.use(pilotRouter(pool))
   api.use(coverageRouter(pool))
+  api.use(video.staff)
   api.use(planningRouter(pool))
   api.use(devicesRouter(pool))
+  api.use(kimRouter(pool))
   api.use(maintenanceRouter(pool))
   api.use(marketplaceRouter(pool))
   api.use(staff)
@@ -138,7 +144,9 @@ export function createApp(pool: Pool, provider: IdentityProvider) {
 
   const client = resolve('dist/client')
   if (existsSync(resolve(client, 'index.html'))) {
-    app.get('/unterlagen.html',(_req,res)=>res.download(resolve(client,'unterlagen.html')))
+    for(const file of ['unterlagen.html','begleitung.html','anzeige.html','entlassung.html','uebersicht.html','landesmodule.html']){
+      app.get('/'+file,(_req,res)=>res.download(resolve(client,file)))
+    }
     app.use(express.static(client))
     app.get('/{*path}', (_req, res) => res.sendFile(resolve(client, 'index.html')))
   }

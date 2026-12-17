@@ -9,10 +9,43 @@ node sdk.cjs check materialrunde
 node sdk.cjs probe materialrunde > ergebnis.json
 ```
 
-- **diagnose** vergleicht die Dateien mit `checksums.json`, prüft die vier Schemata und führt die Beispiele **Sprachwerkstatt** und **Gruppenangebot** aus. Die lokalen Prüfsummen erkennen Übertragungsfehler. Sie bestätigen keinen Herausgeber.
+- **diagnose** vergleicht die Dateien mit `checksums.json`, prüft die sechs Schemata und führt die Beispiele **Sprachwerkstatt**, **Gruppenangebot**, **Abfahrtsregel** und **Landesmodule** aus. Die lokalen Prüfsummen erkennen Übertragungsfehler. Sie bestätigen keinen Herausgeber.
 - **new** legt einen neuen Ordner mit `manifest.json` und `probe.json` an. Das Muster erfasst ein Spielset und seine Rückgabe. Erwartet werden zwei angenommene und zwei abgelehnte Einträge. Einen vorhandenen Ordner lässt das Werkzeug unverändert.
 - **check** prüft das Manifest und zeigt die vorgesehenen Rollenrechte. **probe** prüft zusätzlich die Testfälle. Beide geben JSON aus. Bei Fehlern stehen Diagnose und Position auf dem Fehlerkanal, der Prozess endet mit Code 1. Die Nummer in `entries[0]` beginnt bei null. Zum Ausprobieren die Teilezahl im ersten positiven Fall auf 0 setzen und den Fehler anschließend beheben.
 - Das Programm lässt sich auch von einem anderen Arbeitsordner als `node /pfad/zum/sdk.cjs probe materialrunde` aufrufen. Ergebnisse immer außerhalb des Modulordners speichern. Für einen zweiten Lauf einen neuen Dateinamen wählen.
+
+## 9.1 bis 9.6 · Ein Landesmodul prüfen
+
+Im [Vertrag für Landesmodule](landesmodul-sdk.md) stehen die Zuständigkeiten,
+die örtlichen Formate und die Gültigkeitsregeln für einen erfundenen
+Physiotherapiefall. Im SDK sind die Beispiele für Deutschland (`de`) und
+die erfundene Insel Auen (`xz`) jeweils in drei Fassungen enthalten.
+
+```sh
+node sdk.cjs country beispiele/country/xz-1.0.0.json
+node sdk.cjs country beispiele/country/xz-1.0.0.json beispiele/country/xz-1.1.0.json
+node sdk.cjs country beispiele/country/xz-1.1.0.json beispiele/country/xz-1.1.1.json
+```
+
+In der zweiten Probe wechselt der Code am örtlichen 15. Januar 2027 von
+`XZ-1` auf `XZ-2`. Die dritte Probe erhält alle fünf Prüffälle und meldet
+die neue Zuständigkeit über `previous.teamChanged`. Für eine Gegenprobe in
+einer eigenen Kopie den erwarteten Code am Stichtag ändern. Die Prüfung
+muss abbrechen. Die Werkstatt nimmt weder eine Aktivierung noch eine
+Bestätigung des Betreuungsteams vor.
+
+## 7.6 · Persönliche Abfahrtsregel prüfen
+
+Die in OpenHealth Home unter „Haushalt → Regeln“ erzeugte Vorlage lässt sich eigenständig prüfen. Für eine erste Probe liegt ein Beispiel im SDK.
+
+```sh
+node sdk.cjs rule beispiele/abfahrtsregel.json
+node sdk.cjs rule Abfahrtsregel.json
+```
+
+Drei erfundene Termine ergeben vier Zeilen. Die ursprüngliche Uhrzeit wird ersetzt, ein Termin fällt aus und der frühe Termin liegt mit den Beispielwerten in der Ruhezeit. Von 11:30 Uhr abzüglich 30 Minuten bleibt der Hinweis um 11 Uhr. Ändern Sie die Wegezeit und vergleichen Sie das Ergebnis. Der Dateiprüfwert bezieht sich auf die tatsächlich geprüften Bytes. `deviceCalls` bleibt null. Alle gewünschten Ausgaben sind als noch zuzuordnen ausgewiesen.
+
+Die Vorlage darf nur die Felder aus `modules/household.schema.json` enthalten. Gleicher Beginn und gleiches Ende einer Ruhezeit sind unzulässig. Ohne Ruhezeit gilt `quiet: null`. Das Programm verwirft doppelte Schlüssel und zusätzliche Felder. Es nimmt keine Verbindung zu Geräten auf. Eine erfolgreiche Probe aktiviert keine Regel. Ein Zielgerät erhält erst nach erneuter Auswahl in Home und Zuordnung am getrennten Adapter einen Plan.
 
 ## 4.2 · Zwei Anmeldungen für den letzten Platz
 

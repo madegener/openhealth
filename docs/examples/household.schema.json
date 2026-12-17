@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "openhealth-household-rule-v1"
+    },
+    "synthetic": {
+      "type": "boolean",
+      "const": true
+    },
+    "travelMinutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 720
+    },
+    "quiet": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "string",
+              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+            },
+            "end": {
+              "type": "string",
+              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "display": {
+      "type": "boolean"
+    },
+    "voice": {
+      "type": "boolean"
+    },
+    "light": {
+      "type": "boolean"
+    },
+    "button": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "format",
+    "synthetic",
+    "travelMinutes",
+    "quiet",
+    "display",
+    "voice",
+    "light",
+    "button"
+  ],
+  "additionalProperties": false
+}

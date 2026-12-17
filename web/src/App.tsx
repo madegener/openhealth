@@ -7,7 +7,7 @@ import { calendarDate } from '../../shared/dates'
 import { useDirectory } from './directory'
 import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
-  House, Wrench, Store, Cable, CalendarRange, ChartNoAxesCombined, ArrowUpRight, CalendarDays, Sunrise, Inbox, CheckCircle2, ChevronDown, Command, ContactRound, History, LayoutGrid, ReceiptText,
+  House, Wrench, Store, Cable, Mail, CalendarRange, ChartNoAxesCombined, ArrowUpRight, CalendarDays, Sunrise, Inbox, CheckCircle2, ChevronDown, Command, ContactRound, History, LayoutGrid, ReceiptText,
   CalendarCheck, Route, LockKeyhole, ClipboardCheck, ShieldCheck, LogOut, PanelLeft, Plus, Search, UserRoundCog, Settings2, ListChecks, UserRoundCheck, X, ClipboardList, CalendarClock,
 } from 'lucide-react'
 import type { Appointment, Patient, User } from '../../shared/types'
@@ -39,6 +39,7 @@ const Planning=lazy(()=>import('./Planning').then(m=>({default:m.Planning})))
 const Marketplace=lazy(()=>import('./Marketplace').then(m=>({default:m.Marketplace})))
 const Maintenance=lazy(()=>import('./Maintenance').then(m=>({default:m.Maintenance})))
 const Devices=lazy(()=>import('./Devices').then(m=>({default:m.Devices})))
+const Kim=lazy(()=>import('./Kim').then(m=>({default:m.Kim})))
 const Visits=lazy(()=>import('./Visits').then(m=>({default:m.Visits})))
 const Today=lazy(()=>import('./Today').then(m=>({default:m.Today})))
 const DocumentInbox=lazy(()=>import('./DocumentInbox').then(m=>({default:m.DocumentInbox})))
@@ -59,6 +60,7 @@ const navigation = [
   {page: 'Kontingente', icon: CalendarClock},
   {page: 'Rechnungen', icon: ReceiptText},
   {page: 'Dokumenteneingang', icon: Inbox},
+  {page: 'KIM-Postfach', icon: Mail},
   {page: 'Praxisübersicht', icon: ChartNoAxesCombined},
   {page: 'Terminportal', icon: CalendarCheck},
   {page: 'Hausbesuche', icon: Route},
@@ -172,6 +174,9 @@ export function Workspace({user, session, exampleId, previews}: {
       can(me,formPermission(m.id,'session','write')) && m.forms.every(f=>can(me,formPermission(m.id,f.id,'read'))))
   const planning=rehearsal && directory && calendar && manage && can(me,'core.practice.manage') && featureEnabled(me,'planning')
   const devices=rehearsal && directory && can(me,'core.records.write') && featureEnabled(me,'devices')
+  const lab=session?.environment==='test'
+  const kim=lab && rehearsal && directory && can(me,'core.records.read') && can(me,'core.records.write')
+    && can(me,'core.export.run') && featureEnabled(me,'kim')
   const maintenance=rehearsal && can(me,'core.practice.manage') && featureEnabled(me,'maintenance')
   const marketplace=rehearsal && can(me,'core.modules.install') && featureEnabled(me,'marketplace')
   const sections: Section[] = navigation.filter(({page}) => {
@@ -186,6 +191,7 @@ export function Workspace({user, session, exampleId, previews}: {
     if (page === 'Terminportal') return portal
     if (page === 'Wochenvergleich') return planning
     if (page === 'Geräteeingang') return devices
+    if (page === 'KIM-Postfach') return kim
     if (page === 'Wartung') return maintenance
     if (page === 'Marktplatz') return marketplace
     if (page === 'Hausbesuche') return visits
@@ -350,7 +356,7 @@ export function Workspace({user, session, exampleId, previews}: {
         {page==='Startseite' && <StartTools practice={practice.name} hideNames={hideNames}
           toggleNames={directory ? ()=>setHideNames(v=>!v) : undefined}
           refresh={()=>{setNow(new Date());setRevision(r=>r+1)}} lock={session?.lock}/>}
-        {page === 'Kalender' && <CalendarActions me={me} refresh={()=>setRevision(n=>n+1)} writable={manage} schedule={schedule} users={users} edit={edit}/>}
+        {page === 'Kalender' && <CalendarActions me={me} lab={lab} refresh={()=>setRevision(n=>n+1)} writable={manage} schedule={schedule} users={users} edit={edit}/>}
         {page==='Serienübersicht' && currentList && (seriesModules.length>1
           ? <select aria-label="Fachmodul auswählen" value={currentList.id} onChange={e=>setListId(e.target.value)}>
             {seriesModules.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}
@@ -389,6 +395,9 @@ export function Workspace({user, session, exampleId, previews}: {
         {users?<Planning me={me} users={users} refresh={()=>setRevision(n=>n+1)}/>:<Loading error={usersQuery.error}/>}
       </Suspense>}
       {page === 'Geräteeingang' && devices && <Suspense fallback={<Loading/>}><Devices refresh={()=>setRevision(n=>n+1)}/></Suspense>}
+      {page === 'KIM-Postfach' && kim && <Suspense fallback={<Loading/>}>
+        <Kim refresh={()=>setRevision(n=>n+1)} openPatient={openPatient}/>
+      </Suspense>}
       {page === 'Wartung' && maintenance && <Suspense fallback={<Loading/>}><Maintenance/></Suspense>}
       {page === 'Marktplatz' && marketplace && <Suspense fallback={<Loading/>}><Marketplace me={me} refresh={()=>setRevision(n=>n+1)}/></Suspense>}
       {page === 'Hausbesuche' && session && visits && <Suspense fallback={<Loading/>}>
@@ -406,7 +415,7 @@ export function Workspace({user, session, exampleId, previews}: {
       </Suspense>}
       {page === 'Patienten' && (patient
         ? <RecordView open={(id,moduleId)=>{openPatient(id);if(moduleId)setTarget({moduleId})}} key={patient.id} patient={patient} modules={modules} me={me} practice={practice}
-          source={source} target={target} users={users} refresh={()=>setRevision(n=>n+1)}
+          source={source} target={target} users={users} kim={kim} refresh={()=>setRevision(n=>n+1)}
           edit={edit} revision={revision} editPatient={() => setEditor({kind:'patient',draft:patient})}/>
         : patientId ? <Loading error={patientQuery.error}/> : <Patients filter={filter} setFilter={setFilter} revision={revision} open={openPatient} add={create ? addPatient : undefined}/>)}
       {page === 'Einstellungen' && session && <Settings user={me} accountUrl={session.accountUrl} adminUrl={session.adminUrl} catalogRevision={catalogRevision}

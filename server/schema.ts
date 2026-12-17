@@ -221,4 +221,9 @@ export const migrations = [`
   ALTER TABLE extension_records ADD CONSTRAINT extension_records_feature_check
     CHECK (feature IN ('portal','exercises','voice','visits','sites','handover',
       'planning','proxy','marketplace','devices','maintenance'));
+`, `
+  ALTER TABLE extension_records DROP CONSTRAINT extension_records_feature_check;
+  ALTER TABLE extension_records ADD CONSTRAINT extension_records_feature_check
+    CHECK (feature IN ('portal','exercises','voice','visits','sites','handover',
+      'planning','proxy','marketplace','devices','maintenance','kim'));
 `]

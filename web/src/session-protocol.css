@@ -1,0 +1,16 @@
+.session-protocol,.session-protocol :is(section,article),.session-protocol > div:not(.record-buttons) {
+  display:grid; gap:10px; grid-template-columns:minmax(0,1fr); min-width:0; overflow-wrap:anywhere; line-height:1.5;
+}
+.session-protocol { background:var(--subtle); border:1px solid var(--line); padding:16px; border-radius:12px }
+.session-protocol :is(article,fieldset) { border-radius:9px; border:1px solid var(--line); background:white; padding:12px; min-width:0; margin:0 }
+.session-protocol fieldset,.session-protocol .protocol-original { max-height:190px; overflow:auto }
+.session-protocol .protocol-check { display:flex; flex-direction:row; gap:8px; align-items:flex-start; font-weight:400; padding:5px 0 }
+.session-protocol .protocol-check input { flex:none; margin-top:2px; min-height:0; width:17px; height:17px }
+.session-protocol .protocol-original { background:var(--subtle); padding:8px; border-radius:7px }
+.session-protocol .protocol-gap { background:#fff4db; color:#784308; padding:10px; border-radius:7px }
+.session-protocol mark { background:#ffe59c; color:inherit }
+.session-protocol .btn { justify-self:start; max-width:100%; white-space:normal }
+.session-protocol audio { width:100%; max-width:100% }
+.session-protocol summary { cursor:pointer; font-weight:550; color:var(--primary) }
+.session-protocol details > :not(summary) { margin-top:8px }
+.session-protocol output { display:block; font-variant-numeric:tabular-nums }

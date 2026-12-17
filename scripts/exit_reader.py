@@ -60,8 +60,10 @@ TABLES_14 = {**TABLES_13,
           'module_drafts': 'id author_id patient_id module_id parent_id form_id revision updated_at draft'}
 TABLES_15 = {**TABLES_14,
           'calendar_waitlist': TABLES_14['calendar_waitlist']+' duration preferred_staff preferred_room'}
-TABLES = {**TABLES_15,'extension_records': 'id feature patient_id created_at revision data'}
-SCHEMAS = {11: TABLES_11, 12: TABLES_12, 13: TABLES_13, 14: TABLES_14, 15: TABLES_15, 16: TABLES, 17: TABLES}
+TABLES_16 = {**TABLES_15,'extension_records': 'id feature patient_id created_at revision data'}
+TABLES = {**TABLES_16,'appointments': TABLES_16['appointments']+' video_entry_id'}
+SCHEMAS = {11: TABLES_11, 12: TABLES_12, 13: TABLES_13, 14: TABLES_14, 15: TABLES_15,
+           16: TABLES_16, 17: TABLES_16, 18: TABLES}
 TABLE_PATHS = {schema:{'tables/'+name+'.jsonl' for name in tables} for schema,tables in SCHEMAS.items()}
 KEYS = {'schema_versions':'version','user_roles':'user_id role_id','desk_settings':'user_id',
         'chart_drafts':'author_id patient_id','audit_head':'singleton'}
@@ -69,7 +71,7 @@ REFERENCE = {
     'users': 'author_id user_id actor_id created_by removed_by revoked_by reviewed_by cancelled_by owner_id assignee previous_owner next_owner only_actor preferred_staff',
     'patients': 'patient_id primary_id related_id next_patient_id',
     'access_roles': 'role_id', 'module_installations': 'module_id', 'module_entries': 'module_entry_id treatment_entry_id',
-    'chart_entries': 'chart_id', 'appointments': 'replaces_id', 'chart_documents': 'document_id',
+    'chart_entries': 'chart_id video_entry_id', 'appointments': 'replaces_id', 'chart_documents': 'document_id',
     'workflow_rules': 'rule_id','workflow_tasks': 'task_id', 'audit_log':'event_id',
     'rehearsal_runs': 'rehearsal_id', 'workflow_versions':'version_id',
 }
@@ -287,6 +289,7 @@ def verify(archive, info):
 
     # Resolve backwards and circular links, including patient ownership.
     modules = index['module_entries']
+    video_entries = set()
     for name in tables:
         for row in rows(archive,name,tables):
             for target,fields in REFERENCE.items():
@@ -303,7 +306,8 @@ def verify(archive, info):
                         'Dokumentprüfung und Freigabe stimmen nicht überein.')
             elif name=='extension_records':
                 require((row['feature'] in ('portal','exercises','voice','visits','sites','handover')
-                         or info['schema']>=17 and row['feature'] in ('planning','proxy','marketplace','devices','maintenance'))
+                         or info['schema']>=17 and row['feature'] in ('planning','proxy','marketplace','devices','maintenance')
+                         or info['schema']>=18 and row['feature']=='kim')
                         and type(row['revision']) is int and row['revision']>0 and isinstance(row['data'],dict),
                         'Ungültiger Erweiterungsdatensatz.')
             elif name=='module_drafts':
@@ -348,6 +352,13 @@ def verify(archive, info):
                     require(series[0]==person and series[2]=='series')
                 if row.get('treatment_entry_id'):
                     require(row['series_id'] and modules[row['treatment_entry_id']]==(person,series[1],'session'))
+                if row.get('video_entry_id') is not None:
+                    entry = row['video_entry_id']
+                    require(index['chart_entries'][entry]==person and entry not in video_entries
+                            and row['status']=='completed' and not row['cancelled_at']
+                            and not row['series_id'] and not row['treatment_entry_id'],
+                            'Unpassender Bezug zum Videoprotokoll.')
+                    video_entries.add(entry)
                 if row.get('replaces_id'):
                     require(index['appointments'][row['replaces_id']]==person)
             elif name=='amendments':

@@ -8,6 +8,7 @@ import { Avatar, canTreat, formatDay, fullName, Loading, Popover, statusLabels, 
 import { displayedDays, layout, monthGrid, tone, type View } from './schedule'
 import type { WaitingRequest } from '../../shared/calendar'
 import { CalendarPlanning, AbsenceStrip } from './CalendarPlanning'
+import { VideoCalendar } from './VideoCalendar'
 
 type Options = ReturnType<typeof useSchedule>
 export type AppointmentDraft = Partial<Appointment> & {waiting?:WaitingRequest,addWait?:boolean}
@@ -69,13 +70,14 @@ export function Categories({schedule: s}: {schedule: Options}) {
   </section>
 }
 
-export function CalendarActions({schedule: s, users, edit, writable, me, refresh}: {
-  schedule:Options,users:User[],writable:boolean,edit:(apt:AppointmentDraft)=>void,me:User,refresh:()=>void,
+export function CalendarActions({schedule: s, users, edit, writable, me, refresh, lab}: {
+  schedule:Options,users:User[],writable:boolean,edit:(apt:AppointmentDraft)=>void,me:User,refresh:()=>void,lab?:boolean,
 }) {
   const staff = users.filter(canTreat)
   const selected = staff.find(u => u.id === s.staffId)
   return <div className="toolbar">
     <CalendarPlanning me={me} users={users} staffId={selected?.id} date={s.date} edit={edit} refresh={refresh}/>
+    {lab && <VideoCalendar me={me} date={s.date} refresh={refresh} edit={edit}/>}
     <Popover label="Behandlungsteam filtern" className={'btn staff-filter' + (selected ? ' filtered' : '')}
       button={<>{selected ? <Avatar name={selected.name} size={22}/> : <UserRound/>}<span>{selected?.name || 'Alle Behandelnden'}</span><ChevronDown size={14}/></>}>
       {close => <>

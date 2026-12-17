@@ -98,6 +98,17 @@ class ReleaseBundle(unittest.TestCase):
             bundle.build_source(self.root,self.out,self.key)
         self.assertFalse(self.out.exists())
 
+    def test_country_examples_are_part_of_the_application(self):
+        sources = {n:p.read_bytes() for n,p in bundle.source_files(self.root)}
+        inputs = bundle.app_inputs(sources)
+        for name in ('docs/examples/country/de-1.0.0.json','docs/examples/country/xz-1.1.1.json',
+                     'docs/examples/country-approval.json'):
+            self.assertIn(name,inputs)
+            incomplete = sources.copy()
+            del incomplete[name]
+            with self.assertRaisesRegex(RuntimeError,'Landesmodule'):
+                bundle.validate_sources(incomplete)
+
     def test_full_package_checks_app_inputs_and_installs_verifier(self):
         project = offline.Project(self.root,'oh-source','local')
         computed = offline.run('node','scripts/build-inputs.mjs',cwd=self.root)
