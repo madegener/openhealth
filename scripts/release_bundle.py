@@ -12,7 +12,7 @@ from offline import BUILDER, HANDOFF, MIB, RUNTIME, check, digest, manifest, pri
 
 ROOT_FILES = ('.dockerignore', '.env.example', '.gitignore', 'Caddyfile', 'Dockerfile', 'LICENSE',
               'README.md', 'ROADMAP.md', 'SECURITY.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'CHANGELOG.md',
-              'compose.yaml', 'compose.https.yaml', 'compose.ai.yaml', 'compose.ocr.yaml', 'compose.community.yaml', 'compose.offline-test.yaml',
+              'compose.yaml', 'compose.https.yaml', 'compose.ai.yaml', 'compose.ocr.yaml', 'compose.community.yaml', 'compose.offline-test.yaml', 'compose.hmv.yaml',
               'package.json', 'package-lock.json', 'tsconfig.json', 'tsconfig.server.json', 'tsconfig.tests.json', 'vite.config.ts')
 EXTENSIONS = {
     '.github': ('.yml','.yaml'),
@@ -35,7 +35,7 @@ LIMIT = 64*MIB
 
 
 def allowed(name):
-    if name in ROOT_FILES or name=='scripts/backup.example.json':
+    if name in ROOT_FILES or name in ('scripts/backup.example.json','docs/heilmittelverordnung.sha256'):
         return True
     path = Path(name)
     if path.suffix in ('.json','.yaml','.yml') and not (
@@ -74,8 +74,12 @@ def app_inputs(sources):
 
 def validate_sources(sources):
     # Older, signed source attachments did not ship the optional OCR service.
-    required = REQUIRED - {'compose.ocr.yaml','compose.community.yaml'}
+    required = REQUIRED - {'compose.ocr.yaml','compose.community.yaml','compose.hmv.yaml'}
     check(required<=sources.keys() and INPUTS<=sources.keys(),'Auslieferung unvollständig.')
+    if 'modules/hmv/manifest.json' in sources:
+        check({'compose.hmv.yaml','docs/heilmittelverordnung.sha256','scripts/hmv-data.py',
+               'scripts/hmv_update.py','scripts/hmv_xml.py'} <= sources.keys(),
+              'Heilmittelprofil, Import oder Prüfsummen fehlen.')
     for content in sources.values():
         check(not re.search(rb'-----BEGIN [A-Z ]*PRIVATE KEY-----|AGE-SECRET-KEY-1[A-Z0-9]{50}',content),
               'Privates Schlüsselmaterial in den Quelldateien.')

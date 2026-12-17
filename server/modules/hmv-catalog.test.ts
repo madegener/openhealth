@@ -3,7 +3,7 @@ import {test,type TestContext} from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync,readdirSync} from 'node:fs'
 import PDFDocument from 'pdfkit'
-import {hmvCommand,ledger,loadProfile,readVerified} from './hmv.js'
+import {hmvCommand,historyPartition,ledger,loadProfile,readVerified} from './hmv.js'
 import {testPrint} from './hmv-print.js'
 import {areas,changeGroup,diagnosisText,emptyLine as line,frequencyText,fresh,orderSchema,repeat,symptomText,
   type Catalog,type Issue,type Order,type RecordState} from '../../shared/hmv/model.js'
@@ -139,6 +139,19 @@ if(!existsSync(dir+'/catalog.json')) {
     assert.deepEqual(ledger(entries,'gkv').history,[])
     assert.equal(ledger(entries,'gkv').proof,undefined)
     assert.deepEqual(ledger(entries,'gkv').draft,order())
+    const comparison=historyPartition('2027-01-01')
+    const mixed=[
+      saved('5',{action:'cancel',partition:comparison,target:'3',date}),
+      saved('4',{action:'issue',partition:comparison,receipt}),
+      saved('3',{action:'issue',partition:'gkv',receipt}),
+      ...entries]
+    for(const [profile,id] of [['prf','1'],['auto','3'],['2027-01-01','4']]) {
+      const {history,proof}=ledger(mixed,historyPartition(profile))
+      assert.deepEqual(history.map(item=>item.id),[id])
+      assert.equal(history[0].canceled,undefined)
+      assert.equal(proof,profile==='prf'?date:undefined)
+    }
+    assert.throws(()=>historyPartition('invalid'),/Unbekanntes Heilmittelprofil/)
   })
   test('P3-03 · vollständiges Storno löscht weder Datum noch Historie',()=>{
     const {history}=ledger([saved('2',{action:'cancel',target:'1',date}),saved('1',{action:'issue',receipt:check().receipt})],'prf')

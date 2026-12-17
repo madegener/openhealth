@@ -1,4 +1,5 @@
 import {test} from 'node:test'
+import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {existsSync,mkdirSync,writeFileSync,mkdtempSync,readFileSync} from 'node:fs'
 import {testServer} from '../server/testing.ts'
@@ -59,6 +60,7 @@ test('Muster 13 · KBV-Anweisungen mit Test-VSD und gemeinsamer Historie',{timeo
   const fits=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1))
   let pid,step,n,video
   const files=[],clips={}
+  let complete=false
   const pause=async()=>{if(evidence)await p.waitForTimeout(500)}
   async function begin(id,clip) {
     if(video){await pause();clips[video].end=(Date.now()-start)/1000}
@@ -418,6 +420,7 @@ test('Muster 13 · KBV-Anweisungen mit Test-VSD und gemeinsamer Historie',{timeo
     assert.equal(await diagnosis.inputValue(),originalText)
     assert.equal(await hm.locator('iframe,object,embed,[data-ad],a[target=_blank]').count(),0)
     assert.deepEqual(errors,[])
+    complete=true
 
   } catch(e) {
     await p.screenshot({path:dir+'/error.png',fullPage:true})
@@ -426,6 +429,14 @@ test('Muster 13 · KBV-Anweisungen mit Test-VSD und gemeinsamer Historie',{timeo
   } finally {
     await context.close()
     if(evidence) await p.video().saveAs(dir+'/record.webm')
-    writeFileSync(dir+'/index.json',JSON.stringify({clips,files,video:evidence?'record.webm':undefined},null,2))
+    const video=evidence?'record.webm':undefined
+    const hashes={}
+    if(complete && video) {
+      for(const path of [...files.map(f=>f.file),video,'statistik.csv']) {
+        hashes[path]=createHash('sha256').update(readFileSync(dir+'/'+path)).digest('hex')
+      }
+    }
+    writeFileSync(dir+'/index.json',JSON.stringify({complete,clips,files,video,hashes,
+      profile:process.env.HMV_PROFILE||'prf',testDate:'2026-12-16',browser:browser.version()},null,2))
   }
 })

@@ -25,7 +25,15 @@ const folder=process.env.HMV_DATA_DIR||'tmp/hmv'
 const testHash='c31fd8f0395041e3d32107978883e0755f8ecb838c396a48f099557ba997873c'
 const regularHash='c1658dfa64813629ffcd9a56aa666325c8d051cef74127a85496efab099db81f'
 const profile=process.env.HMV_PROFILE||'prf'
-const partition=profile==='prf'?'prf':'gkv'
+// Keep existing GKV records available to the automatic profile. A fixed
+// comparison must never change its drafts, totals, approvals or cancellations.
+export function historyPartition(id:string) {
+  if(id==='prf') return 'prf'
+  if(id==='auto') return 'gkv'
+  if(id==='2027-01-01') return 'comparison-2027-01-01'
+  throw new ApiError(409,'Unbekanntes Heilmittelprofil.')
+}
+const partition=historyPartition(profile)
 const automatic=profile==='auto'
 const updates=join(folder,'updates')
 const version=automatic?'auto':profile==='prf'?testHash:regularHash

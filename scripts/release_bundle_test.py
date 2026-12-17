@@ -43,13 +43,20 @@ class ReleaseBundle(unittest.TestCase):
         with zipfile.ZipFile(self.out/'source.zip') as archive:
             files = archive.namelist()
             self.assertTrue({'docs/wiederanlauf.md','CONTRIBUTING.md','scripts/ops.py','scripts/setup.sh',
-                             'server/index.ts','.env.example','web/index.html','LICENSE'}<=set(files))
+                             'server/index.ts','.env.example','web/index.html','LICENSE',
+                             'compose.hmv.yaml','docs/heilmittelverordnung.sha256'}<=set(files))
             self.assertTrue(archive.getinfo('scripts/setup.sh').external_attr >> 16 & 0o111)
             self.assertTrue(all(marker not in archive.read(name) for name in files))
         copy = self.work/'repeat'
         self.assertEqual(result,bundle.build_source(self.root,copy,self.key))
         with self.assertRaises(RuntimeError):
             bundle.build_source(self.root,self.out,self.key)
+
+    def test_hmv_module_needs_import_and_integrity_files(self):
+        sources = dict(bundle.source_files(self.root))
+        for missing in ['docs/heilmittelverordnung.sha256', 'compose.hmv.yaml', 'scripts/hmv_update.py']:
+            with self.subTest(missing=missing), self.assertRaisesRegex(RuntimeError, 'Heilmittelprofil'):
+                bundle.validate_sources({k: v for k, v in sources.items() if k != missing})
 
     def test_signed_handoff_rejects_tampering_and_wrong_anchor(self):
         result = bundle.build_source(self.root,self.out,self.key)
