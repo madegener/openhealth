@@ -44,8 +44,8 @@ body {font-family: 'Inter Variable', Arial, sans-serif; -webkit-font-smoothing: 
 #nd-page .task-list-item {position:relative;padding-inline-start:1.55rem;margin-block:1rem}
 #nd-page .task-list-item > input {position:absolute;inset-inline-start:0;top:.42rem;width:1rem;height:1rem}
 #nd-page .task-list-item > strong:first-of-type {color:var(--color-fd-primary);font-weight:650;margin-inline-end:.25em}
-#nd-page a[download$=".md"] {display:inline-block;background:var(--soft);color:var(--color-fd-primary);font-weight:600;padding:.6rem 1rem;border-radius:.65rem;text-decoration:none}
-#nd-page a[download$=".md"]:hover {text-decoration:underline}
+#nd-page[lang=de] a[download] {display:block;width:fit-content;margin:.45rem 0;background:var(--soft);color:var(--color-fd-primary);font-weight:600;padding:.6rem 1rem;border-radius:.65rem;text-decoration:none}
+#nd-page[lang=de] a[download]:hover {text-decoration:underline}
 #nd-page[lang=de] {overflow-wrap:anywhere;hyphens:auto}
 #nd-page[lang=de] :is(code, button, a) {hyphens:none}
 #nd-page[lang=de] .guide-section {container-type:inline-size}
@@ -54,7 +54,20 @@ body {font-family: 'Inter Variable', Arial, sans-serif; -webkit-font-smoothing: 
 #nd-page[lang=de] td:first-child {min-width:5.25rem}
 #nd-page[lang=de] > p {margin-bottom:0}
 #nd-page[lang=de] :is(details, summary, table) {text-align:start}
-.guide-tools {display:flex;justify-content:flex-end;margin:.6rem 0 -.3rem}
+.guide-tools {display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.5rem;margin:.6rem 0 -.3rem}
+.guide-tools label {margin-right:auto;font-size:.88rem}
+.guide-tools select {display:block;min-height:44px;padding:.35rem .7rem;border:1px solid var(--color-fd-border);border-radius:.5rem;background:var(--color-fd-background);color:inherit}
+#nd-page .audit-item {padding:.95rem 0;border-top:1px solid var(--color-fd-border);break-inside:avoid}
+#nd-page .audit-item h3 {margin:0;scroll-margin-top:6rem}
+#nd-page .audit-item p {margin:.45rem 0;line-height:1.55}
+#nd-page .audit-item p:last-child {font-size:.87rem;overflow-wrap:anywhere}
+#nd-page .audit-item:has(:target) {border-top-color:var(--color-fd-primary)}
+#nd-page .audit-item .review-label {display:inline-block;background:var(--soft);border:1px solid currentColor;border-radius:.45rem;padding:.1rem .5rem;font-size:.85rem}
+#nd-page [data-review^="✓"] .review-label {color:#116744}
+#nd-page [data-review^="◐"] .review-label {color:#884408}
+.dark #nd-page [data-review^="✓"] .review-label {color:#8cdebb}
+.dark #nd-page [data-review^="◐"] .review-label {color:#ffcb88}
+#nd-page .audit-item[hidden], #nd-page .guide-section[hidden] {display:none}
 .guide-tools[hidden] {display:none}
 .guide-tools button {display:flex;min-height:44px;align-items:center;gap:.45rem;padding:.4rem .2rem;font-size:.87rem;color:var(--color-fd-primary);font-weight:550;cursor:pointer}
 .guide-tools button:hover {text-decoration:underline}

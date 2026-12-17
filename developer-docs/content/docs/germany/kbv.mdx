@@ -28,6 +28,16 @@ Die Nummern folgen § 1 Absatz 2 der [Zertifizierungsrichtlinie vom 6. Mai 2024]
 | 14 | Schnittstelle nach § 370a Abs. 2 SGB V | [Spezifikation und Verfahren](https://update.kbv.de/ita-update/TSS/370A/) für die konkrete Anbindung prüfen |
 | 15 | Sektorzulassung Praxisausweis | [SMC-B-Unterlagen](https://update.kbv.de/ita-update/SMCB/) für die Anbieterrolle prüfen. Die Praxis beantragt ihren Ausweis separat. |
 
+## OpenHealth-Varianten für die Voranfrage
+
+Arbeitsentwurf für die 15 Themen oben. Die Nummern beschreiben eine mögliche Liefergrenze. Ein Ausschluss gilt erst nach Bestätigung für die tatsächliche Installation. Generische Testmasken und Partnerlabore sind keine Zusage dieser Funktionen.
+
+| Variante | Zu prüfen | Abgrenzung für die Anfrage |
+| --- | --- | --- |
+| Lokale Physiotherapie 1.1.0 | Thema 12 mit der Systemkategorie klären. [§ 302](/germany/billing/) und [HVS](/germany/telematics/) separat bewerten. | Bestehende Verordnungen erfassen. Keine ärztlichen Funktionen 1–8, kein eArztbrief, keine TSS- oder DiGA-Anbindung und keine Betreiber- oder Ausweisrolle im vorgesehenen Testumfang. |
+| Heilmittel verordnen 1.0.0 | Thema 6, Druckabgrenzung zu 3 und Übergabe an das Trägersystem unter 12. | Verordnungsmodul im Labor. Für die Themen 1, 2, 4, 5, 7–11 und 13–15 die Leistungen und Nachweise des Trägersystems oder den Ausschluss dokumentieren. |
+| Ärztliches PVS mit KV-Abrechnung | 1 und 12 zuerst. Für 2–8, 10, 11, 13 und 14 angebotene Funktionen und fachgruppenabhängige Voraussetzungen einzeln bestimmen. | Zielvariante ohne Gesamtfreigabe. Für 9 und 15 klären, wer den Dienst oder Ausweis bereitstellt. Fremdmodule mit Versionsbindung aufnehmen. |
+
 ## Das richtige Prüfpaket finden
 
 1. Im [ITA-Update](https://update.kbv.de/ita-update/) das Zielquartal bestimmen. Unter [Allgemein](https://update.kbv.de/ita-update/Allgemein/) Inhaltsübersicht, Änderungen und die Angaben zu Softwarevarianten prüfen. Frühere Lieferungen sind unter [Vorquartale](https://update.kbv.de/ita-update/Vorquartale/) abgelegt.
@@ -74,9 +84,9 @@ Die [Rahmenvereinbarung für Praxissoftware](https://www.kbv.de/praxis/digitalis
 
 ## Nachweise für die Freigabe
 
-| ID | Zeitpunkt | Zuständig | Beleg |
+| Prüfpunkt und Stand | Zeitpunkt | Zuständig | Beleg |
 | --- | --- | --- | --- |
-| K1 | Vor der Produktplanung | Produktleitung | Zuordnung aller 15 Themen einschließlich Ausschlüssen |
-| K2 | Vor KV-Abrechnung | Schnittstellenteam | Nachweis nach § 372, Testexport, Import und Wiederherstellung |
-| K3 | Vor Aktivierung | Antragsteller | Antrag, Vorbedingungen, Fehlerbriefe, Bescheid und Listeneintrag |
-| K4 | Pro Quartal und vor Ablauf | Versionsmanagement | Änderungsprotokoll, Prüfläufe und Wiedervorlage |
+| [K1 · ◐ Teilweise](/germany/#k1) | Vor der Produktplanung | Produktleitung | Zuordnung aller 15 Themen einschließlich Ausschlüssen |
+| [K2 · ◐ Teilweise](/germany/#k2) | Vor KV-Abrechnung | Schnittstellenteam | Nachweis nach § 372, Testexport, Import und Wiederherstellung |
+| [K3 · ◐ Teilweise](/germany/#k3) | Vor Aktivierung | Antragsteller | Antrag, Vorbedingungen, Fehlerbriefe, Bescheid und Listeneintrag |
+| [K4 · ◐ Teilweise](/germany/#k4) | Pro Quartal und vor Ablauf | Versionsmanagement | Änderungsprotokoll, Prüfläufe und Wiedervorlage |

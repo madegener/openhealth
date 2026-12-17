@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { germanyHandbook, prescriptionCases } from './germany.mjs'
+import { germanyFiles, prescriptionCases } from './germany.mjs'
 
 const read = file => readFileSync(file, 'utf8')
 const release = JSON.parse(read('.generated/release.json'))
@@ -180,26 +180,37 @@ for (const op of operations) {
 }
 const worksheet = 'germany-certification.md'
 const checklist = read('out/downloads/' + worksheet)
-const checks = [...checklist.matchAll(/^- \[ \] \*\*([A-Z]\d+)\*\*/gm)].map(([, id]) => id)
-assert.equal(checklist, germanyHandbook(release.version), 'Stale or modified handbook')
+const filesDE = germanyFiles(release.version)
+const checks = [...checklist.matchAll(/^#### ([A-Z]\d+)$/gm)].map(([, id]) => id)
+for (const [file, contents] of Object.entries(filesDE)) {
+  assert.equal(read('out/downloads/' + file), contents, 'Stale download ' + file)
+  assert.ok(pages.get('/germany/').includes('href="/downloads/' + file + '"'))
+}
+assert.deepEqual([...filesDE['germany-pruefregister.csv'].matchAll(/^"([A-Z]\d+)";/gm)].map(m => m[1]), checks)
+assert.equal(filesDE['germany-einreichung.md'].match(/^- \[ \] \[[A-Z]\d+\]/gm)?.length, 81)
 assert.equal(checks.length, 81)
 assert.ok(pages.get('/germany/').includes(checks.length + ' Prüfpunkte'))
 assert.equal(paths.filter(path => path.startsWith('/germany/')).length, 19)
 assert.equal(pages.get('/germany/kbv/').match(/<td data-label="Nr\.">\d+<\/td>/g)?.length, 15)
 assert.equal(read('content/docs/germany/hmv-cases.mdx'), prescriptionCases())
 assert.equal(new Set([...checklist.matchAll(/^\| (P[123]-\d+) \|/gm)].map(m => m[1])).size, 39)
+assert.equal(checklist.match(/\[Einzeltest\]\(https:.*?\) · \[Befund\]\(https:/g)?.length, 39)
 assert.equal(new Set([...checklist.matchAll(/^\| (PF\d{2}\.\d+) \|/gm)].map(m => m[1])).size, 23)
 assert.match(checklist, /## Internes Nachweisregister/)
 for (const term of ['KVDT', 'eArztbrief', 'eHKS', 'HÄVG', 'Prüffall 06', 'eAU', 'Konformitätsbewertung']) {
   assert.ok(checklist.includes(term) && search.includes(term), term)
 }
 assert.equal(new Set(checks).size, checks.length)
-assert.deepEqual([...checklist.matchAll(/^\| ([A-Z]\d+) \| Offen \|/gm)].map(([, id]) => id), checks)
+assert.deepEqual([...checklist.matchAll(/^\| ([A-Z]\d+) \| [^|]+ \| Ausstehend \|/gm)].map(([, id]) => id), checks)
 assert.doesNotMatch(checklist, /^---$|<a href=|^- \[x\]|\]\(\//im)
 for (const [, id] of checklist.matchAll(/\]\(#([^)]+)\)/g)) assert.ok(checklist.includes('id="' + id + '"'), id)
 const germany = pages.get('/germany/')
 assert.ok(germany.includes('href="/downloads/' + worksheet + '"') && search.includes('Heilmittel'))
-assert.equal(germany.match(/type="checkbox"/g)?.length, checks.length)
+assert.equal(germany.match(/data-review="/g)?.length, checks.length)
+for (const id of checks) {
+  assert.ok(germany.includes('id="' + id.toLowerCase() + '"'), id)
+  assert.ok(search.includes('#' + id.toLowerCase() + '"'), 'Unindexed finding ' + id)
+}
 for (const slug of JSON.parse(read('content/docs/germany/meta.json')).pages) {
   if (slug === 'index' || slug.startsWith('---')) continue
   const path = '/germany/' + slug + '/'
@@ -228,7 +239,11 @@ for (const [path, html] of pages) {
           if (/^\/openhealth-(praxiswechsel|home|haushalt|entlassung|landesmodule|sdk)-[\d.]+-alpha\.\d+\.zip$/.test(url.pathname)) continue
         }
       }
-      if (path.startsWith('/germany/') && tag === 'a' && officialOrigins.has(url.origin)) continue
+      if (path.startsWith('/germany/') && tag === 'a') {
+        if (officialOrigins.has(url.origin)) continue
+        if (url.origin === 'https://github.com' && /^\/whatifthisworks\/openhealth\/(?:blob\/[a-f0-9]{40}\/.+|tree\/[a-f0-9]{40}|actions\/runs\/\d+)$/.test(url.pathname)) continue
+        if (['https://tomedo.de/praxissoftware/', 'https://sovdwaer.de/abrechnung', 'https://sovdwaer.de/patienten-rezeptverwaltung'].includes(url.href)) continue
+      }
       assert.ok(url.origin === 'http://127.0.0.1:5174' || url.origin === 'http://127.0.0.1:5173', value)
       continue
     }
@@ -244,11 +259,11 @@ for (const [path, html] of pages) {
 for (const entry of readdirSync('out', { recursive: true, withFileTypes: true })) {
   if (entry.isDirectory()) continue
   const path = join(entry.parentPath, entry.name)
-  assert.ok(entry.isFile() && (path === 'out/downloads/' + worksheet || /\.(html|txt|css|js|woff2|svg|json|xml|zip)$/.test(path)), path)
+  assert.ok(entry.isFile() && (Object.keys(filesDE).some(file => path === 'out/downloads/' + file) || /\.(html|txt|css|js|woff2|svg|json|xml|zip)$/.test(path)), path)
   assert.doesNotMatch(path, /(?:^|\/)(?:\.|backups\/|node_modules\/|output\/)/)
   if (path.endsWith('.json')) assert.equal(path, 'out/search.json')
 }
-assert.deepEqual(readdirSync('out/downloads').sort(), [release.archive, worksheet].sort())
+assert.deepEqual(readdirSync('out/downloads').sort(), [release.archive, ...Object.keys(filesDE)].sort())
 console.log(checks.length, 'German certification checks with matching evidence rows')
 console.log(pages.size, 'static articles,', links, 'local links and assets,', operations.length, 'indexed operations')
 

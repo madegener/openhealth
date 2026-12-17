@@ -27,9 +27,11 @@ function foldGermanSections() {
     const children = tree.children
     tree.children = []
     let section: Element | undefined
+    let finding: Element | undefined
     for (const node of children) {
       if (node.type === 'element' && node.tagName === 'table') labelCells(node)
       if (node.type === 'element' && node.tagName === 'h2') {
+        finding = undefined
         if (!section) {
           tree.children.push({ type: 'mdxJsxFlowElement', name: 'GuideSections', attributes: [], children: [] })
         }
@@ -39,7 +41,25 @@ function foldGermanSections() {
         }
         tree.children.push(section)
       } else if (section && node.type !== 'doctype' && node.type !== 'mdxjsEsm') {
-        section.children.push(node)
+        if (node.type === 'element' && node.tagName === 'h3') {
+          finding = undefined
+          if (/^[a-z]\d+$/.test(String(node.properties.id))) {
+            finding = { type: 'element', tagName: 'div', properties: { className: ['audit-item'] }, children: [] }
+            section.children.push(finding)
+          }
+        }
+        if (finding && node.type === 'element' && node.tagName === 'p' && !finding.properties['data-review']) {
+          const label = node.children[0]
+          if (label?.type === 'element' && label.tagName === 'strong') {
+            const text = label.children[0]
+            if (text?.type === 'text') {
+              finding.properties['data-review'] = text.value
+              label.properties.className = ['review-label']
+            }
+          }
+        }
+        const parent = finding ?? section
+        parent.children.push(node)
       } else {
         tree.children.push(node)
       }

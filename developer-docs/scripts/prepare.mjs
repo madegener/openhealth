@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { germanyHandbook, prescriptionCases } from './germany.mjs'
+import { germanyFiles, prescriptionCases } from './germany.mjs'
 import { createOpenAPI } from 'fumadocs-openapi/server'
 
 const json = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -120,7 +120,7 @@ const downloads = resolve('public/downloads')
 mkdirSync(downloads, { recursive: true })
 
 writeFileSync('content/docs/germany/hmv-cases.mdx', prescriptionCases())
-writeFileSync(join(downloads, 'germany-certification.md'), germanyHandbook(version))
+for (const [file, contents] of Object.entries(germanyFiles(version))) writeFileSync(join(downloads, file), contents)
 
 // Build exactly the official kit, including its source, schemas and license files.
 const temp = mkdtempSync(join(tmpdir(), 'openhealth-docs-'))
