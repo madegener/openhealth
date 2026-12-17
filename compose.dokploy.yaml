@@ -1,4 +1,4 @@
-# Three static builds. The public demo has no connection to a practice or identity service.
+# Four static builds. The public demo has no connection to a practice or identity service.
 services:
   gateway:
     build:
@@ -18,6 +18,14 @@ services:
       - traefik.http.routers.openhealth-http.entrypoints=web
       - traefik.http.routers.openhealth-http.middlewares=openhealth-redirect
       - traefik.http.routers.openhealth-http.service=openhealth-web
+      - traefik.http.routers.openhealth-design.rule=Host(`designsystem.openhealth.whatifthis.works`)
+      - traefik.http.routers.openhealth-design.entrypoints=websecure
+      - traefik.http.routers.openhealth-design.tls.certresolver=letsencrypt
+      - traefik.http.routers.openhealth-design.service=openhealth-web
+      - traefik.http.routers.openhealth-design-http.rule=Host(`designsystem.openhealth.whatifthis.works`)
+      - traefik.http.routers.openhealth-design-http.entrypoints=web
+      - traefik.http.routers.openhealth-design-http.middlewares=openhealth-redirect
+      - traefik.http.routers.openhealth-design-http.service=openhealth-web
       - traefik.http.middlewares.openhealth-redirect.redirectscheme.scheme=https
       - traefik.http.middlewares.openhealth-redirect.redirectscheme.permanent=true
 

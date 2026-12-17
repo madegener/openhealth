@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import {featureEnabled} from '../../shared/features'
 import type {TodayItem} from '../../shared/today'
 import type {TodayView} from './Today'
@@ -278,7 +280,7 @@ export function Workspace({user, session, exampleId, previews}: {
     return () => document.removeEventListener('keydown', shortcuts)
   }, [])
   const close = () => setEditor(undefined)
-  if (error) return <div className="center"><ErrorBox message={error}/><button className="btn" onClick={() => setRevision(n => n+1)}>Erneut versuchen</button>{session && <button className="link" onClick={session.logout}>Abmelden</button>}</div>
+  if (error) return <div className="center"><ErrorBox message={error}/><Button variant="outline" onPress={() => setRevision(n => n+1)}>Erneut versuchen</Button>{session && <Button variant="link" onPress={session.logout}>Abmelden</Button>}</div>
   if (!users || !modules || !practice) return <div className="center"><Loading/></div>
   return <div className={'shell' + (sidebar ? ' open' : '')}>
     {!overlay && <a className="skip-content" href="#workspace-content" onClick={event=>{
@@ -295,7 +297,7 @@ export function Workspace({user, session, exampleId, previews}: {
             hideSidebar()
           } else containTab(event)
         }}>
-        <div className="side-logo"><Brand/><button className="icon mobile-close" onClick={hideSidebar} aria-label="Menü schließen"><X/></button></div>
+        <div className="side-logo"><Brand/><Button variant="ghost" className="mobile-close" onPress={hideSidebar} aria-label="Menü schließen"><X/></Button></div>
         <div className="side-content">
           <button className="searchbox" aria-keyshortcuts="Control+k Meta+k" onClick={() => setEditor({kind:'search'})}>
             <Search/>Suchen<kbd>{navigator.platform.includes('Mac') ? <Command size={12}/> : 'Strg'} K</kbd>
@@ -345,11 +347,11 @@ export function Workspace({user, session, exampleId, previews}: {
     </>}
     <main ref={content} id="workspace-content" aria-label={patient ? fullName(patient) : page} tabIndex={-1} inert={overlay}>
       <header className="topbar">
-        <button className="icon side-toggle" aria-label="Seitenleiste umschalten" ref={toggle}
-          aria-expanded={sidebar} aria-controls={sidebar?'workspace-sidebar':undefined} onClick={()=>{
+        <Button variant="ghost" className="side-toggle" aria-label="Seitenleiste umschalten" ref={toggle}
+          aria-expanded={sidebar} aria-controls={sidebar?'workspace-sidebar':undefined} onPress={()=>{
             if(sidebar) hideSidebar()
             else {focus.current='navigation';setSidebar(true)}
-          }}><PanelLeft/></button>
+          }}><PanelLeft/></Button>
         {target?.fromToday ? <button className="breadcrumb" onClick={()=>visit('Heute in der Praxis')}>Zurück zu Heute</button> : patientId ? <button className="breadcrumb" onClick={() => visit('Patienten')}>Patienten</button> : <h1>{page}</h1>}
         {patient && <><span className="slash">/</span><h1>{fullName(patient)}</h1></>}
         <span className="grow"/>
@@ -361,8 +363,8 @@ export function Workspace({user, session, exampleId, previews}: {
           ? <select aria-label="Fachmodul auswählen" value={currentList.id} onChange={e=>setListId(e.target.value)}>
             {seriesModules.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}
           </select> : <span className="chip">{currentList.name}</span>)}
-        {page === 'Patienten' && !patientId && create && <button className="btn" onClick={() => setEditor({kind:'import'})}>Importieren</button>}
-        {page === 'Patienten' && (patientId ? patient && manage : create) && <button className="btn primary" onClick={patient ? add : addPatient}><Plus/>{patient ? 'Neuer Termin' : 'Neuer Patient'}</button>}
+        {page === 'Patienten' && !patientId && create && <Button variant="outline" onPress={() => setEditor({kind:'import'})}>Importieren</Button>}
+        {page === 'Patienten' && (patientId ? patient && manage : create) && <Button onPress={patient ? add : addPatient}><Plus/>{patient ? 'Neuer Termin' : 'Neuer Patient'}</Button>}
 
       </header>
       {Preview ? <Preview openPatient={openPatient} openDocument={(id,documentId)=>{
@@ -476,7 +478,7 @@ function Palette({directory, visit, close, add, addPatient, sections, create, ma
   }))]
   useEffect(() => {document.querySelector('.palette .chosen')?.scrollIntoView({block:'nearest'})}, [active])
   return <Modal title="Suche und Befehle" onClose={close} className="palette">
-    <div className="field-search"><Search/><input autoComplete="off" data-focus maxLength={120}
+    <div className="field-search"><Search/><Input autoComplete="off" data-focus maxLength={120}
       aria-label="Patienten, Bereiche oder Aktionen suchen" role="combobox" aria-expanded="true"
       aria-autocomplete="list" aria-controls="command-results" aria-describedby="command-help"
       aria-activedescendant={actions[active]?'command-'+active:undefined} placeholder="Patienten, Bereiche oder Aktionen suchen …" value={query} onChange={e => {setQuery(e.target.value); setActive(0)}}

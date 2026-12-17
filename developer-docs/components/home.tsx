@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Blocks, Braces, Download, FlaskConical, GitPullRequest, Globe, Hospital, House, MonitorPlay, Network, Terminal } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Blocks, Braces, Download, FlaskConical, GitPullRequest, Globe, Hospital, House, MonitorPlay, Network, PanelsTopLeft, Terminal } from 'lucide-react'
 import { CodeBlock, Pre } from 'fumadocs-ui/components/codeblock'
 import release from '@/.generated/release.json'
 
@@ -56,6 +56,7 @@ export function Home() {
         <Link href="/api/network/"><Braces />Test an appointment question<ArrowRight /></Link>
         <Link href="/architecture/"><Network />Follow a request<ArrowRight /></Link>
         <Link href="/start/development/"><Terminal />Set up local development<ArrowRight /></Link>
+        <a href="https://designsystem.openhealth.whatifthis.works/"><PanelsTopLeft />Explore the design system<ArrowUpRight /></a>
         <Link href="/contributing/"><GitPullRequest />Contribute to the core<ArrowRight /></Link>
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import type {Practice} from '../../shared/practice'
 import { useLookup } from './directory'
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
@@ -45,8 +46,8 @@ export function MiniCalendar({schedule: s, pick, popup = false}: {schedule: Opti
   return <section className={'mini-calendar' + (popup ? ' popup' : '')} aria-label="Datum wählen">
     <div className="mini-title">
       <b>{formatDay(month, {month: 'long', year: 'numeric'})}</b>
-      <button className="icon tiny" aria-label="Einen Monat zurück" onClick={() => setMonth(plusMonths(month, -1))}><ChevronLeft/></button>
-      <button className="icon tiny" aria-label="Einen Monat weiter" onClick={() => setMonth(plusMonths(month, 1))}><ChevronRight/></button>
+      <Button variant="ghost" size="icon-xs" aria-label="Einen Monat zurück" onPress={() => setMonth(plusMonths(month, -1))}><ChevronLeft/></Button>
+      <Button variant="ghost" size="icon-xs" aria-label="Einen Monat weiter" onPress={() => setMonth(plusMonths(month, 1))}><ChevronRight/></Button>
     </div>
     <div className="mini-grid">
       {['Mo','Di','Mi','Do','Fr','Sa','So'].map(day => <span key={day}>{day}</span>)}
@@ -61,7 +62,7 @@ export function MiniCalendar({schedule: s, pick, popup = false}: {schedule: Opti
 export function Categories({schedule: s}: {schedule: Options}) {
   return <section className="categories">
     <div className="mini-title"><b>Terminarten</b>
-      {s.hidden.length > 0 && <button className="link" onClick={() => s.setHidden([])}>Alle zeigen</button>}
+      {s.hidden.length > 0 && <Button variant="link" onPress={() => s.setHidden([])}>Alle zeigen</Button>}
     </div>
     {appointmentTypes.map(type => <label key={type} className={tone(type)}>
       <input type="checkbox" checked={!s.hidden.includes(type)} onChange={() => s.toggle(type)} />
@@ -87,7 +88,7 @@ export function CalendarActions({schedule: s, users, edit, writable, me, refresh
         </button>)}
       </>}
     </Popover>
-    {writable && <button className="btn primary" onClick={() => edit({date:s.date, userId:selected?.id})}><Plus/>Neuer Termin</button>}
+    {writable && <Button onPress={() => edit({date:s.date, userId:selected?.id})}><Plus/>Neuer Termin</Button>}
   </div>
 }
 
@@ -119,9 +120,9 @@ export function Calendar({schedule:s, users, revision, edit, now,sites}: Props) 
         {s.view !== 'Monat' && <span className="cw">KW {weekNumber(s.date)}</span>}
       </div>
       <div className="date-controls">
-        <button className="icon" aria-label="Zurück" onClick={() => s.jump(-1)}><ChevronLeft/></button>
-        <button className="btn" onClick={() => s.setDate(today)}>Heute</button>
-        <button className="icon" aria-label="Weiter" onClick={() => s.jump(1)}><ChevronRight/></button>
+        <Button variant="ghost" aria-label="Zurück" onPress={() => s.jump(-1)}><ChevronLeft/></Button>
+        <Button variant="outline" onPress={() => s.setDate(today)}>Heute</Button>
+        <Button variant="ghost" aria-label="Weiter" onPress={() => s.jump(1)}><ChevronRight/></Button>
       </div>
       <span className="grow"/>
       <div className="segmented">

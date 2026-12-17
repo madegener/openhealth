@@ -22,14 +22,23 @@ http://docs.openhealth.whatifthis.works:8080 {
 	import static
 }
 
-http://demo.openhealth.whatifthis.works:8080 {
-	header X-Robots-Tag "noindex, nofollow"
+(read_only) {
 	header Content-Security-Policy "default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'"
 	header Referrer-Policy no-referrer
 	header X-Content-Type-Options nosniff
 	@write not method GET HEAD
 	respond @write 405
-	root * /srv/demo
 	encode zstd gzip
 	file_server
+}
+
+http://demo.openhealth.whatifthis.works:8080 {
+	header X-Robots-Tag "noindex, nofollow"
+	root * /srv/demo
+	import read_only
+}
+
+http://designsystem.openhealth.whatifthis.works:8080 {
+	root * /srv/design-system
+	import read_only
 }

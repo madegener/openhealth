@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight, ArrowUpRight, Building2, CalendarCheck2, CalendarDays, Check, CheckCircle2,
@@ -37,11 +38,11 @@ export function StartTools({practice, hideNames, toggleNames, refresh, lock}:{
   const title=hideNames?'Namen einblenden':'Namen ausblenden'
   return <div className="start-tools">
     <span><Building2 size={16}/><span title={practice}>{practice}</span></span>
-    {toggleNames && <button className="icon" title={title} aria-label={title} onClick={toggleNames}>
+    {toggleNames && <Button variant="ghost" title={title} aria-label={title} onPress={toggleNames}>
       {hideNames?<Eye/>:<EyeOff/>}
-    </button>}
-    <button className="icon" title="Startseite aktualisieren" aria-label="Startseite aktualisieren" onClick={refresh}><RefreshCw/></button>
-    {lock && <button className="icon" title="Arbeitsplatz sperren" aria-label="Bildschirm sperren" onClick={lock}><LockKeyhole/></button>}
+    </Button>}
+    <Button variant="ghost" title="Startseite aktualisieren" aria-label="Startseite aktualisieren" onPress={refresh}><RefreshCw/></Button>
+    {lock && <Button variant="ghost" title="Arbeitsplatz sperren" aria-label="Bildschirm sperren" onPress={lock}><LockKeyhole/></Button>}
   </div>
 }
 
@@ -85,16 +86,16 @@ export function StartPage(props:Props) {
           <span>{time} Uhr</span></p>
         <h2>{greeting(time)}, {me.name}</h2>
         <div>
-          {add && <button className="btn primary" onClick={add}><Plus/>Neuer Termin</button>}
-          {addPatient && <button className={'btn'+(!add?' primary':'')} onClick={addPatient}><UserRoundPlus/>Neuer Patient</button>}
-          {props.openExample && <button className="btn primary" onClick={props.openExample}><Files/>Beispieldokumente</button>}
-          {!add && !addPatient && <button className={props.openExample?'btn':'btn primary'} onClick={search}><Search/>{directory?'Patienten suchen':'Bereich suchen'}</button>}
+          {add && <Button onPress={add}><Plus/>Neuer Termin</Button>}
+          {addPatient && <Button variant={add ? 'outline' : 'default'} onPress={addPatient}><UserRoundPlus/>Neuer Patient</Button>}
+          {props.openExample && <Button onPress={props.openExample}><Files/>Beispieldokumente</Button>}
+          {!add && !addPatient && <Button variant={props.openExample ? 'outline' : 'default'} onPress={search}><Search/>{directory?'Patienten suchen':'Bereich suchen'}</Button>}
         </div>
       </section>
       {!directory ? <Shortcuts links={links}/> : overview.error ?
         <section className="start-panel start-retry">
           <ErrorBox message={overview.error}/>
-          <button className="btn" onClick={refresh}><RefreshCw/>Erneut versuchen</button>
+          <Button variant="outline" onPress={refresh}><RefreshCw/>Erneut versuchen</Button>
         </section> : !overview.data ? <Loading/> :
         <Day key={overview.data.day} {...props} data={overview.data} refresh={refresh} stamp={stamp}/>}
     </div>
@@ -173,16 +174,16 @@ function Day({me,users,now,hideNames,readOnly,openDay,openPatient,tasks,links,da
             <button aria-pressed={!own} onClick={()=>{showOwn(false);changeFilter('all')}}>Alle</button>
             <button aria-pressed={own} onClick={()=>{showOwn(true);changeFilter('all')}}>Meine</button>
           </div>}
-          <button className="link" onClick={()=>openDay(own?me.id:undefined,data.day)}>Kalender öffnen<ArrowUpRight size={16}/></button>
+          <Button variant="link" onPress={()=>openDay(own?me.id:undefined,data.day)}>Kalender öffnen<ArrowUpRight size={16}/></Button>
         </div>
         {filter!=='all' && <div className="start-filter">{statusLabels[filter]}
-          <button className="link" onClick={()=>changeFilter('all')}>Alle Termine zeigen</button></div>}
+          <Button variant="link" onPress={()=>changeFilter('all')}>Alle Termine zeigen</Button></div>}
         {offset>0 && <button className="start-more" onClick={()=>{extend(limit+offset);showEarlier(true)}}>
           {offset===1?'Einen früheren Termin anzeigen':offset+' frühere Termine anzeigen'}
         </button>}
         {!rows.length && <div className="start-empty"><CalendarDays/>
           {filter!=='all'?'Keine Termine mit diesem Status.':own?'Heute keine eigenen Termine.':'Für heute sind keine Termine eingetragen.'}
-          {own && !!data.appointments.length && <button className="link" onClick={()=>{showOwn(false);changeFilter('all')}}>Zum gesamten Team</button>}
+          {own && !!data.appointments.length && <Button variant="link" onPress={()=>{showOwn(false);changeFilter('all')}}>Zum gesamten Team</Button>}
         </div>}
         {shown.map(slot=><Slot key={slot.id} slot={slot} person={patient(slot.patientId)}
           clinician={staff.get(slot.userId)} time={time}
@@ -234,10 +235,10 @@ function MyTasks({items,day,openPatient,hidden,more,name,available,refresh,readO
     }
   }
   return <section className="start-panel start-tasks" aria-label="Meine Aufgaben">
-    <div className="start-heading"><h2>Meine Aufgaben</h2><button className="link" onClick={more}>Alle Aufgaben<ArrowRight size={16}/></button></div>
+    <div className="start-heading"><h2>Meine Aufgaben</h2><Button variant="link" onPress={more}>Alle Aufgaben<ArrowRight size={16}/></Button></div>
     <ErrorBox message={error}/>
     {!hidden && undo && <div className="start-undo" role="status">Aufgabe erledigt
-      <button className="link" disabled={busy} onClick={()=>change(undo,false)}><Undo2 size={15}/>Rückgängig</button>
+      <Button variant="link" isDisabled={busy} onPress={()=>change(undo,false)}><Undo2 size={15}/>Rückgängig</Button>
     </div>}
     {!items.length && <div className="start-empty"><CheckCircle2/>Keine offenen Aufgaben</div>}
     {items.map(item=><div key={item.id} className="start-task">

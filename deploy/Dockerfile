@@ -17,7 +17,7 @@ COPY tsconfig.json vite.config.ts ./
 COPY shared/ shared/
 COPY modules/ modules/
 COPY web/ web/
-RUN npm run build:demo
+RUN npm run build:demo && npm run build:design-system
 
 FROM node:24-bookworm-slim AS docs
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -41,4 +41,5 @@ COPY --from=site /src/website/out /srv/site
 COPY --from=docs /src/developer-docs/out /srv/docs
 COPY --from=demo /src/dist/public-demo/index.html /src/dist/public-demo/openhealth.svg /srv/demo/
 COPY --from=demo /src/dist/public-demo/assets /srv/demo/assets
+COPY --from=demo /src/dist/design-system /srv/design-system
 COPY deploy/Caddyfile /etc/caddy/Caddyfile

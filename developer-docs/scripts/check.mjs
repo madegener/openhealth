@@ -230,11 +230,17 @@ const officialOrigins = new Set([
   'https://health.ec.europa.eu', 'https://digital-strategy.ec.europa.eu', 'https://www.iso.org',
   'https://gemspec.gematik.de', 'https://www.bundesfinanzministerium.de',
 ])
+const designSystem = 'https://designsystem.openhealth.whatifthis.works/'
+for (const path of ['/', '/contributing/']) {
+  assert.ok(pages.get(path).includes('href="' + designSystem + '"'), 'Missing design system link on ' + path)
+}
+assert.ok(pages.get('/contributing/').includes('id="design-system"'))
 let links = 0
 for (const [path, html] of pages) {
   for (const [,tag,value] of html.matchAll(/<(a|img|script|link)\b[^>]*?\s(?:href|src)="([^"]*)"/g)) {
     const url = new URL(value, base + path)
     if (url.origin !== base) {
+      if (tag === 'a' && url.href === designSystem) continue
       if (tag === 'a' && url.origin === 'https://openhealth.whatifthis.works') {
         if (path === '/modules/reservations/' && url.pathname === '/beispiele/studio.json') continue
         if (path === '/start/offline/') {

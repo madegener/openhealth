@@ -1,6 +1,8 @@
 import { sendRequest, resetRetries } from './retry'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { AlertCircle, LoaderCircle, X, type LucideIcon } from 'lucide-react'
+import { AlertCircle, X, type LucideIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
 import type { Patient, User } from '../../shared/types'
 import { asDate } from '../../shared/dates'
 
@@ -135,7 +137,7 @@ export function ErrorBox({message}: {message?: string}) {
   return message ? <div role="alert" className="error"><AlertCircle size={16}/>{message}</div> : null
 }
 export function Loading({error}: {error?: string}) {
-  return <div className="loading" role="status">{error ? <ErrorBox message={error}/> : <><LoaderCircle size={20} className="spin"/>Wird geladen …</>}</div>
+  return <div className="loading" role="status">{error ? <ErrorBox message={error}/> : <><Spinner size={20}/>Wird geladen …</>}</div>
 }
 export function Empty({icon: Icon, children}: {icon: LucideIcon, children: ReactNode}) {
   return <div className="empty"><Icon size={28}/>{children}</div>
@@ -184,7 +186,7 @@ export function Modal({title, onClose, children, className = ''}: {
     onCancel={event => {event.preventDefault(); onClose()}}
     onClick={event => {if (event.target === event.currentTarget) onClose()}}>
     <div className="modal-body">
-      <div className="modal-head"><h2 id={heading}>{title}</h2><button type="button" className="icon" aria-label="Schließen" onClick={onClose}><X/></button></div>
+      <div className="modal-head"><h2 id={heading}>{title}</h2><Button variant="ghost" aria-label="Schließen" onPress={onClose}><X/></Button></div>
       {children}
     </div>
   </dialog>
@@ -195,8 +197,8 @@ export function Actions({onClose, action, label = 'Speichern', children}: {
 }) {
   return <><ErrorBox message={action.error}/><footer className="actions">
     {children}<span className="grow"/>
-    <button className="btn" type="button" onClick={onClose}>Abbrechen</button>
-    <button className="btn primary" disabled={action.busy}>{action.busy && <LoaderCircle className="spin"/>}{label}</button>
+    <Button variant="outline" type="button" onPress={onClose}>Abbrechen</Button>
+    <Button type="submit" isDisabled={action.busy}>{action.busy && <Spinner size={20}/>}{label}</Button>
   </footer></>
 }
 

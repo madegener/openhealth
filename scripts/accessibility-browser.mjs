@@ -62,6 +62,15 @@ test('Tastatur · Sprung, Navigation, Palette, Patientenakte und Dialogrückkehr
     await press('ArrowDown','[aria-activedescendant=command-1]')
     assert.equal(await page.locator('[role=option][aria-selected=true]').count(),1)
     await press('Enter','input[name=firstName]')
+    // Catch missing Tailwind utilities and accidental form submissions during the migration.
+    const form = page.getByRole('dialog')
+    assert.deepEqual(await form.locator('footer button').evaluateAll(buttons =>
+      buttons.map(button => [button.type, getComputedStyle(button).height, getComputedStyle(button).borderRadius])
+    ), [['button','36px','8px'], ['submit','36px','8px']])
+    assert.deepEqual(await form.locator('input[name=firstName]').evaluate(input => {
+      const style = getComputedStyle(input)
+      return [style.minHeight, style.padding, style.outlineWidth, style.outlineStyle]
+    }), ['38px','8px 11px','2px','solid'])
     await press('Shift+Tab','dialog [aria-label=Schließen]')
     await press('Shift+Tab','dialog footer .primary')
     await press('Tab','dialog [aria-label=Schließen]')

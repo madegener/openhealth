@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import type {SearchTarget} from '../../shared/search'
 import {featureEnabled} from '../../shared/features'
 import { TabletTransfer } from './TabletTransfer'
@@ -35,7 +37,7 @@ export function Patients({filter,setFilter,revision,open,add}: {
   return <div className="page">
     <div className="section-head">
       <div className="field-search"><Search/>
-        <input type="search" aria-label="Patienten durchsuchen" autoComplete="off" maxLength={120} value={q}
+        <Input type="search" aria-label="Patienten durchsuchen" autoComplete="off" maxLength={120} value={q}
           onChange={e=>setFilter({q:e.target.value,offset:0})} placeholder="Name, Geburtsdatum, E-Mail, Telefon …"/>
       </div>
       {data && <small aria-live="polite">{data.total} {data.total===1 ? 'Patient' : 'Patienten'}</small>}
@@ -47,11 +49,11 @@ export function Patients({filter,setFilter,revision,open,add}: {
         <ChevronRight size={16}/>
       </button>)}
     </div> : <Empty icon={UsersRound}>{q ? 'Keine passenden Patienten gefunden.' : 'Noch keine Patienten angelegt.'}
-      {add && <button className="btn" onClick={add}><Plus/>Neuer Patient</button>}</Empty>}
+      {add && <Button variant="outline" onPress={add}><Plus/>Neuer Patient</Button>}</Empty>}
     {data && (offset>0 || data.total>size) && <nav className="directory-pages" aria-label="Patientenliste">
-      <button className="btn" disabled={!offset} onClick={()=>setFilter({q,offset:Math.max(0,offset-size)})}>Zurück</button>
+      <Button variant="outline" isDisabled={!offset} onPress={()=>setFilter({q,offset:Math.max(0,offset-size)})}>Zurück</Button>
       <small>{offset+1}–{offset+data.items.length} von {data.total}</small>
-      <button className="btn" disabled={offset+size>=data.total} onClick={()=>setFilter({q,offset:offset+size})}>Weiter</button>
+      <Button variant="outline" isDisabled={offset+size>=data.total} onPress={()=>setFilter({q,offset:offset+size})}>Weiter</Button>
     </nav>}
   </div>
 }
@@ -96,7 +98,7 @@ export function RecordView({patient:p, modules, me, practice, editPatient, edit,
           {kim && <Suspense fallback={null}><KimFiledLetters patientId={p.id}/></Suspense>}
           {can(me,'core.export.run') && <Exchange patient={p}/>}
           {can(me,'core.patients.write') && <TabletTransfer patient={p} saved={refresh}/>}
-          {can(me,'core.patients.write') && <button className="btn" onClick={editPatient}><Pencil/>Stammdaten</button>}
+          {can(me,'core.patients.write') && <Button variant="outline" onPress={editPatient}><Pencil/>Stammdaten</Button>}
         </div>
       </div>
       <dl className="patient-details">

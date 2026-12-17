@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowRight, KeyRound } from 'lucide-react'
+import { Button, LinkButton } from '@/components/ui/button'
 import { api, Brand, err, ErrorBox, Loading } from './common'
 import { openWorkspace, type Me, type Screen, type WorkspaceSession } from './workspaceSession'
 
@@ -58,8 +59,8 @@ export function SessionGate({children}: {children: (session: WorkspaceSession) =
       {!screen.retry && <p>{screen.locked ? 'Melden Sie sich erneut an, um OpenHealth zu öffnen.' : 'Melden Sie sich mit Ihrem persönlichen Praxiskonto an.'}</p>}
       <ErrorBox message={screen.error}/>
       {screen.retry
-        ? <button className="btn primary" onClick={screen.retry}>Erneut versuchen</button>
-        : <a className="btn primary" href="/api/v1/auth/login">Mit Keycloak anmelden<ArrowRight/></a>}
+        ? <Button onPress={screen.retry}>Erneut versuchen</Button>
+        : <LinkButton href="/api/v1/auth/login">Mit Keycloak anmelden<ArrowRight/></LinkButton>}
       {!screen.retry && <small><KeyRound size={15}/>Zugang erhalten Sie von Ihrer Praxisleitung.</small>}
     </section>
   </main>

@@ -42,6 +42,8 @@
     "release:check": "python3 -B -u scripts/release_check.py",
     "demo": "node scripts/demo.mjs",
     "build:demo": "vite build --mode public-demo",
+    "build:design-system": "vite build --mode design-system",
+    "design-system": "vite --mode design-system --host 127.0.0.1 --port 5176 --strictPort",
     "demo:public": "npm run build:demo && vite preview --mode public-demo --host 127.0.0.1 --port 5175 --strictPort",
     "demo:stop": "node scripts/demo.mjs stop",
     "sdk:kit": "node scripts/sdk-kit.mjs",
@@ -51,6 +53,8 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
     "cookie-parser": "^1.4.7",
     "dejavu-fonts-ttf": "^2.37.3",
     "express": "^5.1.0",
@@ -60,11 +64,13 @@
     "pdfkit": "^0.21.0",
     "pg": "^8.16.3",
     "react": "^19.1.1",
+    "react-aria-components": "^1.23.0",
     "react-dom": "^19.1.1",
     "yaml": "^2.9.1",
     "zod": "^4.1.5"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/cookie-parser": "^1.4.9",
     "@types/express": "^5.0.3",
     "@types/node": "^24.3.1",
@@ -74,6 +80,7 @@
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^5.0.2",
     "concurrently": "^9.2.1",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.20.5",
     "typescript": "~5.9.2",
     "vite": "^7.1.5"

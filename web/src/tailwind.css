@@ -1,0 +1,28 @@
+/* Only opt-in utilities. Preflight would reset native controls and dialogs across the app. */
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" source(none) prefix(tw);
+@source "./";
+
+@theme inline {
+  --color-background: white;
+  --color-foreground: #1b2436;
+  --color-primary: var(--primary);
+  --color-primary-border: var(--primary-border);
+  --color-button: var(--button-text);
+  --color-field: var(--field-text);
+  --color-primary-foreground: white;
+  --color-secondary: var(--tint);
+  --color-secondary-foreground: var(--dark-blue);
+  --color-muted: var(--subtle);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--tint);
+  --color-accent-foreground: var(--dark-blue);
+  --color-destructive: #ce364e;
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--focus-ring);
+  --radius-control: var(--control-radius);
+  --spacing-button: var(--button-height);
+  --spacing-field: var(--field-min-height);
+  --animate-spin: spin .85s linear infinite;
+}
