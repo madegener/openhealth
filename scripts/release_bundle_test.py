@@ -25,6 +25,23 @@ class ReleaseBundle(unittest.TestCase):
         self.pub = self.work/'key.pub'
         offline.run('node',offline.HERE/'signature.mjs','keygen',self.key)
 
+    def test_bundled_dependency_identifies_the_archive_with_the_digest(self):
+        root = 'node_modules/@example/parent'
+        child = root+'/node_modules/@example/child'
+        packages = {root:{'integrity':'sha512-test','bundleDependencies':['@example/child']},
+                    child:{'inBundle':True}}
+        self.assertEqual(bundle.npm_integrity(packages,child),
+                         dict(integrity=None,bundledIn=root,bundleIntegrity='sha512-test'))
+        self.assertEqual(bundle.npm_integrity(packages,root),dict(integrity='sha512-test'))
+        for parent,dependency in [
+                (packages[root],{}),
+                (dict(integrity='sha512-test',bundleDependencies=['other']),packages[child]),
+                (dict(bundleDependencies=['@example/child']),packages[child])]:
+            with self.assertRaisesRegex(RuntimeError,'npm-Integritätsnachweis'):
+                bundle.npm_integrity({root:parent,child:dependency},child)
+        with self.assertRaisesRegex(RuntimeError,'npm-Integritätsnachweis'):
+            bundle.npm_integrity({root:{'inBundle':True}},root)
+
     def test_signed_handoff_round_trip_and_exact_contents(self):
         marker = secrets.token_bytes(32)
         for name in ('.env','.env.demo','scripts/private.key','docs/roster.json.age','docs/roster.json',
@@ -35,6 +52,15 @@ class ReleaseBundle(unittest.TestCase):
         report = json.loads((self.out/'components.json').read_bytes())
         lock = json.loads((self.root/'package-lock.json').read_bytes())
         self.assertEqual(len(report['npm']),len(lock['packages'])-1)
+        for component in report['npm']:
+            spec = lock['packages'][component['path']]
+            if component['integrity'] is None:
+                self.assertTrue(spec['inBundle'])
+                parent = lock['packages'][component['bundledIn']]
+                self.assertIn(component['name'],parent['bundleDependencies'])
+                self.assertEqual(component['bundleIntegrity'],parent['integrity'])
+            else:
+                self.assertEqual(component['integrity'],spec['integrity'])
         self.assertEqual(report['packagedImages'],{})
         self.assertEqual(result['source']['version'],lock['version'])
         self.assertEqual(result['source']['npm'],len(report['npm']))

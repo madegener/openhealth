@@ -121,6 +121,21 @@ def validate_sources(sources):
     return package,lock['packages']
 
 
+def npm_integrity(packages,path):
+    # npm ships bundled dependencies inside the declaring package's tarball.
+    # Never present the tarball digest as a separate hash of the nested module.
+    spec = packages[path]
+    if spec.get('integrity'):
+        return dict(integrity=spec['integrity'])
+    owner,_,name = path.rpartition('/node_modules/')
+    parent = packages.get(owner,{})
+    bundled = parent.get('bundleDependencies')
+    check(spec.get('inBundle') is True and owner and isinstance(bundled,list)
+          and name in bundled and parent.get('integrity'),
+          'npm-Integritätsnachweis fehlt für '+path)
+    return dict(integrity=None,bundledIn=owner,bundleIntegrity=parent['integrity'])
+
+
 def inventory(sources,images):
     package,packages = validate_sources(sources)
     modules = []
@@ -132,7 +147,7 @@ def inventory(sources,images):
         direct = path=='node_modules/'+name and name in (package['dependencies'] | package['devDependencies'])
         npm.append(dict(path=path,name=spec.get('name',name),version=spec['version'],direct=direct,
                         development=spec.get('dev',False),optional=spec.get('optional',False),
-                        license=spec.get('license'),integrity=spec['integrity']))
+                        license=spec.get('license'),**npm_integrity(packages,path)))
     for path,data in sorted(sources.items()):
         if re.fullmatch('modules/[^/]+/manifest.json',path):
             spec = json.loads(data)

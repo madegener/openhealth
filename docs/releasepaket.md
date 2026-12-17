@@ -105,7 +105,12 @@ vor Beginn lesen.
 `components.json` verwendet ein lokales JSON-Format. Für jedes im
 Lockfile enthaltene npm-Paket sind Installationspfad, Name, Version,
 Lizenzangabe, Integritätswert, direkte Abhängigkeit, Entwicklungsstatus
-und optionale Installation aufgeführt. Die Liste enthält auch Optionen
+und optionale Installation aufgeführt. Liefert ein Paket eine Abhängigkeit
+im eigenen Archiv ohne separaten Hash mit, bleibt `integrity` für diese
+Abhängigkeit auf `null`. `bundledIn` nennt den Pfad des deklarierenden Pakets
+und `bundleIntegrity` den Integritätswert seines Archivs. Ohne eigene Prüfsumme
+oder nachvollziehbare Archivzuordnung wird die Übergabe abgebrochen.
+Die Liste enthält auch Optionen
 für andere Plattformen. Die tatsächlich installierte Teilmenge hängt von
 Plattform und Build ab. Für mitgelieferte Modulmanifeste enthält sie
 Kennung, Version und SHA-256. `declaredImages` führt die Image-Referenzen
