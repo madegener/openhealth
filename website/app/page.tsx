@@ -23,7 +23,6 @@ export default function Home() {
           <p>OpenHealth verbindet Terminplanung, Patientenakten und Dokumentation. Lokal betrieben und von der Community gestaltet.</p>
           <div className="actions">
             <DemoPicker url={demoUrl} primary />
-            <Link href="/umfrage/" className="btn btn-ink">Zur Umfrage <ArrowRight size={19} /></Link>
             <Link href="/entwickler/" className="btn btn-white"><CodeXml size={21} /> Für Entwickler</Link>
           </div>
         </div>
