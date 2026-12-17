@@ -1,3 +1,6 @@
+import { Checkbox } from '@/components/ui/checkbox'
+import { ToggleGroup } from '@/components/ui/toggle-group'
+import { NativeSelect } from '@/components/ui/native-select'
 import { Button } from '@/components/ui/button'
 import type {Practice} from '../../shared/practice'
 import { useLookup } from './directory'
@@ -64,10 +67,8 @@ export function Categories({schedule: s}: {schedule: Options}) {
     <div className="mini-title"><b>Terminarten</b>
       {s.hidden.length > 0 && <Button variant="link" onPress={() => s.setHidden([])}>Alle zeigen</Button>}
     </div>
-    {appointmentTypes.map(type => <label key={type} className={tone(type)}>
-      <input type="checkbox" checked={!s.hidden.includes(type)} onChange={() => s.toggle(type)} />
-      <span className="type-check"><Check/></span>{type}
-    </label>)}
+    {appointmentTypes.map(type => <Checkbox key={type} className={tone(type)}
+      isSelected={!s.hidden.includes(type)} onChange={() => s.toggle(type)}>{type}</Checkbox>)}
   </section>
 }
 
@@ -79,7 +80,7 @@ export function CalendarActions({schedule: s, users, edit, writable, me, refresh
   return <div className="toolbar">
     <CalendarPlanning me={me} users={users} staffId={selected?.id} date={s.date} edit={edit} refresh={refresh}/>
     {lab && <VideoCalendar me={me} date={s.date} refresh={refresh} edit={edit}/>}
-    <Popover label="Behandlungsteam filtern" className={'btn staff-filter' + (selected ? ' filtered' : '')}
+    <Popover label="Behandlungsteam filtern" className={'staff-filter' + (selected ? ' filtered' : '')}
       button={<>{selected ? <Avatar name={selected.name} size={22}/> : <UserRound/>}<span>{selected?.name || 'Alle Behandelnden'}</span><ChevronDown size={14}/></>}>
       {close => <>
         <button onClick={() => {s.setStaffId(''); close()}}><UserRound/>Alle Behandelnden{!s.staffId && <Check/>}</button>
@@ -114,7 +115,7 @@ export function Calendar({schedule:s, users, revision, edit, now,sites}: Props) 
   return <div className="calendar">
     <div className="calendar-toolbar">
       <div className="month-label">
-        <Popover className="date-jump" align="left" label="Datum auswählen" button={<>{title}<ChevronDown size={17}/></>}>
+        <Popover variant="unstyled" className="date-jump" align="left" label="Datum auswählen" button={<>{title}<ChevronDown size={17}/></>}>
           {close => <MiniCalendar schedule={s} popup pick={d => {s.setDate(d); close()}}/>}
         </Popover>
         {s.view !== 'Monat' && <span className="cw">KW {weekNumber(s.date)}</span>}
@@ -125,10 +126,8 @@ export function Calendar({schedule:s, users, revision, edit, now,sites}: Props) 
         <Button variant="ghost" aria-label="Weiter" onPress={() => s.jump(1)}><ChevronRight/></Button>
       </div>
       <span className="grow"/>
-      <div className="segmented">
-        {(['Tag','Woche','Monat'] as const).map(v => <button key={v} aria-pressed={s.view === v} onClick={() => s.setView(v)}>{v}</button>)}
-      </div>
-      <Popover label="Kalenderoptionen" className={'btn square' + (filtered ? ' filtered' : '')} button={<SlidersHorizontal/>}>
+      <ToggleGroup label="Kalenderansicht" options={['Tag','Woche','Monat'] as const} value={s.view} onChange={s.setView}/>
+      <Popover label="Kalenderoptionen" className={'square' + (filtered ? ' filtered' : '')} button={<SlidersHorizontal/>}>
         {() => <div className="options">
           <label><input type="checkbox" checked={s.weekends} onChange={() => s.setWeekends(!s.weekends)}/>Wochenende in Wochenansicht</label>
           <label><input type="checkbox" checked={s.showDone} onChange={() => s.setShowDone(!s.showDone)}/>Abgeschlossene Termine</label>
@@ -137,10 +136,10 @@ export function Calendar({schedule:s, users, revision, edit, now,sites}: Props) 
       </Popover>
     </div>
     {sites && sites.length>1 && <div className="calendar-sites">
-      <label>Standort <select value={location?.name ?? ''} onChange={e=>setBranch(e.target.value)}>
+      <label>Standort <NativeSelect value={location?.name ?? ''} onChange={e=>setBranch(e.target.value)}>
         <option value="">Alle Standorte</option>
         {sites.map(l=><option key={l.name}>{l.name}</option>)}
-      </select></label>
+      </NativeSelect></label>
       {location && <small>{location.rooms.join(' · ')}</small>}
     </div>}
     <AbsenceStrip users={users} staffId={s.staffId} days={days} revision={revision}/>

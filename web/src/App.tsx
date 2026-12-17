@@ -1,5 +1,7 @@
+import { Badge } from '@/components/ui/badge'
+import { SearchInput } from '@/components/ui/search-input'
+import { NativeSelect } from '@/components/ui/native-select'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import {featureEnabled} from '../../shared/features'
 import type {TodayItem} from '../../shared/today'
 import type {TodayView} from './Today'
@@ -330,7 +332,7 @@ export function Workspace({user, session, exampleId, previews}: {
         <div className="account">
           {!session ? <a className="profile" href="https://openhealth.whatifthis.works/">
             <ArrowUpRight size={18}/><span><b>Zur Projektwebsite</b><small>OpenHealth</small></span>
-          </a> : <Popover align="left" label="Benutzermenü" className="profile" button={<>
+          </a> : <Popover variant="unstyled" align="left" label="Benutzermenü" className="profile" button={<>
             <Avatar size={36} name={me.name}/><span><b>{me.name}</b><small>{me.coverageOnly ? 'Vertretung' : me.teamOnly ? 'Behandlungsteam' : me.roleNames?.join(' · ') || roles[me.role]}</small></span><ChevronDown/>
           </>}>
             {dismiss => <>
@@ -360,9 +362,9 @@ export function Workspace({user, session, exampleId, previews}: {
           refresh={()=>{setNow(new Date());setRevision(r=>r+1)}} lock={session?.lock}/>}
         {page === 'Kalender' && <CalendarActions me={me} lab={lab} refresh={()=>setRevision(n=>n+1)} writable={manage} schedule={schedule} users={users} edit={edit}/>}
         {page==='Serienübersicht' && currentList && (seriesModules.length>1
-          ? <select aria-label="Fachmodul auswählen" value={currentList.id} onChange={e=>setListId(e.target.value)}>
+          ? <NativeSelect aria-label="Fachmodul auswählen" value={currentList.id} onChange={e=>setListId(e.target.value)}>
             {seriesModules.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}
-          </select> : <span className="chip">{currentList.name}</span>)}
+          </NativeSelect> : <Badge>{currentList.name}</Badge>)}
         {page === 'Patienten' && !patientId && create && <Button variant="outline" onPress={() => setEditor({kind:'import'})}>Importieren</Button>}
         {page === 'Patienten' && (patientId ? patient && manage : create) && <Button onPress={patient ? add : addPatient}><Plus/>{patient ? 'Neuer Termin' : 'Neuer Patient'}</Button>}
 
@@ -478,7 +480,7 @@ function Palette({directory, visit, close, add, addPatient, sections, create, ma
   }))]
   useEffect(() => {document.querySelector('.palette .chosen')?.scrollIntoView({block:'nearest'})}, [active])
   return <Modal title="Suche und Befehle" onClose={close} className="palette">
-    <div className="field-search"><Search/><Input autoComplete="off" data-focus maxLength={120}
+    <SearchInput type="text" data-focus maxLength={120}
       aria-label="Patienten, Bereiche oder Aktionen suchen" role="combobox" aria-expanded="true"
       aria-autocomplete="list" aria-controls="command-results" aria-describedby="command-help"
       aria-activedescendant={actions[active]?'command-'+active:undefined} placeholder="Patienten, Bereiche oder Aktionen suchen …" value={query} onChange={e => {setQuery(e.target.value); setActive(0)}}
@@ -489,7 +491,7 @@ function Palette({directory, visit, close, add, addPatient, sections, create, ma
           e.preventDefault()
           setActive((active + (e.key === 'ArrowDown' ? 1 : -1) + actions.length) % actions.length)
         }
-      }}/></div>
+      }}/>
     <small id="command-help">↑ ↓ auswählen · Eingabe öffnen · Esc schließen</small>
     <div className="commands" role="listbox" aria-label="Suchergebnisse" id="command-results">
       {actions.map(({label,icon:Icon,run,hint},idx) => <button key={idx} role="option" tabIndex={-1}

@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge'
 import { useState } from 'react'
 import { AlertTriangle, ArrowUpRight, Eye, EyeOff, KeyRound, LockKeyhole, LogOut, Pencil, Plus, Search, UsersRound } from 'lucide-react'
 import { can, canAssign, type AccessOverview, type UserResult } from '../../shared/access'
@@ -77,9 +78,9 @@ export function SettingsTeam({actor, access, saved, revision, adminUrl}: TeamPro
               <small className="settings-email">{member.email}</small>
             </span>
           </span>
-          <span className="settings-tags">{member.teamOnly && <span className="chip">Behandlungsteam</span>}{member.coverageOnly && <span className="chip">Vertretung</span>}{roleIds(member).map(id => <span className="chip" key={id}>
-            {access.roles.find(role => role.id === id)?.name ?? id}</span>)}</span>
-          <span><span className={'chip ' + statusClasses[state]}>{statusLabels[state]}</span></span>
+          <span className="settings-tags">{member.teamOnly && <Badge>Behandlungsteam</Badge>}{member.coverageOnly && <Badge>Vertretung</Badge>}{roleIds(member).map(id => <Badge key={id}>
+            {access.roles.find(role => role.id === id)?.name ?? id}</Badge>)}</span>
+          <span><Badge className={statusClasses[state]}>{statusLabels[state]}</Badge></span>
           {saved && <Pencil size={16}/>}
         </Row>
       })}

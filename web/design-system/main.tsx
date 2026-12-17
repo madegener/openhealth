@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  BadgeCheck, CircleAlert, CircleUserRound, ListFilter, PanelTop, Search, SquareCheck, SquareMenu, UserRoundSearch, UsersRound, Columns3, Hourglass,
   ArrowUpRight, BookOpen, Check, ChevronDown, CodeXml, Copy, ExternalLink, Github,
   LetterText, LoaderCircle, Menu, MousePointerClick, Palette, Plus, RotateCcw, TextCursorInput, Type, X,
 } from 'lucide-react'
@@ -8,6 +9,20 @@ import { Button, LinkButton } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
+import { Alert } from '@/components/ui/alert'
+import { Avatar } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Empty } from '@/components/ui/empty'
+import { Loading } from '@/components/ui/loading'
+import { NativeSelect } from '@/components/ui/native-select'
+import { SearchInput } from '@/components/ui/search-input'
+import RoomDetails from './examples/dialog'
+import dialogCode from './examples/dialog?raw'
+import RoomFilter from './examples/popover'
+import popoverCode from './examples/popover?raw'
+import CalendarView from './examples/toggle-group'
+import toggleGroupCode from './examples/toggle-group?raw'
 import logo from '../public/openhealth.svg'
 import '@/tailwind.css'
 import '@/styles.css'
@@ -16,16 +31,19 @@ import './catalog.css'
 const docs = 'https://docs.openhealth.whatifthis.works/'
 const source = 'https://github.com/whatifthisworks/openhealth/tree/main/web/src/components/ui'
 const groups = {
-  Components: { Button: MousePointerClick, LinkButton: ExternalLink, Input: TextCursorInput, Textarea: LetterText, Spinner: LoaderCircle },
+  Components: { Button: MousePointerClick, LinkButton: ExternalLink, Input: TextCursorInput, Textarea: LetterText,
+    SearchInput: Search, NativeSelect: ListFilter, Checkbox: SquareCheck, ToggleGroup: Columns3 },
+  Overlays: { Dialog: PanelTop, Popover: SquareMenu },
+  Feedback: { Avatar: CircleUserRound, Badge: BadgeCheck, Alert: CircleAlert, Empty: UserRoundSearch, Loading: Hourglass, Spinner: LoaderCircle },
   Foundations: { Colors: Palette, Typography: Type },
 }
-type Section = keyof typeof groups.Components | keyof typeof groups.Foundations
+type Section = { [K in keyof typeof groups]: keyof typeof groups[K] }[keyof typeof groups]
 
 function Navigation() {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('button')
   useEffect(() => {
-    const sections = Array.from(document.querySelectorAll('main section'))
+    const sections = Array.from(document.querySelectorAll('.ds-body > section'))
     function track() {
       const current = sections.filter(el => el.getBoundingClientRect().top <= 110).at(-1)
       const bottom = Math.ceil(window.innerHeight + scrollY) >= document.documentElement.scrollHeight
@@ -36,6 +54,14 @@ function Navigation() {
     window.addEventListener('scroll', track, { passive: true })
     return () => window.removeEventListener('scroll', track)
   }, [])
+  useEffect(() => {
+    const link = document.querySelector<HTMLElement>('#sections [aria-current]')
+    const nav = link?.closest('nav')
+    if (!link || !nav || !nav.clientHeight) return
+    const box = link.getBoundingClientRect()
+    const bounds = nav.getBoundingClientRect()
+    if (box.top < bounds.top || box.bottom > bounds.bottom) nav.scrollTop += box.top - bounds.top - nav.clientHeight / 2
+  }, [active, open])
   return <div className="ds-sidebar" onKeyDown={event => {
     if (event.key === 'Escape' && open) {
       setOpen(false)
@@ -168,6 +194,84 @@ import { ArrowUpRight } from 'lucide-react'
 
 <label>Equipment<Textarea rows={3} defaultValue="Two exercise mats and a balance ball."/></label>`}>
           <label>Equipment<Textarea rows={3} defaultValue="Two exercise mats and a balance ball."/></label>
+        </Example>
+        <Example name="SearchInput" description="Give search a clear accessible name. Try typing a room name, then clear the field."
+          code={`import { SearchInput } from '@/components/ui/search-input'
+
+<SearchInput aria-label="Search rooms" placeholder="Search rooms…"/>`}>
+          <SearchInput aria-label="Search rooms" placeholder="Search rooms…"/>
+        </Example>
+        <Example name="NativeSelect" description="Use a native list for short, fixed choices and the device’s own mobile picker."
+          code={`import { NativeSelect } from '@/components/ui/native-select'
+
+<label>Location
+  <NativeSelect defaultValue="north">
+    <option value="north">North</option>
+    <option value="south">South</option>
+  </NativeSelect>
+</label>`}>
+          <label>Location<NativeSelect defaultValue="north">
+            <option value="north">North</option><option value="south">South</option>
+          </NativeSelect></label>
+        </Example>
+        <Example name="Checkbox" description="Toggle each appointment type independently. Press Space to change the focused option."
+          code={`import { Checkbox } from '@/components/ui/checkbox'
+
+<Checkbox className="blue" defaultSelected>Consultation</Checkbox>
+<Checkbox className="green">Follow-up</Checkbox>
+<Checkbox className="violet" isDisabled>Therapy</Checkbox>`}>
+          <Checkbox className="blue" defaultSelected>Consultation</Checkbox>
+          <Checkbox className="green">Follow-up</Checkbox>
+          <Checkbox className="violet" isDisabled>Therapy</Checkbox>
+        </Example>
+        <Example name="ToggleGroup" description="Choose one calendar view. Use the arrow keys to move between options." code={toggleGroupCode}>
+          <CalendarView/>
+        </Example>
+        <Example name="Dialog" description="Keep focus inside a task. Press Escape to close the dialog and return to the button." code={dialogCode}>
+          <RoomDetails/>
+        </Example>
+        <Example name="Popover" description="Keep quick choices next to their trigger. Choose a room or press Escape to go back." code={popoverCode}>
+          <RoomFilter/>
+        </Example>
+        <Example name="Avatar" description="Show initials alongside a name. The name supplies the accessible text."
+          code={`import { Avatar } from '@/components/ui/avatar'
+
+<span className="name"><Avatar name="Mia Winter" size={24}/>Mia Winter</span>
+<span className="name"><Avatar name="Noah Lind"/>Noah Lind</span>
+<span className="name"><Avatar name="Dr. Ada Berg" size={50}/>Dr. Ada Berg</span>`}>
+          <span className="name"><Avatar name="Mia Winter" size={24}/>Mia Winter</span>
+          <span className="name"><Avatar name="Noah Lind"/>Noah Lind</span>
+          <span className="name"><Avatar name="Dr. Ada Berg" size={50}/>Dr. Ada Berg</span>
+        </Example>
+        <Example name="Badge" description="Keep the status readable without relying on color."
+          code={`import { Badge } from '@/components/ui/badge'
+
+<Badge>Draft</Badge>
+<Badge variant="blue">Booked</Badge>
+<Badge variant="green">Completed</Badge>
+<Badge variant="orange">Pending</Badge>
+<Badge variant="red">Cancelled</Badge>`}>
+          <Badge>Draft</Badge><Badge variant="blue">Booked</Badge><Badge variant="green">Completed</Badge>
+          <Badge variant="orange">Pending</Badge><Badge variant="red">Cancelled</Badge>
+        </Example>
+        <Example name="Alert" description="Explain what went wrong and what the user can do next."
+          code={`import { Alert } from '@/components/ui/alert'
+
+<Alert>This slot is already booked. Choose another time.</Alert>`}>
+          <Alert>This slot is already booked. Choose another time.</Alert>
+        </Example>
+        <Example name="Empty" description="Explain why a list has no entries and suggest a next step."
+          code={`import { UsersRound } from 'lucide-react'
+import { Empty } from '@/components/ui/empty'
+
+<Empty icon={UsersRound}>No matching names. Try a shorter search.</Empty>`}>
+          <Empty icon={UsersRound}>No matching names. Try a shorter search.</Empty>
+        </Example>
+        <Example name="Loading" description="Use a status message while a section loads."
+          code={`import { Loading } from '@/components/ui/loading'
+
+<Loading>Loading appointments…</Loading>`}>
+          <Loading>Loading appointments…</Loading>
         </Example>
         <Example name="Spinner" description="Pair the indicator with a text status. Animation stops when reduced motion is enabled."
           code={`import { Spinner } from '@/components/ui/spinner'

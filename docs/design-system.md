@@ -6,6 +6,34 @@ mit React Aria und Lucide. Die angepassten Komponenten liegen unter
 [web/src/components/ui](../web/src/components/ui). Die Website und die
 Entwicklerdokumentation haben eigene Stylesheets.
 
+## Komponenten ausprobieren
+
+Die [Komponentengalerie](https://designsystem.openhealth.whatifthis.works/)
+lädt die gleichen Komponenten wie die App. Mit `npm run design-system` öffnet
+sich die lokale Vorschau auf Port 5176. Die Beispiele enthalten nur Testdaten.
+
+| Aufgabe | Komponente | Beispiel in der App |
+| --- | --- | --- |
+| Suche mit Lupe | `SearchInput` | Patientensuche, Befehlspalette |
+| Feste Auswahl mit nativen Optionen | `NativeSelect` | Terminart, Standort |
+| Unabhängige Filter | `Checkbox` | Terminarten im Kalender |
+| Genau eine aktive Ansicht | `ToggleGroup` | Tag, Woche, Monat |
+| Dialog mit Fokus-Rückgabe | `Dialog` | Patienten- und Termindialog |
+| Lokale Auswahl am Auslöser | `Popover` | Teamfilter, Benutzermenü |
+| Initialen neben dem Namen | `Avatar` | Patienten- und Teamliste |
+| Status oder Kategorie | `Badge` | Terminart, Teamstatus |
+| Fehler, leere Liste und Ladezustand | `Alert`, `Empty`, `Loading` | Patientenliste und Formulare |
+
+Die React-Aria-Einzelauswahl verwendet die Rollen `radiogroup` und `radio`.
+Das aktive Element trägt `aria-checked="true"`. Bei `Dialog` bleibt das native
+`<dialog>` mit `showModal()`, Escape und dem bisherigen Fokusziel erhalten.
+Bestehende Aufrufe von `Modal` und `ErrorBox` aus `common.tsx` bleiben gültig.
+
+Für den Galerietest zuerst `npm run build:design-system` und anschließend
+`node --test scripts/design-system-browser.mjs` ausführen. Wie bei den App-Tests
+können `PLAYWRIGHT_MODULE` und `BROWSER_CHANNEL` gesetzt werden. Der Test
+benötigt keine Datenbank.
+
 ## Ein bestehendes Formular umstellen
 
 Die [Patienten- und Terminformulare](../web/src/Editors.tsx) zeigen die erste

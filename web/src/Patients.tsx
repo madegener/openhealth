@@ -1,5 +1,6 @@
+import { Badge } from '@/components/ui/badge'
+import { SearchInput } from '@/components/ui/search-input'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import type {SearchTarget} from '../../shared/search'
 import {featureEnabled} from '../../shared/features'
 import { TabletTransfer } from './TabletTransfer'
@@ -12,7 +13,7 @@ import { Chart, Documents } from './Clinical'
 import { Exchange } from './Exchange'
 import { lazy, Suspense, useState } from 'react'
 import { canBill } from '../../shared/billing'
-import { CalendarDays, ChevronRight, Pencil, Plus, Search, UsersRound } from 'lucide-react'
+import { CalendarDays, ChevronRight, Pencil, Plus, UsersRound } from 'lucide-react'
 import type { Appointment, Patient, User } from '../../shared/types'
 import type { ModuleInfo } from '../../shared/modules'
 import { Avatar, Empty, fullName, Loading, padDate, statusLabels, useQuery } from './common'
@@ -36,10 +37,8 @@ export function Patients({filter,setFilter,revision,open,add}: {
   const {data,error}=useDirectory(q,offset,size,true,revision)
   return <div className="page">
     <div className="section-head">
-      <div className="field-search"><Search/>
-        <Input type="search" aria-label="Patienten durchsuchen" autoComplete="off" maxLength={120} value={q}
-          onChange={e=>setFilter({q:e.target.value,offset:0})} placeholder="Name, Geburtsdatum, E-Mail, Telefon …"/>
-      </div>
+      <SearchInput aria-label="Patienten durchsuchen" maxLength={120} value={q}
+        onChange={e=>setFilter({q:e.target.value,offset:0})} placeholder="Name, Geburtsdatum, E-Mail, Telefon …"/>
       {data && <small aria-live="polite">{data.total} {data.total===1 ? 'Patient' : 'Patienten'}</small>}
     </div>
     {!data ? <Loading error={error}/> : data.items.length ? <div className="list">
@@ -150,7 +149,7 @@ function PatientAppointments({patient,edit,revision}: Pick<RecordProps,'patient'
   if (!data.length) return <Empty icon={CalendarDays}>Noch keine Termine vorhanden.</Empty>
   return <div className="list">{data.map(apt => <button className="table-row appts" key={apt.id} onClick={() => edit(apt)}>
     <span className="name">{padDate(apt.date)}</span><span>{apt.start} – {apt.end}</span>
-    <span><span className={'chip ' + tone(apt.type)}>{apt.type}</span></span><span>{apt.cancelledAt?'Abgesagt':statusLabels[apt.status]}</span><ChevronRight size={16}/>
+    <span><Badge variant={tone(apt.type)}>{apt.type}</Badge></span><span>{apt.cancelledAt?'Abgesagt':statusLabels[apt.status]}</span><ChevronRight size={16}/>
   </button>)}</div>
 }
 

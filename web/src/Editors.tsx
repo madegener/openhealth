@@ -1,3 +1,5 @@
+import { SearchInput } from '@/components/ui/search-input'
+import { NativeSelect } from '@/components/ui/native-select'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -6,7 +8,7 @@ import { DuplicateNotice, useIdentityCheck } from './Identity'
 import { useDirectory, useLookup } from './directory'
 import { RevisionConflict, type Conflict } from './RevisionConflict'
 import { useState, type KeyboardEvent } from 'react'
-import { ArrowUpRight, Search, Trash2, UserRoundPlus, X } from 'lucide-react'
+import { ArrowUpRight, Trash2, UserRoundPlus, X } from 'lucide-react'
 import type { Practice } from '../../shared/practice'
 import { can } from '../../shared/access'
 import { appointmentTypes, type Appointment, type Patient, type PatientSummary, type User } from '../../shared/types'
@@ -73,22 +75,19 @@ function PatientChoice({select, add}: {
   }}>
     <div><label htmlFor="find-patient">Patient</label>
       {add && <Button variant="link" type="button" onPress={add}><UserRoundPlus size={14}/>Neu anlegen</Button>}</div>
-    <div className="field-search">
-      <Search/>
-      <Input id="find-patient" type="search" maxLength={120} autoComplete="off" placeholder="Name oder Geburtsdatum suchen" value={query} required
-        onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
-        onChange={e => {setQuery(e.target.value); setIndex(0); setOpen(true)}}
-        onKeyDown={e => {
-          if (e.key === 'Enter') {e.preventDefault(); if (matches[index]) select(matches[index])}
-          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            e.preventDefault()
-            setOpen(true)
-            const next = Math.max(0, Math.min(matches.length-1, index + (e.key === 'ArrowDown' ? 1 : -1)))
-            setIndex(next)
-            document.getElementById('opt-' + next)?.scrollIntoView({block:'nearest'})
-          }
-        }}/>
-    </div>
+    <SearchInput id="find-patient" maxLength={120} placeholder="Name oder Geburtsdatum suchen" value={query} required
+      onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
+      onChange={e => {setQuery(e.target.value); setIndex(0); setOpen(true)}}
+      onKeyDown={e => {
+        if (e.key === 'Enter') {e.preventDefault(); if (matches[index]) select(matches[index])}
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault()
+          setOpen(true)
+          const next = Math.max(0, Math.min(matches.length-1, index + (e.key === 'ArrowDown' ? 1 : -1)))
+          setIndex(next)
+          document.getElementById('opt-' + next)?.scrollIntoView({block:'nearest'})
+        }
+      }}/>
     {open && <div className="pop-content results">
       {matches.map((p,i) => <button type="button" key={p.id} id={'opt-' + i}
         className={index === i ? 'chosen' : ''} onMouseDown={e => e.preventDefault()} onClick={() => select(p)}>
@@ -233,12 +232,12 @@ function BookingForm({draft:initial, users, me, practice, close, saved, openPati
           {openPatient && <Button type="button" variant="link" onPress={() => openPatient(patient.id)}>Zur Akte<ArrowUpRight size={14}/></Button>}
           {!fixed && <Button type="button" variant="ghost" size="icon-xs" aria-label="Patienten wechseln" onPress={()=>{setConfirm(undefined);setPatient(null)}}><X/></Button>}
         </div> : <PatientChoice select={setPatient} add={me && can(me,'core.patients.write') ? () => setNewPatient(true) : undefined}/>}
-        <label>Terminart<select name="type" disabled={fixed} defaultValue={draft.type}>{appointmentTypes.map(t => <option key={t}>{t}</option>)}</select></label>
-        {flexible ? <label>Planung<select name="frequency" value={frequency} onChange={e=>setFrequency(e.target.value as Frequency)}>
+        <label>Terminart<NativeSelect name="type" disabled={fixed} defaultValue={draft.type}>{appointmentTypes.map(t => <option key={t}>{t}</option>)}</NativeSelect></label>
+        {flexible ? <label>Planung<NativeSelect name="frequency" value={frequency} onChange={e=>setFrequency(e.target.value as Frequency)}>
           <option value="single">Einzeltermin</option><option value="weekly">Wöchentlich wiederholen</option>
           <option value="waiting">Warteliste</option>
-        </select></label> :
-          <label>Status<select name="status" disabled={!draft.id} defaultValue={draft.status}>{Object.entries(statusLabels).map(([v,label]) => <option key={v} value={v}>{label}</option>)}</select></label>}
+        </NativeSelect></label> :
+          <label>Status<NativeSelect name="status" disabled={!draft.id} defaultValue={draft.status}>{Object.entries(statusLabels).map(([v,label]) => <option key={v} value={v}>{label}</option>)}</NativeSelect></label>}
         {!initial.id && initial.replacesId && initial.seriesId && initial.date && initial.start &&
           <small className="wide booking-tip">Ersatz für {padDate(initial.date)} · {initial.start} · Serie {initial.seriesId.slice(0,8)}</small>}
         {fromList && <small className="wide booking-tip">Wunsch · {padDate(fromList.from)} – {padDate(fromList.to)} · {fromList.start} – {fromList.end} Uhr
@@ -264,23 +263,23 @@ function BookingForm({draft:initial, users, me, practice, close, saved, openPati
         </>}
         {waiting ? <>
           <label>Dauer in Minuten<Input type="number" name="duration" min={1} max={1439} placeholder="Flexibel"/></label>
-          <label>Behandlung durch<select name="preferredStaff" defaultValue="">
+          <label>Behandlung durch<NativeSelect name="preferredStaff" defaultValue="">
             <option value="">Freie Wahl</option>
             {staff.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}
-          </select></label>
+          </NativeSelect></label>
           <label className="wide">Raum<Input name="preferredRoom" list="wish-rooms" maxLength={100} placeholder="Freie Wahl"/>
             <datalist id="wish-rooms">{practice.locations.map(l=>l.rooms.map(r=><option key={r} value={r}>{l.name}</option>))}</datalist>
           </label>
           <small className="wide">Dauer, Person und Raum sind optional. Jede Angabe schränkt die Buchung ein. Der Wunsch reserviert keinen Platz.</small>
         </> : <>
-          <label>Behandlung durch<select name="userId" required defaultValue={defaultStaff}>
+          <label>Behandlung durch<NativeSelect name="userId" required defaultValue={defaultStaff}>
             {staff.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
             {!staff.some(u => u.id === defaultStaff) && <option value={defaultStaff} disabled>Inaktiv – neu wählen</option>}
-          </select></label>
-          {sites ? <label>Standort und Raum<select name="room" required defaultValue={draft.room ?? ''}>
+          </NativeSelect></label>
+          {sites ? <label>Standort und Raum<NativeSelect name="room" required defaultValue={draft.room ?? ''}>
             <option value="">Bitte auswählen</option>
             {practice.locations.map(l=><optgroup key={l.name} label={l.name}>{l.rooms.map(room=><option key={room} value={room}>{l.name} · {room}</option>)}</optgroup>)}
-          </select></label> : <label>Raum<Input name="room" list="rooms" maxLength={100} defaultValue={draft.room} placeholder="Optional"/>
+          </NativeSelect></label> : <label>Raum<Input name="room" list="rooms" maxLength={100} defaultValue={draft.room} placeholder="Optional"/>
             <datalist id="rooms">{practice.locations.map(l => l.rooms.map(r => <option key={r} value={r}>{l.name}</option>))}</datalist>
           </label>}
           {sites && !draft.id && !weekly && <div className="wide">

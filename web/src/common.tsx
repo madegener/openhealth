@@ -1,6 +1,6 @@
 import { sendRequest, resetRetries } from './retry'
-import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { AlertCircle, X, type LucideIcon } from 'lucide-react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import type { Patient, User } from '../../shared/types'
@@ -126,70 +126,14 @@ export function Brand() {
   return <div className="brand"><img src="/openhealth.svg" alt="" width="31" height="31" />OpenHealth</div>
 }
 
-export function Avatar({name, size = 34}: {name: string, size?: number}) {
-  const parts = name.replace(/^Dr\.\s*/i, '').split(/\s+/)
-  const initials = parts.map(w => w[0]).slice(0, 2).join('').toUpperCase()
-  const hue = [217, 267, 171, 26, 335, 195][(initials.charCodeAt(0) + initials.charCodeAt(1) || 0) % 6]
-  return <span aria-hidden className="avatar" style={{width: size, height: size, fontSize: size * .34, background: 'hsl(' + hue + ' 76% 93%)', color: 'hsl(' + hue + ' 60% 35%)'}}>{initials}</span>
-}
+export { Avatar } from '@/components/ui/avatar'
+export { Dialog as Modal, containTab } from '@/components/ui/dialog'
+export { Empty } from '@/components/ui/empty'
+export { Loading } from '@/components/ui/loading'
+export { Popover } from '@/components/ui/popover'
 
 export function ErrorBox({message}: {message?: string}) {
-  return message ? <div role="alert" className="error"><AlertCircle size={16}/>{message}</div> : null
-}
-export function Loading({error}: {error?: string}) {
-  return <div className="loading" role="status">{error ? <ErrorBox message={error}/> : <><Spinner size={20}/>Wird geladen …</>}</div>
-}
-export function Empty({icon: Icon, children}: {icon: LucideIcon, children: ReactNode}) {
-  return <div className="empty"><Icon size={28}/>{children}</div>
-}
-
-// Keep Tab inside an open overlay even at the boundary with browser chrome.
-// Recompute the edges for steps, disabled fields, hidden panels and busy forms.
-export function containTab(event:KeyboardEvent<HTMLElement>) {
-  if(event.key!=='Tab' || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return
-  const fields=Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
-    'button,a[href],input,select,textarea,[tabindex],[contenteditable="true"]'
-  )).filter(item=>item.tabIndex>=0 && !item.matches(':disabled') && !item.closest('[inert]') &&
-    item.getClientRects().length && getComputedStyle(item).visibility==='visible')
-  const first=fields[0],last=fields.at(-1)
-  if(!first || document.activeElement===(event.shiftKey ? first : last)) {
-    event.preventDefault()
-    const target=event.shiftKey ? last : first
-    target?.focus()
-  }
-}
-
-export function Modal({title, onClose, children, className = ''}: {
-  title: string, onClose: () => void, children: ReactNode, className?: string,
-}) {
-  const ref = useRef<HTMLDialogElement>(null)
-  const heading=useId()
-  useLayoutEffect(() => {
-    const node = ref.current!
-    const trigger=document.activeElement
-    node.showModal()
-    node.querySelector<HTMLElement>('[data-focus]:not(:disabled)')?.focus()
-    return () => {
-      node.close()
-      if (trigger instanceof HTMLElement && trigger.isConnected && trigger!==document.body) trigger.focus({preventScroll:true})
-      // An action may have removed the launcher, e.g. after saving a new record.
-      queueMicrotask(()=>{
-        if(document.activeElement===document.body && !document.querySelector('dialog[open]')) {
-          const main=document.querySelector<HTMLElement>('#workspace-content:not([inert])')
-          const fallback=main ?? document.querySelector<HTMLElement>('#workspace-sidebar [aria-current]')
-          fallback?.focus()
-        }
-      })
-    }
-  }, [])
-  return <dialog aria-labelledby={heading} onKeyDown={containTab} className={'modal ' + className} ref={ref}
-    onCancel={event => {event.preventDefault(); onClose()}}
-    onClick={event => {if (event.target === event.currentTarget) onClose()}}>
-    <div className="modal-body">
-      <div className="modal-head"><h2 id={heading}>{title}</h2><Button variant="ghost" aria-label="Schließen" onPress={onClose}><X/></Button></div>
-      {children}
-    </div>
-  </dialog>
+  return message ? <Alert>{message}</Alert> : null
 }
 
 export function Actions({onClose, action, label = 'Speichern', children}: {
@@ -200,46 +144,4 @@ export function Actions({onClose, action, label = 'Speichern', children}: {
     <Button variant="outline" type="button" onPress={onClose}>Abbrechen</Button>
     <Button type="submit" isDisabled={action.busy}>{action.busy && <Spinner size={20}/>}{label}</Button>
   </footer></>
-}
-
-export function Popover({button, label, children, className = '', align = 'right'}: {
-  button: ReactNode, label: string, children: (close: () => void) => ReactNode, className?: string, align?: 'right'|'left',
-}) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  const panel=useId()
-  const keyboard=useRef(false)
-  const dismiss=()=>{
-    setOpen(false)
-    ref.current?.querySelector('button')?.focus()
-  }
-  useLayoutEffect(()=>{
-    if(open && keyboard.current) {
-      ref.current?.querySelector<HTMLElement>('.pop-content :is(a[href],button:enabled,input:enabled)')?.focus()
-    }
-  },[open])
-  useEffect(() => {
-    if (!open) return
-    const pointer = (e: PointerEvent) => {if (!ref.current?.contains(e.target as Node)) setOpen(false)}
-    document.addEventListener('pointerdown', pointer)
-    return () => {
-      document.removeEventListener('pointerdown', pointer)
-    }
-  }, [open])
-  return <div className="popover" ref={ref} onKeyDown={e=>{
-    if(open && e.key==='Escape') {
-      e.preventDefault()
-      e.stopPropagation()
-      dismiss()
-    }
-  }} onBlur={e => {
-    if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false)
-  }}>
-    <button type="button" className={className} aria-label={label} aria-expanded={open}
-      aria-controls={open ? panel : undefined} onClick={event=>{
-        keyboard.current=event.detail===0
-        setOpen(o=>!o)
-      }}>{button}</button>
-    {open && <div id={panel} className={'pop-content ' + align}>{children(dismiss)}</div>}
-  </div>
 }

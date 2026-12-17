@@ -1,9 +1,3 @@
-.blue { --fill:#e2eeff; --accent:#4b8af5; --ink:#164583 }
-.green { --fill:#dcf6ef; --accent:#26b796; --ink:#126355 }
-.violet { --fill:#efe9ff; --accent:#9470ef; --ink:#55349b }
-.orange { --fill:#fff0dc; --accent:#f29a3d; --ink:#8f4a0f }
-.pink { --fill:#fce7f1; --accent:#e870aa; --ink:#963364 }
-.red { --fill:#ffe6e4; --accent:#ed6b66; --ink:#9d3e42 }
 .mini-calendar,.categories { margin:22px 4px 0; padding:19px 1px 0; border-top:1px solid var(--line) }
 .mini-calendar.popup { margin:0; border:0; padding:12px; min-width:250px }
 .mini-title { font-size:13.5px; display:flex; align-items:center; gap:3px; margin:0 2px 10px 5px }
@@ -21,13 +15,8 @@
 .mini-grid button.selected span { background:var(--primary); color:white; font-weight:620 }
 .categories { margin-top:23px }
 .categories .mini-title { margin-bottom:9px }
-.categories label { display:flex; align-items:center; gap:11px; height:32px; border-radius:6px; padding:0 6px; cursor:pointer; font-size:13px; font-weight:455; color:#3e4a5e; position:relative }
+.categories label { height:32px; border-radius:6px; padding:0 6px; font-size:13px; font-weight:455; color:#3e4a5e; position:relative }
 .categories label:hover { background:#edf0f7 }
-.categories input { position:absolute; opacity:0 }
-.categories label:has(:focus-visible) { outline:2px solid #639dff }
-.type-check { color:white; width:15px; height:15px; display:grid; place-items:center; border-radius:4px; background:var(--accent); border:1px solid var(--accent) }
-.type-check svg { width:12px; height:12px; stroke-width:3 }
-.categories input:not(:checked)+span { background:transparent; color:transparent }
 .options { padding:10px 8px }
 .options>label { display:flex; align-items:center; gap:8px; padding:5px; cursor:pointer }
 .options .categories { margin-top:10px; padding-top:12px }
@@ -44,10 +33,6 @@
 .date-controls { gap:3px; margin-left:6px }
 .date-controls .btn { height:32px; padding:0 13px }
 .date-controls .icon { width:29px; height:31px; color:var(--charcoal) }
-.segmented { display:flex; border-radius:9px; background:#f1f3f7; padding:3px; height:36px }
-.segmented button { font-size:13px; font-weight:520; padding:0 15px; border-radius:6px; color:#657083 }
-.segmented button:hover { color:var(--primary) }
-.segmented button[aria-pressed=true] { color:#202d42; background:#fff; box-shadow:0 1px 3px #15294521,0 0 0 1px #172a4508; font-weight:590 }
 .timeline { --hour:96px; --ruler:78px; flex:1; overflow:auto; position:relative; border-top:1px solid var(--line); scrollbar-width:thin; scroll-padding-top:82px }
 .day-headings,.hours-grid { display:grid; grid-template-columns:var(--ruler) repeat(var(--days), minmax(0,1fr)); min-width:calc(var(--ruler) + var(--days)*132px) }
 .day-headings { position:sticky; top:0; z-index:4; height:64px; background:white; border-bottom:1px solid var(--line) }

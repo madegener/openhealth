@@ -57,6 +57,7 @@
   .ds-sidebar { height:auto; border:0; border-bottom:1px solid var(--line); background:white; max-height:90dvh }
   .ds-brand { padding:14px 0 }
   .ds-brand button { display:inline-flex }
+  .ds-sidebar nav[data-open=true] { flex:auto }
   .ds-sidebar nav[data-open=false] { display:none }
   .ds-sidebar nav { gap:14px; padding-bottom:12px }
   .ds-body section { margin-top:32px; scroll-margin-top:80px }
@@ -71,3 +72,12 @@
   .ds-stack { font-size:12px; gap:0 6px }
   .ds-tools { padding-inline:12px }
 }
+.ds-sample .field-search { max-width:380px }
+.ds-sample label[data-slot="checkbox"] { display:flex; flex:none; gap:11px }
+.ds-sample .empty { width:100% }
+#popover .ds-panel { overflow:visible }
+#popover .ds-tools { border-radius:0 0 12px 12px }
+#popover .ds-tools:has([aria-expanded=true]) { border-radius:0 }
+#popover pre { border-radius:0 0 12px 12px }
+#popover .pop-content { left:50%; right:auto; transform:translateX(-50%) }
+#dialog .actions { margin-top:24px }
