@@ -17,6 +17,7 @@ import { Avatar, Empty, formatTimestamp, fullName, Loading, Modal, padDate, useQ
 import { specialty } from './demo'
 import type { DemoCase } from './demo-admin'
 import { DemoSettings } from './DemoSettings'
+import { DemoDmp } from './DemoDmp'
 
 type Props = {
   users: User[], me: User, modules: ModuleInfo[], practice: Practice,
@@ -154,6 +155,7 @@ function DemoLedger({me,modules,openPatient}:Props) {
 
 export const demoPages = [
   specialtyPages[specialty],
+  {page:'DMP & eHKS', icon:ClipboardList, view:DemoDmp},
   {page:'Rechnungen', icon:ReceiptText, view:DemoLedger},
   {page:'Dokumenteneingang', icon:Inbox, view:(props:Props)=><CaseList {...props} list="documents"/>},
   {page:'Praxisübersicht', icon:ChartNoAxesCombined, view:({modules}:Props)=><OverviewReport allowed={billing(modules)}/>},
