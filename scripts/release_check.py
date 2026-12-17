@@ -47,9 +47,13 @@ def sources(target, worktree):
 
 def database_tests(rehearsal=False):
     password = secrets.token_hex(24)
-    db = run('docker', 'run', '--rm', '-d', '-e', 'POSTGRES_PASSWORD', '-p', '127.0.0.1::5432',
-             'postgres:17-alpine', env={'POSTGRES_PASSWORD':password}, capture=True)
+    # Mount over the image's VOLUME so even an interrupted test leaves no PGDATA volume.
+    db = 'oh-release-' + secrets.token_hex(10)
     try:
+        run('docker', 'run', '--rm', '-d', '--name', db,
+            '--tmpfs', '/var/lib/postgresql/data:rw,size=2g',
+            '-e', 'POSTGRES_PASSWORD', '-p', '127.0.0.1::5432',
+            'postgres:17-alpine', env={'POSTGRES_PASSWORD':password}, capture=True)
         for _ in range(60):
             if run('docker', 'exec', db, 'pg_isready', '-q', '-h', '127.0.0.1', '-U', 'postgres', check=False) == 0:
                 break
@@ -73,7 +77,9 @@ def database_tests(rehearsal=False):
             run('npm','run','benchmark:patients',env={**test_env,'PILOT_BROWSER':'1'})
             run('npm','run','benchmark:search',env=test_env)
     finally:
-        run('docker', 'rm', '--force', db)
+        # The client may have been interrupted after Docker created the container.
+        if run('docker', 'ps', '-aq', '--filter', f'name=^/{db}$', capture=True):
+            run('docker', 'rm', '--force', '--volumes', db)
 
 
 def main():

@@ -5,11 +5,12 @@ from urllib.error import HTTPError
 import json
 import os
 import secrets
+import re
 import socket
 import time
 from uuid import uuid4
 from pathlib import Path
-from offline import Project, build, check, digest, run, write_json
+from offline import BASE, EXTRA, Project, build, check, digest, run, write_json
 from recovery import authorize, recover, roster
 from snapshot import META, seconds
 from release_probe import Probe
@@ -199,6 +200,27 @@ def support_package(probe,temp,snap,report):
     print('Wartungsansicht mit signierter Sicherung und realem Wiederanlauf geprüft. Diagnose ohne Markierungen.')
 
 
+def cleanup_trial(prefix,projects,cli):
+    # Only ever remove resources of this randomly named rehearsal.
+    check(re.fullmatch(r'oh-check-[0-9a-f]{14}',prefix),'Ungültige Testkennung.')
+    names={prefix+'-'+stage for stage in ('source','failed','restore')}
+    check(all(p.name in names and p.profile=='offline-test' for p in projects),
+          'Fremdes Compose-Projekt in der Testbereinigung.')
+    errors=[]
+    for p in projects:
+        if cli(*p.cmd('down','--volumes','--remove-orphans'),check=False):
+            errors.append(p.name)
+    # Include partial installs where tagging succeeded before pinned.json was written.
+    owned={prefix+'-bad:latest',prefix+'-source-app:latest'}
+    for stage in ('failed','restore'):
+        owned.update(f'{prefix}-{stage}-{service}:latest' for service in (*BASE,*EXTRA['offline-test']))
+    images=cli('docker','image','ls','--format','{{.Repository}}:{{.Tag}}',capture=True)
+    for tag in sorted(owned.intersection(images.splitlines())):
+        if cli('docker','image','rm',tag,check=False):
+            errors.append(tag)
+    check(not errors,'Docker-Testbereinigung unvollständig: '+', '.join(errors))
+
+
 def trial(temp):
     root=Path.cwd()
     check(root==temp/'source' and not (root/'.env').exists(),'Ausschließlich in neuer Testkopie ausführen.')
@@ -282,7 +304,7 @@ def trial(temp):
             args.project=prefix+'-'+attempt
             if args.candidate:
                 try:
-                    recover(args)
+                    recover(args,trial=True)
                 except RuntimeError as err:
                     check(str(err)=='Compose-Schritt fehlgeschlagen: run','Fehler vor Migrationsprobe.')
                 else:
@@ -296,7 +318,7 @@ def trial(temp):
                 failed.call('stop','db')
                 print('Fehlerhafte Migration abgewiesen. Altes Schema erhalten. Keine Freigabe.')
             else:
-                report=recover(args)
+                report=recover(args,trial=True)
                 restored=Project(args.into,args.project,profile)
                 projects.append(restored)
                 check(report['blocked']==1 and report['blockedIdentities']==1,'Fehlender Abgleich späterer Sperren.')
@@ -317,14 +339,13 @@ def trial(temp):
             target=temp/stage
             if (target/'.env').exists() and (target/'pinned.json').exists() and not any(p.root==target for p in projects):
                 projects.append(Project(target,prefix+'-'+stage,profile))
-        for p in projects:
-            cli(*p.cmd('down','--volumes','--rmi','local'),check=False)
-        if run('docker','image','ls','-q',tag):
-            cli('docker','image','rm',tag,check=False)
         os.umask(original_umask)
-        for directory in (temp/'vault').glob('*'):
-            if directory.is_dir():
-                directory.chmod(0o700)
-                if directory.name=='packages':
-                    for child in directory.iterdir():
-                        child.chmod(0o700)
+        try:
+            cleanup_trial(prefix,projects,cli)
+        finally:
+            for directory in (temp/'vault').glob('*'):
+                if directory.is_dir():
+                    directory.chmod(0o700)
+                    if directory.name=='packages':
+                        for child in directory.iterdir():
+                            child.chmod(0o700)

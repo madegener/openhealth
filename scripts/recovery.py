@@ -161,7 +161,7 @@ def verify_https(p,meta):
             time.sleep(1)
 
 
-def recover(args):
+def recover(args, *, trial=False):
     started=time.monotonic()
     keys=[args.verify_key,args.release_key,args.approval_key]
     check(len(set(map(digest,keys)))==3,'Getrennte Vertrauensanker für Sicherung, Software und Freigabe erforderlich.')
@@ -187,7 +187,7 @@ def recover(args):
         check(release(target,args.release_key)==software,'Offline-Paket während der Prüfung geändert.')
         ensure_empty(args.project)
         args.into.mkdir(mode=0o700,parents=True)
-        install(target,software,args.into)
+        install(target,software,args.into,trial_project=args.project if trial else None)
         run('age','-d','-i',args.config_identity,'-o',args.into/'.env',tmp/'config.age')
         (args.into/'.env').chmod(0o600)
         p=Project(args.into,args.project,args.profile)

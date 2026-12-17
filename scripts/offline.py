@@ -246,14 +246,20 @@ def release(root,key,expected=None):
     return meta
 
 
-def install(root,meta,target):
+def install(root,meta,target,*,trial_project=None):
+    if trial_project is not None:
+        check(meta['profile']=='offline-test' and
+              re.fullmatch(r'oh-check-[0-9a-f]{14}-(failed|restore)',trial_project),
+              'Ungültiges Testprojekt für temporäre Image-Tags.')
     extract(root/'runtime.tar',target)
     for name in ('package-lock.json','LICENSE'):
         shutil.copyfile(root/name,target/name)
     run('docker','image','load','-i',root/'images.tar',out=sp.DEVNULL)
     services={}
     for service,identity in meta['images'].items():
-        tag='openhealth-offline/'+service+':'+identity[7:]
+        # A rehearsal must not create or remove tags owned by an actual recovery.
+        tag=(trial_project+'-'+service+':latest' if trial_project is not None
+             else 'openhealth-offline/'+service+':'+identity[7:])
         run('docker','image','tag',identity,tag)
         services[service]={'image':tag,'pull_policy':'never'}
     write_json(target/'pinned.json',{'services':services})
