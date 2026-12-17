@@ -8,9 +8,9 @@ const output = resolve('out')
 const release = JSON.parse(readFileSync('.generated/release.json', 'utf8'))
 
 test('Static docs · search, API access, mobile download and offline text', { timeout: 60000 }, async t => {
-  // Chromium hands off downloads outside page.route. Serve just the two
+  // Chromium hands off downloads outside page.route. Serve just the three
   // exported laboratory files on an ephemeral loopback port.
-  const downloads = ['germany-dmp-nachweis.md', 'germany-dmp-faelle.csv']
+  const downloads = ['germany-dmp-nachweis.md', 'germany-dmp-faelle.csv', 'germany-pruefakte.md']
   const server = createServer((req, res) => {
     const file = downloads.find(name => req.url === '/downloads/' + name)
     if (!file) return res.writeHead(404).end()
@@ -196,7 +196,7 @@ test('Static docs · search, API access, mobile download and offline text', { ti
   assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 
   await plain.goto(site + '/germany/')
-  assert.equal(await plain.locator('article a[download]').count(), 5)
+  assert.equal(await plain.locator('article a[download]').count(), 6)
   await plain.locator('summary').filter({ hasText: 'DMP, Hautkrebsscreening und Qualitätssicherung' }).click()
   for (const file of downloads) {
     const link = plain.locator('article a[download="' + file + '"]')
@@ -205,6 +205,7 @@ test('Static docs · search, API access, mobile download and offline text', { ti
     assert.equal(download.suggestedFilename(), file)
     const body = readFileSync(await download.path(), 'utf8')
     if (file.endsWith('csv')) assert.equal(body.match(/^"E\d+";/gm)?.length, 94)
+    else if (file === 'germany-pruefakte.md') assert.equal(body.match(/^## [A-Z]\d+$/gm)?.length, 8)
     else assert.equal(body.match(/^### .*\.xsd ·/gm)?.length, 30)
   }
   assert.equal(await plain.locator('[data-review]').count(), 81)

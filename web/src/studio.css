@@ -3,10 +3,22 @@
   display:grid; grid-template-columns:minmax(0,1fr); gap:16px
 }
 .studio .modal-head { margin-bottom:0 }
+.studio-warning { position:sticky; top:0; z-index:2 }
 .studio-source { margin:0; border:0; padding:0; min-width:0 }
 .de-lab,.de-lab label,.de-lab select,.de-lab input { min-width:0; max-width:100%; overflow-wrap:anywhere }
 .de-lab label:not(.btn) { display:grid; gap:6px; grid-template-columns:minmax(0,1fr) }
 .de-lab select { width:100% }
+.de-lab .form-field input { width:100%; min-height:38px; padding:8px 11px; background:white;
+  border:1px solid var(--border); border-radius:8px; color:var(--field-text); font:inherit }
+.de-lab .form-field input:disabled { background:var(--subtle); color:var(--muted) }
+.de-lab .form-field input[aria-invalid=true] { border-color:#b7263a }
+.de-lab .de-review { min-width:0; overflow-wrap:anywhere; grid-template-columns:minmax(0,1fr) }
+.de-lab .de-review summary { font-size:14px; padding:6px 0 }
+.de-lab .de-review ul { padding-left:20px; margin:6px 0 }
+.de-lab .de-jump { height:auto; flex-wrap:wrap; justify-content:space-between; white-space:normal; text-align:left; padding:10px }
+.de-lab .de-jump[aria-pressed=true] { border-color:var(--primary); background:var(--tint) }
+.de-lab .de-jump span { font-size:13px; color:var(--muted) }
+.de-lab .studio-banner { min-width:0; grid-template-columns:minmax(0,1fr) }
 .studio-source .form-grid { align-items:center; gap:12px 20px }
 .studio-source .form-grid>.btn { align-self:end }
 .studio small,.reservation-panel small { color:#57647a }

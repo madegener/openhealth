@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {z} from 'zod'
 import {plusDays} from './dates.js'
+import {assertReview,hasReview,lockedBy,prerequisites,quarter,reviewCheck,reviewData,reviewExample,reviewPoints,reviewSchema,reviewScope,type ReviewPoint} from './germany-review.js'
+export {quarter}
 import {appendEvent,journal,replay,routes,type Action,type Route,type LabEvent} from './germany-flow.js'
 
 type Values=Record<string,string>
@@ -17,10 +19,6 @@ const validity={from:date('Gültig ab','2026-10-01'),until:date('Gültig bis')}
 const exampleBuild='TEST-10.0.0-alpha.1'
 const bound=(v:Values,build:string)=>v.build===build?[]:['Nachweis und Zielbuild stimmen nicht überein.']
 const version=input('Build im Beleg',exampleBuild)
-export function quarter(day:string){
-  z.iso.date().parse(day)
-  return day.slice(0,4)+'-Q'+Math.ceil(Number(day.slice(5,7))/3)
-}
 
 export function sizeIndicators(employees:number,sales:number,balance:number) {
   return {
@@ -147,22 +145,31 @@ export function isRoute(id:Point):id is Route{return routes.some(r=>r===id)}
 
 const raw=z.string().max(240).regex(/^[^\u0000-\u001f\u007f]*$/)
 const values=z.record(z.string(),raw)
-const entry=z.strictObject({values,events:journal,previous:z.array(values).max(100).optional(),hash:z.string().regex(/^[0-9a-f]{64}$/).optional()})
-const schema=z.strictObject({format:z.literal('openhealth-de-lab/1'),synthetic:z.literal(true),day:z.string().max(10),build:raw,
+const entry=z.strictObject({values,events:journal,previous:z.array(values).max(100).optional(),hash:z.string().regex(/^[0-9a-f]{64}$/).optional(),review:reviewSchema.optional()})
+export const folderSchema=z.strictObject({format:z.literal('openhealth-de-lab/1'),synthetic:z.literal(true),day:z.string().max(10),build:raw,
   entries:z.record(z.enum(points),entry)})
-export type Folder=z.infer<typeof schema>
-export type Entry={values:Values,events:LabEvent[],previous?:Values[],hash?:string}
+export type Folder=z.infer<typeof folderSchema>
+export type Entry={values:Values,events:LabEvent[],previous?:Values[],hash?:string,review?:z.infer<typeof reviewSchema>}
 export function blankFolder():Folder{
-  return schema.parse({format:'openhealth-de-lab/1',synthetic:true,day:'2026-12-17',build:exampleBuild,
+  return folderSchema.parse({format:'openhealth-de-lab/1',synthetic:true,day:'2026-12-17',build:exampleBuild,
     entries:Object.fromEntries(points.map(id=>[id,{values:{},events:[]}]))})
 }
 export function example(id:Point):Entry {
   return {values:Object.fromEntries(Object.entries(sections[id].fields).map(([k,f])=>[k,f.example||'TEST-'+k])),events:[]}
 }
+export function scenario(){
+  const folder=blankFolder()
+  folder.entries.R1=example('R1')
+  for(const id of reviewPoints)folder.entries[id]={...example(id),review:reviewExample(id)}
+  for(const step of ['send','receipt','reject','correct','send','receipt','accept'] as const){
+    folder.entries.B2=advance(folder,'B2',step)
+  }
+  return folder
+}
 export function advance(folder:Folder,id:Route,action:Action):Entry {
   const row=folder.entries[id]
   const {issues,state}=inspect(folder,id)
-  if(issues.length||row.hash) throw Error('Eingaben oder Belegbindung prüfen.')
+  if(issues.length||row.hash||lockedBy(folder,id)) throw Error('Eingaben oder Belegbindung prüfen.')
   const events=appendEvent(id,row.events,action)
   if(action==='correct'&&state?.phase!=='cancelRejected'){
     return {...row,events,previous:[...(row.previous??[]),{...row.values}]}
@@ -194,9 +201,35 @@ export function inspect(folder:Folder,id:Point) {
   return {issues,state,correcting,info:issues.length?undefined:spec.info?.(values,day)}
 }
 
+export function preflight(folder:Folder,id:ReviewPoint){
+  const base=inspect(folder,id)
+  const result=reviewCheck(folder,id,!base.issues.length)
+  if(base.issues.length)result.issues.unshift('Grunddaten prüfen · '+base.issues[0])
+  for(const p of prerequisites[id]??[]){
+    if(inspect(folder,p).issues.length||hasReview(p)&&preflight(folder,p).issues.length)
+      result.issues.unshift('Zuerst '+p+' vollständig vorprüfen.')
+  }
+  return result
+}
+
+export function assignProof(folder:Folder,id:ReviewPoint,role:string,sha256?:string){
+  const draft=reviewData(id,folder.entries[id].review)
+  const proofs=draft.proofs.filter(p=>p.role!==role)
+  if(sha256){
+    if(preflight(folder,id).issues.length)throw Error('Vorprüfung abschließen.')
+    if(proofs.length!==draft.proofs.length)throw Error('Zuerst den bisherigen Beleg lösen.')
+    if(proofs.some(p=>p.sha256===sha256))throw Error('Datei ist bereits einer anderen Rolle zugeordnet.')
+    proofs.push({role,sha256})
+  }
+  const review=reviewSchema.parse({...draft,proofs,scope:proofs.length?reviewScope(folder,id,proofs):undefined})
+  const entry={...folder.entries[id],review}
+  assertReview({...folder,entries:{...folder.entries,[id]:entry}},id)
+  return entry
+}
+
 export function restore(text:string){
   if(text.length>1000000) throw Error('Datei zu groß.')
-  const folder=schema.parse(JSON.parse(text))
+  const folder=folderSchema.parse(JSON.parse(text))
   for(const id of points){
     const row=folder.entries[id]
     if(Object.keys(row.values).some(k=>!Object.hasOwn(sections[id].fields,k))) throw Error('Unbekanntes Feld.')
@@ -215,6 +248,8 @@ export function restore(text:string){
       if(!isRoute(id)||(!correcting&&issues.length)) throw Error('Unpassender Ablauf.')
     }
     if(row.hash&&issues.length) throw Error('Unvollständiger Belegbezug.')
+    assertReview(folder,id)
+    if(row.review?.proofs.length&&hasReview(id)&&preflight(folder,id).issues.length)throw Error('Ungültiger Prüffall.')
   }
   return folder
 }

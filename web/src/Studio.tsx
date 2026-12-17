@@ -8,6 +8,7 @@ import {checkStudio,studioFiles,studioProject,studioRevision,type StudioProject,
 import {api,err,ErrorBox,Modal,saveFile,useAction} from './common'
 import {Academy} from './Academy'
 import {PartnerLab} from './PartnerLab'
+import {useFormDialog} from './components/use-form-dialog'
 import './studio.css'
 
 type Props={modules:ModuleInfo[],accept:(manifest:ModuleManifest)=>Promise<void>,done:(message:string)=>void}
@@ -30,6 +31,8 @@ export function Studio({modules,accept,done}:Props) {
   const [page,go]=useState<typeof pages[number]>('Entwurf')
   const [update,preview]=useState<ReservationUpdate>()
   const action=useAction()
+  const [dirty,setDirty]=useState(false)
+  const guard=useFormDialog(action,dirty,close)
   const check=useMemo(()=>{
     try {return {checked:checkStudio(project)}}
     catch(e) {return {error:diagnosis(e)}}
@@ -55,6 +58,8 @@ export function Studio({modules,accept,done}:Props) {
   }
   function close() {
     if(action.busy) return
+    setDirty(false)
+    guard.edited()
     show(false)
     preview(undefined)
     action.clear()
@@ -62,7 +67,8 @@ export function Studio({modules,accept,done}:Props) {
   }
   return <>
     <button className="btn" onClick={()=>show(true)}><Blocks/>OpenHealth Studio</button>
-    {open && <Modal title="OpenHealth Studio" className="studio" onClose={close}>
+    {open && <Modal title="OpenHealth Studio" className="studio" onClose={guard.cancel}>
+      {guard.warning&&<div className="studio-warning"><ErrorBox message={'Prüfmappe Deutschland · '+guard.warning}/></div>}
       <div className="studio-row studio-nav" role="group" aria-label="Studio">
         {pages.map(name=><button type="button" className="btn" key={name} disabled={action.busy} aria-pressed={name===page}
           onClick={()=>{go(name);preview(undefined);action.clear()}}>{name}</button>)}
@@ -71,7 +77,7 @@ export function Studio({modules,accept,done}:Props) {
         <Suspense fallback={<p>Lade Prüflabor …</p>}><DmpLab/></Suspense>
       </div>
       <div hidden={page!=='Deutschland'}>
-        <Suspense fallback={<p>Lade Prüfmappe …</p>}><GermanyLab/></Suspense>
+        <Suspense fallback={<p>Lade Prüfmappe …</p>}><GermanyLab onDirty={setDirty} onEdit={guard.edited}/></Suspense>
       </div>
       {page!=='DMP & eHKS' && page!=='Deutschland' && <div className="studio-banner">
         <strong>{s.name} · {s.version}</strong>

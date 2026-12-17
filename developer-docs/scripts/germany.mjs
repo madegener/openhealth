@@ -134,6 +134,10 @@ function dmpEvidence(quote) {
 // A project finding never populates the independent decision field.
 export function germanyFiles(version) {
   const { pages } = JSON.parse(read('meta.json'))
+  const review = readFileSync('../docs/pruefakte-acht.md', 'utf8')
+  const cases = [...review.matchAll(/^## ([A-Z]\d+)$/gm)].map(m => m[1])
+  assert.deepEqual(cases, ['R2', 'I2', 'S3', 'B2', 'M2', 'M3', 'M4', 'M7'])
+  assert.ok(review.includes('OpenHealth ' + version))
   const evidence = new Map()
   const chapters = new Map()
   for (const slug of pages.filter(page => !page.startsWith('---'))) {
@@ -144,7 +148,7 @@ export function germanyFiles(version) {
       .replace(/^<a href="\/downloads\/germany-[\w-]+\.(?:md|csv)".*<\/a>\n*/gm, '')
       .replace(/\]\(\/germany\/(?:([\w-]+)\/)?\)/g, (_, key) => '](#' + (key || 'index') + ')')
       .replaceAll('](/germany/#', '](#')
-      .replaceAll('](/downloads/germany-dmp-', '](https://docs.openhealth.whatifthis.works/downloads/germany-dmp-')
+      .replaceAll('](/downloads/germany-', '](https://docs.openhealth.whatifthis.works/downloads/germany-')
       .replaceAll('](/api/', '](https://docs.openhealth.whatifthis.works/api/')
       .replace(/^### ([A-Z]\d+)$/gm, (_, id) => '<a id="' + id.toLowerCase() + '"></a>\n\n#### ' + id)
       .replace(/^## /gm, '### ').trim()
@@ -165,7 +169,8 @@ export function germanyFiles(version) {
     assert.equal(status, expected?.status, 'Review status in both places for ' + id)
     const lab = /^E([1-9]|1[0-4])$/.test(id)
     const sources = lab ? [...links.matchAll(/\]\((https:\/\/docs\.openhealth\.whatifthis\.works\/downloads\/germany-dmp-(?:nachweis\.md|faelle\.csv))\)/g)].map(m=>m[1]) :
-      [...links.matchAll(/\]\((https:\/\/github\.com\/whatifthisworks\/openhealth\/blob\/[a-f0-9]{40}\/[^)]+)\)/g)].map(m => m[1])
+      [...links.matchAll(/\]\((https:\/\/(?:github\.com\/whatifthisworks\/openhealth\/blob\/[a-f0-9]{40}\/[^)]+|docs\.openhealth\.whatifthis\.works\/downloads\/germany-pruefakte\.md))\)/g)].map(m => m[1])
+    assert.equal(links.includes('[Prüfakte ' + id + '](https://docs.openhealth.whatifthis.works/downloads/germany-pruefakte.md)'), cases.includes(id), id)
     assert.ok(sources.length && sources.length === links.split(' · [').length, id)
     return { ...expected, id, question, finding, next, sources }
   })
@@ -238,5 +243,5 @@ export function germanyFiles(version) {
       '- [ ] ' + name + ' · Umfang ________  Entscheidung und Beleg ________  Sperren ________  Verantwortliche Person ________'),
     'Fehlende Pflichtbelege sperren die betroffene Nutzung. Aktuelle Formulare und Einreichungswege der jeweiligen Stelle verwenden.',
   ].join('\n\n') + '\n'
-  return { ...dmpEvidence(quote), 'germany-certification.md': handbook, 'germany-pruefregister.csv': csv, 'germany-einreichung.md': dossier }
+  return { ...dmpEvidence(quote), 'germany-pruefakte.md': review, 'germany-certification.md': handbook, 'germany-pruefregister.csv': csv, 'germany-einreichung.md': dossier }
 }

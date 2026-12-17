@@ -18,7 +18,11 @@ Die 81 internen Prüfpunkte umfassen mehrere Verfahren. [H2](/germany/#h2) bünd
 
 <a href="/downloads/germany-einreichung.md" download="germany-einreichung.md">Arbeitsmappe je Verfahren (Markdown)</a>
 
-**Prüfmappe für 16 Verfahren und Entscheidungen** · Unter **Module → OpenHealth Studio → Deutschland** einen Punkt auswählen und mit Testwerten erproben. Entwurf vor dem Schließen sichern. Der Prüfbericht nennt fehlende Angaben und den nächsten externen Nachweis. Alle Entscheidungen bleiben ausstehend. [Quellstand der Offline-Mappe](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/scripts/germany-kit.mjs) · Nach der Projektinstallation `node scripts/germany-kit.mjs` ausführen und `output/deutschland/Pruefmappe.html` lokal öffnen.
+<a href="/downloads/germany-pruefakte.md" download="germany-pruefakte.md">Acht offene Entscheidungen mit Gegenproben und Quellen (Markdown)</a>
+
+**Prüfmappe für 16 Verfahren und Entscheidungen** · Unter **Module → OpenHealth Studio → Deutschland** die Übersicht **Acht offene Entscheidungen** aufklappen. Ein Beispiel verbindet die Vorprüfungen. Zu jedem Punkt gibt es Textentwürfe und getrennte Belege. Ein vollständiger Test lässt die externe Entscheidung offen. Entwurf vor dem Schließen sichern.
+
+**Offline arbeiten** · Nach der Projektinstallation `node scripts/germany-kit.mjs` ausführen und `output/deutschland/Pruefmappe.html` lokal öffnen. Die neun Textvorlagen im Unterordner `Entwuerfe` enthalten zwei getrennte Anfragen zu S3.
 
 ## Produkt abgrenzen und Freigabe planen
 
@@ -448,11 +452,11 @@ Die Testakte gleicht Region und Kasse ab. Vertragslaufzeit, Teilnahme von Praxis
 
 **○ Offen** · Die konkrete Vertragssoftware vom zuständigen Partner freigeben lassen.
 
-Der lokale Vergleich erkennt einen Wechsel von Build, Vertragsfassung, Modul oder HPM. Die Angaben sind Testwerte. Es fehlen eine HPM-Anbindung und die Freigabe für konkrete Vertragssoftware.
+Die Vorprüfung gleicht R1, Region, Kasse, Vertragslaufzeit, Modul, Zielbuild sowie die Quartale von AKA und HPM ab. Der Anfrageentwurf trennt Herstellerfreigabe und Testprotokoll. HPM-Anbindung und Partnerfreigabe fehlen.
 
 **Nächster Schritt** · Partnerzugang, Prüfmodul, Testlauf und unterschriebene Freigabe dem ausgelieferten Build und seiner Vertragsfassung zuordnen.
 
-**Fundstellen** · [BillingEditor.tsx](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/web/src/BillingEditor.tsx#L16-L31) · [Prüfgrundlage](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/hzv.mdx) · [Prüfmappe](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/shared/germany-lab.ts#L74) · [Test](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/web/germany-lab.test.ts#L71)
+**Fundstellen** · [Prüfakte R2](/downloads/germany-pruefakte.md) · [BillingEditor.tsx](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/web/src/BillingEditor.tsx#L16-L31) · [Prüfgrundlage](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/hzv.mdx)
 
 ### R3
 
@@ -502,11 +506,11 @@ Die Prüfanleitung trennt Systemkategorien, Geltungsbereich und mögliche Ausnah
 
 **○ Offen** · Anwendbare Konformitätsbewertung mit dem KIG abschließen.
 
-Die Testmappe verlangt zwei getrennte Ergebnisverweise und prüft Laufzeit und Build. Einträge aus der Übung belegen keine erfolgreiche Konformitätsbewertung. Es liegt kein KIG-Bescheid vor.
+Beide ePA-Testläufe und der Titus-Eingang werden getrennt mit dem Releasefenster abgeglichen. Die Mappe warnt bei offenem Enddatum und berechnet die Wiedervorlage zum Zertifikat. Reale Testberichte, Upload und KIG-Bescheid fehlen.
 
 **Nächster Schritt** · Anwendungsbereich klären, aktuelle Suite gegen beide einschlägigen Aktensysteme ausführen und Ergebnisse, Eingang und Bescheid sichern.
 
-**Fundstellen** · [Prüfgrundlage](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/telematics.mdx#L35-L44) · [Prüfmappe](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/shared/germany-lab.ts#L78) · [Test](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/web/germany-lab.test.ts#L78)
+**Fundstellen** · [Prüfakte I2](/downloads/germany-pruefakte.md) · [Prüfgrundlage](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/telematics.mdx#L35-L44)
 
 ### I3
 
@@ -576,11 +580,11 @@ Die Datenflussübersicht beschreibt Version 0.9 mit Schema 12. Der aktuelle Quel
 
 **○ Offen** · HVS oder PVS für den angebotenen Umfang schriftlich klären.
 
-Die Mappe trennt die Erfassung einer bestehenden Verordnung in Physiotherapie 1.1.0 vom ärztlichen Ausstellen mit Heilmittel verordnen 1.0.0. Zwei Eingabefelder für Antwortbelege ersetzen die ausstehenden schriftlichen Auskünfte nicht.
+Zwei Anfrageentwürfe listen die Referenzmodule für die Therapie und die ärztliche Verordnung getrennt auf. Die Mappe erkennt gemeinsame Lieferkennungen und Vorgangsnummern. Der tatsächliche Lieferumfang und die schriftliche Zuordnung sind unbestätigt.
 
 **Nächster Schritt** · Je Variante die gelieferte Modulliste beilegen und HVS oder PVS, ePA und relevante Anforderungs-IDs schriftlich klären.
 
-**Fundstellen** · [Prüfgrundlage](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/telematics.mdx#L15-L21) · [Prüfmappe](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/shared/germany-lab.ts#L94) · [Test](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/web/germany-lab.test.ts#L86)
+**Fundstellen** · [Prüfakte S3](/downloads/germany-pruefakte.md) · [Prüfgrundlage](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/telematics.mdx#L15-L21)
 
 ### S4
 
@@ -606,11 +610,11 @@ Serien, Preisstände, Hausbesuch, Fristen und Zuzahlungen werden lokal geprüft.
 
 **○ Offen** · Direktabrechnung oder Rechenzentrum verbindlich auswählen.
 
-Die Simulation trennt Direktweg und Rechenzentrum und prüft die Zuordnung der Test-IK. Keine der beiden Routen ist vereinbart. Es gibt keinen produktiven Empfänger.
+Die Vorprüfung verbindet Auftrag, Test-IK, Empfänger, Beleglauf und simulierte Annahme mit dem Versionswechsel der technischen Anlagen 1 und 3. Ein produktiver Abgabeweg und eine echte Annahme sind nicht belegt.
 
 **Nächster Schritt** · Weg verbindlich wählen und IK, Vertrag, technische Annahmestelle, Belegfluss und Testquittung bestätigen lassen.
 
-**Fundstellen** · [Heilmittel](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/docs/heilmittel.md#L5) · [remedies · Test L98](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/server/modules/remedies.test.ts#L98) · [Prüfmappe](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/shared/germany-lab.ts#L99) · [Test](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/web/germany-lab.test.ts#L86) · [Ablauf](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/shared/germany-flow.ts#L54)
+**Fundstellen** · [Prüfakte B2](/downloads/germany-pruefakte.md) · [Heilmittel](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/docs/heilmittel.md#L5) · [remedies · Test L98](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/server/modules/remedies.test.ts#L98)
 
 ### B3
 
@@ -724,31 +728,31 @@ Praxisprofil und Modulbeschreibung begrenzen die Testnutzung. Eine freigegebene 
 
 **○ Offen** · MDR, IVDR und Risikoklasse einschließlich Regel 11 beurteilen.
 
-Für Muster 13, Laborimport und Physiotherapie erfasst die Mappe Zweck, Probenbezug, Entscheidungsfolgen, Regelwahl und Prüfperson. Eine fachkundige Einstufung der tatsächlichen Funktionen fehlt.
+Die Vorprüfung trennt Qualifikation und Klassenvorschlag. Sie vergleicht beide Zweige der MDR-Regel 11 und weist die Anwendung dieser Regel im IVDR-Pfad zurück. Eine fachkundige Entscheidung für die ausgelieferten Funktionen fehlt.
 
 **Nächster Schritt** · Je Funktion MDR, IVDR oder Abgrenzung mit Klasse, Regel und Entscheidung zu Regel 11 begründen und unabhängig prüfen lassen.
 
-**Fundstellen** · [Prüfgrundlage](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/medical-devices.mdx) · [Prüfmappe](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/shared/germany-lab.ts#L104) · [Test](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/web/germany-lab.test.ts#L20)
+**Fundstellen** · [Prüfakte M2](/downloads/germany-pruefakte.md) · [Prüfgrundlage](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/medical-devices.mdx)
 
 ### M3
 
 **○ Offen** · Konformitätsverfahren und erforderliche externe Bewertung vorbereiten.
 
-Die Mappe verbindet Gefährdung, Maßnahme, Test, Restrisiko und Bewertungsbericht mit einem Build. Es gibt keine freigegebene Risikoakte oder klinische Bewertung.
+Je Gefährdung verknüpft die Mappe Maßnahme, Wirksamkeitstest, Restrisiko und Verantwortung. Sie erkennt doppelte Test-IDs und einen zu M2 unpassenden Bewertungsweg. Die klinische oder leistungsbezogene Evidenz und Verfahrensentscheidung fehlen.
 
 **Nächster Schritt** · Nach Einstufung die Qualitätsakte und technische Dokumentation einschließlich klinischer Bewertung oder Leistungsbewertung sowie Verfahrensweg und externe Beteiligung festlegen.
 
-**Fundstellen** · [Prüfgrundlage](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/medical-devices.mdx) · [Prüfmappe](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/shared/germany-lab.ts#L109) · [Test](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/web/germany-lab.test.ts#L93)
+**Fundstellen** · [Prüfakte M3](/downloads/germany-pruefakte.md) · [Prüfgrundlage](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/medical-devices.mdx)
 
 ### M4
 
 **○ Offen** · Freigabe, Betreiberübergabe und Marktüberwachung absichern.
 
-Im Entwurf sind Hersteller, Beleg zur Erklärung, Betreiberübergabe und Wiedervorlage getrennt erfasst. Eine dokumentierte Übergabe und Marktüberwachung für ein freigegebenes Produkt fehlen.
+Nach M2 und M3 prüft die Mappe im MDR-Beispiel den Berichtsabstand und drei Meldefristen über den Jahreswechsel. Produktfreigabe, Betreiberübergabe und nachgewiesene Marktüberwachung stehen aus.
 
 **Nächster Schritt** · Soweit anwendbar Kennzeichnung, Registrierung, Betreiberinformation, Vigilanz, Meldestelle und Überwachungsplan nachweisen.
 
-**Fundstellen** · [Prüfgrundlage](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/medical-devices.mdx) · [Trägerschaft](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/docs/traegerschaft.md#L8-L17) · [Prüfmappe](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/shared/germany-lab.ts#L113) · [Test](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/web/germany-lab.test.ts#L93)
+**Fundstellen** · [Prüfakte M4](/downloads/germany-pruefakte.md) · [Prüfgrundlage](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/medical-devices.mdx) · [Trägerschaft](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/docs/traegerschaft.md#L8-L17)
 
 ### M5
 
@@ -774,11 +778,11 @@ Die Patienten-App trennt Praxen, Freigaben und Widerruf. Eine erstattungsfähige
 
 **○ Offen** · Evidenz, Zertifikate und laufende DiGA-Pflichten planen.
 
-Die Studienvorlage erfasst Zielgruppe, Versorgungseffekt, Vergleich, Endpunkt, Messzeitpunkt und Nachweise. OpenHealth hat damit keine abgeschlossene Studie und keinen BfArM-Antrag.
+Die Studienübung prüft Vergleichsgruppen, Registerangabe, Veröffentlichungszeitpunkt und Laufzeit der Nachweise bis zur Wiedervorlage. Eine durchgeführte Studie, geprüfte Zertifikate und ein eigener DiGA-Antrag fehlen.
 
 **Nächster Schritt** · Bei eigenem DiGA-Ziel Studienprotokoll, Auswertung, Zertifikate, Antragsunterlagen und Termine für Folgepflichten fachlich prüfen lassen.
 
-**Fundstellen** · [Prüfgrundlage](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/patient-apps.mdx#L23-L42) · [Prüfmappe](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/shared/germany-lab.ts#L118) · [Test](https://github.com/whatifthisworks/openhealth/blob/a77dc8407ae574a0b22cce1872bbcd63a4c040b8/web/germany-lab.test.ts#L93)
+**Fundstellen** · [Prüfakte M7](/downloads/germany-pruefakte.md) · [Prüfgrundlage](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/patient-apps.mdx#L23-L42)
 
 ## Vertrieb, Wartung und Meldepflichten
 
