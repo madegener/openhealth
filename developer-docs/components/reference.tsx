@@ -72,13 +72,16 @@ export function OperationPage({ op }: { op: Operation }) {
       <p><Link href="/modules/reservations/">Test bookings, private feedback and a module update</Link></p>}
     {op.group === 'portfolio' && <p><Link href="/api/portfolio/">Try an offline handover and check a receipt</Link></p>}
     {op.group === 'network' && <p><Link href="/api/network/">Prepare a question and check the practice reply</Link></p>}
+    {op.group === 'household' && <p><Link href="/api/household/">Test a shared time window and a changed booking</Link></p>}
     <h2 id="access">Access</h2>
     {op.requiresSession
       ? <p>Use a <Link href="/api/sessions/">signed-in session</Link> with its cookie and matching <code>X-OpenHealth-Session</code> header.</p>
-      : <p>Use the patient app without a staff session. Send the encrypted question file with <code>credentials: 'omit'</code>. Omit all authorization and session headers.</p>}
+      : op.group === 'household'
+        ? <p>Use the patient app without a staff session. Send the receipt code only in the JSON body with <code>credentials: 'omit'</code>. Omit all authorization and session headers.</p>
+        : <p>Use the patient app without a staff session. Send the encrypted question file with <code>credentials: 'omit'</code>. Omit all authorization and session headers.</p>}
     {op.permissions.length > 0 && <ul className="rights">{op.permissions.map(p => <li key={p}><code>{p}</code></li>)}</ul>}
     {op.group === 'pilot' && (op.endpoint.includes('/coverage/') || op.endpoint.includes('/links')) && <p>Practice administrators only.</p>}
-    {op.group !== 'pilot' && <details className="scope" open={['billing','quota','team','documents','portfolio','network'].includes(op.group)}>
+    {op.group !== 'pilot' && <details className="scope" open={['billing','quota','team','documents','portfolio','network','household'].includes(op.group)}>
       <summary>Contract scope</summary><p>{group.description}</p>
     </details>}
     <h2 id="request">Request</h2>

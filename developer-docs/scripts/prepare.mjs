@@ -12,7 +12,7 @@ const digest = value => createHash('sha256').update(value).digest('hex')
 const { version } = json('../package.json')
 const schema = Number(readFileSync('../docs/roadmap-stand.md', 'utf8').match(/· Schema (\d+) ·/)?.[1])
 assert.equal(schema, 17, 'Review guides for database schema change')
-assert.equal(version, '7.0.0-alpha.1', 'Review guides for application release')
+assert.equal(version, '10.0.0-alpha.1', 'Review guides for application release')
 const groups = []
 const documents = new Map()
 const manifest = '../modules/manifest.schema.json'
@@ -109,8 +109,8 @@ const operations = pages.files.filter(file => file.type === 'page').map(({ path,
   }
 })
 assert.equal(routes.size, 0)
-assert.equal(groups.length, 13, 'Review the contract count in the API overview')
-assert.equal(operations.length, 94, 'Review the operation count in the API overview')
+assert.equal(groups.length, 14, 'Review the contract count in the API overview')
+assert.equal(operations.length, 100, 'Review the operation count in the API overview')
 assert.equal(operations.filter(o => o.endpoint.endsWith('/{patientId}/entries')).length, 3)
 mkdirSync('.generated', { recursive: true })
 writeFileSync('.generated/reference.json', JSON.stringify({ groups, operations }))

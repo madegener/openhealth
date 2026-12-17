@@ -1,0 +1,76 @@
+---
+title: Rehearse a discharge handover
+description: Track three open tasks across six local workspaces. Replay a delivery, trace a corrected result and check what reaches the patient.
+icon: Hospital
+---
+
+Lea Testfall Hafen is going home. Who will make the first visit? Which plan did the pharmacy check? Who will call Lea when the missing result arrives?
+
+Download the **Entlassung** exercise from the project website under **Entwickler**. Extract the archive and open `entlassung.html`. The entire rehearsal runs offline with fictional records. It adds no REST endpoints and needs no SDK or practice login.
+
+The short examples under **Vorproben · Olga und Nelli** use separate records. Compare Olga's two source entries and follow Nelli's order `TEST-L3` through review and closure. Neither record should appear in Lea's handover.
+
+## Follow three open tasks
+
+Choose **Probe beginnen** (Start exercise), then **Drei Aufträge vorbereiten** (Prepare three requests) at **Klinik am Park**. Check the recipients before confirming. The hospital sends report `KLINIK-H9` to **Praxis am Markt**. It requests a visit from **Pflege Nord** and asks the practice to check the plan and the pending result. After delivery, the hospital still has three open tasks. A receipt only confirms that a message arrived.
+
+Before accepting the plan task, ask the hospital a question about report version 1. At the hospital choose **Endbericht ausgeben** (Issue final report), then **Verspätete Kopie simulieren** (Simulate delayed copy). Answer the question. Back at the practice check that version 2 stays current and the answer still refers to version 1.
+
+1. **Visit** · At Pflege Nord return the request with a reason. The hospital keeps responsibility and can ask **Pflege Süd** instead. Accept there with a time. Confirm the agreed visit at the hospital. Two tasks remain open.
+2. **Plan** · At the practice accept the plan task. Compare the practice entry `PLAN-H9-1` (Kreis) with the hospital entry `PLAN-H9-2` (Quadrat). Send a question about the current version to **Apotheke am Tor**. Answer at the pharmacy, then document the check at the practice. A reply about version 1 cannot close version 2. One task remains open.
+3. **Result** · At the practice accept the remaining task and send order `TEST-H9-41` to **Labor West**. Issue `BEF-H9-1` there and deliver it twice. The practice should see one result. Try the namesake record `H9-14` and check that assignment fails. Match `H9-41` and the birth date 18 June 1992. Review the result and record the feedback to Lea. Check that the hospital now has zero open tasks.
+
+Hand over the practice shift from **Team Morgen** to **Team Abend**. Issue correction `BEF-H9-2` at the lab. Only the result task reopens. The old value (7), review and feedback remain in the history. Repeat assignment, review and feedback for the new value (9). Both values use the fictional unit `Testeinheiten`. These fixtures have no clinical meaning.
+
+Inspect what each recipient received. The pharmacy gets one selected plan line and the question. The lab order carries only the message kind and order reference inside its evidence payload. Neither needs Lea's identity or her hospital report.
+
+## Test an interrupted handover
+
+Each workspace has its own event log. In a single browser you can switch between all six. This simulates separate organizations without authenticating their staff. Use a fresh exercise for the following checks.
+
+1. After the hospital requests arrive, choose **Verbindung unterbrechen** (Disconnect). Accept a task at the practice. Under **Postfach → Ausgang** open **Ausgabe prüfen**. Check the recipient and case ID, then save the `Uebergabe-*.json` file.
+2. Switch to the recipient. Under **Ersatzweg per Datei** import the file. Verify the record when prompted. Choose **Eingang übernehmen** and keep the downloaded `Beleg-*.json` receipt.
+3. Choose **Wieder verbinden** (Reconnect) before returning the receipt. Replaying the message must leave the recipient's state unchanged. A conflicting payload under the same ID must fail.
+4. Import the receipt at the sender. A receipt clears a pending delivery at most once. It cannot accept a task, confirm a visit or document feedback.
+
+| What to inspect | Where to start |
+| --- | --- |
+| Sender, addressee, case ID and body of an `openhealth-discharge-v1` message | `shared/discharge-exchange.ts` |
+| Commands, assignment, shift changes and duplicate detection | `shared/discharge.ts` |
+| Version checks on pharmacy replies and corrected lab results | `shared/discharge-evidence.ts` |
+| Replay of one encrypted `openhealth-desk-v1` journal | `shared/discharge-storage.ts` |
+| Personal exports and replacement rules | `shared/discharge-personal.ts` |
+
+For separate devices, start the hospital under **Eine Stelle allein öffnen**. Copy its case ID from **Postfach** to the other workspaces during setup. Use only synthetic data. The transfer messages are readable and unsigned. Before closing, choose **Bestand sichern** in each workspace you need to keep. Each encrypted `.ohstelle` journal restores one workspace. Never send a journal in place of a message.
+
+To pick up just after the correction, choose **Bestand wieder öffnen** in `entlassung.html` and open one of the six sample journals under `Stellen/`. Start with `Praxis-am-Markt.ohstelle` and the public exercise password `Lea-Testuebersicht-9`. Check that the practice still needs to assign, review and report the new result.
+
+## Inspect Lea's copy
+
+Open `uebersicht.html` and load the supplied `Lea.ohsicht` with the public exercise password `Lea-Testuebersicht-9`. The first visit is scheduled with Pflege Süd. The plan and result are still open. Switch from German to English. Compare deadlines, units, source references and the language of the original entries. The organizational profile stays `DE-Organisation 1.0.0`.
+
+The hospital builds an `openhealth-overview-v1` snapshot from its own log. It includes the report and three tasks. The visit time appears after confirmation. The plan and lab details appear only for completed versions. A replacement needs the same case ID, a higher revision and no rollback of the report or task versions.
+
+Choose **Neuen Stand laden** (Load a newer copy) for each file below. Check the changes and accept each replacement before loading the next. All four supplied files share a case ID. A new exercise has its own ID.
+
+| Next file | Open tasks | Expected change |
+| --- | --- | --- |
+| `Lea-Abschluss.ohsicht` | 0 | The plan check and feedback for the first result are complete. |
+| `Lea-Berichtigung.ohsicht` | 1 | The lab task reopens. The old value disappears. |
+| `Lea-Neupruefung.ohsicht` | 0 | Feedback for the corrected result is complete. |
+
+Choose individual items for an `openhealth-emergency-v1` copy. Verify the source and review date in the preview. An unresolved plan or a pending correction must never appear as a confirmed value. Both personal formats use the `openhealth-overview-lock-v1` envelope when saved with a password. Choose a separate password of at least 14 characters for the selected copy. Open `Auszug.ohhilfe` in the same viewer and verify which details it contains. Lock the viewer and check that personal details disappear. An older printout remains unchanged.
+
+## Keep the readers with the exercise
+
+The 9.0 exercise keeps database schema 17. Version 8.0 cannot read the new workspace or personal files. Retain both 9.0 HTML readers if you return to an earlier application version. A server backup excludes the offline files. Follow `docs/wartung.md` in the project for the separate [demo](/start/demo/) backup and restore checks.
+
+In a [local development checkout](/start/development/) with Node.js 24 and Python 3, run the following after `npm ci`. The recovery test compares six restored journals against the original case. The packaging script writes a new archive under `output/`. Pass an empty destination directory as an argument for a repeat build.
+
+```sh
+node --import tsx --test web/discharge*.test.ts
+npm run test:discharge-recovery
+npm run entlassung:paket
+```
+
+The exercise tests software behavior. Clinical review, trials with partner organizations and usability tests with patients are still pending. For the separate appointment workflow, see [Rehearse an appointment change](/api/household/).

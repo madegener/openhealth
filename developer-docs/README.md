@@ -36,6 +36,12 @@ The [document handover](content/docs/api/portfolio.mdx) connects issuer operatio
 
 The [appointment question exercise](content/docs/api/network.mdx) covers the encrypted patient app transfer and manual handover. Review it against `../shared/home-network.ts` and `../server/openapi-network.json`. Check that the delivery page omits staff authentication instructions, both staff operations still require the session, and all three appear in search. Test the distinction between receipt, reply and a clinician’s separate record entry.
 
+The [Home appointment exercise](content/docs/api/household.mdx) separates private arrangements from a request to the practice and a confirmed change. Review the four patient routes and two staff routes against `../server/openapi-household.json` and the file types in `../shared/household-office.ts`. Check the example rule in the extracted SDK using `node sdk.cjs rule beispiele/abfahrtsregel.json`. The export test verifies the reminder count, lack of device calls, rejection of extra fields and the expected access instructions for every route.
+
+The [country profile guide](content/docs/modules/country-profiles.mdx) covers the six synthetic country profiles in the offline SDK, the rule change on 15 January 2027 and the handover to Team C. Run `npm run check` to validate the published ZIP in a fresh directory, including an invalid profile and an invalid upgrade. The separate practice exercise is available from the project website.
+
+The [discharge handover exercise](content/docs/modules/discharge.mdx) follows a synthetic case across six local workspaces. Check its event log, message types, evidence and personal files against `../shared/discharge*.ts`. The exercise has its own offline archive. It adds no REST operations or SDK commands.
+
 ## German certification checklist
 
 Start with the [physiotherapy pilot](content/docs/germany/physiotherapy.mdx) and [checklist](content/docs/germany/index.mdx). Keep each unchecked ID stable and supply one corresponding row with timing, owner and requested evidence in its guide. Use the existing four-column table format. Keep the chapters in plain Markdown, apart from the download link. The [handbook builder](scripts/germany.mjs) follows the section metadata and generates `downloads/germany-certification.md` with a prefilled planning log and all nine guides. Run `npm run prepare:docs` after edits during development to refresh it.
@@ -53,7 +59,7 @@ node -e "const c=require('../server/openapi-modules.json'); console.log(require(
 ```
 
 - `scripts/prepare.mjs` resolves local references, skips path aliases and generates pages through Fumadocs OpenAPI. Keep the inventory counts in the script and [reference overview](content/docs/api/reference/index.mdx) in sync. The module preview belongs to the pilot contract. Keep the three entry variants and the five mapped quota slugs stable. Reservation feedback uses the generic entry variant. `lib/source.ts` combines operation pages with MDX for the sidebar, page routes, search and sitemap.
-- The [SDK builder](../scripts/sdk-kit.mjs) generates a fresh kit from the application sources. Only its inventory and checksums enter the ZIP. Review the application and schema version assertions on upgrades, remove obsolete generated archives from `public/downloads/` and check the new tutorial output. The German project site's separate SDK download has its own release cycle.
+- The [SDK builder](../scripts/sdk-kit.mjs) generates a fresh kit from the application sources. Only its inventory and checksums enter the ZIP. Review the application and schema version assertions on upgrades, remove obsolete generated archives from `public/downloads/` and check the new tutorial output. For the current release compare the generated archive byte for byte with the SDK download in `../website/public/`.
 
 ## Publication
 

@@ -1,0 +1,81 @@
+---
+title: Compare two country profiles
+description: Build a synthetic physiotherapy receipt, check a regional rule on either side of its effective date and verify a change of maintainer.
+icon: Globe
+---
+
+Nora Testfall Ufer has six physiotherapy appointments. One session moves from 13 to 14 January 2027. On the following day a regional rule changes. How can two practices agree on six confirmed sessions and still produce different receipts?
+
+The 10.0 exercise uses the German example **DE** and a fictional island, **Insel Auen (XZ)**. All codes and records are synthetic. Neither receipt is valid for billing or proof of treatment. The file contract adds no REST routes or database migrations.
+
+## Decide who owns each field
+
+| Responsibility | Owner | Invariant |
+| --- | --- | --- |
+| Appointment | Core | Keep the original instant, cancellation and replacement link. Count six confirmed sessions. |
+| Service receipt | Physiotherapy module | Include one line per confirmed session. Six sessions of 30 minutes total 180 minutes. |
+| Local presentation and test code | Country profile | Format the address, number and time. Select the rule for the local service day. |
+| Language | Reader | Choose German or English labels without changing the profile or the underlying data. |
+
+For a session at `2027-01-15T09:00:00.000Z`, the DE reader shows **15.01.2027, 10:00** in `Europe/Berlin`. The XZ reader shows **2027-01-15, 09:00** in `Atlantic/Reykjavik`. Switching either reader to English keeps its chosen time zone. At `2027-01-14T23:30:00Z` the local service day has already changed in Berlin, but the XZ example is still on the previous day.
+
+## Validate a profile offline
+
+[Download the SDK](/modules/quickstart/), extract it and open a terminal in the directory containing `sdk.cjs`. With Node.js 24, run these checks without a practice account or a connection to another installation.
+
+```sh
+node sdk.cjs diagnose
+node sdk.cjs country beispiele/country/xz-1.1.0.json
+node sdk.cjs country beispiele/country/xz-1.0.0.json beispiele/country/xz-1.1.0.json
+node sdk.cjs country beispiele/country/xz-1.1.0.json beispiele/country/xz-1.1.1.json
+```
+
+The diagnostic covers three versions of each profile and lists the responsibilities under `responsibilities`. A `country` report has format `openhealth-country-check-v1`. Inspect the file digest, the effective rules in `checks` and the maintenance contact. With two arguments the current version comes first, followed by its proposed replacement.
+
+| Service day | Rule version | DE code | XZ code |
+| --- | --- | --- | --- |
+| 14 January 2027 | 1.0.0 | DE-A | XZ-1 |
+| 15 January 2027 | 1.1.0 | DE-B | XZ-2 |
+
+`from` is inclusive and `until` is exclusive. The first release stops at 15 January. Without the second release no code applies on that day. Version 1.1.1 changes the label for the local identifier and retains both rules. For XZ, check that `previous.teamChanged` is true, `retainedRules` is 2 and `retainedTests` is 5. The proposed maintainer is Team C. The test address ends in `.invalid`. The report still says `liveApproval: false`.
+
+### Try a failing change
+
+Copy `beispiele/country/xz-1.1.1.json` to `candidate.json` beside `sdk.cjs`. Edit the source text of the first rule in the copy, leaving the test codes and dates alone.
+
+```sh
+node sdk.cjs country candidate.json
+node sdk.cjs country beispiele/country/xz-1.1.0.json candidate.json
+```
+
+The first command validates the candidate in isolation. The second must fail because the update rewrites the recorded source of a past rule. Revert that edit and try changing the label under `labels.en.regionalId` instead. Leave the packaged files intact so that `diagnose` can verify them again.
+
+The data contract `openhealth-country-v1` accepts a single UTF-8 JSON file up to 64 KiB with empty permissions and dependencies. Start with `modules/country.schema.json`. Read `source/shared/country-profile.ts` for the additional checks on calendar days, contiguous rule periods, tests at each boundary and upgrade compatibility.
+
+## Run the two practices offline
+
+The project website offers the separate **Landesmodule** archive under **Entwickler**. Extract it and open `landesmodule.html` in a browser. Use separate windows or devices for the two practices.
+
+1. Choose **Deutschland** at one practice and **Insel Auen** at the other. Select **Serie planen**. Cancel 13 January with **Termin absagen**. Select **Ersatz einplanen** for 14 January.
+2. Confirm the first three sessions with **Sitzung bestätigen**. Open **Regelwechsel prüfen**, compare the existing and proposed rules, confirm the review and choose **Freigeben**. Confirm the remaining three sessions.
+3. Choose **Beleg erstellen**. Look for `DE-0042` and `XZ-0042`, three sessions under each rule and the same replacement link. Verify that only the documented regional fields differ.
+4. Under **Vergleich**, select **Prüfergebnis speichern** in both windows. Load the other practice’s result with **Prüfergebnis einlesen**. To repeat the check with fixtures, load `Ergebnisse/XZ.ohvergleich` in DE and `Ergebnisse/DE.ohvergleich` in XZ.
+
+The local `openhealth-country-receipt-v1` includes the presentation fields. The unsigned `openhealth-country-comparison-v1` omits the patient’s address, local identifier and full receipt. The reader rebuilds a reference from the known profile and sample series. See `shared/country-lab.ts` in the application for the complete list of expected differences.
+
+## Check the handover and the return path
+
+In the island exercise open **Pflegewechsel → Korrektur prüfen**. Use the built-in release or load `Module/XZ-1.1.1.ohland`. Check the incoming team, its key and contact, the maintenance period and the changed label. Confirm both checks and choose **Freigeben**. Compare **Original 1.1.0** with **Vorschau 1.1.1** on the receipt. Return to **Pflegewechsel → Rückwechsel prüfen** and check the team and key again. Choose **Vorversion wiederherstellen** and verify that the original receipt is unchanged.
+
+A practice uses signed test releases in format `openhealth-country-release-v1`. The reader verifies the predecessor digest and the proposed release signature. Switching teams also requires the outgoing team's handover signature for the specific new profile, key and predecessor. The offline SDK checks profile data separately. Its JSON report cannot authorize a transfer.
+
+## Repeat from source
+
+In a clean application checkout with dependencies installed, build the exercise and run the independent package checks.
+
+```sh
+npm run landesmodule:paket
+npm run test:country-build
+```
+
+For a comparison across two build machines, follow `docs/landesmodule-paketbau.md`. See `docs/landesmodule-serverprobe.md` before using `npm run test:country-recovery` on an isolated test system. Retain the matching profiles separately from the practice database. These checks simulate separate teams. A second maintainer, a real regional partner and a local review of the workflow are still required.

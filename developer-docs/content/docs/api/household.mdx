@@ -1,0 +1,78 @@
+---
+title: Rehearse an appointment change
+description: Compare travel times, request a slot, handle a proposed change and test a departure rule offline.
+icon: House
+---
+
+Maja has a confirmed 10:30 appointment. Her brother agreed to pick her up at 10:00. The practice suggests 11:30. Test what happens to the booking, the ride and the reminder as each person answers.
+
+The German OpenHealth Haushalt 8.0 exercise runs offline in a browser. Use synthetic data throughout. The separate API exercise needs a local test installation with the appointment portal enabled and pilot simulation off.
+
+## Check the existing ride
+
+1. Unpack the exercise. Open `unterlagen.html` locally and load `Maja.ohmappe` with the public example password `Maja-Testmappe-8`. Under **Haushalt → Tagesplan** check the 30-minute journey and **Zugesagt · Bruder**.
+2. Select `01-Vorschlag.json` in **Termindatei**. Review the source, booking identifier and proposed time before choosing **Termin übernehmen**. The proposal leaves the 10:00 departure and pickup in place.
+3. Repeat with `02-Umbuchung.json`. The confirmed departure is now 11:00. Under **Begleitung → Abholung**, the previous pickup moves to **Frühere Abholungen**. Contact the driver about the change.
+4. Ask again using a private label and a neutral meeting point such as **Am Tor**. Check **Anfrage prüfen**. Only the day, pickup time and meeting point appear in the request. Confirm the preview, choose **Anfrage speichern** and use **Mappe sichern** to retain the current state.
+5. Give the other person `Anfrage.json` and the one-request code from **Übergabecode anzeigen** through separate channels. Open `begleitung.html` in another browser. Use the request and its 64-character code, choose **Zusagen** or **Absagen**, review and save `Antwort.json`. Return only this file.
+6. Import the response under **Antwort der Begleitperson**. A reply for an earlier request cannot confirm the new ride. Try declining after accepting. The ride ends and the practice booking stays in place. A replacement needs a fresh invitation.
+
+The companion files use AES-GCM with a new random key for each request. Someone with the file and its code can read it and generate a reply. Confirm the recipient separately. A withdrawal cannot erase copies already handed over. To practise a phone call, choose **Persönlich anfragen** and confirm the answer manually instead.
+
+## Find a time together
+
+Under **Begleitung → Zeitfenster**, the example combines Maja’s 09:00–12:00 with her brother’s 11:00–14:00. Expect 11:00–12:00. To repeat the comparison, remove it with **Vergleich beenden**, enter up to eight intervals for one day and share a new request. The companion sees only the day and can offer selected times or decline.
+
+Choose a range within the overlap, select **Terminwunsch prüfen**, confirm it and save `Terminwunsch.json`. This unsigned, unencrypted file contains just the following fields.
+
+```json
+{
+  "format": "openhealth-wish-v1",
+  "synthetic": true,
+  "day": "2026-12-18",
+  "start": "11:00",
+  "end": "12:00"
+}
+```
+
+The practice receives no private schedules, pickup details, reasons for unavailable times or companion codes. Exporting a file leaves the practice calendar untouched.
+
+## Request a slot in the patient app
+
+For the API exercise, choose a future date within the next 180 days in German local time. Update the example date if needed. Keep this exercise separate from the sample booking above.
+
+1. In **Terminwunsch aus Home**, choose the wish file. The app compares it with available slots locally. Choose **Zeitraum anfragen**, add synthetic contact details, review the selection and confirm **Anfrage senden**.
+2. [Submit the wish](/api/reference/household/submitPortalWish/) sends `wish.date` from the local `day`, plus `wish.start`, `wish.end`, `contact`, `confirmed: true` and a fresh `code` of 24 random bytes encoded as 48 lowercase hex characters. Keep the receipt code private. Repeat an interrupted request with the identical body and code. HTTP 201 acknowledges receipt. A booking still needs an offer, acceptance and final staff confirmation.
+3. [Check the request](/api/reference/household/checkPortalRequest/) with **Stand prüfen**. In the staff app, open **Terminportal → Anfrage prüfen** and offer an available slot. Accept it in the patient app. Have reception compare the synthetic patient details and confirm the booking.
+
+Use `credentials: 'omit'` for all four patient operations. Send the receipt code only in the JSON body. Keep it out of URLs, logs and Home files. This code grants access to the request. A companion code serves a separate purpose.
+
+## Change the confirmed booking
+
+| Who | Operation | Check |
+| --- | --- | --- |
+| Reception | [List eligible bookings](/api/reference/household/listPortalBookings/) | Find the booked request. Use the current request, patient and appointment revisions. |
+| Reception | [Manage the change](/api/reference/household/managePortalMove/) | Choose `offer` with another released slot of the same type. The original slot stays booked. |
+| Patient | [Respond to the proposal](/api/reference/household/answerPortalMove/) | Supply the receipt code, current revision, `accept` and `confirmed: true`. Declining removes the proposal. Accepting still leaves the original slot in place. |
+| Reception | [Complete the change](/api/reference/household/managePortalMove/) | Refresh all three revisions. After acceptance, use `commit` to move the same calendar entry. Use `withdraw` to remove a proposal. Reserve `phone` for requests originally taken by phone. |
+| Patient | [Export the appointment](/api/reference/household/exportPortalAppointment/) | Check the current state. Choose **Termin für Home speichern** and review the file in Home before accepting it. |
+
+If the receipt includes `review: true`, the proposal needs staff review. Export stays blocked while this flag is present or the proposed slot is unavailable. Check the latest confirmed time directly with the practice before using an older reminder.
+
+Staff need a [signed-in session](/api/sessions/) with practice-wide access and all three permissions shown on the staff operations. Keep the same `Idempotency-Key` and body for a retry of the same staff write. On HTTP 409, fetch the current state and review the conflict. HTTP 423 means access is blocked during pilot simulation.
+
+The unsigned `openhealth-appointment-v1` file carries a booking-specific ID, revision, status, date and time. Only `proposed` includes the alternate time in `proposal`. A cancellation has a file revision one higher than the retrieval revision. Check the source and contents separately. The ID grants no server access. After a confirmed change, arrange the new pickup separately.
+
+## Preview a departure rule
+
+From the [extracted SDK](/modules/quickstart/), run the offline example with Node.js 24.
+
+```sh
+node sdk.cjs rule beispiele/abfahrtsregel.json
+```
+
+Expect four rows for three appointments. A new time replaces the first row. The 11:30 appointment leaves a reminder at 11:00. A cancellation removes one reminder and quiet hours suppress the early departure. Verify `pending: 1`, `deviceCalls: 0` and `liveApproval: false`.
+
+In **Haushalt → Regeln**, change **Wegezeit in Minuten**, choose **Regel prüfen** and review the preview. Save the rule, then use **Regel exportieren**. Run `node sdk.cjs rule Abfahrtsregel.json` from the kit with the exported file. A template carries travel time, quiet hours and requested outputs. Extra fields such as device IDs cause rejection.
+
+The reminder list works without a home controller. The optional local Home Assistant adapter requires explicit device assignment and a separate review. The SDK leaves all outputs unassigned. A button can acknowledge or postpone a personal reminder. It cannot accept a ride, confirm attendance or move a booking.

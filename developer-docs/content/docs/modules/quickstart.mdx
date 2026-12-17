@@ -62,5 +62,13 @@ Save any output **outside** the module directory. The tool accepts only the mani
 node sdk.cjs probe equipment > equipment-result.json
 ```
 
+## Try a departure rule
+
+Run `node sdk.cjs rule beispiele/abfahrtsregel.json` in the extracted kit. Expect one remaining reminder and zero device calls. [Review the timeline and rehearse a change](/api/household/) using the synthetic Home exercise.
+
+## Compare two country profiles
+
+Use the same kit to [check a regional rule change](/modules/country-profiles/). Compare the results for 14 and 15 January 2027, then test a handover to another maintenance team.
+
 Now [inspect the manifest fields](/modules/manifest/), [install the module in an isolated demo](/modules/lifecycle/) or [test two simultaneous bookings](/modules/reservations/).
 

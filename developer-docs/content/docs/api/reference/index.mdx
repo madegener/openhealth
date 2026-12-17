@@ -1,6 +1,6 @@
 ---
 title: API reference
-description: Browse 94 operations from thirteen versioned OpenAPI contracts for REST API v1.
+description: Browse 100 operations from fourteen versioned OpenAPI contracts for REST API v1.
 icon: BookOpen
 ---
 
@@ -30,9 +30,11 @@ The [group reservation example](/modules/reservations/) saves personal feedback 
 
 The [personal document example](/api/portfolio/) uses three practice endpoints to list, preview and issue copies. The offline reader and the receiving program exchange files separately.
 
-In the [appointment question example](/api/network/), staff invite a patient, review a question and decide whether to make a record entry. Only the patient app delivery route accepts the encrypted file without a staff session.
+In the [appointment question example](/api/network/), staff invite a patient, review a question and decide whether to make a record entry. The patient app delivery route accepts the encrypted file without a staff session.
 
-The application is an alpha. The thirteen contracts document **part** of its HTTP surface. Their individual versions can predate the current application. Local references are resolved at build time. For example, the module contract links to the pilot contract for preview and upgrade. The five quota operations use stable documentation names because the source has no operation IDs.
+The [Home appointment exercise](/api/household/) covers four patient operations using a receipt code and two staff operations for proposing and completing a change. The offline readers exchange ride arrangements separately.
+
+The application is an alpha. The fourteen contracts document **part** of its HTTP surface. Their individual versions can predate the current application. Local references are resolved at build time. For example, the module contract links to the pilot contract for preview and upgrade. The five quota operations use stable documentation names because the source has no operation IDs.
 
 The [health check](/start/demo/#check-the-connection) and [session bootstrap](/api/sessions/) are covered in guides. Internal maintenance, marketplace and other patient app routes have no dedicated contract here. Check `server/README.md` (German), the router and its tests for behavior outside the published contracts. The reference is read-only. Run requests in your own isolated environment.
 

@@ -30,6 +30,27 @@ for (const path of paths) {
 }
 const guides = readdirSync('content/docs', { recursive: true }).filter(file => file.endsWith('.mdx'))
 assert.equal(paths.length, guides.length + operations.length)
+// Syntax highlighting splits shell commands across spans.
+const country = pages.get('/modules/country-profiles/').match(/<article\b[^>]*>([\s\S]*?)<\/article>/)[1].replace(/<[^>]*>/g, '')
+assert.ok(search.includes('"page_id":"/modules/country-profiles"'))
+assert.ok(pages.get('/').includes('href="/modules/country-profiles/"'))
+for (const token of ['landesmodule.html', 'openhealth-country-v1', 'openhealth-country-check-v1',
+  'openhealth-country-receipt-v1', 'openhealth-country-comparison-v1', 'openhealth-country-release-v1',
+  'Module/XZ-1.1.1.ohland', 'Ergebnisse/DE.ohvergleich', 'Ergebnisse/XZ.ohvergleich',
+  'DE-0042', 'XZ-0042', 'landesmodule:paket', 'test:country-build', 'test:country-recovery',
+  'node sdk.cjs country beispiele/country/xz-1.1.0.json beispiele/country/xz-1.1.1.json']) {
+  assert.ok(country.includes(token), 'Missing regional example ' + token)
+}
+const discharge = pages.get('/modules/discharge/').match(/<article\b[^>]*>([\s\S]*?)<\/article>/)[1].replace(/<[^>]*>/g, '')
+assert.ok(search.includes('"page_id":"/modules/discharge"'))
+assert.ok(pages.get('/').includes('href="/modules/discharge/"'))
+for (const token of ['entlassung.html', 'uebersicht.html', 'Lea.ohsicht', 'Auszug.ohhilfe', 'Lea-Testuebersicht-9',
+  'Lea-Abschluss.ohsicht', 'Lea-Berichtigung.ohsicht', 'Lea-Neupruefung.ohsicht',
+  'Praxis-am-Markt.ohstelle', 'test:discharge-recovery', 'entlassung:paket',
+  'Klinik am Park', 'Praxis am Markt', 'Pflege Nord', 'Pflege Süd', 'Apotheke am Tor', 'Labor West',
+  'BEF-H9-2', 'openhealth-discharge-v1', 'openhealth-overview-v1', 'openhealth-emergency-v1']) {
+  assert.ok(discharge.includes(token), 'Missing discharge exercise step ' + token)
+}
 const reservations = operations.filter(op => op.group === 'reservations')
 assert.equal(reservations.length, 5)
 const guide = pages.get('/modules/reservations/')
@@ -64,7 +85,9 @@ assert.equal(network.length, 3)
 assert.ok(exercise.includes('testpraxis.html') && exercise.includes('Einladung-West.json'))
 assert.ok(exercise.includes('openhealth-question-v1') && exercise.includes('openhealth-answer-v1'))
 assert.ok(search.includes('"page_id":"/api/network"'))
-assert.deepEqual(operations.filter(op => !op.requiresSession).map(op => op.slug), ['deliverAppointmentQuestion'])
+const patientOperations = ['answerPortalMove', 'checkPortalRequest', 'exportPortalAppointment', 'submitPortalWish']
+assert.deepEqual(operations.filter(op => !op.requiresSession).map(op => op.slug).sort(),
+  [...patientOperations, 'deliverAppointmentQuestion'].sort())
 for (const op of network) {
   const route = '/api/reference/network/' + op.slug + '/'
   assert.ok(exercise.includes(route), route)
@@ -92,6 +115,39 @@ for (const name of ['invite','import','answer','withdraw','note']) {
   assert.ok(action.required.includes(field) && action.properties[field].const === true)
 }
 assert.ok(actions.get('note').required.includes('content'))
+const home = pages.get('/api/household/')
+assert.ok(home.includes('begleitung.html') && home.includes('Terminwunsch.json') && home.includes('Maja-Testmappe-8'))
+assert.ok(search.includes('"page_id":"/api/household"'))
+const household = operations.filter(op => op.group === 'household')
+assert.deepEqual(household.map(op => op.slug).sort(), [...patientOperations, 'listPortalBookings', 'managePortalMove'].sort())
+for (const op of household) {
+  const route = '/api/reference/household/' + op.slug + '/'
+  const html = pages.get(route)
+  assert.ok(home.includes(route) && html.includes('href="/api/household/"'), route)
+  assert.equal(html.includes('X-OpenHealth-Session'), op.requiresSession)
+  assert.ok(op.responses['423'])
+  if (op.requiresSession) {
+    assert.deepEqual([...op.permissions].sort(), ['core.calendar.manage', 'core.calendar.read', 'core.patients.read'])
+  } else {
+    assert.ok(html.includes('without a staff session') && html.includes('receipt code only in the JSON body'))
+    assert.deepEqual(op.permissions, [])
+    const schema = op.body.content['application/json'].schema
+    assert.ok(schema.required.includes('code'))
+    assert.equal(schema.properties.code.pattern, '^[0-9a-f]{48}$')
+    assert.equal(schema.additionalProperties, false)
+    if (op.slug !== 'checkPortalRequest') {
+      assert.ok(schema.required.includes('confirmed') && schema.properties.confirmed.const === true)
+    } else {
+      assert.equal(op.responses['200'].content['application/json'].schema.properties.review.const, true)
+    }
+    if (op.slug === 'exportPortalAppointment') {
+      const file = op.responses['200'].content['application/json'].schema
+      assert.equal(file.properties.format.const, 'openhealth-appointment-v1')
+      assert.equal(file.properties.synthetic.const, true)
+      assert.ok(!file.properties.code && !file.properties.contact)
+    }
+  }
+}
 for (const op of operations) {
   const path = '/api/reference/' + op.group + '/' + op.slug + '/'
   const html = pages.get(path)
@@ -176,6 +232,40 @@ try {
   execFileSync('unzip', ['-q', archive], { cwd })
   const run = (...args) => JSON.parse(execFileSync(process.execPath, ['sdk.cjs', ...args], { cwd, encoding:'utf8' }))
   const diagnosis = run('diagnose')
+  assert.ok(files.includes('modules/country.schema.json'))
+  assert.equal(diagnosis.country.length, 6)
+  assert.equal(diagnosis.responsibilities.length, 3)
+  for (const [prefix, oldCode, newCode] of [['de', 'DE-A', 'DE-B'], ['xz', 'XZ-1', 'XZ-2']]) {
+    const file = revision => 'beispiele/country/' + prefix + '-' + revision + '.json'
+    const baseline = file('1.0.0')
+    const second = file('1.1.0')
+    const candidate = file('1.1.1')
+    const change = run('country', baseline, second)
+    assert.equal(change.format, 'openhealth-country-check-v1')
+    assert.equal(change.country, prefix.toUpperCase())
+    assert.equal(change.liveApproval, false)
+    assert.equal(change.checks.find(c => c.day === '2027-01-14').code, oldCode)
+    assert.equal(change.checks.find(c => c.day === '2027-01-15').code, newCode)
+    const handover = run('country', second, candidate)
+    assert.equal(handover.previous.teamChanged, prefix === 'xz')
+    assert.equal(handover.previous.retainedTests, 5)
+    assert.equal(handover.previous.retainedRules, 2)
+  }
+  const originalProfile = 'beispiele/country/xz-1.1.0.json'
+  const updated = JSON.parse(read(join(cwd, 'beispiele/country/xz-1.1.1.json')))
+  const testProfile = (...args) => {
+    writeFileSync(join(cwd, 'candidate.json'), JSON.stringify(updated))
+    return spawnSync(process.execPath, ['sdk.cjs', 'country', ...args, 'candidate.json'], { cwd, encoding:'utf8' }).status
+  }
+  const originalSource = updated.rules[0].source
+  updated.rules[0].source = 'Different test source'
+  assert.equal(testProfile(), 0)
+  assert.equal(testProfile(originalProfile), 1)
+  updated.rules[0].source = originalSource
+  updated.labels.en.regionalId = 'Synthetic ID'
+  assert.equal(testProfile(originalProfile), 0)
+  updated.permissions.push('core.records.read')
+  assert.equal(testProfile(), 1)
   run('new', 'equipment', 'Equipment checkout')
   assert.equal(run('check', 'equipment').sdk, release.version)
   const probe = () => run('probe','equipment').checks.map(c => c.result)
@@ -202,7 +292,21 @@ try {
   for (const order of group.steps[0].checks) {
     assert.deepEqual(order.map(row => row.result), ['Gebucht', 'Warteliste'])
   }
-  console.log('SDK', release.version, 'passed the tutorial, deliberate failure, repair, reservations and Academy exercises')
+  const rule = 'beispiele/abfahrtsregel.json'
+  const result = run('rule', rule)
+  const sha256 = createHash('sha256').update(readFileSync(join(cwd, rule))).digest('hex')
+  assert.deepEqual(result, { ...diagnosis.household, sha256 })
+  assert.equal(result.format, 'openhealth-rule-check-v1')
+  assert.equal(result.liveApproval, false)
+  assert.equal(result.deviceCalls, 0)
+  assert.equal(result.pending, 1)
+  assert.deepEqual(result.scenarios.filter(row => !row.skipped).map(row => row.departure), ['18.12.2026 · 11:00 Uhr'])
+  assert.deepEqual(result.unassigned, ['display', 'light', 'button'])
+  writeFileSync(join(cwd, 'invalid-rule.json'), JSON.stringify({ ...JSON.parse(read(join(cwd, rule))), deviceId: 'sample' }))
+  const rejected = spawnSync(process.execPath, ['sdk.cjs', 'rule', 'invalid-rule.json'], { cwd, encoding:'utf8' })
+  assert.equal(rejected.status, 1)
+  assert.match(rejected.stderr, /Vorlage ungültig/)
+  console.log('SDK', release.version, 'passed the tutorial, deliberate failure, repair, reservations, Academy, household rule and country profile tests')
 } finally {
   rmSync(cwd, { recursive: true, force: true })
 }
