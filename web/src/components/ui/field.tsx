@@ -19,11 +19,12 @@ export function FieldSet({ columns, className, ...props }: ComponentProps<'field
   return <fieldset data-slot="fieldset" className={cn(columns && fieldGrid, className)} {...props}/>
 }
 
+export const labelStyles = 'tw:min-w-0 tw:text-[13px] tw:font-[550] tw:text-[color:var(--charcoal)]'
+
 export function Label({ className, button, ...props }: ComponentProps<typeof LabelPrimitive> & {
   button?: 'default' | 'outline'
 }) {
-  return <LabelPrimitive data-slot="label" className={cn(button ? buttonVariants({variant:button}) :
-    'tw:min-w-0 tw:text-[13px] tw:font-[550] tw:text-[color:var(--charcoal)]', className)} {...props}/>
+  return <LabelPrimitive data-slot="label" className={cn(button ? buttonVariants({variant:button}) : labelStyles, className)} {...props}/>
 }
 
 export function FormActions({ as: Tag = 'footer', className, ...props }: Omit<ComponentProps<'footer'>, 'ref'> & { as?: 'footer' | 'div' }) {

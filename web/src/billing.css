@@ -33,7 +33,7 @@
   font-size:13px; border-bottom:1px solid var(--line); padding:12px 0 }
 .bill-tr>:first-child { text-align:left }
 .bill-tr small { display:block; font-size:12px; margin:2px 0 }
-.bill-heading { font-size:12px; padding:7px 0 }
+.bill-heading { padding:7px 0 }
 .bill-totals { display:grid; gap:5px; margin:14px 0 8px auto; width:min(245px,100%) }
 .bill-totals div { display:flex; align-items:center; justify-content:space-between; gap:5px }
 .bill-totals div:last-child,.bill-totals div:last-child dt { font-size:16px; font-weight:620; color:inherit }

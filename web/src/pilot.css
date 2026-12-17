@@ -12,7 +12,6 @@
 .pilot-tabs { gap:3px 20px; border-bottom:1px solid var(--border) }
 .pilot-tabs button { font-size:13.5px; font-weight:540; padding:9px 0; color:#506078; border-bottom:2px solid transparent }
 .pilot-tabs button[aria-pressed=true],.pilot-tabs button:hover { color:#1d54c6; border-color:currentColor }
-.pilot-card { border:1px solid var(--border); border-radius:14px; padding:clamp(16px,2.1vw,26px); box-shadow:var(--shadow); min-width:0; background:#fff }
 .pilot-flow { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-content:start }
 .pilot-columns { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr); gap:16px; align-items:start }
 .pilot-caption { font-size:12.5px; color:#53637a }

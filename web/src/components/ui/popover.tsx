@@ -1,10 +1,14 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { Button as Trigger } from 'react-aria-components/Button'
 import { Group } from 'react-aria-components/Group'
 import { cn } from '@/lib/utils'
 import { buttonVariants } from './button'
 
-export const popoverStyles = 'pop-content tw:absolute tw:top-[calc(100%+7px)] tw:z-[15] tw:max-h-[min(65dvh,520px)] tw:min-w-[200px] tw:overflow-auto tw:rounded-[11px] tw:border tw:border-solid tw:border-(--line) tw:bg-background tw:p-[5px] tw:whitespace-nowrap tw:[box-shadow:var(--floating)]'
+const popoverStyles = 'pop-content tw:absolute tw:top-[calc(100%+7px)] tw:z-[15] tw:max-h-[min(65dvh,520px)] tw:min-w-[200px] tw:overflow-auto tw:rounded-[11px] tw:border tw:border-solid tw:border-(--line) tw:bg-background tw:p-[5px] tw:whitespace-nowrap tw:[box-shadow:var(--floating)]'
+
+export function PopoverContent({className, ...props}: Omit<ComponentProps<typeof Group>, 'className'> & {className?: string}) {
+  return <Group data-slot="popover-content" className={cn(popoverStyles, className)} {...props}/>
+}
 
 // Keep the panel inside its toolbar or sidebar so it shares the local focus boundary and responsive placement.
 export function Popover({button, label, children, className, align = 'right', variant = 'outline'}: {
@@ -46,9 +50,8 @@ export function Popover({button, label, children, className, align = 'right', va
         keyboard.current=event.pointerType === 'keyboard' || event.pointerType === 'virtual'
         setOpen(o=>!o)
       }}>{button}</Trigger>
-    {open && <Group id={panel} aria-label={label} data-slot="popover-content"
-      className={cn(popoverStyles, align)}>
+    {open && <PopoverContent id={panel} aria-label={label} className={align}>
       {children(dismiss)}
-    </Group>}
+    </PopoverContent>}
   </div>
 }

@@ -13,7 +13,8 @@
 .hm-tools {margin-bottom:14px}
 .hm-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(268px,31%,360px);gap:18px;align-items:start}
 .hm-flow,.hm section,.hm-person,.hm-totals,.hm-detail,.hm-messages,.hm-line {display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
-.hm section,.hm .hm-panel {padding:18px;border:1px solid var(--border);border-radius:14px;background:white;box-shadow:var(--shadow);min-width:0}
+.hm section {padding:18px}
+.hm section,.hm .hm-panel {border:1px solid var(--border);border-radius:14px;background:white;box-shadow:var(--shadow)}
 .hm-row {gap:8px;font-size:13px}
 .hm-row>:first-child {margin-right:auto}
 .hm-row input[type=date] {width:152px}
@@ -30,7 +31,7 @@
 .hm-lookup:last-child div[role=listbox] {right:0}
 .hm-lookup button,.hm-choice>button,.hm-messages button {display:block;text-align:left;padding:10px;font-size:13px;line-height:1.45;width:100%;white-space:normal}
 .hm-lookup button[aria-selected=true] {background:var(--tint)}
-.hm .hm-panel {position:sticky;top:14px;display:grid;gap:14px;padding:0;max-height:calc(100dvh - 130px);grid-template-rows:auto auto minmax(0,1fr) auto;overflow:auto}
+.hm .hm-panel {min-width:0;position:sticky;top:14px;display:grid;gap:14px;padding:0;max-height:calc(100dvh - 130px);grid-template-rows:auto auto minmax(0,1fr) auto;overflow:auto}
 .hm-person {background:#e8f6f3;border-radius:13px 13px 0 0;padding:16px;gap:5px}
 .hm-person .hm-row {color:#14645c;flex-wrap:nowrap;margin-bottom:5px}
 .hm-person .hm-row b {margin-right:auto}
@@ -40,11 +41,13 @@
 .hm-foot button {width:100%}
 .hm-messages {overflow:auto}
 .hm-messages b {display:block;font-size:11px;margin-bottom:2px}
-.hm-messages button,.hm-inset,.hm-warn,.hm-tags b,.hm-ok {border-radius:8px;background:#f1f5fa;color:#3c516c;padding:10px;font-size:13px}
+.hm-messages button,.hm-inset,.hm-warn,.hm-tags b,.hm-ok {border-radius:8px}
+.hm-inset,.hm-warn,.hm-ok {padding:10px;font-size:13px}
+.hm-messages button,.hm-warn {background:#f1f5fa;color:#3c516c}
 .hm .hm-block {color:#932538;background:#fff0f2}
 .hm .hm-correct,.hm .hm-warn,.hm-modal .hm-warn {color:#805212;background:#fff6e3}
 .hm-tags b,.hm-ok,.hm-inset {background:#e5f6ef;color:#135f51}
-.hm-tags b {padding:4px 8px}
+.hm-tags b {padding:4px 8px;font-size:13px}
 .hm progress {width:100%;height:8px;display:block;accent-color:#147d70}
 .hm section.hm-choice {background:#f1f6ff;border-color:#abc7fc}
 .hm-choice>button {background:white;border:1px solid #c5d7f7;border-radius:10px;font-size:14px}

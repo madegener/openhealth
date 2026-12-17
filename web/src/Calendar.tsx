@@ -85,11 +85,12 @@ interface Props {
   schedule: Options
   users: User[]
   revision: number
+  writable: boolean
   edit: (apt: AppointmentDraft) => void
   now: Date
   sites?:Practice['locations']
 }
-export function Calendar({schedule:s, users, revision, edit, now,sites}: Props) {
+export function Calendar({schedule:s, users, revision, writable, edit, now,sites}: Props) {
   const days = displayedDays(s.date, s.view, s.weekends)
   const today = calendarDate(now)
   const query = useQuery<Appointment[]>('/appointments?from=' + days[0] + '&to=' + days.at(-1), revision)
@@ -133,7 +134,7 @@ export function Calendar({schedule:s, users, revision, edit, now,sites}: Props) 
     <AbsenceStrip users={users} staffId={s.staffId} days={days} revision={revision}/>
     {!visible || !namesQuery.data ? <Loading error={query.error || namesQuery.error}/> : s.view === 'Monat'
       ? <Month days={days} selected={s.date} today={today} names={names} events={visible} edit={edit} showDay={s.showDay}/>
-      : <Timeline days={days} events={visible} names={names} today={today} time={localTime(now)} users={users} staff={s.staffId} edit={edit} showDay={s.showDay}/>}
+      : <Timeline writable={writable} days={days} events={visible} names={names} today={today} time={localTime(now)} users={users} staff={s.staffId} edit={edit} showDay={s.showDay}/>}
   </div>
 }
 
@@ -160,8 +161,8 @@ function Month({days, names, selected, today, events, edit, showDay}: GridProps 
 }
 
 const hours = Array.from({length:24}, (_,i) => i)
-function Timeline({days, names, users, today, time, events, staff, edit, showDay}: GridProps & {
-  time: string, staff: string, users: User[],
+function Timeline({writable, days, names, users, today, time, events, staff, edit, showDay}: GridProps & {
+  writable: boolean, time: string, staff: string, users: User[],
 }) {
   const scroller = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -189,11 +190,13 @@ function Timeline({days, names, users, today, time, events, staff, edit, showDay
       {days.map(day => {
         const slots = layout(events.filter(e => e.date === day))
         return <div key={day} className={'day-track' + (day === today ? ' today' : '')}>
-          <div className="slots" onClick={e => {
-            const rect = e.currentTarget.getBoundingClientRect()
-            const start = Math.min(1425, Math.max(0, Math.floor((e.clientY - rect.top) / rect.height * 96) * 15))
-            edit({date:day, start:clock(start), userId:staff || undefined})
-          }} />
+          {writable ? <Button variant="plain" className="slots" aria-label={'Termin anlegen am ' + formatDay(day)}
+            onPress={({pointerType, target, y}) => {
+              const draft = {date:day, userId:staff || undefined}
+              if (pointerType === 'keyboard' || pointerType === 'virtual') return edit(draft)
+              const quarter = Math.floor(y / target.getBoundingClientRect().height * 96)
+              edit({...draft, start:clock(Math.min(95, Math.max(0, quarter)) * 15)})
+            }}/> : <div className="slots"/>}
           {slots.map(({event:a, column, count}) => {
             const duration = minutes(a.end) - minutes(a.start)
             const name = names.get(a.patientId)

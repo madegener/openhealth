@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { Form, FormActions, Label } from '@/components/ui/field'
-import { popoverStyles } from '@/components/ui/popover'
+import { PopoverContent } from '@/components/ui/popover'
 import { SearchInput } from '@/components/ui/search-input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Input } from '@/components/ui/input'
@@ -90,7 +90,7 @@ function PatientChoice({select, add}: {
           document.getElementById('opt-' + next)?.scrollIntoView({block:'nearest'})
         }
       }}/>
-    {open && <div data-slot="popover-content" className={popoverStyles + ' results'}>
+    {open && <PopoverContent aria-label="Patientenvorschläge" className="results">
       {matches.map((p,i) => <Button variant="plain" preventFocusOnPress type="button" key={p.id} id={'opt-' + i}
         className={index === i ? 'chosen' : ''} onPress={() => select(p)}>
         {fullName(p)} <small>{padDate(p.birthDate)}</small>
@@ -98,7 +98,7 @@ function PatientChoice({select, add}: {
       {error && <ErrorBox message={error}/>}
       {data && !matches.length && <small>Keine Treffer</small>}
       {data && !matches.length && add && <Button variant="plain" type="button" onPress={add}><UserRoundPlus/>Neuen Patienten anlegen</Button>}
-    </div>}
+    </PopoverContent>}
   </div>
 }
 

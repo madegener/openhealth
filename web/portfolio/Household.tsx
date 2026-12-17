@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {Button,Toggle} from '@/components/ui/button'
+import {Disclosure,DisclosureTrigger} from '@/components/ui/disclosure'
+import {Form,Label} from '@/components/ui/field'
+import {Input,FileInput,NativeCheckbox} from '@/components/ui/input'
 import {useEffect,useRef,useState} from 'react'
 import {AlarmClock,ArrowRight,Bell,CalendarDays,CarFront,Check as Tick,House,Lightbulb,LockKeyhole,Settings2} from 'lucide-react'
 import {appointmentFileSchema,type AppointmentFile} from '../../shared/household-office'
@@ -61,11 +65,11 @@ export function PersonalAlert(props:Props){
   return active.map(e=><section className="screen household-now" key={e.signal.id} aria-label="Persönlicher Hinweis">
     <strong role="status"><Bell/> Ein Hinweis ist bereit.</strong>
     {h.rule.voice&&muted&&<p>Keine lokale deutsche Stimme verfügbar. Der Hinweis bleibt hier sichtbar.</p>}
-    <details><summary>Einzelheiten auf diesem Gerät</summary>
-      <p>Abfahrt {timeLabel(tripFor(h,e))} · Termin {timeLabel(e.booking)}</p></details>
+    <Disclosure><DisclosureTrigger>Einzelheiten auf diesem Gerät</DisclosureTrigger>
+      <p>Abfahrt {timeLabel(tripFor(h,e))} · Termin {timeLabel(e.booking)}</p></Disclosure>
     <div className={h.rule.display?'row touch-controls':'row'}>
-      <button className="primary" onClick={()=>respond(e,'ack')}><Tick/>Quittieren</button>
-      <button onClick={()=>respond(e,'snooze')}><AlarmClock/>5 Minuten später</button>
+      <Button variant="plain" className="primary" onPress={()=>respond(e,'ack')}><Tick/>Quittieren</Button>
+      <Button variant="plain" onPress={()=>respond(e,'snooze')}><AlarmClock/>5 Minuten später</Button>
     </div>
     <small>Ändert weder die Fahrt noch den Termin.</small>
   </section>)
@@ -91,8 +95,8 @@ function Schedule({entry,props,edit,rides}:{entry:Entry,props:Props,edit:(v:Entr
     {!inactive&&<div className="line"><b><CarFront/> Abholung</b><span>{rideSummary(props.folder.rides,trip)}</span></div>}
     <div className="line"><b><Bell/> Hinweis</b><span>{why??timeLabel(wall(alertTime(h,entry)))}</span></div>
     <div className="row">
-      {!inactive&&<button onClick={rides}>Fahrt organisieren</button>}
-      {entry.source==='manual'&&!inactive&&<button onClick={()=>edit(entry)}>Eintrag ändern</button>}
+      {!inactive&&<Button variant="plain" onPress={rides}>Fahrt organisieren</Button>}
+      {entry.source==='manual'&&!inactive&&<Button variant="plain" onPress={()=>edit(entry)}>Eintrag ändern</Button>}
       <small>{entry.source==='manual'?'Selbst erfasst':'Praxisdatei'} · Stand {b.revision}</small>
     </div>
   </article>
@@ -106,7 +110,7 @@ function ScheduleEditor({h,save,edit,close}:{h:Household,save:Save,edit:Edit,clo
   return <section className="sheet">
     <h2>{entry?'Eintrag ändern':'Selbst eintragen'}</h2>
     <p>Nur für die persönliche Liste. Buchung oder Absage vorher mit der Praxis klären.</p>
-    <form onSubmit={e=>{
+    <Form onSubmit={e=>{
       e.preventDefault()
       const fields=new FormData(e.currentTarget)
       run(()=>{
@@ -116,14 +120,14 @@ function ScheduleEditor({h,save,edit,close}:{h:Household,save:Save,edit:Edit,clo
       })
     }}>
       {!cancel&&<>
-        <label>Termindatum<input type="date" name="day" required defaultValue={entry?.booking.day}/></label>
-        <label>Terminzeit<input type="time" name="time" required defaultValue={entry?.booking.time}/></label>
+        <Label>Termindatum<Input type="date" name="day" required defaultValue={entry?.booking.day}/></Label>
+        <Label>Terminzeit<Input type="time" name="time" required defaultValue={entry?.booking.time}/></Label>
       </>}
-      {entry&&<label className="check"><input type="checkbox" checked={cancel} onChange={e=>set(e.target.checked)}/>Als abgesagt markieren</label>}
+      {entry&&<Label className="check"><NativeCheckbox checked={cancel} onChange={e=>set(e.target.checked)}/>Als abgesagt markieren</Label>}
       <Check key={String(cancel)}>Diese Angabe ist bestätigt. Bei Änderungen muss ich die Begleitung selbst informieren.</Check>
-      <div className="row"><button className="primary" disabled={busy}>Eintrag übernehmen</button>
-        <button type="button" onClick={close}>Abbrechen</button></div>
-    </form>{error}
+      <div className="row"><Button variant="plain" type="submit" className="primary" isDisabled={busy}>Eintrag übernehmen</Button>
+        <Button variant="plain" type="button" onPress={close}>Abbrechen</Button></div>
+    </Form>{error}
   </section>
 }
 
@@ -134,7 +138,7 @@ function Inbox({h,save}:{h:Household,save:Save}){
   return <section className="sheet">
     <h2>Termin abgleichen</h2>
     <p>Die aktuelle Termindatei aus der Patienten-App laden. Name und Beleg bleiben außerhalb der Datei.</p>
-    <label>Termindatei<input type="file" accept=".json" disabled={busy} onChange={e=>{
+    <Label>Termindatei<FileInput accept=".json" disabled={busy} onChange={e=>{
       const file=e.target.files?.[0]
       show(undefined);e.target.value=''
       if(file)run(async()=>{
@@ -143,9 +147,9 @@ function Inbox({h,save}:{h:Household,save:Save}){
         if(receiveAppointment(h,result.data)===h)throw Error('Diese oder eine neuere Fassung liegt bereits vor.')
         show(result.data)
       })
-    }}/></label>
+    }}/></Label>
     {error}
-    {incoming&&<form key={incoming.id+incoming.revision} onSubmit={e=>{
+    {incoming&&<Form key={incoming.id+incoming.revision} onSubmit={e=>{
       e.preventDefault()
       run(()=>{
         const value=receiveAppointment(h,incoming)
@@ -162,9 +166,9 @@ function Inbox({h,save}:{h:Household,save:Save}){
       </div>
       <p>Die Datei ist unsigniert. Bitte mit der Praxis abgleichen. Nach einer Änderung der Abfahrt muss die Begleitung neu zusagen.</p>
       <Check>Quelle, Kennung und Uhrzeit stimmen.</Check>
-      <div className="row"><button className="primary" disabled={busy}>Termin übernehmen</button>
-        <button type="button" onClick={()=>show(undefined)}>Verwerfen</button></div>
-    </form>}
+      <div className="row"><Button variant="plain" type="submit" className="primary" isDisabled={busy}>Termin übernehmen</Button>
+        <Button variant="plain" type="button" onPress={()=>show(undefined)}>Verwerfen</Button></div>
+    </Form>}
   </section>
 }
 const sections={'Tagesplan':CalendarDays,'Begleitung':CarFront,'Regeln':Settings2,'Geräte':Lightbulb}
@@ -181,7 +185,7 @@ export function HouseholdPanel(props:Props){
       <div className="row" role="group" aria-label="Haushaltsbereiche">
         {(Object.keys(sections) as (keyof typeof sections)[]).map(name=>{
           const Icon=sections[name]
-          return <button aria-pressed={tab===name} key={name} onClick={()=>{go(name);change(undefined);selectTrip(undefined)}}><Icon/>{name}</button>
+          return <Toggle variant="plain" isSelected={tab===name} key={name} onPress={()=>{go(name);change(undefined);selectTrip(undefined)}}><Icon/>{name}</Toggle>
         })}
       </div>
       <span className="pill"><LockKeyhole/>Privat · Zeit in Deutschland</span>
@@ -199,7 +203,7 @@ export function HouseholdPanel(props:Props){
         <div className="domestic">
           {edit?<ScheduleEditor key={edit.entry?.booking.id} {...{h,save,edit}} close={()=>change(undefined)}/>:<>
             <Inbox {...{h,save}}/>
-            <button onClick={()=>change({})}>Termin selbst eintragen</button>
+            <Button variant="plain" onPress={()=>change({})}>Termin selbst eintragen</Button>
             <small>Die Liste funktioniert unabhängig von der Haussteuerung. Änderungen vor dem Schließen über „Mappe sichern“ herunterladen.</small>
           </>}
         </div>

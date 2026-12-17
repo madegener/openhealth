@@ -20,11 +20,10 @@ export function containTab(event:KeyboardEvent<HTMLElement>) {
   }
 }
 
-export function Dialog({title, onClose, children, className, closeLabel = 'Schließen'}: {
-  title: string, onClose: () => void, children: ReactNode, className?: string, closeLabel?: string,
+export function DialogSurface({labelledBy, onClose, children, className, dismissOnBackdrop = false}: {
+  labelledBy: string, onClose: () => void, children: ReactNode, className?: string, dismissOnBackdrop?: boolean,
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const heading=useId()
   useLayoutEffect(() => {
     const node = ref.current!
     const trigger=document.activeElement
@@ -43,14 +42,23 @@ export function Dialog({title, onClose, children, className, closeLabel = 'Schli
       })
     }
   }, [])
-  return <DialogPrimitive ref={ref} aria-labelledby={heading} data-slot="dialog"
-    className={cn('modal tw:w-[min(550px,96vw)] tw:max-h-[94dvh] tw:rounded-[16px] tw:border-none tw:p-0 tw:text-inherit tw:[box-shadow:0_25px_85px_#0e233436]', className)}
+  return <DialogPrimitive ref={ref} aria-labelledby={labelledBy} data-slot="dialog" className={className}
     render={({ref, ...props}) => <dialog {...props} ref={ref as Ref<HTMLDialogElement>} onKeyDown={containTab}
       onCancel={event => {event.preventDefault(); onClose()}}
-      onClick={event => {if (event.target === event.currentTarget) onClose()}}/>}>
+      onClick={event => {if (dismissOnBackdrop && event.target === event.currentTarget) onClose()}}/>}>
+    {children}
+  </DialogPrimitive>
+}
+
+export function Dialog({title, onClose, children, className, closeLabel = 'Schließen'}: {
+  title: string, onClose: () => void, children: ReactNode, className?: string, closeLabel?: string,
+}) {
+  const heading = useId()
+  return <DialogSurface labelledBy={heading} onClose={onClose} dismissOnBackdrop
+    className={cn('modal tw:w-[min(550px,96vw)] tw:max-h-[94dvh] tw:rounded-[16px] tw:border-none tw:p-0 tw:text-inherit tw:[box-shadow:0_25px_85px_#0e233436]', className)}>
     <div data-slot="dialog-content" className="modal-body tw:p-[24px]">
       <div className="modal-head"><h2 id={heading}>{title}</h2><Button variant="ghost" aria-label={closeLabel} onPress={onClose}><X/></Button></div>
       {children}
     </div>
-  </DialogPrimitive>
+  </DialogSurface>
 }

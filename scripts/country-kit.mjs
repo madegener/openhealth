@@ -7,6 +7,7 @@ import {mkdirSync,readFileSync,writeFileSync,mkdtempSync,rmSync,lstatSync} from 
 import {dirname,join,resolve} from 'node:path'
 import {tmpdir} from 'node:os'
 import {fileURLToPath} from 'node:url'
+import {readerUiSources,readerLicenses} from './reader-ui.mjs'
 import {standalone} from '../web/portfolio/build.ts'
 import {catalogue} from '../web/country-data.ts'
 import {compareReceipts,issueReceipt,referenceSeries,resultFor} from '../shared/country-lab.ts'
@@ -15,7 +16,7 @@ const docs=['landesmodule','landesmodul-sdk','landesmodule-paketbau']
 const countries=['DE','XZ']
 const versions=['1.0.0','1.1.0','1.1.1']
 export function sources(){
-  return ['package.json','package-lock.json','LICENSE','tsconfig.json',
+  return [...readerUiSources,'package.json','package-lock.json','LICENSE','tsconfig.json',
     'shared/portfolio-copy.ts','shared/portfolio-format.ts','shared/country-profile.ts','shared/country-lab.ts',
     'shared/country-practice.ts','shared/country-release.ts','web/country-data.ts',
     'web/country-profile.test.ts','web/country-lab.test.ts','web/portfolio/build.ts',
@@ -87,8 +88,8 @@ export async function buildCountryKit(output){
       put(path,raw)
     }
     put('LICENSE',readFileSync('LICENSE'))
-    for(const pkg of ['react','react-dom','scheduler','zod','lucide-react'])
-      put('Lizenzen/'+pkg+'.txt',readFileSync('node_modules/'+pkg+'/LICENSE'))
+    for(const pkg of readerLicenses)
+      put('Lizenzen/'+pkg+'.txt',readFileSync('node_modules/'+pkg+(pkg==='clsx'?'/license':'/LICENSE')))
     put('SHA256SUMS',[...files.keys()].sort().map(key=>files.get(key)+'  '+key+'\n').join(''))
     const bundle=join(temp,'package.zip')
     execFileSync('python3',['-B','-c',pack,root,bundle])

@@ -250,7 +250,7 @@ function Workspace({me,initial,fixed,path}:{me:User,initial:RecordState,fixed?:C
       </section>
       <section><h3>Altverordnungen vor Oktober 2020</h3>
         {state.legacy?.map((a,n)=><Disclosure key={n}><DisclosureTrigger>{padDate(a.date)} · {a.source}</DisclosureTrigger>
-          <p style={{whiteSpace:'pre-wrap'}}>{a.content}</p></Disclosure>)}
+          <p className="pre">{a.content}</p></Disclosure>)}
         {canDo('prescription.write')&&<Disclosure><DisclosureTrigger>Altbeleg dokumentieren</DisclosureTrigger>
           <Label>Datum des Altbelegs<Input type="date" value={legacy.date} min={p.birth} max="2020-09-30"
             onChange={e=>archive({...legacy,date:e.target.value})}/></Label>

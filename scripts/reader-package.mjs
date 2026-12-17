@@ -5,6 +5,7 @@ import {join,resolve,dirname} from 'node:path'
 import {tmpdir} from 'node:os'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
+import {readerUiSources,readerLicenses} from './reader-ui.mjs'
 import {standalone} from '../web/portfolio/build.ts'
 
 const sha=raw=>createHash('sha256').update(raw).digest('hex')
@@ -24,7 +25,9 @@ export async function buildKit(title,include) {
     await include({version,put,files,root,temp})
     put('unterlagen.html',await standalone('web'))
     put('LICENSE',readFileSync('LICENSE'))
-    for(const path of ['shared/portfolio.ts','shared/portfolio-format.ts','shared/portfolio-lock.ts','shared/portfolio-copy.ts',
+    for(const path of [...readerUiSources,'web/src/components/ui/native-select.tsx','web/src/components/ui/textarea.tsx',
+      ...(files['entlassung.html']?['web/src/components/ui/dialog.tsx']:[]),
+      'shared/portfolio.ts','shared/portfolio-format.ts','shared/portfolio-lock.ts','shared/portfolio-copy.ts',
       'shared/home-network.ts','shared/home-diary.ts','shared/home-intelligence.ts','shared/home-conversation.ts',
       'shared/household.ts','shared/household-rules.ts','shared/household-office.ts','shared/household-rides.ts',
       'shared/household-screen.ts','shared/household-bridge.ts',
@@ -43,8 +46,8 @@ export async function buildKit(title,include) {
       (files['begleitung.html']?"writeFileSync('begleitung.html',await standalone('web','companion'))\n":'')+
       (files['testpraxis.html']?"writeFileSync('testpraxis.html',await standalone('web','practice'))\n":''))
     put('Quellen/README.txt','Nur für den Neubau der HTML-Dateien mit Node.js 24 im Ordner Quellen\nnpm ci\nnode --import tsx build.mjs\n')
-    for(const name of ['react','react-dom','scheduler','lucide-react','zod'])
-      put('Lizenzen/'+name+'.txt',readFileSync('node_modules/'+name+'/LICENSE'))
+    for(const pkg of readerLicenses)
+      put('Lizenzen/'+pkg+'.txt',readFileSync('node_modules/'+pkg+(pkg==='clsx'?'/license':'/LICENSE')))
     put('SHA256SUMS',Object.entries(files).map(([name,sum])=>sum+'  '+name+'\n').join(''))
     mkdirSync(dirname(out),{recursive:true})
     const bundle=join(temp,'bundle.zip')

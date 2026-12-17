@@ -1,6 +1,7 @@
 # Designsystem der OpenHealth-App
 
-Die Praxis-App und die öffentliche Demo verwenden dieselben UI-Komponenten.
+Die Praxis-App, die öffentliche Demo und die eigenständigen Offline-Ansichten
+verwenden dieselben Bedienelemente.
 [components.json](../components.json) wählt die shadcn-Variante `aria-nova`
 mit React Aria und Lucide. Die angepassten Komponenten liegen unter
 [web/src/components/ui](../web/src/components/ui). Die Website und die
@@ -79,6 +80,13 @@ Preflight bleibt ausgeschaltet. Das eigenständige Offline-Labor bettet die
 gleichen Tailwind-Utilities und Schriftdateien lokal ein. Die Klassen `btn`, `primary`, `link` und
 `icon` bleiben an den neuen Komponenten für mobile Ansichten und Modulstile erhalten.
 
+Die herunterladbaren [Offline-Ansichten](../web/portfolio) verwenden für
+Aktionen ohne das blaue App-Design `Button` und `Toggle` mit `variant="plain"`.
+Sie behalten ihre lokalen Farben, Schriftgrößen und Druckregeln. Der
+[HTML-Build](../web/portfolio/build.ts) bettet nur die für die jeweilige Ansicht
+benötigten Stylesheets ein. Neue gemeinsame Abhängigkeiten auch in den
+[Quellpaketen](../scripts/reader-ui.mjs) berücksichtigen.
+
 ## Galerie erweitern
 
 Für ein neues Beispiel eine gleichnamige TSX-Datei unter
@@ -94,6 +102,9 @@ Tastaturprüfung ergänzen.
    vorgeschlagenen Dateien prüfen. Vorhandene Anpassungen an OpenHealth beibehalten.
 2. Zuerst eine Ansicht umstellen. Bei Suchfeldern mit Vorschlägen die
    Tastaturauswahl prüfen, bei Dialogen den Rücksprung des Fokus.
-3. Mit `npm run build` und `npm run build:demo` beide Varianten bauen.
+3. Mit `node --import tsx --test web/design-system.test.ts` nach direkt
+   eingebauten HTML-Bedienelementen und klickbaren Ersatzflächen suchen.
+   Der Test prüft JSX in `web/src` und `web/portfolio` außerhalb der UI-Bibliothek.
+4. Mit `npm run build` und `npm run build:demo` beide Varianten bauen.
    Die [Tastaturprobe](tastatur.md) mit Testdaten ausführen und die Ansicht
    bei 1360, 390 und 320 CSS-Pixeln mit dem vorherigen Stand vergleichen.

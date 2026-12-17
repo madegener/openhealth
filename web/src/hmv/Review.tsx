@@ -34,7 +34,7 @@ export function Detail({item:i,prices=true}:{item:Receipt,prices?:boolean}) {
   ]
   return <div className="hm-detail"><h3>{p.first} {p.last} · {padDate(p.birth)}</h3>
     {lines.map(([label,...values])=><div key={label}><b>{label}</b><span>{values.filter(Boolean).join(' · ')||'–'}</span></div>)}
-    <Disclosure><DisclosureTrigger>Personalienfeld und Datenstand</DisclosureTrigger><pre style={{overflow:'auto'}}>{personalRows(p,o).join('\n')}</pre>
+    <Disclosure><DisclosureTrigger>Personalienfeld und Datenstand</DisclosureTrigger><pre className="tw:overflow-auto">{personalRows(p,o).join('\n')}</pre>
       {Object.entries(i.versions).map(([k,v])=><p key={k}>{k} · {v}</p>)}</Disclosure>
     {i.warnings.map(w=><p className="hm-warn" key={w}>{w}</p>)}</div>
 }

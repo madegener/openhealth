@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {Button} from '@/components/ui/button'
+import {Disclosure,DisclosureTrigger} from '@/components/ui/disclosure'
+import {Form,Label} from '@/components/ui/field'
+import {Input,FileInput,NativeCheckbox} from '@/components/ui/input'
+import {NativeSelect} from '@/components/ui/native-select'
 import {useState} from 'react'
 import {flushSync} from 'react-dom'
 import {CheckCircle2,Clock3,Download,Printer,ShieldCheck} from 'lucide-react'
@@ -51,31 +56,31 @@ export function Transfer({folder,update}:Props) {
   if(done)return <section className="sheet">
     <h2>Ausgabe erfasst</h2><p>Der Empfang ist unbestätigt. Bitte die Mappe jetzt sichern und den Beleg später unter „Empfang“ einlesen.</p>
     {done.delivery.channel==='file'?<div className="row">
-      <button onClick={()=>download('Uebergabe.json',JSON.stringify(done.delivery))}>Dieselbe Datei erneut laden</button>
-      <button onClick={()=>download('Lesefassung.txt',readable(done),'text/plain')}>Lesefassung speichern</button>
-    </div>:<button onClick={()=>window.print()}>Erneut drucken</button>}
-    <button onClick={()=>{reset();pick([])}}>Neue Ausgabe</button>
+      <Button variant="plain" onPress={()=>download('Uebergabe.json',JSON.stringify(done.delivery))}>Dieselbe Datei erneut laden</Button>
+      <Button variant="plain" onPress={()=>download('Lesefassung.txt',readable(done),'text/plain')}>Lesefassung speichern</Button>
+    </div>:<Button variant="plain" onPress={()=>window.print()}>Erneut drucken</Button>}
+    <Button variant="plain" onPress={()=>{reset();pick([])}}>Neue Ausgabe</Button>
     {done.delivery.channel==='paper'&&<Paper {...done}/>}
   </section>
   return <section className="sheet">
     <h2>Gezielt weitergeben</h2>
     <p>Wählen Sie nur die gewünschten Originale. Zugehörige Berichtigungen gehören dazu. Private Angaben werden ausgelassen.</p>
     <div className="pair">
-      <label>Empfänger<input value={name} onChange={e=>{rename(e.target.value);pick([]);reset()}} maxLength={200} placeholder="Name der neuen Praxis"/></label>
-      <label>Ausgabeweg<select value={channel} onChange={e=>{via(e.target.value as Delivery['channel']);reset()}}>
-        <option value="file">Datei und Lesefassung</option><option value="paper">Papier mit Empfangsabschnitt</option></select></label>
+      <Label>Empfänger<Input value={name} onChange={e=>{rename(e.target.value);pick([]);reset()}} maxLength={200} placeholder="Name der neuen Praxis"/></Label>
+      <Label>Ausgabeweg<NativeSelect value={channel} onChange={e=>{via(e.target.value as Delivery['channel']);reset()}}>
+        <option value="file">Datei und Lesefassung</option><option value="paper">Papier mit Empfangsabschnitt</option></NativeSelect></Label>
     </div>
-    {candidates.map(({item:d})=><label key={d.id} className="choice">
-      <input type="checkbox" checked={ids.includes(d.id)} onChange={e=>{
+    {candidates.map(({item:d})=><Label key={d.id} className="choice">
+      <NativeCheckbox checked={ids.includes(d.id)} onChange={e=>{
         pick(e.target.checked?[...ids.filter(id=>!corrections(folder,d.id).some(c=>c.item.id===id)),d.id]:ids.filter(id=>id!==d.id));reset()
       }}/>
       <span><b>{d.title}</b><small>{d.source} · {date(d.eventDate)} · Fassung {d.version}
         {d.corrects?' · Separat nachreichen':!latest(folder,d)?' · Frühere Fassung':''}
-        {!!corrections(folder,d.id).length&&' · Inklusive Berichtigung'}</small></span></label>)}
-    <button className="primary" disabled={!ids.length||!name.trim()} onClick={()=>run(()=>review(prepareDelivery(folder,name,channel,ids)))}>
-      Vorschau prüfen</button>
+        {!!corrections(folder,d.id).length&&' · Inklusive Berichtigung'}</small></span></Label>)}
+    <Button variant="plain" className="primary" isDisabled={!ids.length||!name.trim()} onPress={()=>run(()=>review(prepareDelivery(folder,name,channel,ids)))}>
+      Vorschau prüfen</Button>
     {error}
-    {preview&&<form key={preview.delivery.id} className="preview" onSubmit={e=>{
+    {preview&&<Form key={preview.delivery.id} className="preview" onSubmit={e=>{
       e.preventDefault()
       run(()=>{
         const next=register(folder,preview.delivery)
@@ -91,12 +96,12 @@ export function Transfer({folder,update}:Props) {
     }}>
       <h3><ShieldCheck/> {preview.copies.length} Unterlagen für {name}</h3>
       <div className="text">{readable(preview)}</div>
-      {channel==='file'&&<details><summary>Strukturierte Datei im Wortlaut</summary>
-        <div className="text">{JSON.stringify(preview.delivery)}</div></details>}
+      {channel==='file'&&<Disclosure><DisclosureTrigger>Strukturierte Datei im Wortlaut</DisclosureTrigger>
+        <div className="text">{JSON.stringify(preview.delivery)}</div></Disclosure>}
       <p>Die Ausgabe ist unverschlüsselt. Sie enthält die angegebenen Daten, keine Zugriffsrechte auf die Mappe. Sie können bereits übergebene Kopien nicht zurückholen.</p>
       <Check>Empfänger, Person, Fassung und alle Texte geprüft. Die Angaben enthalten keine vertraulichen Daten anderer Personen.</Check>
-      <button className="primary">{channel==='file'?<><Download/>Übergabe herunterladen</>:<><Printer/>Übergabe drucken</>}</button>
-    </form>}
+      <Button variant="plain" type="submit" className="primary">{channel==='file'?<><Download/>Übergabe herunterladen</>:<><Printer/>Übergabe drucken</>}</Button>
+    </Form>}
   </section>
 }
 
@@ -117,13 +122,13 @@ export function Receipts({folder,update}:Props) {
   return <section className="sheet">
     <h2>Empfang abgleichen</h2>
     <p>Erst ein Beleg bestätigt den Eingang. Vergleichen Sie die Angaben mit der neuen Praxis. Auch eine Papierausgabe hat eine eigene Kennung.</p>
-    <label>Beleg einlesen<input type="file" accept=".json" disabled={busy} onChange={e=>{
+    <Label>Beleg einlesen<FileInput accept=".json" disabled={busy} onChange={e=>{
       show(undefined)
       const f=e.target.files?.[0];e.target.value=''
       if(f)run(()=>file(f))
-    }}/></label>
+    }}/></Label>
     {error}
-    {candidate&&<form key={candidate.sent.id} className="reason" onSubmit={e=>{
+    {candidate&&<Form key={candidate.sent.id} className="reason" onSubmit={e=>{
       e.preventDefault();if(update(candidate.next,'Bestätigung in die Mappe aufgenommen.'))show(undefined)
     }}>
       <h3>{candidate.sent.recipient} · {method(candidate.sent.channel)}</h3>
@@ -135,8 +140,8 @@ export function Receipts({folder,update}:Props) {
           <small>{doc.id}</small></div>
       })}
       <Check>Den unsignierten Beleg mit der Empfangspraxis abgeglichen.</Check>
-      <button className="primary">Beleg bestätigen</button>
-    </form>}
+      <Button variant="plain" type="submit" className="primary">Beleg bestätigen</Button>
+    </Form>}
     {!folder.history.length&&<p>Noch keine Ausgabe in dieser Mappe.</p>}
     {folder.history.map(s=><article className="receipt" key={s.id}>
       <div className="row"><h3>{s.recipient}</h3><span className="pill">{method(s.channel)} · {date(s.createdAt)}</span></div>

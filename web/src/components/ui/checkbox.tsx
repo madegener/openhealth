@@ -1,6 +1,7 @@
 import { Check, Minus } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { Checkbox as CheckboxPrimitive } from 'react-aria-components/Checkbox'
+import { labelStyles } from './field'
 import { cn } from '@/lib/utils'
 
 type Props = Omit<ComponentProps<typeof CheckboxPrimitive>, 'className' | 'children'> & {
@@ -9,7 +10,7 @@ type Props = Omit<ComponentProps<typeof CheckboxPrimitive>, 'className' | 'child
 }
 
 export function Checkbox({ children, className, ...props }: Props) {
-  return <CheckboxPrimitive data-slot="checkbox" className={cn(
+  return <CheckboxPrimitive data-slot="checkbox" className={cn(labelStyles,
     'tw:flex tw:cursor-pointer tw:items-center tw:gap-[11px] tw:data-disabled:cursor-default tw:data-disabled:opacity-55 tw:data-focus-visible:outline-2 tw:data-focus-visible:outline-[#639dff]', className,
   )} {...props}>
     {({ isSelected, isIndeterminate }) => {

@@ -20,4 +20,3 @@
 .guest .signal-lamp{font-size:clamp(1.6em,6vw,4em)}
 @media(max-width:850px){.domestic-list{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.trip-times{padding:.8em}.trip-times span svg:first-child{display:none}.domestic .row{gap:.4em}.domestic [role=group]>button{font-size:.85em}}
-@media print{.guest,.screen{display:none!important}}

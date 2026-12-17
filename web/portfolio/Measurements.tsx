@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {Button,Toggle} from '@/components/ui/button'
+import {Form,Label} from '@/components/ui/field'
+import {Input,FileInput,NativeCheckbox} from '@/components/ui/input'
+import {NativeSelect} from '@/components/ui/native-select'
 import {useState} from 'react'
 import {FileDown,Footprints,Watch} from 'lucide-react'
 import {exampleFitbit,exampleMeasurements,fitbitSelection,importReadings,localTime,manualReading,readFitbitSteps,
@@ -29,7 +33,7 @@ function Manual({day,folder,update}:Props&{day:string}){
   const [stamp,change]=useState(day+'T'+localTime(new Date()))
   const [zone,setZone]=useState(()=>utcOffset(day,stamp.slice(11)))
   const {run,error,busy}=task()
-  return <form className="sheet" onSubmit={e=>{
+  return <Form className="sheet" onSubmit={e=>{
     e.preventDefault()
     const form=e.currentTarget, values=new FormData(form)
     run(()=>{
@@ -39,23 +43,23 @@ function Manual({day,folder,update}:Props&{day:string}){
     })
   }}>
     <h3>Von Hand eintragen</h3>
-    <label>Erfassungszeit<input type="datetime-local" value={stamp} required min="0001-01-01T00:00"
+    <Label>Erfassungszeit<Input type="datetime-local" value={stamp} required min="0001-01-01T00:00"
       max="9999-12-26T23:59" onChange={e=>{
         const value=e.target.value
         change(value)
         setZone(utcOffset(value.slice(0,10),value.slice(11)))
-      }}/></label>
-    <label>Zeitzone (UTC-Abstand)<input required placeholder="+01:00" value={zone}
+      }}/></Label>
+    <Label>Zeitzone (UTC-Abstand)<Input required placeholder="+01:00" value={zone}
       onChange={e=>setZone(e.target.value)} maxLength={6}/>
       <small>Vorschlag nach Gerätezeit. Bitte prüfen, besonders bei Zeitumstellung oder auf Reisen.</small>
-    </label>
+    </Label>
     <div className="diary-values">
-      <label>Messwert<input type="number" step="any" min={0} required max={100000000} name="value"/></label>
-      <label>Einheit<select name="unit">{units.map(u=><option key={u}>{u}</option>)}</select></label>
+      <Label>Messwert<Input type="number" step="any" min={0} required max={100000000} name="value"/></Label>
+      <Label>Einheit<NativeSelect name="unit">{units.map(u=><option key={u}>{u}</option>)}</NativeSelect></Label>
     </div>
-    <button className="primary" disabled={busy}>Messwert speichern</button>
+    <Button variant="plain" type="submit" className="primary" isDisabled={busy}>Messwert speichern</Button>
     {error}
-  </form>
+  </Form>
 }
 
 function ImportPreview({folder,update}:Props) {
@@ -68,13 +72,13 @@ function ImportPreview({folder,update}:Props) {
   function review(input:unknown){show({input,review:reviewMeasurements(folder.diary,input)})}
   return <>
     <p>Nur synthetische JSON-Dateien. Prüfen Sie jede Messung vor der Übernahme.</p>
-    <label>Dateiformat<select disabled={busy} onChange={e=>{clear();format(e.target.value==='fitbit')}}>
+    <Label>Dateiformat<NativeSelect disabled={busy} onChange={e=>{clear();format(e.target.value==='fitbit')}}>
       <option value="motion">OpenHealth · Bewegung (JSON)</option>
       <option value="fitbit">Fitbit · Schritte (JSON)</option>
-    </select></label>
-    <button onClick={()=>download(fitbit?'steps-2026-11-26.json':'Beispiel-Messwerte.json',
-      JSON.stringify(fitbit?exampleFitbit:exampleMeasurements,null,2))}><FileDown/>Testdatei laden</button>
-    <label>Messdatei<input type="file" accept=".json,application/json" disabled={busy} onChange={e=>{
+    </NativeSelect></Label>
+    <Button variant="plain" onPress={()=>download(fitbit?'steps-2026-11-26.json':'Beispiel-Messwerte.json',
+      JSON.stringify(fitbit?exampleFitbit:exampleMeasurements,null,2))}><FileDown/>Testdatei laden</Button>
+    <Label>Messdatei<FileInput accept=".json,application/json" disabled={busy} onChange={e=>{
       const file=e.target.files?.[0]
       e.target.value=''
       clear()
@@ -83,37 +87,37 @@ function ImportPreview({folder,update}:Props) {
         if(fitbit)load(readFitbitSteps(file.name,input))
         else review(input)
       })
-    }}/></label>
-    {archive&&<form onChange={reset} onSubmit={e=>{
+    }}/></Label>
+    {archive&&<Form onChange={reset} onSubmit={e=>{
       e.preventDefault()
       const data=new FormData(e.currentTarget)
       run(()=>review(fitbitSelection(archive,String(data.get('day')),String(data.get('offset')),data.has('confirmed'))))
     }}>
-      <label>Messtag<select name="day">
+      <Label>Messtag<NativeSelect name="day">
         {[...archive.keys()].sort().map(day=><option key={day} value={day}>{date(day)}</option>)}
-      </select></label>
-      <label>UTC-Abstand der Datei<input name="offset" maxLength={6} required placeholder="Z oder +01:00"/>
+      </NativeSelect></Label>
+      <Label>UTC-Abstand der Datei<Input name="offset" maxLength={6} required placeholder="Z oder +01:00"/>
         <small>Der Datei fehlt die Zeitzone. Nur Werte mit demselben, bekannten UTC-Abstand wählen. Bei Unsicherheit abbrechen.</small>
-      </label>
-      <label className="check"><input type="checkbox" required name="confirmed"/>
-        Ich prüfe erfundene Schrittzahlen mit bekanntem UTC-Abstand.</label>
-      <button disabled={busy}>Schritte prüfen</button>
-    </form>}
+      </Label>
+      <Label className="check"><NativeCheckbox required name="confirmed"/>
+        Ich prüfe erfundene Schrittzahlen mit bekanntem UTC-Abstand.</Label>
+      <Button variant="plain" type="submit" isDisabled={busy}>Schritte prüfen</Button>
+    </Form>}
     {preview&&<>
       <div className="diary-scroll">
-        {preview.review.map(({measurement:m,status},i)=><label className="choice" key={i}>
-          <input type="checkbox" checked={selected.includes(i)} disabled={status!=='new'||busy}
+        {preview.review.map(({measurement:m,status},i)=><Label className="choice" key={i}>
+          <NativeCheckbox checked={selected.includes(i)} disabled={status!=='new'||busy}
             onChange={e=>choose(e.target.checked?[...selected,i]:selected.filter(index=>index!==i))}/>
           <Reading m={m}/><small className={status==='conflict'?'pending':''}>{statuses[status]}</small>
-        </label>)}
+        </Label>)}
       </div>
       <small>{selected.length} von {preview.review.length} ausgewählt. Doppelte und widersprüchliche Messungen bleiben gesperrt.</small>
       <div className="row">
-        <button className="primary" disabled={!selected.length||busy} onClick={()=>run(()=>{
+        <Button variant="plain" className="primary" isDisabled={!selected.length||busy} onPress={()=>run(()=>{
           const diary=importReadings(folder.diary,preview.input,selected)
           if(update({...folder,diary},'Messwerte übernommen.'))clear()
-        })}>Auswahl übernehmen</button>
-        <button onClick={clear}>Verwerfen</button>
+        })}>Auswahl übernehmen</Button>
+        <Button variant="plain" onPress={clear}>Verwerfen</Button>
       </div>
     </>}
     {error}
@@ -138,31 +142,31 @@ export function Measurements({folder,update,day,compact}:Props&{day:string,compa
       <p>Über alle Tage hinweg. Die Zeit bezieht sich auf den Ort der Messung. Die Werte ändern Ihren Tagesstatus nicht.</p>
       <div className="row" role="group" aria-label="Messwerte nach Quelle">
         {(Object.keys(origins) as (keyof typeof origins)[]).map(o=>
-          <button key={o} aria-pressed={o===origin} onClick={()=>{filter(o);more(15);remove('')}}>{origins[o]}</button>)}
+          <Toggle variant="plain" key={o} isSelected={o===origin} onPress={()=>{filter(o);more(15);remove('')}}>{origins[o]}</Toggle>)}
       </div>
       {!list.length&&<p>Keine Messung für diese Auswahl.</p>}
       {list.slice(0,limit).map(m=>{
         const key=readingKey(m)
         return <div key={key} className="line"><Reading m={m}/>
           {key===pending?<div className="row">
-            <button onClick={()=>{
+            <Button variant="plain" onPress={()=>{
               const measurements=diary.measurements.filter(item=>item!==m)
               if(update({...folder,diary:{...diary,measurements}},'Messung entfernt.'))remove('')
-            }}>Messung wirklich entfernen</button>
-            <button onClick={()=>remove('')}>Abbrechen</button>
-          </div>:<button onClick={()=>remove(key)}>Entfernen</button>}
+            }}>Messung wirklich entfernen</Button>
+            <Button variant="plain" onPress={()=>remove('')}>Abbrechen</Button>
+          </div>:<Button variant="plain" onPress={()=>remove(key)}>Entfernen</Button>}
         </div>
       })}
-      {list.length>limit&&<button onClick={()=>more(limit+15)}>Mehr Messwerte anzeigen</button>}
+      {list.length>limit&&<Button variant="plain" onPress={()=>more(limit+15)}>Mehr Messwerte anzeigen</Button>}
     </section>
     <div className="diary-column">
       <section className="sheet">
         <h3><Watch/>Dateiimport</h3>
         <p>Sie wählen jede Datei selbst aus. Bereits gespeicherte Messwerte bleiben beim Abschalten erhalten.</p>
-        <button aria-pressed={diary.deviceEnabled} onClick={()=>{
+        <Toggle variant="plain" isSelected={diary.deviceEnabled} onPress={()=>{
           const deviceEnabled=!diary.deviceEnabled
           update({...folder,diary:{...diary,deviceEnabled}},deviceEnabled?'Dateiimport aktiviert.':'Dateiimport deaktiviert.')
-        }}>{diary.deviceEnabled?'Dateiimport deaktivieren':'Dateiimport aktivieren'}</button>
+        }}>{diary.deviceEnabled?'Dateiimport deaktivieren':'Dateiimport aktivieren'}</Toggle>
         {diary.deviceEnabled&&<ImportPreview key={diary.measurements.length} folder={folder} update={update}/>}
       </section>
       <Manual day={day} folder={folder} update={update}/>

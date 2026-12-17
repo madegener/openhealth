@@ -28,7 +28,7 @@ export function Calendar({ value, onChange, highlighted = [], popup, locale = 'd
       <Button variant="ghost" size="icon-xs" aria-label={german ? 'Einen Monat weiter' : 'Next month'}
         onPress={() => setMonth(plusMonths(month, 1))}><ChevronRight/></Button>
     </div>
-    <div className="mini-grid tw:grid tw:grid-cols-7 tw:items-center tw:gap-y-[3px] tw:text-[12px] tw:tabular-nums">
+    <div className="mini-grid tw:grid tw:grid-cols-[repeat(7,1fr)] tw:items-center tw:gap-y-[3px] tw:text-[12px] tw:tabular-nums">
       {weekdays.map(day => <span key={day}>{day}</span>)}
       {monthGrid(month).map(day => <Button variant="plain" key={day} aria-label={fullDate.format(asDate(day))}
         aria-current={day === today ? 'date' : undefined} aria-pressed={day === value}

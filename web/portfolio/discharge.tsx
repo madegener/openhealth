@@ -1,4 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {Button,Toggle} from '@/components/ui/button'
+import {Disclosure,DisclosureTrigger} from '@/components/ui/disclosure'
+import {Form,Label} from '@/components/ui/field'
+import {Input,FileInput} from '@/components/ui/input'
+import {NativeSelect} from '@/components/ui/native-select'
+import {Navigation} from '@/components/ui/navigation'
 import {createRoot} from 'react-dom/client'
 import {useEffect,useState} from 'react'
 import {ArrowRight,Building2,CheckCircle2,FlaskConical,HeartHandshake,Hospital,Inbox,NotebookTabs,ShieldCheck,WifiOff} from 'lucide-react'
@@ -22,13 +28,13 @@ function StartPage({start}:{start:Start}){
       <small>OpenHealth · Entlassungsprobe 9.0</small>
       <h1>Wer kümmert sich nach der Entlassung?</h1>
       <p>Lea Testfall Hafen kehrt am 14. Januar 2027 nach Hause zurück. Der erste Pflegebesuch, zwei abweichende Planstände und ein Befund sind noch offen.</p>
-      <div className="row"><button className="primary" onClick={()=>start(createNetwork())}>Probe beginnen <ArrowRight/></button>
+      <div className="row"><Button variant="plain" className="primary" onPress={()=>start(createNetwork())}>Probe beginnen <ArrowRight/></Button>
         <small>Sechs getrennte Teststellen auf diesem Gerät</small></div>
     </section>
     <div className="pair">
       <section className="sheet"><h2><Building2/> Eine Stelle allein öffnen</h2>
         <p>Für getrennte Geräte die Fallkennung aus dem Postfach der Klinik übernehmen. Auf dem ersten Gerät mit der Klinik beginnen.</p>
-        <form onSubmit={e=>{
+        <Form onSubmit={e=>{
           e.preventDefault()
           const fields=new FormData(e.currentTarget)
           run(()=>{
@@ -38,24 +44,24 @@ function StartPage({start}:{start:Start}){
             start(single(emptyDesk(role,id||crypto.randomUUID())))
           })
         }}>
-          <label>Eigene Stelle<select name="role">{stations.map(r=><option key={r} value={r}>{names[r]}</option>)}</select></label>
-          <label>Fallkennung<input name="id" autoComplete="off" maxLength={36}/><small>Nur bei einem neuen Klinikfall leer lassen.</small></label>
-          <button>Einzelplatz starten</button>
-        </form></section>
+          <Label>Eigene Stelle<NativeSelect name="role">{stations.map(r=><option key={r} value={r}>{names[r]}</option>)}</NativeSelect></Label>
+          <Label>Fallkennung<Input name="id" autoComplete="off" maxLength={36}/><small>Nur bei einem neuen Klinikfall leer lassen.</small></Label>
+          <Button variant="plain" type="submit">Einzelplatz starten</Button>
+        </Form></section>
       <section className="sheet"><h2><NotebookTabs/> Bestand wieder öffnen</h2>
         <p>Eine verschlüsselte Stellendatei enthält nur den gespeicherten Stand einer Einrichtung. Für die persönliche Datei von Lea bitte uebersicht.html verwenden.</p>
-        <form onSubmit={e=>{
+        <Form onSubmit={e=>{
           e.preventDefault()
           const fields=new FormData(e.currentTarget)
           run(async()=>start(single(await openDesk(await read(fields.get('file') as File,2100000),String(fields.get('pass'))))))
         }}>
-          <label>Stellendatei<input name="file" type="file" accept=".ohstelle" required/></label>
-          <label>Kennwort<input name="pass" type="password" autoComplete="new-password" maxLength={256} required/></label>
-          <button disabled={busy}>Bestand öffnen</button>
-        </form>
+          <Label>Stellendatei<FileInput name="file" accept=".ohstelle" required/></Label>
+          <Label>Kennwort<Input name="pass" type="password" autoComplete="new-password" maxLength={256} required/></Label>
+          <Button variant="plain" type="submit" isDisabled={busy}>Bestand öffnen</Button>
+        </Form>
       </section>
     </div>{error}
-    <details className="sheet"><summary>Vorproben · Olga und Nelli</summary><EvidenceExamples/></details>
+    <Disclosure className="sheet"><DisclosureTrigger>Vorproben · Olga und Nelli</DisclosureTrigger><EvidenceExamples/></Disclosure>
   </div>
 }
 
@@ -104,23 +110,23 @@ function Exercise({initial,end}:{initial:Network,end:()=>void}){
     <div className="oh-toolbar">
       <div className="row">
         <span className="pill">{connected?<CheckCircle2/>:<WifiOff/>}{multi?connected?'Lokal verbunden':'Getrennt':'Einzelplatz'}</span>
-        {multi&&<button onClick={switchConnection}>{connected?'Verbindung unterbrechen':'Wieder verbinden'}</button>}
+        {multi&&<Button variant="plain" onPress={switchConnection}>{connected?'Verbindung unterbrechen':'Wieder verbinden'}</Button>}
       </div>
       <div className="row">
-        <button onClick={()=>open('save')}>Bestand sichern</button>
-        <button onClick={()=>open('end')}>Probe beenden</button>
+        <Button variant="plain" onPress={()=>open('save')}>Bestand sichern</Button>
+        <Button variant="plain" onPress={()=>open('end')}>Probe beenden</Button>
       </div>
     </div>
     {multi&&<div className="oh-tabs" role="group" aria-label="Teststelle wechseln">
       {stations.map(r=>{
         const Icon=icons[r]
-        return <button key={r} aria-pressed={r===role} onClick={()=>change(r)}><Icon/>{names[r]}</button>
+        return <Toggle variant="plain" key={r} isSelected={r===role} onPress={()=>change(r)}><Icon/>{names[r]}</Toggle>
       })}
     </div>}
     <div className="oh-bar">
-      <nav aria-label="Bereiche">{pages.map(v=>
-        <button key={v} aria-current={page===v?'page':undefined} onClick={()=>{go(v);notify('')}}>{v}</button>)}</nav>
-      {started&&role==='hospital'&&<button className="primary" onClick={()=>open('export')}>Für Lea ausgeben</button>}
+      <Navigation aria-label="Bereiche">{pages.map(v=>
+        <Button variant="plain" key={v} aria-current={page===v?'page':undefined} onPress={()=>{go(v);notify('')}}>{v}</Button>)}</Navigation>
+      {started&&role==='hospital'&&<Button variant="plain" className="primary" onPress={()=>open('export')}>Für Lea ausgeben</Button>}
       {!multi&&<b>{names[role]}</b>}
     </div>
     <div className="oh-notice" role="status">{message}</div>
@@ -133,13 +139,13 @@ function Exercise({initial,end}:{initial:Network,end:()=>void}){
           <h1>Entlassung vorbereiten</h1>
           <p>Lea Testfall Hafen · 18.06.1992 · H9-41</p>
           <p>Die Klinik organisiert den ersten Besuch über Pflege Nord. Sie bittet die Praxis am Markt um Klärung der Planstände und um Nachverfolgung des Laborbefunds.</p>
-          <button className="primary" onClick={()=>plan({type:'start'})}>Drei Aufträge vorbereiten</button>
+          <Button variant="plain" className="primary" onPress={()=>plan({type:'start'})}>Drei Aufträge vorbereiten</Button>
         </section>:<Board s={s} act={plan}/>}
     </div>
     {command&&<Review {...{s,command,connected}} close={()=>plan(undefined)} submit={apply}/>}
     {modal==='end'?<Sheet title="Probe schließen" close={()=>open(undefined)}>
       <p>Alle offenen Bestände in diesem Fenster gehen verloren. Vorher jede benötigte Stelle separat sichern.</p>
-      <button onClick={end}>Bestände schließen</button>
+      <Button variant="plain" onPress={end}>Bestände schließen</Button>
     </Sheet>:modal&&<Save s={s} personal={modal==='export'} close={()=>open(undefined)}/>}
   </>
 }

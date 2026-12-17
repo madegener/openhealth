@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import {useEffect,useRef,useState,type ReactNode} from 'react'
+import {Button} from '@/components/ui/button'
+import {Disclosure,DisclosureTrigger} from '@/components/ui/disclosure'
+import {Form,Label} from '@/components/ui/field'
+import {Input,FileInput} from '@/components/ui/input'
+import {NativeSelect} from '@/components/ui/native-select'
+import {DialogSurface} from '@/components/ui/dialog'
+import {useId,useState,type ReactNode} from 'react'
 import {ArrowRight,Download,FileLock2,Inbox,Mail,Send} from 'lucide-react'
 import {act,already,delivered,describeCommand,evolve,eventLabel,incoming,overview,pending,
   recordChoices,type Command,type Desk} from '../../shared/discharge'
@@ -11,17 +17,12 @@ import {Report,local} from './DischargeBoards'
 
 const sendFile=(m:Wire)=>download((m.body.kind==='receipt'?'Beleg-':'Uebergabe-')+m.id+'.json',JSON.stringify(m,null,2))
 export function Sheet({title,children,close}:{title:string,children:ReactNode,close:()=>void}){
-  const dialog=useRef<HTMLDialogElement>(null)
-  useEffect(()=>{
-    const d=dialog.current!
-    d.showModal()
-    return ()=>d.close()
-  },[])
-  return <dialog ref={dialog} onCancel={e=>{e.preventDefault();close()}} aria-label={title}>
-    <h2>{title}</h2>
+  const heading=useId()
+  return <DialogSurface labelledBy={heading} onClose={close}>
+    <h2 id={heading}>{title}</h2>
     {children}
-    <button className="oh-cancel" onClick={close}>Abbrechen</button>
-  </dialog>
+    <Button variant="plain" className="oh-cancel" onPress={close}>Abbrechen</Button>
+  </DialogSurface>
 }
 
 export function Transfer({m}:{m:Wire}){
@@ -35,7 +36,7 @@ export function Transfer({m}:{m:Wire}){
         <dd>{String(v)}</dd></div>)}</dl>}
     {m.body.kind==='decision'&&m.body.at&&<p>Abgesprochen · {local(m.body.at)}</p>}
     {m.body.kind==='report'&&<Report version={m.body.version}/>}
-    <details><summary>Vollständiger Dateiinhalt</summary><pre className="text">{JSON.stringify(m,null,2)}</pre></details>
+    <Disclosure><DisclosureTrigger>Vollständiger Dateiinhalt</DisclosureTrigger><pre className="text">{JSON.stringify(m,null,2)}</pre></Disclosure>
   </article>
 }
 
@@ -49,7 +50,7 @@ export function Review({s,command,close,submit,connected}:ReviewProps){
   const files=next?.outbound.slice(s.outbound.length)??[]
   return <Sheet title="Schritt prüfen" close={close}>
     <strong>{describeCommand(command)}</strong>
-    {!next?<p role="alert">{preview.error}</p>:<form onSubmit={e=>{e.preventDefault();run(()=>submit(next))}}>
+    {!next?<p role="alert">{preview.error}</p>:<Form onSubmit={e=>{e.preventDefault();run(()=>submit(next))}}>
       {files.length>0?<><p>{connected?'Nach Freigabe lokal an die angegebenen Stellen übergeben.':
         'Nur im Ausgang vormerken. Übergabe danach unter „Postfach“.'} Technische Belege enthalten keine Zusage.</p>
         {files.map(m=><Transfer key={m.id} m={m}/>)}</>:<p>Dieser Schritt bleibt im Bestand von {names[s.role]}.</p>}
@@ -58,8 +59,8 @@ export function Review({s,command,close,submit,connected}:ReviewProps){
       {command.type==='confirmVisit'&&<p>Nur die Organisation abschließen. Die Durchführung bleibt offen.</p>}
       {command.type==='evidence'&&command.action.kind==='issueLab'&&<p>Nach Eingang meldet die Praxis den aktuellen Bearbeitungsstand an die Klinik.</p>}
       <Check>Schritt, Bezug und Empfänger geprüft.</Check>
-      <button className="primary" disabled={busy}>Bestätigen</button>
-    </form>}{error}
+      <Button variant="plain" type="submit" className="primary" isDisabled={busy}>Bestätigen</Button>
+    </Form>}{error}
   </Sheet>
 }
 
@@ -68,11 +69,11 @@ export function Save({s,personal,close}:{s:Desk,personal:boolean,close:()=>void}
   const view=personal?overview(s):undefined
   return <Sheet title={personal?'Für Lea ausgeben':'Bestand sichern'} close={close}>
     {view?<><p>Nur für die Testperson · Stand {view.revision}. Ausgabe nach dem letzten Abgleich mit den anderen Stellen prüfen.</p>
-      <details open><summary>Gesamter Inhalt der Übersicht</summary><pre className="text">{JSON.stringify(view,null,2)}</pre></details>
+      <Disclosure open><DisclosureTrigger>Gesamter Inhalt der Übersicht</DisclosureTrigger><pre className="text">{JSON.stringify(view,null,2)}</pre></Disclosure>
       <small>Keine internen Rückfragen oder Übergaben. Die Datei enthält auch offene Punkte. Eine Notfallauswahl gibt Lea getrennt frei.</small>
     </>:<p>Nur den aktuellen Bestand von {names[s.role]} einschließlich Nachrichten und Verlauf verschlüsseln.
         Für weitere Stellen jeweils eine eigene Sicherung anlegen. Diese Datei bleibt bei dieser Stelle.</p>}
-    <form onSubmit={e=>{
+    <Form onSubmit={e=>{
       e.preventDefault()
       const fields=new FormData(e.currentTarget)
       run(async()=>{
@@ -83,12 +84,12 @@ export function Save({s,personal,close}:{s:Desk,personal:boolean,close:()=>void}
         close()
       })
     }}>
-      <label>Neues Kennwort<input type="password" autoComplete="new-password" name="password" minLength={14} maxLength={256} required/></label>
-      <label>Kennwort wiederholen<input type="password" autoComplete="new-password" name="repeat" minLength={14} maxLength={256} required/></label>
+      <Label>Neues Kennwort<Input type="password" autoComplete="new-password" name="password" minLength={14} maxLength={256} required/></Label>
+      <Label>Kennwort wiederholen<Input type="password" autoComplete="new-password" name="repeat" minLength={14} maxLength={256} required/></Label>
       <small>Mindestens 14 Zeichen. Getrennt von der Datei aufbewahren. Keine Wiederherstellung ohne Kennwort.</small>
       <Check>Inhalt und Empfänger geprüft. Die Datei enthält ausschließlich Übungsdaten.</Check>
-      <button disabled={busy} className="primary"><FileLock2/>{personal?'Übersicht speichern':'Stellendatei speichern'}</button>
-    </form>{error}
+      <Button variant="plain" type="submit" isDisabled={busy} className="primary"><FileLock2/>{personal?'Übersicht speichern':'Stellendatei speichern'}</Button>
+    </Form>{error}
   </Sheet>
 }
 
@@ -100,7 +101,7 @@ function InboxFile({s,submit}:{s:Desk,submit:(v:Desk)=>void}){
     <h2><Inbox/> Ersatzweg per Datei</h2>
     <p>Nur einzelne Testnachrichten und technische Belege einlesen. Quelle, Ziel und Fallkennung getrennt kontrollieren.
       Diese Dateien sind unverschlüsselt und unsigniert.</p>
-    <label>Übergabe oder Beleg<input type="file" accept=".json" disabled={busy} onChange={e=>{
+    <Label>Übergabe oder Beleg<FileInput accept=".json" disabled={busy} onChange={e=>{
       const file=e.target.files?.[0]
       e.target.value='';show(undefined);set('')
       if(file)run(async()=>{
@@ -108,8 +109,8 @@ function InboxFile({s,submit}:{s:Desk,submit:(v:Desk)=>void}){
         if(msg.to!==s.role||msg.caseId!==s.caseId)throw Error('Falsche Stelle oder Fallkennung. Datei nicht übernommen.')
         show(msg)
       })
-    }}/></label>
-    {m&&<form key={m.id} onSubmit={e=>{
+    }}/></Label>
+    {m&&<Form key={m.id} onSubmit={e=>{
       e.preventDefault()
       const record=String(new FormData(e.currentTarget).get('record'))
       run(()=>{
@@ -122,13 +123,13 @@ function InboxFile({s,submit}:{s:Desk,submit:(v:Desk)=>void}){
     }}>
       <Transfer m={m}/>
       {already(s,m)&&<p>Diese Kennung wurde bereits eingelesen. Beim Abgleich bleibt eine identische Lieferung einmalig.</p>}
-      {s.role==='practice'||s.role==='hospital'?<label>Ziel des Eingangs<select name="record" required defaultValue="">
+      {s.role==='practice'||s.role==='hospital'?<Label>Ziel des Eingangs<NativeSelect name="record" required defaultValue="">
         <option value="">Kennung und Geburtsdatum vergleichen</option>
         {recordChoices.slice().reverse().map(v=><option key={v.id} value={v.id}>Lea Testfall Hafen · {v.birth} · {v.id}</option>)}
-      </select></label>:<input type="hidden" name="record" value={recordChoices[0].id}/>}
+      </NativeSelect></Label>:<Input type="hidden" name="record" value={recordChoices[0].id}/>}
       <Check>Quelle und Zuordnung geprüft. Eine Zustellung ist keine Annahme.</Check>
-      <button className="primary" disabled={busy}>Eingang übernehmen</button>
-    </form>}{error}{notice&&<p role="status">{notice}</p>}
+      <Button variant="plain" type="submit" className="primary" isDisabled={busy}>Eingang übernehmen</Button>
+    </Form>}{error}{notice&&<p role="status">{notice}</p>}
     <small>Den heruntergeladenen Beleg an die absendende Stelle zurückgeben. Die ursprüngliche Nachricht kann erneut zugestellt werden.</small>
   </section>
 }
@@ -149,31 +150,31 @@ export function Post({s,submit,fallback}:PostProps){
         {[...s.outbound].reverse().map(m=><article key={m.id} className="personal">
           <small>{names[m.to]} · {delivered(s,m)?'Beleg erhalten':'Beleg offen'}</small>
           <b>{describe(m.body)}</b>
-          <button onClick={()=>pick(m)}>Ausgabe prüfen</button>
+          <Button variant="plain" onPress={()=>pick(m)}>Ausgabe prüfen</Button>
         </article>)}
       </section>
       <section className="sheet" aria-label="Eingang"><h2><Inbox/> Eingang</h2>
         {!s.inbound.length&&<p>Noch keine Eingänge.</p>}
-        {[...s.inbound].reverse().map(m=><details key={m.id}>
-          <summary>{names[m.from]} · {describe(m.body)}</summary><Transfer m={m}/>
-          <button onClick={()=>sendFile(receipt(m))}>Beleg speichern</button>
-        </details>)}
+        {[...s.inbound].reverse().map(m=><Disclosure key={m.id}>
+          <DisclosureTrigger>{names[m.from]} · {describe(m.body)}</DisclosureTrigger><Transfer m={m}/>
+          <Button variant="plain" onPress={()=>sendFile(receipt(m))}>Beleg speichern</Button>
+        </Disclosure>)}
       </section>
     </div>
     {chosen&&<Sheet title="Ausgabe prüfen" close={()=>pick(undefined)}>
       <Transfer m={chosen}/>
       <p>Unverschlüsselte Testdatei. Nur an die angezeigte Gegenstelle geben.</p>
-      <form onSubmit={e=>e.preventDefault()}>
+      <Form onSubmit={e=>e.preventDefault()}>
         <Check>Fall und Empfänger abgeglichen.</Check>
         <div className="row">
-          <button type="submit" className="primary" onClick={e=>{
-            if(e.currentTarget.form?.reportValidity()){sendFile(chosen);pick(undefined)}
-          }}><Download/>Nachricht speichern</button>
-          {fallback&&<button type="submit" onClick={e=>{
-            if(e.currentTarget.form?.reportValidity())run(()=>{fallback(chosen);pick(undefined)})
-          }}>Ersatzweg simulieren</button>}
+          <Button variant="plain" type="submit" className="primary" onPress={({target})=>{
+            if(target instanceof HTMLButtonElement && target.form?.reportValidity()){sendFile(chosen);pick(undefined)}
+          }}><Download/>Nachricht speichern</Button>
+          {fallback&&<Button variant="plain" type="submit" onPress={({target})=>{
+            if(target instanceof HTMLButtonElement && target.form?.reportValidity())run(()=>{fallback(chosen);pick(undefined)})
+          }}>Ersatzweg simulieren</Button>}
         </div>
-      </form>{error}
+      </Form>{error}
     </Sheet>}
   </div>
 }

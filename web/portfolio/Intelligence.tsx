@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {Button,Toggle} from '@/components/ui/button'
+import {Form,Label} from '@/components/ui/field'
+import {Input,NativeCheckbox} from '@/components/ui/input'
 import {useState} from 'react'
 import {ArrowUpRight,CalendarCheck,Search} from 'lucide-react'
 import {diaryWeek,statusGroups} from '../../shared/home-diary'
@@ -18,7 +21,7 @@ function Summary({week,openDay}:{week:Week,openDay:Navigate['openDay']}) {
       (k!=='unknown'||groups[k].length>0)&&<div key={k} className="diary-summary">
         <b>{groups[k].length} {captions[k]}</b>
         <div className="row">{groups[k].map(day=>
-          <button key={day} onClick={()=>openDay(day)}>{date(day)}<ArrowUpRight/></button>)}</div>
+          <Button variant="plain" key={day} onPress={()=>openDay(day)}>{date(day)}<ArrowUpRight/></Button>)}</div>
       </div>)}
   </div>
 }
@@ -47,49 +50,49 @@ function LocalQuestions({folder,week,openDay,select}:Pick<Props,'folder'>&Naviga
   return <div className="personal">
     <h3>Quellen auswählen</h3>
     {!sources.length?<p>Tragen Sie zuerst eine Notiz ein oder fügen Sie eine Unterlage hinzu.</p>:<>
-      {notes.length>0&&<button onClick={()=>pick([...new Set([...picked,...notes.map(s=>s.id)])])}>
+      {notes.length>0&&<Button variant="plain" onPress={()=>pick([...new Set([...picked,...notes.map(s=>s.id)])])}>
         Alle Wochennotizen auswählen
-      </button>}
+      </Button>}
       <div className="diary-scroll">
-        {sources.map(s=><label key={s.id} className="choice">
-          <input type="checkbox" checked={picked.includes(s.id)} onChange={e=>
+        {sources.map(s=><Label key={s.id} className="choice">
+          <NativeCheckbox checked={picked.includes(s.id)} onChange={e=>
             pick(e.target.checked?[...picked,s.id]:picked.filter(id=>id!==s.id))}/>
           <span>{s.label}
             {('day' in s.target||s.id.startsWith('note-'))&&<small>{s.text}</small>}
           </span>
-        </label>)}
+        </Label>)}
       </div>
       <div className="row">
         <small>{selected.length} ausgewählt · höchstens 25</small>
-        <button disabled={!picked.length} onClick={()=>pick([])}>Auswahl leeren</button>
+        <Button variant="plain" isDisabled={!picked.length} onPress={()=>pick([])}>Auswahl leeren</Button>
       </div>
-      <button disabled={selected.length<2||selected.length>25}
-        onClick={()=>group(topics?undefined:topicGroups(selected))}>
+      <Button variant="plain" isDisabled={selected.length<2||selected.length>25}
+        onPress={()=>group(topics?undefined:topicGroups(selected))}>
         {topics?'Themen schließen':'Nach Themen ordnen'}
-      </button>
+      </Button>
       {topics&&<div className="diary-column">
         <p>Vorschlag nach ähnlichen Wortmustern. Jedes Stichwort stammt aus dem Text.
           Öffnen Sie die Quelle, um den Zusammenhang zu prüfen.</p>
         {topics.map(({term,sources},i)=><article key={i} className="diary-summary">
           <b>{term?'„'+term+'“':'Ohne Stichwort'}</b>
           <div className="row">{sources.map(s=>
-            <button key={s.id} onClick={()=>open(s)}>{s.label}<ArrowUpRight/></button>)}</div>
+            <Button variant="plain" key={s.id} onPress={()=>open(s)}>{s.label}<ArrowUpRight/></Button>)}</div>
         </article>)}
       </div>}
-      <form onSubmit={e=>{
+      <Form onSubmit={e=>{
         e.preventDefault()
         if(selected.length&&selected.length<=25)show(localSearch(selected,question))
       }}>
-        <label>Meine Suchfrage<input value={question} maxLength={240} required autoComplete="off" spellCheck={false}
-          placeholder="Was stand zur Mittagspause?" onChange={e=>{ask(e.target.value);show(undefined)}}/></label>
-        <button className="primary" disabled={!selected.length||selected.length>25||!question.trim()}>Quellen durchsuchen</button>
-      </form>
+        <Label>Meine Suchfrage<Input value={question} maxLength={240} required autoComplete="off" spellCheck={false}
+          placeholder="Was stand zur Mittagspause?" onChange={e=>{ask(e.target.value);show(undefined)}}/></Label>
+        <Button variant="plain" type="submit" className="primary" isDisabled={!selected.length||selected.length>25||!question.trim()}>Quellen durchsuchen</Button>
+      </Form>
       {hits&&<div className="diary-column">
         <p role="status">{hits.length?'Passende Textstellen aus Ihrer Auswahl':'Keine passende Textstelle in Ihrer Auswahl. Probieren Sie ein Wort aus der Quelle.'}</p>
         {hits.map(({quote,source},i)=><article className="note" key={i}>
           <div className="text">{quote}</div>
           <small>{source.label}</small>
-          <button onClick={()=>open(source)}>{'day' in source.target?'Eintrag öffnen':'Unterlage öffnen'}<ArrowUpRight/></button>
+          <Button variant="plain" onPress={()=>open(source)}>{'day' in source.target?'Eintrag öffnen':'Unterlage öffnen'}<ArrowUpRight/></Button>
         </article>)}
       </div>}
     </>}
@@ -106,16 +109,16 @@ export function Intelligence({folder,update,day,openDay,select}:Props&Navigate&{
       <h2><CalendarCheck/>Meine Woche</h2>
       <p>{date(week[0].day)} – {date(week[6].day)}</p>
       <p>Der Rückblick zählt die Tagesangaben auch bei ausgeschalteter Suche. Messungen und Notiztexte gehen nicht in die Zählung ein.</p>
-      <button onClick={()=>view(!summary)}>{summary?'Wochenrückblick schließen':'Wochenrückblick erstellen'}</button>
+      <Button variant="plain" onPress={()=>view(!summary)}>{summary?'Wochenrückblick schließen':'Wochenrückblick erstellen'}</Button>
       {summary&&<Summary {...{week,openDay}}/>}
     </section>
     <section className="sheet">
       <h2><Search/>OpenHealth Intelligence</h2>
       <p>Die lokale Suche ordnet wörtliche Textstellen nach gemeinsamen Begriffen mit Ihrer Frage.
         Sie berücksichtigt nur ausgewählte Quellen und gibt keine medizinische Bewertung ab.</p>
-      <button aria-pressed={active} onClick={()=>{
+      <Toggle variant="plain" isSelected={active} onPress={()=>{
         update({...folder,diary:{...diary,intelligenceEnabled:!active}},active?'Lokale Suche ausgeschaltet.':'Lokale Suche aktiviert.')
-      }}>{active?'Lokale Suche deaktivieren':'Lokale Suche aktivieren'}</button>
+      }}>{active?'Lokale Suche deaktivieren':'Lokale Suche aktivieren'}</Toggle>
       {active&&<LocalQuestions {...{folder,week,openDay,select}}/>}
     </section>
   </div>

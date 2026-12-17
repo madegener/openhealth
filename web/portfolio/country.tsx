@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {Button,Toggle} from '@/components/ui/button'
+import {Navigation} from '@/components/ui/navigation'
 import {createRoot} from 'react-dom/client'
 import {useEffect,useState} from 'react'
 import {ArrowRight,CalendarDays,Check,Clock3,Download,FileText,
@@ -38,11 +40,11 @@ function Start({all,t,start}:{all:Catalogue,t:Text,start:(book:Book)=>void}){
     </div>
     <div className="choices">{codeList.map(c=>{
       const p=all[c][0].profile,Icon=c==='DE'?Landmark:IslandIcon
-      return <button key={c} aria-label={p.name} onClick={()=>start(emptyBook(c))}>
+      return <Button variant="plain" key={c} aria-label={p.name} onPress={()=>start(emptyBook(c))}>
         <span className="symbol"><Icon/></span><b>{p.name} <ArrowRight/></b>
         <span>{c} · {p.maintenance.team} · {p.timeZone}</span>
         <small>{c==='DE'?t('Deutsches Testprofil','German test profile'):t('Erfundenes zweites Profil','Fictional second profile')}</small>
-      </button>
+      </Button>
     })}</div>
     <section className="paper">
       <h2>{t('Was gehört wohin?','Who owns each decision?')}</h2>
@@ -80,8 +82,8 @@ function Series({book,all,t,lang,act,review,show}:{review:()=>void,show:()=>void
         })}</div>}
       <div className="next">
         <p role="status">{next?t(...steps[next]):t('Der Originalbeleg liegt vor. Sie können ihn nun vergleichen.','Original receipt issued. You can compare the results now.')}</p>
-        <button className="primary" onClick={()=>!next?show():next==='upgrade'?review():act(next)}>
-          {next?t(...actions[next]):t('Beleg ansehen','Open receipt')}<ArrowRight/></button>
+        <Button variant="plain" className="primary" onPress={()=>!next?show():next==='upgrade'?review():act(next)}>
+          {next?t(...actions[next]):t('Beleg ansehen','Open receipt')}<ArrowRight/></Button>
       </div>
     </section>
     <aside>
@@ -125,16 +127,16 @@ function Desk({initial,all,lang,t,end}:{initial:Book,all:Catalogue,lang:'de'|'en
       <div><div className="eyebrow">{chainName(current)} · {current.profile.maintenance.team}</div>
         <h1>{labPerson.name}</h1><p>{t('Physiotherapie','Physiotherapy')} · SERIE-10 · 05.03.1998</p></div>
       <div className="actions">
-        <button onClick={()=>save(book.country+'.ohserie',journal(book,all))}><Download/>{t('Stand sichern','Save session')}</button>
-        <button onClick={()=>close(!closing)}>{t('Schließen','Close')}</button>
+        <Button variant="plain" onPress={()=>save(book.country+'.ohserie',journal(book,all))}><Download/>{t('Stand sichern','Save session')}</Button>
+        <Button variant="plain" onPress={()=>close(!closing)}>{t('Schließen','Close')}</Button>
       </div>
     </section>
     {closing&&<div className="paper"><p>{t('Nicht gesicherte Schritte gehen verloren.','Unsaved steps will be lost.')}</p>
-      <div className="actions"><button onClick={end}>{t('Übung schließen','Exit exercise')}</button>
-        <button onClick={()=>close(false)}>{t('Weiterarbeiten','Continue')}</button></div></div>}
-    <nav>{tabs.map(([de,en,Icon],index)=><button key={de} disabled={index===1&&!book.receipts.length}
-      aria-current={page===index?'page':undefined} onClick={()=>{review(undefined);go(index);warn('')}}>
-      <Icon/>{t(de,en)}</button>)}</nav>
+      <div className="actions"><Button variant="plain" onPress={end}>{t('Übung schließen','Exit exercise')}</Button>
+        <Button variant="plain" onPress={()=>close(false)}>{t('Weiterarbeiten','Continue')}</Button></div></div>}
+    <Navigation>{tabs.map(([de,en,Icon],index)=><Button variant="plain" key={de} isDisabled={index===1&&!book.receipts.length}
+      aria-current={page===index?'page':undefined} onPress={()=>{review(undefined);go(index);warn('')}}>
+      <Icon/>{t(de,en)}</Button>)}</Navigation>
     {error&&<p role="alert">{error}</p>}
     <div className="board">
       {mode!==undefined?<Review {...props} rollback={mode} close={()=>review(undefined)}/>:
@@ -158,8 +160,8 @@ function CountryApp({all}:{all:Catalogue}){
   return <>
     <header><div className="wrap">
       <span className="brand"><Globe2/>OpenHealth</span><span className="sub">{t('Landesmodule','Country modules')}</span>
-      <div className="languages">{(['de','en'] as const).map(l=><button key={l} aria-pressed={lang===l}
-        onClick={()=>setLang(l)}>{l==='de'?'Deutsch':'English'}</button>)}</div>
+      <div className="languages">{(['de','en'] as const).map(l=><Toggle variant="plain" key={l} isSelected={lang===l}
+        onPress={()=>setLang(l)}>{l==='de'?'Deutsch':'English'}</Toggle>)}</div>
     </div></header>
     <div className="wrap content">{!book?<Start {...{all,t,start:open}}/>:<Desk {...{initial:book,all,t,lang,end:()=>open(undefined)}}/>}</div>
     <footer className="wrap">{t('Lokale Übung 10.0 · Nur erfundene Daten · Keine Abrechnung oder Übermittlung','Local exercise 10.0 · Synthetic data only · No billing or transmission')}</footer>

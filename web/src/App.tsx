@@ -287,13 +287,12 @@ export function Workspace({user, session, exampleId, previews}: {
   if (error) return <div className="center"><ErrorBox message={error}/><Button variant="outline" onPress={() => setRevision(n => n+1)}>Erneut versuchen</Button>{session && <Button variant="link" onPress={session.logout}>Abmelden</Button>}</div>
   if (!users || !modules || !practice) return <div className="center"><Loading/></div>
   return <div className={'shell' + (sidebar ? ' open' : '')}>
-    {!overlay && <a className="skip-content" href="#workspace-content" onClick={event=>{
+    {!overlay && <LinkButton variant="plain" className="skip-content" href="#workspace-content" onClick={event=>{
       event.preventDefault()
       content.current?.focus()
-    }}>Zum Hauptinhalt</a>}
-    {sidebar && <>
-      <div className="scrim" aria-hidden="true" onClick={hideSidebar}/>
-      <Sidebar id="workspace-sidebar" ref={side} aria-label="Seitenleiste" role={overlay?'dialog':undefined}
+    }}>Zum Hauptinhalt</LinkButton>}
+    {sidebar &&
+      <Sidebar id="workspace-sidebar" onDismiss={hideSidebar} ref={side} aria-label="Seitenleiste" role={overlay?'dialog':undefined}
         aria-modal={overlay||undefined} onKeyDown={event=>{
           if(!overlay || event.defaultPrevented) return
           if(event.key==='Escape') {
@@ -336,8 +335,7 @@ export function Workspace({user, session, exampleId, previews}: {
             </>}
           </Popover>}
         </div>
-      </Sidebar>
-    </>}
+      </Sidebar>}
     <main ref={content} id="workspace-content" aria-label={patient ? fullName(patient) : page} tabIndex={-1} inert={overlay}>
       <header className="topbar">
         <Button variant="ghost" className="side-toggle" aria-label="Seitenleiste umschalten" ref={toggle}
@@ -376,7 +374,7 @@ export function Workspace({user, session, exampleId, previews}: {
           const label=(readOnly ? demoLinks : quickLinks)[page]
           return label ? [{label,icon,open:()=>visit(page)}] : []
         })}/>}
-      {page === 'Kalender' && <Calendar sites={featureEnabled(me,'sites')?practice.locations:undefined} schedule={schedule} users={users} revision={revision} edit={edit} now={now}/>}
+      {page === 'Kalender' && <Calendar writable={manage} sites={featureEnabled(me,'sites')?practice.locations:undefined} schedule={schedule} users={users} revision={revision} edit={edit} now={now}/>}
       {page==='Aktensuche' && directory && can(me,'core.records.read') && <Suspense fallback={<Loading/>}>
         <RecordSearch documents={can(me,'core.documents.read')} open={({patient,kind,id,entryId,line,revision})=>{
           visit('Patienten',patient.id)
@@ -468,7 +466,7 @@ function Palette({directory, visit, close, add, addPatient, sections, create, ma
   const actions = [...commands,...(data?.items ?? []).map(p=>({
     label:fullName(p),icon:ContactRound,hint:padDate(p.birthDate),run:()=>visit('Patienten',p.id),
   }))]
-  return <Modal title="Suche und Befehle" onClose={close} className="palette">
+  return <Modal title="Suche und Befehle" onClose={close}>
     <CommandMenu id="command" label="Patienten, Bereiche oder Aktionen suchen"
       placeholder="Patienten, Bereiche oder Aktionen suchen …" help="↑ ↓ auswählen · Eingabe öffnen · Esc schließen"
       resultsLabel="Suchergebnisse" value={query} onChange={setQuery} actions={actions}

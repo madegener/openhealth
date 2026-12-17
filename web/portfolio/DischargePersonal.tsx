@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {Button,Toggle} from '@/components/ui/button'
+import {Form,Label} from '@/components/ui/field'
+import {Input,FileInput,NativeCheckbox} from '@/components/ui/input'
+import {Navigation} from '@/components/ui/navigation'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {flushSync} from 'react-dom'
 import {ArrowLeft,CheckCircle2,Clock3,Download,FileHeart,FileText,FolderLock,House,Info,Languages,
@@ -6,7 +10,7 @@ import {ArrowLeft,CheckCircle2,Clock3,Download,FileHeart,FileText,FolderLock,Hou
 import {availableFacts,canReplace,contacts,countryProfile,factId,localNote,openPersonalFile,overviewLimit,
   postboxes,prepareEmergency,sealEmergency,translationVersions,
   type Emergency,type Fact,type Locale,type Overview,type OverviewTask,type PersonalFile} from '../../shared/discharge-personal'
-import {download,read} from './parts'
+import {download,read,lockAfterInactivity} from './parts'
 
 type T=(de:string,en:string)=>string
 const berlin=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',
@@ -42,15 +46,15 @@ function Unlock({t,previous,onOpen}:{t:T,previous?:Overview,onOpen:(value:Person
         'Only newer copies for this case are accepted. Check the person, revision and source. Emergency selections will reset.')}</p>
     </>:<p>{t('Öffnen Sie Ihre persönliche Übersicht oder einen ausgewählten Notfallauszug mit dem getrennt erhaltenen Kennwort.',
       'Open your personal overview or a selected emergency summary using the password you received separately.')}</p>}
-    {candidate?<form onSubmit={e=>{e.preventDefault();onOpen(candidate)}}>
+    {candidate?<Form onSubmit={e=>{e.preventDefault();onOpen(candidate)}}>
       <div className="note">
         <h2>{candidate.person.name} · {day(candidate.person.birthDate)}</h2>
         <Source t={t} s={candidate}/>
       </div>
-      <label className="check"><input type="checkbox" required/>{t('Person, Quelle und neuen Stand geprüft.','I checked the person, source and new revision.')}</label>
-      <div className="row"><button className="primary">{t('Stand übernehmen','Use this revision')}</button>
-        <button type="button" onClick={()=>review(undefined)}>{t('Verwerfen','Discard')}</button></div>
-    </form>:<form inert={busy} autoComplete="off" onSubmit={async e=>{
+      <Label className="check"><NativeCheckbox required/>{t('Person, Quelle und neuen Stand geprüft.','I checked the person, source and new revision.')}</Label>
+      <div className="row"><Button variant="plain" type="submit" className="primary">{t('Stand übernehmen','Use this revision')}</Button>
+        <Button variant="plain" type="button" onPress={()=>review(undefined)}>{t('Verwerfen','Discard')}</Button></div>
+    </Form>:<Form inert={busy} autoComplete="off" onSubmit={async e=>{
       e.preventDefault()
       const fields=new FormData(e.currentTarget)
       e.currentTarget.reset()
@@ -63,11 +67,11 @@ function Unlock({t,previous,onOpen}:{t:T,previous?:Overview,onOpen:(value:Person
         else warn('old')
       }catch{if(live.current)warn('file')}finally{if(live.current)wait(false)}
     }}>
-      <label>{t('Verschlüsselte Datei','Encrypted file')}
-        <input type="file" name="file" required accept={previous?'.ohsicht':'.ohsicht,.ohhilfe'}/></label>
-      <label>{t('Kennwort','Password')}<input type="password" name="pass" maxLength={256} autoComplete="off" required/></label>
-      <button className="primary" disabled={busy}>{t('Datei öffnen','Open file')}</button>
-    </form>}
+      <Label>{t('Verschlüsselte Datei','Encrypted file')}
+        <FileInput name="file" required accept={previous?'.ohsicht':'.ohsicht,.ohhilfe'}/></Label>
+      <Label>{t('Kennwort','Password')}<Input type="password" name="pass" maxLength={256} autoComplete="off" required/></Label>
+      <Button variant="plain" type="submit" className="primary" isDisabled={busy}>{t('Datei öffnen','Open file')}</Button>
+    </Form>}
     {error&&<p role="alert">{error==='old'?t('Bitte eine neuere Übersicht desselben Falls auswählen.','Choose a newer overview for this case.'):
       t('Datei oder Kennwort prüfen.','Check your file or password.')}</p>}
     <small>{t('Nur erfundene Daten. Beim Verlassen der Ansicht oder nach fünf Minuten ohne Eingabe wird der Inhalt gesperrt. Bewahren Sie die neueste Ausgabe auf.',
@@ -184,7 +188,7 @@ function Release({t,card,change}:{t:T,card:Emergency,change?:()=>void}){
     <div className="screen wrap">
       <div className="dx-heading">
         <h2>{change?t('Vorschau der Ausgabe','Preview of the copy'):t('Erhaltener Auszug','Received copy')}</h2>
-        {change&&<button onClick={change}><ArrowLeft/>{t('Auswahl ändern','Change selection')}</button>}
+        {change&&<Button variant="plain" onPress={change}><ArrowLeft/>{t('Auswahl ändern','Change selection')}</Button>}
       </div>
       <div className="dx-release">
         <Card t={t} s={card}/>
@@ -192,10 +196,10 @@ function Release({t,card,change}:{t:T,card:Emergency,change?:()=>void}){
           <h2><Printer/>{t('Ausgabe prüfen','Check the copy')}</h2>
           <p>{t('Den Stand mit der neuesten Übersicht vergleichen. Papier und PDF sind unverschlüsselt. Frühere Kopien bleiben lesbar.',
             'Compare this revision with the latest overview. Paper and PDF copies are unencrypted. Older copies remain readable.')}</p>
-          <label className="check"><input type="checkbox" checked={approved} onChange={e=>{allow(e.target.checked);set(undefined)}}/>
-            {t('Ich habe alle Angaben, Empfänger und Ausgabestand geprüft.','I checked all entries, the recipient and the revision.')}</label>
-          <button className="primary" disabled={!approved} onClick={()=>window.print()}><Printer/>{t('Drucken oder PDF sichern','Print or save PDF')}</button>
-          {change&&approved&&<form autoComplete="off" className="personal" onSubmit={async e=>{
+          <Label className="check"><NativeCheckbox checked={approved} onChange={e=>{allow(e.target.checked);set(undefined)}}/>
+            {t('Ich habe alle Angaben, Empfänger und Ausgabestand geprüft.','I checked all entries, the recipient and the revision.')}</Label>
+          <Button variant="plain" className="primary" isDisabled={!approved} onPress={()=>window.print()}><Printer/>{t('Drucken oder PDF sichern','Print or save PDF')}</Button>
+          {change&&approved&&<Form autoComplete="off" className="personal" onSubmit={async e=>{
             e.preventDefault()
             const data=new FormData(e.currentTarget)
             e.currentTarget.reset()
@@ -212,10 +216,10 @@ function Release({t,card,change}:{t:T,card:Emergency,change?:()=>void}){
             <h3><LockKeyhole/>{t('Verschlüsselte Kopie','Encrypted copy')}</h3>
             <small>{t('Eigenes Kennwort mit mindestens 14 Zeichen wählen. Nur den Auszug und den Leser weitergeben. Kennwort getrennt mitteilen.',
               'Choose a separate password of at least 14 characters. Share only the summary and reader. Give the password separately.')}</small>
-            <label>{t('Kennwort für den Auszug','Summary password')}<input type="password" autoComplete="new-password" name="pass" required minLength={14} maxLength={256}/></label>
-            <label>{t('Kennwort wiederholen','Repeat password')}<input type="password" autoComplete="new-password" name="repeat" required minLength={14} maxLength={256}/></label>
-            <button disabled={busy}><Download/>{t('Auszug speichern','Save summary')}</button>
-          </form>}
+            <Label>{t('Kennwort für den Auszug','Summary password')}<Input type="password" autoComplete="new-password" name="pass" required minLength={14} maxLength={256}/></Label>
+            <Label>{t('Kennwort wiederholen','Repeat password')}<Input type="password" autoComplete="new-password" name="repeat" required minLength={14} maxLength={256}/></Label>
+            <Button variant="plain" type="submit" isDisabled={busy}><Download/>{t('Auszug speichern','Save summary')}</Button>
+          </Form>}
           {status==='stored'&&<p role="status">{t('Download angefordert. Datei prüfen. Kein Versand.','Download requested. Check the file. Nothing was sent.')}</p>}
           {status==='error'&&<p role="alert">{t('Kennwort und Wiederholung prüfen.','Check both password fields.')}</p>}
         </section>
@@ -236,12 +240,12 @@ function Select({t,s}:{t:T,s:Overview}){
       <h2>{contact?<Mail/>:<FileText/>}{contact?t('Kontakte','Contacts'):t('Angaben','Details')}</h2>
       {facts.filter(f=>(f.kind==='contact')===contact).map(f=>{
         const key=factId(f)
-        return <label className="choice" key={key}>
-          <input type="checkbox" checked={selected.includes(key)} onChange={e=>{
+        return <Label className="choice" key={key}>
+          <NativeCheckbox checked={selected.includes(key)} onChange={e=>{
             choose(e.target.checked?[...selected,key]:selected.filter(k=>k!==key))
           }}/>
           <Field f={f} t={t}/>
-        </label>
+        </Label>
       })}
     </section>
   }
@@ -256,18 +260,18 @@ function Select({t,s}:{t:T,s:Overview}){
     <div className="pair dx-options">{select(true)}{select(false)}</div>
     <div className="row dx-between">
       <b role="status">{selected.length} {t('Einträge geprüft','entries reviewed')}</b>
-      <button className="primary" disabled={!selected.length} onClick={()=>preview(prepareEmergency(s,selected))}>{t('Vorschau anzeigen','Show preview')}</button>
+      <Button variant="plain" className="primary" isDisabled={!selected.length} onPress={()=>preview(prepareEmergency(s,selected))}>{t('Vorschau anzeigen','Show preview')}</Button>
     </div>
   </section>
 }
 function OverviewPanel({s,t,lang,open}:{s:Overview,t:T,lang:Locale,open:(value:PersonalFile)=>void}){
   const [tab,go]=useState<'steps'|'select'|'update'>('steps')
   return <>
-    <nav className="wrap screen" aria-label={t('Bereiche','Sections')}>
-      <button aria-current={tab==='steps'?'page':undefined} onClick={()=>go('steps')}><House/>{t('Übersicht','Overview')}</button>
-      <button aria-current={tab==='select'?'page':undefined} onClick={()=>go('select')}><FileHeart/>{t('Notfallübersicht','Emergency summary')}</button>
-      <button aria-current={tab==='update'?'page':undefined} onClick={()=>go('update')}><Download/>{t('Neuen Stand laden','Load an update')}</button>
-    </nav>
+    <Navigation className="wrap screen" aria-label={t('Bereiche','Sections')}>
+      <Button variant="plain" aria-current={tab==='steps'?'page':undefined} onPress={()=>go('steps')}><House/>{t('Übersicht','Overview')}</Button>
+      <Button variant="plain" aria-current={tab==='select'?'page':undefined} onPress={()=>go('select')}><FileHeart/>{t('Notfallübersicht','Emergency summary')}</Button>
+      <Button variant="plain" aria-current={tab==='update'?'page':undefined} onPress={()=>go('update')}><Download/>{t('Neuen Stand laden','Load an update')}</Button>
+    </Navigation>
     {tab==='steps'?<div className="wrap screen"><Steps s={s} t={t} lang={lang}/></div>:
       tab==='select'?<Select key={lang} s={s} t={t}/>:<div className="wrap screen"><Unlock t={t} previous={s} onOpen={open}/></div>}
   </>
@@ -284,18 +288,13 @@ export function DischargePersonal(){
     document.title=(lang==='de'?'Meine Entlassung':'My discharge')+' · OpenHealth'
   },[lang])
   useEffect(()=>{
-    let timer:number
-    function activity(){clearTimeout(timer);timer=window.setTimeout(lock,300000)}
+    const stopTimer=lockAfterInactivity(lock)
     function discard(){flushSync(lock)}
     function hide(){if(document.hidden)discard()}
-    const events=['keydown','pointerdown','wheel','input']
-    events.forEach(name=>window.addEventListener(name,activity))
-    activity()
     document.addEventListener('visibilitychange',hide)
     window.addEventListener('pagehide',discard)
     return ()=>{
-      clearTimeout(timer)
-      events.forEach(name=>window.removeEventListener(name,activity))
+      stopTimer()
       document.removeEventListener('visibilitychange',hide)
       window.removeEventListener('pagehide',discard)
     }
@@ -304,9 +303,9 @@ export function DischargePersonal(){
     <header className="screen">
       <div className="brand"><FileHeart/>OpenHealth <span>Offline</span></div>
       <div className="row">
-        <button aria-pressed={large} onClick={()=>zoom(!large)}><Type/>{t('Große Schrift','Large text')}</button>
-        <button onClick={()=>change(lang==='de'?'en':'de')} lang={lang==='de'?'en':'de'}><Languages/>{t('English','Deutsch')}</button>
-        {value&&<button onClick={lock}><LockKeyhole/>{t('Sperren','Lock')}</button>}
+        <Toggle variant="plain" isSelected={large} onPress={()=>zoom(!large)}><Type/>{t('Große Schrift','Large text')}</Toggle>
+        <Button variant="plain" onPress={()=>change(lang==='de'?'en':'de')} lang={lang==='de'?'en':'de'}><Languages/>{t('English','Deutsch')}</Button>
+        {value&&<Button variant="plain" onPress={lock}><LockKeyhole/>{t('Sperren','Lock')}</Button>}
       </div>
     </header>
     {!value?<div className="wrap screen"><Unlock key={epoch} t={t} onOpen={open}/></div>:

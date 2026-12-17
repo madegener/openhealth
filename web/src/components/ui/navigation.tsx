@@ -1,10 +1,13 @@
 import type { ComponentProps, KeyboardEvent } from 'react'
 import { cn } from '@/lib/utils'
 
-export function Sidebar({ className, ...props }: ComponentProps<'aside'>) {
-  return <aside data-slot="sidebar" className={cn(
-    'tw:z-[12] tw:flex tw:w-[244px] tw:max-w-full tw:flex-none tw:flex-col tw:[border-right:1px_solid_var(--line)] tw:bg-[#f8f9fc]', className,
-  )} {...props}/>
+export function Sidebar({ className, onDismiss, ...props }: ComponentProps<'aside'> & { onDismiss?: () => void }) {
+  return <>
+    {onDismiss && <div className="scrim" aria-hidden="true" onClick={onDismiss}/>}
+    <aside data-slot="sidebar" className={cn(
+      'tw:z-[12] tw:flex tw:w-[244px] tw:max-w-full tw:flex-none tw:flex-col tw:[border-right:1px_solid_var(--line)] tw:bg-[#f8f9fc]', className,
+    )} {...props}/>
+  </>
 }
 
 function moveFocus(event: KeyboardEvent<HTMLElement>) {

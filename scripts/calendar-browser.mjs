@@ -43,6 +43,15 @@ test('Urlaub sperrt Buchungen. Empfang löst den Terminwunsch ein und verschiebt
   try {
     await page.goto(new URL(url).origin)
     await page.getByRole('navigation',{name:'Hauptnavigation'}).getByRole('button',{name:'Kalender',exact:true}).click()
+    // The empty day track uses pointer coordinates for time and the usual default for keyboard entry.
+    const track=page.getByRole('button',{name:/^Termin anlegen am /}).first()
+    await track.press('Enter')
+    assert.equal(await field('start').inputValue(),'09:00')
+    await page.keyboard.press('Escape')
+    const height=await track.evaluate(el=>el.getBoundingClientRect().height)
+    await track.click({position:{x:12,y:height*(10*60+32)/1440}})
+    assert.equal(await field('start').inputValue(),'10:30')
+    await page.keyboard.press('Escape')
     await click('Abwesenheiten')
     await field('from').fill(start)
     await field('to').fill(start)

@@ -7,7 +7,6 @@
 .ops-card input[type=file] {padding:4px 8px;cursor:pointer}
 .ops-card input::file-selector-button {color:var(--dark-blue);background:var(--subtle);padding:6px 10px;border:0;border-radius:6px;font:inherit;cursor:pointer;margin-right:10px}
 .ops-wrap .section-head {margin:0}
-.ops-card {padding:20px; border:1px solid var(--border,#d6dee7);background:var(--surface,#fff);border-radius:12px;display:grid;align-content:start;gap:12px;min-width:0}
 .ops-card p,.ops-wrap small {color:var(--muted,#4a586b)}
 .ops-card strong {color:var(--dark-blue)}
 .ops-card label:not(.ops-check) {display:grid;gap:6px;min-width:0}

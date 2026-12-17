@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {Button,Toggle} from '@/components/ui/button'
+import {Form,Label} from '@/components/ui/field'
+import {Input} from '@/components/ui/input'
+import {NativeSelect} from '@/components/ui/native-select'
+import {Textarea} from '@/components/ui/textarea'
 import {useEffect,useState} from 'react'
 import {ArrowUpRight,Bell,CalendarDays,Check,ChevronLeft,ChevronRight,Footprints,LockKeyhole,
   Minus,NotebookPen,Pause,Search} from 'lucide-react'
@@ -33,7 +38,7 @@ export function Diary({folder,update,select}:DiaryProps) {
       <div className="row" role="group" aria-label="Tagebuchbereiche">
         {(Object.keys(sections) as (keyof typeof sections)[]).map(name=>{
           const Icon=sections[name]
-          return <button key={name} aria-pressed={page===name} onClick={()=>go(name)}><Icon/>{name}</button>
+          return <Toggle variant="plain" key={name} isSelected={page===name} onPress={()=>go(name)}><Icon/>{name}</Toggle>
         })}
       </div>
       <span className="pill"><LockKeyhole/>Privat in dieser Mappe</span>
@@ -43,10 +48,10 @@ export function Diary({folder,update,select}:DiaryProps) {
         <div className="row">
           <h2>{date(monday)} – {date(week[6].day)}</h2>
           <div className="row">
-            <button aria-label="Vorige Woche" disabled={monday<'0001-01-08'} onClick={()=>setDay(shiftDay(monday,-7))}><ChevronLeft/></button>
-            <button onClick={()=>setDay(localDay(new Date()))}>Heute</button>
-            <button aria-label="Nächste Woche" disabled={monday>='9999-12-20'} onClick={()=>setDay(shiftDay(monday,7))}><ChevronRight/></button>
-            <input aria-label="Tag anzeigen" type="date" min="0001-01-01" max="9999-12-26" value={day}
+            <Button variant="plain" aria-label="Vorige Woche" isDisabled={monday<'0001-01-08'} onPress={()=>setDay(shiftDay(monday,-7))}><ChevronLeft/></Button>
+            <Button variant="plain" onPress={()=>setDay(localDay(new Date()))}>Heute</Button>
+            <Button variant="plain" aria-label="Nächste Woche" isDisabled={monday>='9999-12-20'} onPress={()=>setDay(shiftDay(monday,7))}><ChevronRight/></Button>
+            <Input aria-label="Tag anzeigen" type="date" min="0001-01-01" max="9999-12-26" value={day}
               onChange={e=>{if(e.target.validity.valid&&e.target.value)setDay(e.target.value)}}/>
           </div>
         </div>
@@ -54,11 +59,11 @@ export function Diary({folder,update,select}:DiaryProps) {
           {week.map(({day:d,entry},i)=>{
             const state=entry?.status??'missing'
             const Icon={practised:Check,pause:Pause,unknown:NotebookPen,missing:Minus}[state]
-            return <button key={d} data-state={state} aria-label={days[i]+', '+date(d)+' · '+states[state]}
-              aria-pressed={day===d} onClick={()=>setDay(d)}>
+            return <Toggle variant="plain" key={d} data-state={state} aria-label={days[i]+', '+date(d)+' · '+states[state]}
+              isSelected={day===d} onPress={()=>setDay(d)}>
               <span>{days[i].slice(0,2)} {d.slice(-2)}.</span>
               <Icon/><span>{states[state]}</span>
-            </button>
+            </Toggle>
           })}
         </div>
         <div className="diary-counts">
@@ -75,7 +80,7 @@ export function Diary({folder,update,select}:DiaryProps) {
           <div className="personal">
             <h3><Footprints/>Messwerte am {date(day)}</h3>
             <Measurements day={day} folder={folder} update={update} compact/>
-            <button onClick={()=>go('Messwerte')}>Messwerte verwalten</button>
+            <Button variant="plain" onPress={()=>go('Messwerte')}>Messwerte verwalten</Button>
           </div>
         </div>
       </div>
@@ -88,18 +93,18 @@ export function Diary({folder,update,select}:DiaryProps) {
 function Goal({folder,update,week}:Props&{week:string}) {
   const {diary}=folder
   const [text,change]=useState(diary.goals.find(g=>g.week===week)?.text??'')
-  return <form onSubmit={e=>{
+  return <Form onSubmit={e=>{
     e.preventDefault()
     const goals=diary.goals.filter(g=>g.week!==week)
     if(text.trim())goals.push({week,text:text.trim()})
     if(update({...folder,diary:{...diary,goals}},text.trim()?'Wochenziel gespeichert.':'Wochenziel entfernt.'))change(text.trim())
   }}>
-    <label>Mein Alltagsziel für diese Woche
-      <textarea rows={3} maxLength={180} autoComplete="off" spellCheck={false} placeholder="Was nehme ich mir vor?"
+    <Label>Mein Alltagsziel für diese Woche
+      <Textarea rows={3} maxLength={180} autoComplete="off" spellCheck={false} placeholder="Was nehme ich mir vor?"
         value={text} onChange={e=>change(e.target.value.replace(/[\r\n]+/g,' '))}/>
-    </label>
-    <button disabled={!text.trim()&&!diary.goals.some(g=>g.week===week)}>{text.trim()?'Wochenziel speichern':'Wochenziel entfernen'}</button>
-  </form>
+    </Label>
+    <Button variant="plain" type="submit" isDisabled={!text.trim()&&!diary.goals.some(g=>g.week===week)}>{text.trim()?'Wochenziel speichern':'Wochenziel entfernen'}</Button>
+  </Form>
 }
 
 function DayEditor({day,folder,update,select}:DayProps) {
@@ -111,7 +116,7 @@ function DayEditor({day,folder,update,select}:DayProps) {
   const [note,write]=useState(entry?.note??'')
   const [removing,confirm]=useState(false)
   const {run,busy,error}=task()
-  return <form className="sheet" onSubmit={e=>{
+  return <Form className="sheet" onSubmit={e=>{
     e.preventDefault()
     run(()=>{
       const next=updateEntry(diary,{day,status,note:note.trim(),...(plan?{plan}:{})})
@@ -121,37 +126,37 @@ function DayEditor({day,folder,update,select}:DayProps) {
     <h2><NotebookPen/>{days[(new Date(day).getUTCDay()+6)%7]}, {date(day)}</h2>
     <div role="group" aria-label="Tagesstatus" className="row">
       {(['practised','pause','unknown'] as const).map(s=>
-        <button type="button" key={s} onClick={()=>choose(s)} aria-pressed={s===status}>{s==='unknown'?'Offen':states[s]}</button>)}
+        <Toggle variant="plain" key={s} onPress={()=>choose(s)} isSelected={s===status}>{s==='unknown'?'Offen':states[s]}</Toggle>)}
     </div>
-    <label>Persönliche Notiz
-      <textarea maxLength={800} rows={3} autoComplete="off" spellCheck={false} value={note} onChange={e=>write(e.target.value)}/>
+    <Label>Persönliche Notiz
+      <Textarea maxLength={800} rows={3} autoComplete="off" spellCheck={false} value={note} onChange={e=>write(e.target.value)}/>
       <small>Mit „Offen“ speichern Sie eine Notiz ohne Angabe zur Übung.</small>
-    </label>
-    <label>Planfassung
-      <select value={plan} onChange={e=>link(e.target.value)}>
+    </Label>
+    <Label>Planfassung
+      <NativeSelect value={plan} onChange={e=>link(e.target.value)}>
         <option value="">Ohne Verknüpfung</option>
         {folder.copies.filter(c=>c.item.kind==='plan').map(({item:d})=>
           <option key={d.id} value={d.id}>Fassung {d.version} · {d.title} · {d.source} · {date(d.createdAt)}</option>)}
-      </select>
-    </label>
+      </NativeSelect>
+    </Label>
     {linked&&<>
       <small>{linked.title} · {linked.source} · {date(linked.createdAt)}</small>
-      <button type="button" onClick={()=>select(plan)}>Planfassung öffnen <ArrowUpRight/></button>
+      <Button variant="plain" type="button" onPress={()=>select(plan)}>Planfassung öffnen <ArrowUpRight/></Button>
     </>}
     {error}
     <div className="row">
-      <button className="primary" disabled={busy||status==='unknown'&&!note.trim()}>Eintrag speichern</button>
+      <Button variant="plain" type="submit" className="primary" isDisabled={busy||status==='unknown'&&!note.trim()}>Eintrag speichern</Button>
       {entry&&(removing?<>
-        <button type="button" onClick={()=>{
+        <Button variant="plain" type="button" onPress={()=>{
           const entries=diary.entries.filter(e=>e.day!==day)
           if(update({...folder,diary:{...diary,entries}},'Tagebucheintrag entfernt.')){
             choose('unknown');link('');write('');confirm(false)
           }
-        }}>Eintrag wirklich entfernen</button>
-        <button type="button" onClick={()=>confirm(false)}>Abbrechen</button>
-      </>:<button type="button" onClick={()=>confirm(true)}>Eintrag entfernen</button>)}
+        }}>Eintrag wirklich entfernen</Button>
+        <Button variant="plain" type="button" onPress={()=>confirm(false)}>Abbrechen</Button>
+      </>:<Button variant="plain" type="button" onPress={()=>confirm(true)}>Eintrag entfernen</Button>)}
     </div>
-  </form>
+  </Form>
 }
 
 function ReminderSettings({folder,update}:Props) {
@@ -162,17 +167,17 @@ function ReminderSettings({folder,update}:Props) {
     update({...folder,diary:{...diary,reminder:{time:paused&&r?r.time:time,paused}}},
       paused?'Erinnerung pausiert.':'Erinnerung für '+time+' Uhr aktiviert.')
   }
-  return <form className="sheet" onSubmit={e=>{e.preventDefault();set(false)}}>
+  return <Form className="sheet" onSubmit={e=>{e.preventDefault();set(false)}}>
     <h2><Bell/>Tägliche Erinnerung</h2>
     <p>{!r?'Aus':(r.paused?'Pausiert':'Aktiv')+' · '+r.time+' Uhr'} · Ortszeit dieses Geräts</p>
     <p>Der Hinweis erscheint erst ab der gewählten Uhrzeit, wenn für heute noch kein Eintrag vorliegt.
       Die Mappe muss geöffnet und entsperrt sein. Außerhalb des Lesers gibt es keine Benachrichtigung.</p>
-    <label>Uhrzeit<input type="time" required value={time} onChange={e=>change(e.target.value)}/></label>
+    <Label>Uhrzeit<Input type="time" required value={time} onChange={e=>change(e.target.value)}/></Label>
     <div className="row">
-      <button className="primary" disabled={active&&time===r.time}>{active?'Uhrzeit speichern':'Erinnerung aktivieren'}</button>
-      {active&&<button type="button" onClick={()=>{set(true);change(r.time)}}>Erinnerung pausieren</button>}
+      <Button variant="plain" type="submit" className="primary" isDisabled={active&&time===r.time}>{active?'Uhrzeit speichern':'Erinnerung aktivieren'}</Button>
+      {active&&<Button variant="plain" type="button" onPress={()=>{set(true);change(r.time)}}>Erinnerung pausieren</Button>}
     </div>
-  </form>
+  </Form>
 }
 
 export function DiaryReminder({diary}:{diary:DiaryState}) {
@@ -187,6 +192,6 @@ export function DiaryReminder({diary}:{diary:DiaryState}) {
   if(!r||hidden===localDay(now)+r.time||!dueReminder(diary,now))return null
   return <aside className="screen row reason" role="status">
     <Bell/>Tagebuch · Erinnerung um {r.time} Uhr
-    <button onClick={()=>dismiss(localDay(now)+r.time)}>Ausblenden</button>
+    <Button variant="plain" onPress={()=>dismiss(localDay(now)+r.time)}>Ausblenden</Button>
   </aside>
 }

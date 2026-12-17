@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {Button,Toggle} from '@/components/ui/button'
+import {Disclosure,DisclosureTrigger} from '@/components/ui/disclosure'
+import {Form,Label} from '@/components/ui/field'
+import {Input,FileInput} from '@/components/ui/input'
+import {Navigation} from '@/components/ui/navigation'
 import {createRoot} from 'react-dom/client'
 import {useEffect,useRef,useState} from 'react'
 import {House,NotebookPen,MessagesSquare,ArrowDownToLine,ArrowUpRight,BookOpenCheck,FolderLock,History,LockKeyhole,Plus,Type} from 'lucide-react'
@@ -9,7 +14,7 @@ import {Conversation} from './Conversation'
 import {HouseholdPanel,PersonalAlert} from './Household'
 import {Timeline} from './Timeline'
 import {Receipts,Transfer} from './Delivery'
-import {Check,Import,date,download,read,task} from './parts'
+import {Check,Import,date,download,read,task,lockAfterInactivity} from './parts'
 import type {Props} from './parts'
 
 type Session={folder:Folder,lock:Lock,dirty:boolean}
@@ -24,9 +29,9 @@ function Entrance({unlock,buffer,renew}:{unlock:Enter,buffer:string,renew?:Folde
       buffer?'Die verschlüsselte Mappe bleibt bis zum Schließen in diesem Fenster. Danach benötigen Sie die gesicherte Datei.':
       'Ein privates Tagebuch führen, Kopien verwahren und Fragen für den Termin auswählen. Der Leser arbeitet ohne Verbindung zur Praxis.'}</p>
     {!renew&&<div className="row">{(['open','recover','new'] as const).map(m=>
-      (m!=='new'||!buffer)&&<button key={m} aria-pressed={mode===m} onClick={()=>set(m)}>{
-        m==='new'?'Neue Mappe':m==='open'?'Mit Kennwort':'Wiederherstellen'}</button>)}</div>}
-    <form key={mode} autoComplete="off" onSubmit={e=>{
+      (m!=='new'||!buffer)&&<Toggle variant="plain" key={m} isSelected={mode===m} onPress={()=>set(m)}>{
+        m==='new'?'Neue Mappe':m==='open'?'Mit Kennwort':'Wiederherstellen'}</Toggle>)}</div>}
+    <Form key={mode} autoComplete="off" onSubmit={e=>{
       e.preventDefault()
       const fields=new FormData(e.currentTarget)
       run(async()=>{
@@ -43,15 +48,15 @@ function Entrance({unlock,buffer,renew}:{unlock:Enter,buffer:string,renew?:Folde
         }
       })
     }}>
-      {!buffer&&mode!=='new'&&<label>Verschlüsselte Mappe<input name="file" type="file" required accept=".ohmappe,.json"/></label>}
-      <label>{mode==='recover'?'Wiederherstellungsschlüssel':'Kennwort'}
-        <input type="password" autoComplete="new-password" name="pass" maxLength={256} required/></label>
+      {!buffer&&mode!=='new'&&<Label>Verschlüsselte Mappe<FileInput name="file" required accept=".ohmappe,.json"/></Label>}
+      <Label>{mode==='recover'?'Wiederherstellungsschlüssel':'Kennwort'}
+        <Input type="password" autoComplete="new-password" name="pass" maxLength={256} required/></Label>
       {mode==='new'&&<>
         <small>Mindestens 14 Zeichen. Zum Wiederherstellen benötigen Sie die Datei und entweder Kennwort oder Schlüssel.</small>
-        <label>Kennwort wiederholen<input type="password" name="repeat" autoComplete="new-password" required/></label>
+        <Label>Kennwort wiederholen<Input type="password" name="repeat" autoComplete="new-password" required/></Label>
       </>}
-      <button className="primary" disabled={busy}>{mode==='new'?'Verschlüsselung einrichten':'Mappe öffnen'}</button>
-    </form>
+      <Button variant="plain" type="submit" className="primary" isDisabled={busy}>{mode==='new'?'Verschlüsselung einrichten':'Mappe öffnen'}</Button>
+    </Form>
     {error}<p>Nach fünf Minuten ohne Eingabe wird die Mappe gesperrt. Sichern Sie Änderungen vor dem Schließen als Datei.</p>
   </section>
 }
@@ -65,13 +70,13 @@ function Workspace({folder,update,renew}:{renew:()=>void}&Props) {
     <div className="screen">
       <div className="row heading">
         <div><h1>Meine Unterlagen</h1>{person&&<p>{person.name} · geb. {date(person.birthDate)}</p>}</div>
-        {!adding&&<button className="primary" onClick={()=>open(true)}><Plus/>Kopie hinzufügen</button>}
+        {!adding&&<Button variant="plain" className="primary" onPress={()=>open(true)}><Plus/>Kopie hinzufügen</Button>}
       </div>
-      {!adding&&<nav aria-label="Mappe">{sections.map((s,i)=>{
+      {!adding&&<Navigation aria-label="Mappe">{sections.map((s,i)=>{
         if(!person&&s!=='Tagebuch'&&s!=='Gespräch'&&s!=='Haushalt')return null
         const Icon=[History,NotebookPen,MessagesSquare,House,ArrowUpRight,BookOpenCheck][i]
-        return <button aria-current={s===tab?'page':undefined} key={s} onClick={()=>go(s)}><Icon/>{s}</button>
-      })}</nav>}
+        return <Button variant="plain" aria-current={s===tab?'page':undefined} key={s} onPress={()=>go(s)}><Icon/>{s}</Button>
+      })}</Navigation>}
     </div>
     <DiaryReminder diary={folder.diary}/>
     <PersonalAlert {...{folder,update}}/>
@@ -82,12 +87,12 @@ function Workspace({folder,update,renew}:{renew:()=>void}&Props) {
       tab==='Gespräch'?<Conversation {...{folder,update}}/>:
       tab==='Zeitleiste'?<Timeline {...{folder,update,selected,select}}/>:
       tab==='Weitergeben'?<Transfer {...{folder,update}}/>:<Receipts {...{folder,update}}/>}
-    <details className="screen settings"><summary>Gerätewechsel und Wiederzugang</summary>
+    <Disclosure className="screen settings"><DisclosureTrigger>Gerätewechsel und Wiederzugang</DisclosureTrigger>
       <p>Sichern Sie die aktuelle Mappe und übertragen Sie die verschlüsselte Datei mit dem Leser auf Ihr neues Gerät.
         Halten Sie den Schlüssel getrennt. Er ersetzt das Kennwort, aber keine verlorene Datei.
         Eine alte Kopie bleibt auch nach einer Änderung mit dem früheren Zugang lesbar.</p>
-      <button onClick={renew}>Kennwort und Schlüssel erneuern</button>
-    </details>
+      <Button variant="plain" onPress={renew}>Kennwort und Schlüssel erneuern</Button>
+    </Disclosure>
   </>
 }
 
@@ -115,17 +120,13 @@ function App(){
   }
   useEffect(()=>{
     if(!session&&!buffer)return
-    let timer:number
-    function activity(){clearTimeout(timer);timer=window.setTimeout(lock,300000)}
+    const stopTimer=lockAfterInactivity(lock)
     const warn=(e:BeforeUnloadEvent)=>{if(ref.current?.dirty??unsaved.current){e.preventDefault();e.returnValue=true}}
     const page=(e:PageTransitionEvent)=>{if(e.persisted)window.location.reload()}
-    activity()
-    for(const ev of ['pointerdown','keydown','input','wheel']) window.addEventListener(ev,activity)
     window.addEventListener('beforeunload',warn)
     window.addEventListener('pageshow',page)
     return ()=>{
-      clearTimeout(timer)
-      for(const ev of ['pointerdown','keydown','input','wheel']) window.removeEventListener(ev,activity)
+      stopTimer()
       window.removeEventListener('beforeunload',warn)
       window.removeEventListener('pageshow',page)
     }
@@ -138,10 +139,10 @@ function App(){
     <header className="screen">
       <div className="brand"><FolderLock/>OpenHealth <span>Offline</span></div>
       <div className="row">
-        <button aria-pressed={large} onClick={()=>zoom(!large)}><Type/>Große Schrift</button>
+        <Toggle variant="plain" isSelected={large} onPress={()=>zoom(!large)}><Type/>Große Schrift</Toggle>
         {active&&<>
-          <button onClick={()=>run(()=>save(session))} disabled={busy}><ArrowDownToLine/>Mappe sichern</button>
-          <button onClick={lock} disabled={busy}><LockKeyhole/>Sperren</button>
+          <Button variant="plain" onPress={()=>run(()=>save(session))} isDisabled={busy}><ArrowDownToLine/>Mappe sichern</Button>
+          <Button variant="plain" onPress={lock} isDisabled={busy}><LockKeyhole/>Sperren</Button>
         </>}
       </div>
     </header>
@@ -150,14 +151,14 @@ function App(){
       {session&&<div className="screen status" role="status">{message} {session.dirty&&'Änderungen noch nicht als Datei gesichert.'}</div>}
       {!crypto.subtle||typeof crypto.randomUUID!=='function'?<p role="alert">Dieser Browser unterstützt die lokale Verschlüsselung nicht.</p>:
         !session||renew?<><Entrance unlock={enter} buffer={buffer} renew={renew?session?.folder:undefined}/>
-        {renew&&<button onClick={()=>reset(false)}>Abbrechen</button>}</>:code?
+        {renew&&<Button variant="plain" onPress={()=>reset(false)}>Abbrechen</Button>}</>:code?
         <section className="sheet narrow"><h2>Wiederherstellungsschlüssel</h2>
           <p>Einmalige Anzeige. Mit diesem Schlüssel und der gespeicherten Datei kann die Mappe ohne Kennwort geöffnet werden.</p>
           <code className="key">{code}</code>
-          <form onSubmit={e=>{e.preventDefault();recovery('')}}>
+          <Form onSubmit={e=>{e.preventDefault();recovery('')}}>
             <Check>Ich habe den Schlüssel getrennt von meiner Datei aufbewahrt.</Check>
-            <button className="primary">Zur Mappe</button>
-          </form>
+            <Button variant="plain" type="submit" className="primary">Zur Mappe</Button>
+          </Form>
         </section>:
         <Workspace folder={session.folder} renew={()=>reset(true)} update={(folder,msg)=>{
           if(ref.current!==session)return false

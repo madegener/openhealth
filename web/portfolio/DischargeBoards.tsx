@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {Button} from '@/components/ui/button'
+import {Disclosure,DisclosureTrigger} from '@/components/ui/disclosure'
+import {Label} from '@/components/ui/field'
+import {NativeSelect} from '@/components/ui/native-select'
 import {useState} from 'react'
 import {ArrowRight,CheckCircle2,ClipboardList,FileText,FlaskConical,House,MessageCircleQuestion,Users} from 'lucide-react'
 import {currentReport,delivered,done,due,openCount,owner,teamName,type Command,type Desk,type Point} from '../../shared/discharge'
@@ -28,10 +32,10 @@ function Documents({s,act}:Props){
   return <section className="sheet" aria-label="Entlassungsbericht">
     <div className="row"><h2><FileText/> Entlassungsbericht</h2><span className="pill">Aktuell · Fassung {version}</span></div>
     <Report version={version}/>
-    {s.reports.length>1&&<details><summary>Vorläufige Fassung ansehen</summary><Report version={1}/></details>}
+    {s.reports.length>1&&<Disclosure><DisclosureTrigger>Vorläufige Fassung ansehen</DisclosureTrigger><Report version={1}/></Disclosure>}
     {s.role==='hospital'&&<div className="row">
-      {version===1?<button onClick={()=>act({type:'report',version:2})}>Endbericht ausgeben</button>:
-        <button onClick={()=>act({type:'report',version:1})}>Verspätete Kopie simulieren</button>}
+      {version===1?<Button variant="plain" onPress={()=>act({type:'report',version:2})}>Endbericht ausgeben</Button>:
+        <Button variant="plain" onPress={()=>act({type:'report',version:1})}>Verspätete Kopie simulieren</Button>}
       <small>Nur an die Praxis am Markt</small></div>}
   </section>
 }
@@ -44,26 +48,26 @@ function Decision({s,act,p}:{p:Point}&Props){
   const [source,pick]=useState<1|2>()
   if(p.status!=='pending'||p.question&&!p.question.answered)return null
   return <div className="oh-decide">
-    {visit&&<label>Besuchszeit<select defaultValue="" onChange={e=>choose(visitTimes.find(v=>v===e.target.value))}>
+    {visit&&<Label>Besuchszeit<NativeSelect defaultValue="" onChange={e=>choose(visitTimes.find(v=>v===e.target.value))}>
       <option value="">Zeit wählen</option>
       {visitTimes.map(v=><option key={v} value={v}>{local(v)}</option>)}
-    </select></label>}
-    <button className="primary" disabled={visit&&!time} onClick={()=>act({type:'accept',topic,at:time})}>
-      {visit?'Besuch zusagen':'Auftrag annehmen'}<ArrowRight/></button>
-    <details><summary>Mit Begründung zurückgeben</summary>
-      <label>Rückgabegrund<select defaultValue="" onChange={e=>select(returns.find(v=>v===e.target.value))}>
+    </NativeSelect></Label>}
+    <Button variant="plain" className="primary" isDisabled={visit&&!time} onPress={()=>act({type:'accept',topic,at:time})}>
+      {visit?'Besuch zusagen':'Auftrag annehmen'}<ArrowRight/></Button>
+    <Disclosure><DisclosureTrigger>Mit Begründung zurückgeben</DisclosureTrigger>
+      <Label>Rückgabegrund<NativeSelect defaultValue="" onChange={e=>select(returns.find(v=>v===e.target.value))}>
         <option value="">Grund wählen</option>{returns.map(v=><option key={v}>{v}</option>)}
-      </select></label>
-      <button disabled={!reason} onClick={()=>reason&&act({type:'return',topic,reason})}>Auftrag zurückgeben</button>
-    </details>
-    {!p.question&&<details><summary>Rückfrage stellen</summary>
+      </NativeSelect></Label>
+      <Button variant="plain" isDisabled={!reason} onPress={()=>reason&&act({type:'return',topic,reason})}>Auftrag zurückgeben</Button>
+    </Disclosure>
+    {!p.question&&<Disclosure><DisclosureTrigger>Rückfrage stellen</DisclosureTrigger>
       <p>{questions[topic]}</p>
-      {!visit&&(s.reports.length?<label>Berichtsquelle<select defaultValue="" onChange={e=>pick(s.reports.find(v=>String(v)===e.target.value))}>
+      {!visit&&(s.reports.length?<Label>Berichtsquelle<NativeSelect defaultValue="" onChange={e=>pick(s.reports.find(v=>String(v)===e.target.value))}>
         <option value="">Fassung wählen</option>
         {s.reports.map(v=><option value={v} key={v}>KLINIK-H9 / {v} · {reports[v].title}</option>)}
-      </select></label>:<p>Zuerst die Berichtsquelle einlesen.</p>)}
-      <button disabled={!visit&&!source} onClick={()=>act({type:'question',topic,version:source})}>Rückfrage an die Klinik</button>
-    </details>}
+      </NativeSelect></Label>:<p>Zuerst die Berichtsquelle einlesen.</p>)}
+      <Button variant="plain" isDisabled={!visit&&!source} onPress={()=>act({type:'question',topic,version:source})}>Rückfrage an die Klinik</Button>
+    </Disclosure>}
   </div>
 }
 
@@ -100,11 +104,11 @@ function TaskCard({s,p,act}:Props&{p:Point}){
     {q&&<div className="note"><b><MessageCircleQuestion/> Rückfrage{q.version?' · KLINIK-H9 / '+q.version:''}</b>
       <p>{questions[topic]}</p>
       {q.answered?<p className="ok">{answers[topic]}</p>:clinic?
-        <button onClick={()=>act({type:'answer',topic})}>Rückfrage beantworten</button>:<p>Antwort der Klinik ausstehend</p>}
+        <Button variant="plain" onPress={()=>act({type:'answer',topic})}>Rückfrage beantworten</Button>:<p>Antwort der Klinik ausstehend</p>}
     </div>}
-    {clinic&&status==='returned'&&<button className="primary" onClick={()=>act({type:'request',topic,target:next})}>{names[next]} anfragen</button>}
+    {clinic&&status==='returned'&&<Button variant="plain" className="primary" onPress={()=>act({type:'request',topic,target:next})}>{names[next]} anfragen</Button>}
     {p.at&&<div className="reason"><b>{local(p.at)}</b><p>Durchführung noch offen</p></div>}
-    {p.at&&clinic&&!p.visitConfirmed&&<button className="primary" onClick={()=>act({type:'confirmVisit'})}>Besuch bestätigen</button>}
+    {p.at&&clinic&&!p.visitConfirmed&&<Button variant="plain" className="primary" onPress={()=>act({type:'confirmVisit'})}>Besuch bestätigen</Button>}
     {p.topic==='lab'&&p.version===2&&!finished&&<p className="pending">Berichtigung · erneute Prüfung und Rückmeldung erforderlich.</p>}
     {!clinic&&<Decision s={s} act={act} p={p}/>}
   </section>
@@ -120,8 +124,8 @@ function Shift({s,act}:Props){
         <p>{s.team==='late'?'Übergabe angenommen. Auch Nachträge gehen an dieses Team.':
           s.shiftOffered?'Bis zur Übernahme bleibt Team Morgen zuständig.':'Übergabe an Team Abend vorbereiten.'}</p>
       </div>
-      {s.team==='day'&&<button onClick={()=>act({type:s.shiftOffered?'takeShift':'offerShift'})}>
-        {s.shiftOffered?'Als Team Abend übernehmen':'Schichtwechsel vorbereiten'}</button>}
+      {s.team==='day'&&<Button variant="plain" onPress={()=>act({type:s.shiftOffered?'takeShift':'offerShift'})}>
+        {s.shiftOffered?'Als Team Abend übernehmen':'Schichtwechsel vorbereiten'}</Button>}
     </div>
     {s.shiftOffered&&rows.map(p=><div key={p.topic} className="line"><b>{labels[p.topic]}</b>
       <span>{p.at?'Besuch ausstehend · '+local(p.at):pointStatus(s,p)+' · '+local(due(p))}</span></div>)}

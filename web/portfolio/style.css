@@ -24,8 +24,8 @@ p,small,dt{color:var(--muted)}
 small,code{font-size:.86em;display:block}
 svg{width:1.2em;height:1.2em;flex:none}
 button,input,textarea,select{font:inherit;background:white;border-radius:.6em;border:1px solid #b6c8d1;padding:.62em .9em;color:inherit;max-width:100%;min-width:0}
-button,summary{cursor:pointer;font-size:.92em;line-height:1.4;color:#214757;font-weight:590}
-button{min-height:2.75em;justify-content:center}
+button,summary{cursor:pointer;font-size:.92em;line-height:1.4;font-weight:590}
+button{color:#214757;min-height:2.75em;justify-content:center}
 button:hover:not(:disabled),button[aria-pressed=true]{background:var(--pale);color:var(--green);border-color:#9fcabb}
 button.primary{color:white;background:var(--green);border-color:transparent}
 button.primary:hover:not(:disabled){color:white;background:#044c44}
@@ -60,7 +60,7 @@ details,.personal,.preview,.receipt{border-top:1px solid var(--line);padding-top
 .note button{margin-right:.5em}
 .receipt{border:1px solid var(--line);border-radius:.8em;padding:1.25em}
 .receipt>.row{margin-bottom:.55em}
-.line{border-top:1px solid var(--line);flex-wrap:wrap;margin:.6em 0;padding-top:.7em}
+.line{border-top:1px solid var(--line);margin:.6em 0;padding-top:.7em}
 .line b{font-size:.92em}
 .ok,summary{color:var(--green)}
 .pending{color:#8e5017}

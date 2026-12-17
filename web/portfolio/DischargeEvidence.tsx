@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {Button,Toggle} from '@/components/ui/button'
+import {Disclosure,DisclosureTrigger} from '@/components/ui/disclosure'
+import {Form,Label} from '@/components/ui/field'
+import {NativeSelect} from '@/components/ui/native-select'
 import {useState} from 'react'
 import {CheckCircle2,Circle,FileSearch,FlaskConical,MessagesSquare,Send} from 'lucide-react'
 import {evidenceProgress,labLines,planLines,reviewer,sampleLab,samplePlan,
@@ -31,44 +35,44 @@ function Plan({s,team,act}:{s:Practice}&Work){
         <small>{date(line.date)}</small>
       </article>
     })}</div>
-    {s.version===3&&<details><summary>Frühere Fassung 1</summary>
+    {s.version===3&&<Disclosure><DisclosureTrigger>Frühere Fassung 1</DisclosureTrigger>
       <p>Testpräparat H · {planLines[1].mark} · {planLines[1].reference}</p>
-      <small>{planLines[1].source} · {planLines[1].author} · {date(planLines[1].date)}</small></details>}
+      <small>{planLines[1].source} · {planLines[1].author} · {date(planLines[1].date)}</small></Disclosure>}
     {s.inquiries.map(({question:q,answer})=><div key={q.reference} className="line">
       <div><b>{q.reference} · Apotheke am Tor</b>
         {q.version<s.version&&<small>Frühere Fassung · keine Freigabe für Fassung {s.version}</small>}</div>
       {answer?<div><p>{answer.reply}</p><small>{answer.author} · {date(answer.date)}</small></div>:<span className="pending">Antwort ausstehend</span>}
     </div>)}
-    {!done&&!current&&<form key={s.version+'-'+s.inquiries.length} onSubmit={e=>{
+    {!done&&!current&&<Form key={s.version+'-'+s.inquiries.length} onSubmit={e=>{
       e.preventDefault()
       const version=Number(new FormData(e.currentTarget).get('version')) as Edition
       act({kind:'askPlan',version})
     }}>
-      <label>Planausschnitt<select name="version" required defaultValue="">
+      <Label>Planausschnitt<NativeSelect name="version" required defaultValue="">
         <option value="">Eine Fassung auswählen</option>
         {open.map(v=><option key={v} value={v}>Fassung {v} · {planLines[v].reference} · {planLines[v].mark}</option>)}
-      </select></label>
+      </NativeSelect></Label>
       <p>Stimmt das Zeichen mit der Vorlage überein?</p>
       <small>Die Apotheke erhält diese Frage und eine einzelne Zeile mit Quellenangabe. Für die Klärung wird die Antwort zu Fassung {s.version} benötigt.</small>
-      <button><Send/>Ausschnitt anfragen</button>
-    </form>}
-    {!done&&current?.answer&&<form key={s.version} onSubmit={e=>{
+      <Button variant="plain" type="submit"><Send/>Ausschnitt anfragen</Button>
+    </Form>}
+    {!done&&current?.answer&&<Form key={s.version} onSubmit={e=>{
       e.preventDefault()
       act({kind:'documentPlan',version:s.version})
     }}>
       <h3>Fachliche Klärung · {reviewer(team)} · {team}</h3>
       <p>Die Fachperson dokumentiert, welches Zeichen die aktuelle Vorlage enthält. Die Antwort allein schließt den Vorgang nicht.</p>
       <Check>Antwort und beide Quellen geprüft. Ich bestätige das Zeichen „{current.question.mark}“ aus {current.question.reference}.</Check>
-      <button className="primary">Klärung dokumentieren</button>
-    </form>}
+      <Button variant="plain" type="submit" className="primary">Klärung dokumentieren</Button>
+    </Form>}
     {s.documents.map(d=><div className={d.version===s.version?'reason':'note'} key={d.version}>
       <b>{d.version===s.version?'Geklärt':'Frühere Klärung'} · {planLines[d.version].reference}</b>
       <p>Zeichen „{planLines[d.version].mark}“ geprüft · {d.reviewer} · {d.team} · {date(d.checked)}</p>
     </div>)}
-    {done&&s.version===2&&<details><summary>Weitere Planänderung erproben</summary>
+    {done&&s.version===2&&<Disclosure><DisclosureTrigger>Weitere Planänderung erproben</DisclosureTrigger>
       <p>Eine dritte Vorlage mit einem abweichenden Zeichen öffnet die Planprüfung erneut.</p>
-      <button type="button" onClick={()=>act({kind:'revisePlan',version:3})}>Neue Planfassung einspielen</button>
-    </details>}
+      <Button variant="plain" type="button" onPress={()=>act({kind:'revisePlan',version:3})}>Neue Planfassung einspielen</Button>
+    </Disclosure>}
   </>
 }
 
@@ -84,7 +88,7 @@ function Questions({s,act}:{s:Pharmacy}&Work){
       {answer?<div className="reason"><b>Bearbeitet · {answer.reference}</b><p>{answer.reply}</p>
         <small>{answer.author} · {date(answer.date)}</small></div>:<>
         <p>Die Übungsantwort bestätigt nur das Zeichen auf der genannten Vorlage. Die Praxis prüft den Widerspruch.</p>
-        <button type="button" onClick={()=>act({kind:'answerPlan',version:q.version})}><Send/>Antwort vorbereiten</button>
+        <Button variant="plain" type="button" onPress={()=>act({kind:'answerPlan',version:q.version})}><Send/>Antwort vorbereiten</Button>
       </>}
     </article>)}
   </>
@@ -105,8 +109,8 @@ function Lab({s,act}:{s:Laboratory}&Work){
         <p>{draft.reference} · Testfeld H · {draft.value} Testeinheiten</p>
         <small>Labor West · L. Muster · {date(draft.date)}</small>
         {version===2&&<p>Für die Probe zunächst die erste Rückmeldung und den Schichtwechsel in der Praxis abwarten.</p>}
-        <button type="button" onClick={()=>act({kind:'issueLab',version})}><Send/>
-          {version===1?'Befund vorbereiten':'Berichtigung vorbereiten'}</button>
+        <Button variant="plain" type="button" onPress={()=>act({kind:'issueLab',version})}><Send/>
+          {version===1?'Befund vorbereiten':'Berichtigung vorbereiten'}</Button>
       </div>}
     </>}
   </>
@@ -118,7 +122,7 @@ function Findings({s,team,act}:{s:Practice}&Work){
     <div className="row"><h2><FlaskConical/>Befund nachverfolgen</h2>
       <span className="pill">Auftrag TEST-H9-41</span></div>
     {!s.order?<><p>Beim Labor West nur mit der Auftragskennung nachfragen.</p>
-      <button type="button" onClick={()=>act({kind:'orderLab'})}><Send/>Befund anfordern</button></>:
+      <Button variant="plain" type="button" onPress={()=>act({kind:'orderLab'})}><Send/>Befund anfordern</Button></>:
       !active&&<p className="pending">Befund vom Labor West ausstehend</p>}
     {s.findings.map(f=>{
       const r=f.report
@@ -137,38 +141,38 @@ function Findings({s,team,act}:{s:Practice}&Work){
           {detail?<CheckCircle2/>:<Circle/>}<div><b>{label}</b>
             <small>{detail??(f===active?'Offen':'Durch Berichtigung ersetzt')}</small></div></li>)}</ol>
         {f.signoff&&<small>Fachliche Prüfung · {f.signoff.reviewer} · {date(f.signoff.checked)} · {r.reference}</small>}
-        {f===active&&!f.assigned&&<form onSubmit={e=>{
+        {f===active&&!f.assigned&&<Form onSubmit={e=>{
           e.preventDefault()
           const record=new FormData(e.currentTarget).get('record') as 'H9-14'|'H9-41'
           act({kind:'assignLab',version,record})
         }}>
           <p>Die Namen stimmen überein. Kennung und Geburtsdatum mit dem Auftrag vergleichen.</p>
-          <label>Lokaler Datensatz<select name="record" required defaultValue="">
+          <Label>Lokaler Datensatz<NativeSelect name="record" required defaultValue="">
             <option value="">Person auswählen</option>
             <option value="H9-14">Lea Testfall Hafen · 16.08.1992 · H9-14</option>
             <option value="H9-41">Lea Testfall Hafen · 18.06.1992 · H9-41</option>
-          </select></label>
-          <button>Befund zuordnen</button>
-        </form>}
-        {f===active&&f.assigned&&!f.reviewed&&<form key="review" onSubmit={e=>{
+          </NativeSelect></Label>
+          <Button variant="plain" type="submit">Befund zuordnen</Button>
+        </Form>}
+        {f===active&&f.assigned&&!f.reviewed&&<Form key="review" onSubmit={e=>{
           e.preventDefault()
           act({kind:'reviewLab',version})
         }}>
           <Check>Ich habe diese Fassung fachlich geprüft · {r.reference} · {reviewer(team)} · {team}</Check>
-          <button>Kenntnisnahme dokumentieren</button>
-        </form>}
-        {f===active&&f.reviewed&&!f.informed&&<form key="inform" onSubmit={e=>{
+          <Button variant="plain" type="submit">Kenntnisnahme dokumentieren</Button>
+        </Form>}
+        {f===active&&f.reviewed&&!f.informed&&<Form key="inform" onSubmit={e=>{
           e.preventDefault()
           const channel=new FormData(e.currentTarget).get('channel') as 'phone'|'personal'
           act({kind:'informLab',version,channel})
         }}>
-          <label>Weg der Rückmeldung<select name="channel" required defaultValue="">
+          <Label>Weg der Rückmeldung<NativeSelect name="channel" required defaultValue="">
             <option value="">Weg auswählen</option>
             <option value="phone">Telefonisch</option><option value="personal">Persönlich</option>
-          </select></label>
+          </NativeSelect></Label>
           <Check>Rückmeldung zu dieser Fassung erfolgt · {r.reference} · {team}</Check>
-          <button className="primary">Rückmeldung dokumentieren</button>
-        </form>}
+          <Button variant="plain" type="submit" className="primary">Rückmeldung dokumentieren</Button>
+        </Form>}
       </article>
     })}
   </>
@@ -189,8 +193,8 @@ function Olga(){
     <p>Welche Quelle ist jünger? Beide Angaben zum gleichen Testpräparat bleiben sichtbar.</p>
     {samplePlan.entries.map(row=><div className="note" key={row.key}>
       <b>{row.product} · {row.status}</b><small>{row.source}</small>
-      <button type="button" aria-pressed={picked===row.key} onClick={()=>pick(row.key)}>
-        {row.source.split(' · ')[1]} prüfen</button>
+      <Toggle variant="plain" isSelected={picked===row.key} onPress={()=>pick(row.key)}>
+        {row.source.split(' · ')[1]} prüfen</Toggle>
     </div>)}
     <p role="status">{!picked?'Quelle für den Vergleich auswählen.':picked===samplePlan.entries[1].key?
       'A2 ist die jüngere Quelle. Die Datierung allein klärt den Widerspruch nicht.':'A1 ist die frühere Fassung. Am 6. März wurde eine Änderung vermerkt.'}</p>
@@ -209,7 +213,7 @@ function Nelli(){
       {n===2&&<p>Die Rückmeldung steht noch aus.</p>}
       {n===3&&<p>Kenntnisnahme und Rückmeldung im Testteam abgeglichen.</p>}
     </div>
-    <button type="button" onClick={()=>set(n<3?n+1:0)}>{n<3?'Nächsten Schritt zeigen':'Noch einmal ansehen'}</button>
+    <Button variant="plain" type="button" onPress={()=>set(n<3?n+1:0)}>{n<3?'Nächsten Schritt zeigen':'Noch einmal ansehen'}</Button>
   </section>
 }
 
