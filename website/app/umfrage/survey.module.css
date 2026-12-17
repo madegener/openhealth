@@ -1,13 +1,17 @@
 .survey {
-  padding: clamp(36px, 5vw, 72px) 5% 90px;
-  background: linear-gradient(#edf6ff 20px, #edf6ffcf 175px, #f5f8fc00 400px, #f5f8fc 620px),
-    url(/landschaft.webp) center top / max(100%, 1100px) auto no-repeat, #f5f8fc;
+  --sky: ellipse 32% 36vw at 50% 12vw, #f5faffeb 15%;
+  padding: clamp(36px, 4vw, 64px) 5% 90px;
+  background:
+    radial-gradient(var(--sky), #f5faff00 100%),
+    linear-gradient(transparent 43vw, #f5f8fc 50vw),
+    url(/open-source-bergrettung.webp) center top / 100% auto no-repeat, #f5f8fc;
 }
-.intro { text-align: center; max-width: 810px; margin: 0 auto 34px; }
+.intro { text-align: center; max-width: min(810px, 50vw); margin: 0 auto 34px; }
+.title :global(.eyebrow) { color: #134aa6; }
 .intro h1 { font-size: clamp(2.25rem, 4.2vw, 3.6rem); text-wrap: balance; }
 .intro p { margin: 16px auto 0; max-width: 62ch; font-size: 1.1rem; text-wrap: balance; color: #233856; }
 .card {
-  max-width: 730px;
+  max-width: clamp(530px, 51vw, 730px);
   background: white;
   padding: clamp(20px, 4vw, 46px);
   margin: auto;
@@ -53,6 +57,22 @@
 .actions { display: flex; gap: 10px; margin-top: 30px; }
 .actions [type=submit] { margin-left: auto; }
 .card :disabled button { opacity: .65; cursor: wait; }
+@media (max-width: 960px) {
+  .survey {
+    --sky: ellipse 45% 21vw at 36% 13vw, #f5faffed 46%;
+    padding-top: 0;
+  }
+  .intro, .card { max-width: 730px; }
+  .title {
+    /* Keep the helicopter and its cargo clear on the right. */
+    width: 74%;
+    min-height: 50vw;
+    padding-top: 6vw;
+  }
+  .title :global(.eyebrow) { font-size: clamp(.7rem, 3.2vw, .93rem); margin-bottom: 1.5vw; }
+  .intro h1 { font-size: 6vw; }
+  .intro p { margin-top: 10px; }
+}
 @media (max-width: 610px) {
   .steps li { flex-direction: column; font-size: .8rem; }
   .options { grid-template-columns: minmax(0, 1fr); }

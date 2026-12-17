@@ -11,8 +11,10 @@ export default function Survey() {
   return (
     <section className={styles.survey}>
       <div className={styles.intro}>
-        <div className="eyebrow">OpenHealth-Umfrage · ca. 3 Minuten</div>
-        <h1>Was wünschst du dir von OpenHealth?</h1>
+        <div className={styles.title}>
+          <div className="eyebrow">OpenHealth-Umfrage · ca. 3 Minuten</div>
+          <h1>Was wünschst du dir von OpenHealth?</h1>
+        </div>
         <p>Arbeitest du in einer Praxis, entwickelst du Software oder bist du einfach neugierig? Hilf uns zu entscheiden, was wir zuerst angehen und ob eine Genossenschaft zu OpenHealth passt.</p>
       </div>
       <noscript>Bitte aktiviere JavaScript, um an der Umfrage teilzunehmen.</noscript>
