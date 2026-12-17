@@ -3,8 +3,8 @@ import SurveyForm from './survey-form'
 import styles from './survey.module.css'
 
 export const metadata = pageMetadata('umfrage', {
-  title: 'Umfrage zur Praxissoftware',
-  description: 'Welche Funktionen braucht deine Praxis? Sag uns, ob du OpenHealth testen möchtest und wie du zu einer Genossenschaft stehst.',
+  title: 'Umfrage zum Projekt',
+  description: 'Was wünschst du dir von OpenHealth? Teile deine Ideen zu offener Praxissoftware, zur Mitarbeit und zu einer möglichen Genossenschaft.',
 })
 
 export default function Survey() {
@@ -12,8 +12,8 @@ export default function Survey() {
     <section className={styles.survey}>
       <div className={styles.intro}>
         <div className="eyebrow">OpenHealth-Umfrage · ca. 3 Minuten</div>
-        <h1>Was braucht deine Praxis?</h1>
-        <p>Deine Antworten helfen uns, die nächsten Funktionen auszuwählen und zu klären, ob wir OpenHealth gemeinsam als Genossenschaft tragen wollen.</p>
+        <h1>Was wünschst du dir von OpenHealth?</h1>
+        <p>Arbeitest du in einer Praxis, entwickelst du Software oder bist du einfach neugierig? Hilf uns zu entscheiden, was wir zuerst angehen und ob eine Genossenschaft zu OpenHealth passt.</p>
       </div>
       <noscript>Bitte aktiviere JavaScript, um an der Umfrage teilzunehmen.</noscript>
       <SurveyForm />

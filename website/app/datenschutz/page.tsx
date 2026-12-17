@@ -70,15 +70,15 @@ const sections = [
   },
   {
     id: 'umfrage',
-    title: 'Umfrage zur Praxissoftware',
+    title: 'Umfrage zum Projekt',
     content: <>
-      <p>Die Teilnahme ist freiwillig. Ich werte die Antworten aus, um Funktionen, Tests und
+      <p>Die Teilnahme ist freiwillig. Ich werte die Antworten aus, um Funktionen, Mitarbeit, Tests und
         die mögliche Gründung einer Genossenschaft zu planen. Bitte trage keine Namen,
         Patienten- oder Gesundheitsdaten ein.</p>
       <p>Beim direkten Absenden speichere ich deine Antworten mit Eingangszeit, Bestätigung
         der Einwilligung und einem zufallsbasierten Code auf dem Projektserver, getrennt von
         der Praxissoftware. Du kannst ohne E-Mail-Adresse teilnehmen. Für Rückfragen und
-        Einladungen zu Tests oder Gesprächen zur Genossenschaft speichere und nutze ich deine
+        Einladungen zur Mitarbeit, zu Tests oder Gesprächen zur Genossenschaft speichere und nutze ich deine
         Adresse zusammen mit den Antworten nur mit deiner gesonderten Einwilligung.</p>
       <p>Grundlage für die Auswertung und die freiwillige Kontaktaufnahme ist jeweils deine
         Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO). Du kannst sie jederzeit mit Wirkung für die

@@ -22,7 +22,7 @@ export default function Projekt() {
       </Intro>
       <section id="mitmachen" className="wrap contribute">
         <h2>Wie möchtest du mitmachen?</h2>
-        <Link className="btn btn-blue mt-5" href="/umfrage/">An der Praxisumfrage teilnehmen <ArrowRight size={18} /></Link>
+        <Link className="btn btn-blue mt-5" href="/umfrage/">An der Umfrage teilnehmen <ArrowRight size={18} /></Link>
         <div className="grid gap-8 md:grid-cols-3">
           <article>
             <UsersRound />

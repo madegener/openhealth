@@ -1,5 +1,16 @@
 import { z } from 'zod'
 
+export const practice = 'Praxis oder Praxisteam'
+export const development = 'Softwareentwicklung oder IT'
+export const perspectives = [
+  practice, development, 'Anderer Gesundheitsberuf', 'Studium oder Forschung',
+  'Allgemeines Interesse', 'Andere Perspektive',
+] as const
+export const contributions = [
+  'Code oder Schnittstellen', 'Design und Bedienbarkeit', 'Dokumentation',
+  'Fachwissen aus dem Alltag', 'Feedback zur Demo', 'Organisation und Austausch',
+] as const
+
 export const features = [
   'Terminplanung', 'Patientenakte', 'Dokumentation', 'Abrechnung',
   'Online-Termine', 'Verordnungen', 'TI und KIM', 'Datenimport und Export',
@@ -16,15 +27,19 @@ export const choices = {
 } as const
 
 export const questions = {
-  role: 'In welchem Bereich arbeitest du und was ist deine Rolle?',
+  perspectives: 'Aus welcher Perspektive schaust du auf OpenHealth?',
+  role: 'Möchtest du deinen Hintergrund näher beschreiben?',
+  goal: 'Was sollte OpenHealth aus deiner Sicht verbessern?',
+  developer: 'Was würde dir helfen, an OpenHealth mitzuentwickeln?',
   software: 'Welche Praxissoftware nutzt ihr aktuell?',
   cost: 'Was kostet sie eure Praxis ungefähr pro Monat?',
   pain: 'Was nervt euch im Alltag am meisten?',
   barrier: 'Was hält euch von einem Wechsel ab?',
-  features: 'Welche fünf Funktionen sind für euch unverzichtbar?',
+  features: 'Welche Funktionen sind für euch unverzichtbar?',
   extra: 'Weitere Funktion',
-  need: 'Wie hilfreich wäre eine offene Praxissoftware wie OpenHealth für euch?',
-  testing: 'Würdet ihr eine Testinstallation mit erfundenen Daten begleiten?',
+  need: 'Wie hilfreich findest du die Idee einer offenen Praxissoftware?',
+  contributions: 'Wo könntest du dir vorstellen mitzuhelfen?',
+  testing: 'Würdest du eine Testinstallation mit erfundenen Daten begleiten?',
   services: 'Würdet ihr später für Hosting, Wartung oder Support bezahlen?',
   cooperative: 'Wie stehst du zu einer OpenHealth-Genossenschaft?',
   comment: 'Was möchtest du uns noch mitgeben?',
@@ -32,7 +47,14 @@ export const questions = {
 
 const short = z.string().trim().max(120)
 const detail = z.string().trim().max(600)
+const multiple = <T extends readonly string[]>(options: T) =>
+  z.array(z.enum(options)).max(options.length).refine(items => new Set(items).size === items.length)
+
 export const survey = z.strictObject({
+  // Older forms sent none of these fields and always showed the practice questions.
+  perspectives: multiple(perspectives).optional(),
+  goal: detail.optional(), developer: detail.optional(),
+  contributions: multiple(contributions).optional(),
   role: short, software: short, cost: z.enum(choices.cost).or(z.literal('')),
   pain: detail, barrier: detail,
   features: z.array(z.enum(features)).max(5), extra: short,
@@ -44,10 +66,18 @@ export const survey = z.strictObject({
   email: z.string().trim().max(254).pipe(z.email('Bitte prüfe deine E-Mail-Adresse.').or(z.literal(''))),
   contact: z.boolean(),
   consent: z.boolean().refine(Boolean, 'Bitte stimme der Auswertung zu, um teilzunehmen.'),
-}).superRefine(({ features, extra, contact, email, ...answers }, ctx) => {
+}).transform(data => {
+  // Discard answers to hidden questions, including after navigating back and changing perspective.
+  if (data.perspectives && !data.perspectives.includes(practice)) {
+    data.software = data.cost = data.pain = data.barrier = data.extra = data.services = ''
+    data.features = []
+  }
+  if (!data.perspectives?.includes(development)) delete data.developer
+  return data
+}).superRefine(({ features, extra, contact, email, perspectives, contributions, ...answers }, ctx) => {
   if (new Set(features).size !== features.length || features.length + Number(!!extra) > 5)
     ctx.addIssue({ code: 'custom', path: ['features'], message: 'Wähle bis zu fünf verschiedene Funktionen.' })
-  if (!features.length && !extra && !Object.values(answers).some(v => typeof v === 'string' && v))
+  if (!perspectives?.length && !contributions?.length && !features.length && !extra && !Object.values(answers).some(v => typeof v === 'string' && v))
     ctx.addIssue({ code: 'custom', path: ['comment'], message: 'Bitte beantworte mindestens eine inhaltliche Frage.' })
   if (contact !== !!email)
     ctx.addIssue({ code: 'custom', path: [contact ? 'email' : 'contact'],

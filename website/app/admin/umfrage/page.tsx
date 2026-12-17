@@ -1,11 +1,11 @@
 import { cookies } from 'next/headers'
 import { ArrowRight, BarChart3, Download, LockKeyhole, LogOut, MessagesSquare, Users } from 'lucide-react'
 import { adminPath, configured, cookieName, readEntries, type Entry } from '@/server/survey-admin'
-import { contactList, distribution, featureCounts, groups } from '@/server/survey-report'
+import { contactList, distribution, featureCounts, groups, practiceResponses, selectionCounts } from '@/server/survey-report'
 import { questions } from '@/content/survey'
 import styles from './admin.module.css'
 
-export const metadata = { title: 'Praxisumfrage · OpenHealth Admin', robots: { index: false, follow: false } }
+export const metadata = { title: 'Projektumfrage · OpenHealth Admin', robots: { index: false, follow: false } }
 export const dynamic = 'force-dynamic'
 
 const tabs = [
@@ -21,7 +21,7 @@ function Login({ error }: { error: string | string[] | undefined }) {
     <div className={styles.panel}>
       <LockKeyhole size={32} color="var(--blue)" />
       <div className="eyebrow">OpenHealth · Administration</div>
-      <h1>Praxisumfrage</h1>
+      <h1>Projektumfrage</h1>
       {configured() ? <>
         <p>Melde dich an, um die Antworten und Kontakte einzusehen.</p>
         <form action={session} method="post">
@@ -55,6 +55,8 @@ function Chart({ title, items, total, note }: {
 
 function Stats({ entries, contacts }: { entries: Entry[]; contacts: number }) {
   const total = entries.length
+  const practice = practiceResponses(entries)
+  const current = entries.filter(row => row.perspectives !== undefined)
   const cooperative = distribution(entries, 'cooperative')
   const tests = distribution(entries, 'testing')
   const stats = [
@@ -70,19 +72,25 @@ function Stats({ entries, contacts }: { entries: Entry[]; contacts: number }) {
       <h2>Noch keine Antworten</h2><p>Die Auswertung erscheint hier nach der ersten Teilnahme.</p>
       <a className="text-link" href="/umfrage/">Zur Umfrage <ArrowRight /></a>
     </div> : <>
-      <p className={styles.note}>Die Prozentwerte beziehen sich auf alle Antworten. Kontakte werden pro E-Mail-Adresse einmal gezählt.</p>
+      <p className={styles.note}>Die Prozentwerte beziehen sich jeweils auf die Personen, denen die Frage gestellt wurde. Kontakte werden pro E-Mail-Adresse einmal gezählt.</p>
       <div className={styles.grid}>
         <div className={styles.column}>
+          {current.length > 0 && <Chart title="Perspektiven" items={selectionCounts(current, 'perspectives')} total={current.length}
+            note={`Mehrfachauswahl · ${current.length} Teilnahmen seit Einführung der Frage.`} />}
           <div id="genossenschaft">
             <Chart title="Interesse an der Genossenschaft" items={cooperative} total={total} />
           </div>
           <div id="test"><Chart title="Testinstallation begleiten" items={tests} total={total} /></div>
-          <Chart title="Hosting, Wartung oder Support bezahlen" items={distribution(entries, 'services')} total={total} />
+          <Chart title="Nutzen von OpenHealth" items={distribution(entries, 'need')} total={total} />
         </div>
         <div className={styles.column}>
-          <Chart title="Unverzichtbare Funktionen" items={featureCounts(entries)} total={total} note="Bis zu fünf Nennungen pro Antwort." />
-          <Chart title="Nutzen von OpenHealth" items={distribution(entries, 'need')} total={total} />
-          <Chart title="Monatliche Softwarekosten" items={distribution(entries, 'cost')} total={total} />
+          {current.length > 0 && <Chart title="Interesse an Mitarbeit" items={selectionCounts(current, 'contributions')} total={current.length}
+            note={`Mehrfachauswahl · ${current.length} Teilnahmen seit Einführung der Frage.`} />}
+          {practice.length > 0 && <>
+            <Chart title="Unverzichtbare Funktionen" items={featureCounts(practice)} total={practice.length} note={`Praxisfragen · n = ${practice.length} · Bis zu fünf Nennungen pro Antwort.`} />
+            <Chart title="Monatliche Softwarekosten" items={distribution(practice, 'cost')} total={practice.length} note={`Praxisfragen · n = ${practice.length}`} />
+            <Chart title="Hosting, Wartung oder Support bezahlen" items={distribution(practice, 'services')} total={practice.length} note={`Praxisfragen · n = ${practice.length}`} />
+          </>}
         </div>
       </div>
     </>}
@@ -91,10 +99,12 @@ function Stats({ entries, contacts }: { entries: Entry[]; contacts: number }) {
 
 function Contacts({ rows }: { rows: Entry[] }) {
   return <div className={styles.table}>
-    <table><thead><tr><th>E-Mail und Rolle</th><th>Test</th><th>Genossenschaft</th><th>Eingang</th></tr></thead>
+    <table><thead><tr><th>Kontakt und Hintergrund</th><th>Mitarbeit</th><th>Test</th><th>Genossenschaft</th><th>Eingang</th></tr></thead>
       <tbody>{rows.map(row => <tr key={row.email}>
         <td><a href={'mailto:' + encodeURIComponent(row.email).replace('%40', '@')}>{row.email}</a>
+          {!!row.perspectives?.length && <p>{row.perspectives.join(', ')}</p>}
           {row.role && <p>{row.role}</p>}</td>
+        <td>{row.contributions?.join(', ') || '–'}</td>
         <td>{row.testing || '–'}</td>
         <td>{row.cooperative || '–'}</td>
         <td>{date.format(row.created)}</td>
@@ -105,12 +115,12 @@ function Contacts({ rows }: { rows: Entry[] }) {
 
 function Feedback({ rows }: { rows: Entry[] }) {
   return rows.map((row, i) => <details key={i} className={styles.entry}>
-    <summary><span>{[row.role, row.software].filter(Boolean).join(' · ') || 'Rückmeldung'}</span>
+    <summary><span>{[row.perspectives?.join(', '), row.role, row.software].filter(Boolean).join(' · ') || 'Rückmeldung'}</span>
       <time dateTime={new Date(row.created).toISOString()}>{date.format(row.created)}</time>
     </summary>
     <dl>{(Object.keys(questions) as (keyof typeof questions)[]).map(key => {
       const value = row[key]
-      return value.length > 0 && <div key={key}>
+      return !!value?.length && <div key={key}>
         <dt>{questions[key]}</dt><dd>{Array.isArray(value) ? value.join(', ') : value}</dd>
       </div>
     })}</dl>
@@ -136,7 +146,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
   return <div className={styles.admin}>
     <div className="wrap">
       <div className={styles.head}>
-        <div><div className="eyebrow">Administration</div><h1>Praxisumfrage</h1></div>
+        <div><div className="eyebrow">Administration</div><h1>Projektumfrage</h1></div>
         <form action={session} method="post">
           <button name="action" value="logout" className="btn btn-white"><LogOut size={17} /> Abmelden</button>
         </form>

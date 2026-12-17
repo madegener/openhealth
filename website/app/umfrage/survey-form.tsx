@@ -5,12 +5,13 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeft, ArrowRight, Check, CircleCheck, Send } from 'lucide-react'
 import { ProjectEmail } from '@/components/project-contact'
-import { choices, features, questions, survey, type Answers } from '@/content/survey'
+import { choices, contributions, development, features, perspectives, practice, questions, survey, type Answers } from '@/content/survey'
 import styles from './survey.module.css'
 
-const steps = ['Praxisalltag', 'Wünsche', 'Mitmachen']
+const steps = ['Über dich', 'Wünsche', 'Mitmachen']
 const endpoint = '/api/umfrage/'
 const initial: Answers = {
+  perspectives: [], goal: '', developer: '', contributions: [],
   role: '', software: '', cost: '', pain: '', barrier: '', features: [], extra: '',
   need: '', testing: '', services: '', cooperative: '', comment: '',
   contact: false, email: '', consent: false,
@@ -25,6 +26,9 @@ export default function SurveyForm() {
   const { register, watch, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm<Answers>({
     resolver: zodResolver(survey), defaultValues: initial,
   })
+  const background = watch('perspectives') ?? []
+  const inPractice = background.includes(practice)
+  const develops = background.includes(development)
   const selected = watch('features')
   const count = selected.length + Number(!!watch('extra').trim())
   const contact = watch('contact')
@@ -56,13 +60,26 @@ export default function SurveyForm() {
     }
   })
 
-  function textField(name: 'role' | 'software' | 'pain' | 'barrier' | 'comment' | 'extra', placeholder: string) {
-    const long = name === 'pain' || name === 'barrier' || name === 'comment'
+  function textField(name: 'role' | 'software' | 'pain' | 'barrier' | 'comment' | 'extra' | 'goal' | 'developer', placeholder: string) {
+    const long = !['role', 'software', 'extra'].includes(name)
     return <label className={styles.field}>
       {questions[name]}
       {long ? <textarea {...register(name)} rows={2} maxLength={600} placeholder={placeholder} /> :
         <input {...register(name)} maxLength={120} placeholder={placeholder} />}
     </label>
+  }
+
+  function multiple(name: 'perspectives' | 'contributions', hint: string) {
+    const options = name === 'perspectives' ? perspectives : contributions
+    return <fieldset>
+      <legend>{questions[name]}</legend>
+      <p className={styles.hint}>{hint}</p>
+      <div className={styles.options}>
+        {options.map(value => <label key={value}>
+          <input type="checkbox" value={value} {...register(name)} />{value}
+        </label>)}
+      </div>
+    </fieldset>
   }
 
   function dropdown(name: keyof typeof choices) {
@@ -88,7 +105,7 @@ export default function SurveyForm() {
           <span>{index < step ? <Check size={16} aria-label="Erledigt" /> : index + 1}</span>{label}
         </li>)}
       </ol>
-      <h2 tabIndex={-1} ref={heading}>{['Euer Praxisalltag', 'Was sollte OpenHealth können?', 'Wie möchtest du mitmachen?'][step]}</h2>
+      <h2 tabIndex={-1} ref={heading}>{['Dein Hintergrund', 'Deine Wünsche', 'Wie möchtest du mitmachen?'][step]}</h2>
       <form method="post" noValidate onSubmit={event => {
         event.preventDefault()
         if (isSubmitting) return
@@ -97,15 +114,20 @@ export default function SurveyForm() {
       }}>
         <fieldset disabled={isSubmitting}>
           <div className={styles.fields} hidden={step !== 0}>
-            <p>Du kannst Fragen überspringen. Bitte nenne keine Namen, Patienten- oder Gesundheitsdaten. Die E-Mail-Adresse ist freiwillig.</p>
-            {textField('role', 'z. B. Physiotherapie, Empfang')}
-            {textField('software', 'Produktname oder „keine“')}
-            {dropdown('cost')}
-            {textField('pain', 'Was kostet dich besonders viel Zeit?')}
+            {multiple('perspectives', 'Mehrfachauswahl möglich. Deine Auswahl bestimmt, welche Fragen du siehst.')}
+            <p className={styles.fine}>Du kannst Fragen überspringen und ohne E-Mail-Adresse teilnehmen. Bitte nenne keine Namen, Patienten- oder Gesundheitsdaten.</p>
+            {textField('role', 'z. B. Empfang oder IT')}
+            {inPractice && <>
+              {textField('software', 'Produktname oder „keine“')}
+              {dropdown('cost')}
+              {textField('pain', 'Was kostet dich besonders viel Zeit?')}
+            </>}
           </div>
           <div className={styles.fields} hidden={step !== 1}>
-            {textField('barrier', 'z. B. Datenübernahme, Schulung oder Kosten')}
-            <fieldset>
+            {textField('goal', 'Welches Problem würdest du als Erstes lösen?')}
+            {develops && textField('developer', 'z. B. ein lokales Testsystem, eine API-Doku oder erste kleine Aufgaben')}
+            {inPractice && textField('barrier', 'z. B. Datenübernahme, Schulung oder Kosten')}
+            {inPractice && <fieldset>
               <legend>{questions.features}</legend>
               <p className={styles.hint} aria-live="polite">{count} von 5 ausgewählt · Weniger sind auch möglich.</p>
               <div className={styles.options}>
@@ -116,12 +138,13 @@ export default function SurveyForm() {
               </div>
               {selected.length < 5 && textField('extra', 'Eigene Funktion ergänzen')}
               {errors.features && <p role="alert">{errors.features.message}</p>}
-            </fieldset>
+            </fieldset>}
             {dropdown('need')}
           </div>
           <div className={styles.fields} hidden={step !== 2}>
+            {multiple('contributions', 'Mehrfachauswahl möglich. Du kannst auch einfach deine Meinung teilen.')}
             {dropdown('testing')}
-            {dropdown('services')}
+            {inPractice && dropdown('services')}
             <fieldset>
               <legend>{questions.cooperative}</legend>
               <p className={styles.hint}>Die Idee ist, dass Mitglieder die Entwicklung gemeinsam finanzieren und über Prioritäten mitentscheiden. Deine Antwort ist unverbindlich.</p>
@@ -137,7 +160,7 @@ export default function SurveyForm() {
               <input type="checkbox" {...register('contact', { onChange: event => {
                 if (!event.target.checked) setValue('email', '', { shouldValidate: true })
               } })} />
-              Ich möchte für Rückfragen, Tests oder ein Gespräch zur Genossenschaft per E-Mail kontaktiert werden (freiwillig).
+              Ich möchte für Rückfragen, Mitarbeit, Tests oder ein Gespräch zur Genossenschaft per E-Mail kontaktiert werden (freiwillig).
             </label>
             {contact && <label className={styles.field}>E-Mail-Adresse
               <input type="email" autoComplete="email" maxLength={254} {...register('email')} aria-invalid={!!errors.email} />

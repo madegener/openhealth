@@ -18,7 +18,9 @@ Um die Gastdemo zusammen mit der Website zu prüfen, im Hauptverzeichnis
 `website` die Vorschau mit `OPENHEALTH_DEMO_URL=http://127.0.0.1:5175/ npm run dev`
 öffnen. Die lokale Adresse gilt nur im Entwicklungsmodus.
 
-## Praxisumfrage
+## Projektumfrage
+
+Die Auswahl der Perspektiven ist freiwillig. Wer „Praxis oder Praxisteam“ wählt, sieht die Fragen zu Praxissoftware, Wechsel und Kosten. „Softwareentwicklung oder IT“ ergänzt eine Frage zum Einstieg in die Entwicklung. Mehrere Perspektiven sind möglich. Wünsche, Mitarbeit, Tests und Genossenschaft stehen allen offen. Die Auswertung zählt ältere Antworten bei den Praxisfragen mit und berücksichtigt bei den neuen Fragen nur Teilnahmen seit der Erweiterung.
 
 Die [Umfrage](http://127.0.0.1:3100/umfrage/) läuft im selben Next.js-Prozess wie die Website. `npm run dev` genügt. Die Route `POST /api/umfrage/` prüft die Eingaben und speichert sie in SQLite. Der Browser erhält einen Bestätigungscode. Die GET-Anfrage liefert nur die Protokollversion. Antworten und Kontaktadressen sind über die öffentliche API nicht abrufbar. Die Website verschickt keine E-Mails.
 

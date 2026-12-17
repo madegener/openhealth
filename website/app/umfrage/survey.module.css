@@ -4,7 +4,7 @@
     url(/landschaft.webp) center top / max(100%, 1100px) auto no-repeat, #f5f8fc;
 }
 .intro { text-align: center; max-width: 810px; margin: 0 auto 34px; }
-.intro h1 { font-size: clamp(2.25rem, 4.2vw, 3.6rem); }
+.intro h1 { font-size: clamp(2.25rem, 4.2vw, 3.6rem); text-wrap: balance; }
 .intro p { margin: 16px auto 0; max-width: 62ch; font-size: 1.1rem; text-wrap: balance; color: #233856; }
 .card {
   max-width: 730px;
@@ -15,6 +15,7 @@
   box-shadow: 0 12px 54px #102e5612, 0 0 0 1px #102e5612;
 }
 .card h2 { font-size: clamp(1.55rem, 3vw, 2rem); margin-bottom: 16px; scroll-margin-top: 100px; outline: none; }
+.card fieldset { min-width: 0; }
 .card code { overflow-wrap: anywhere; font-size: clamp(.74rem, 3.5vw, .95rem); user-select: all; }
 .steps { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 24px; border-bottom: 1px solid var(--rule); margin-bottom: 26px; }
 .steps li { display: flex; align-items: center; gap: 8px; color: var(--body); font-weight: 580; font-size: .94rem; }
@@ -39,8 +40,9 @@
 .hint, .fine { font-size: .93rem; }
 .hint { margin: 6px 0 14px; }
 .fine a { color: var(--blue); text-decoration: underline; }
-.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
-.options label, .radios label, .check { display: flex; align-items: flex-start; gap: 11px; cursor: pointer; }
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.options + .field { margin-top: 16px; }
+.options label, .radios label, .check { display: flex; align-items: flex-start; gap: 11px; cursor: pointer; overflow-wrap: anywhere; hyphens: auto; }
 .options label { padding: 11px; border: 1px solid var(--rule); border-radius: 10px; font-size: .94rem; }
 .options label:has(:checked) { border-color: var(--blue); color: #144eaf; background: var(--pale); }
 .options label:has(:disabled) { color: #697889; cursor: default; }
