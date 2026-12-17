@@ -22,6 +22,12 @@ Ein vollständiger Test geht vom signierten Datensatz über KIM bis zur fachlich
 
 Unter [Digitale Muster](https://update.kbv.de/ita-update/DigitaleMuster/) zusätzlich FOR und die [digitalen Verordnungen](/germany/prescribing/) einzeln einordnen. Eine installierte KIM-Komponente deckt nur einen Teil des Übertragungswegs ab.
 
+### eAU-Beispiele lokal prüfen
+
+Der Lauf mit den [KBV-Beispielen 1.2](https://update.kbv.de/ita-update/DigitaleMuster/eAU/eAU_Beispiele_V1.2.zip) am 17.12.2026 umfasste zwölf Bescheinigungen, ein Storno und die Kassenfehler 100 und 301. Zwei getrennte Beispiele verwenden dieselbe Dokumentkennung. Beim gemeinsamen Einlesen werden beide gezählt. Ein Storno muss sich eindeutig zuordnen lassen. Die Originalbeispiele bleiben unverändert.
+
+Im Projekt mit Python ab 3.10 `python3 scripts/germany_fhir.py --download` ausführen. Der Befehl prüft auch [eVDGA](/germany/prescribing/). Für die Offline-Wiederholung die Option `--download` weglassen. Der Test prüft ausgewählte Felder und Bezüge. Eine vollständige FHIR-Validierung und die Übertragung mit Signatur und KIM stehen aus.
+
 ## eArztbrief und KIM
 
 Den [Anforderungskatalog und das Prüfpaket eArztbrief](https://update.kbv.de/ita-update/Abrechnung/eArztbrief/) getrennt für Versand und Empfang abarbeiten. Beispieldokument mit Empfänger, Patientenbezug, strukturierten Angaben und Anlagen erzeugen. Signaturstatus und KIM-Adresse prüfen. Den Brief im Partnersystem öffnen, zuordnen und lesbar archivieren. Falscher Empfänger, unbekannte Person, doppelte Nachricht, defekte Anlage und temporärer Ausfall gehören in die Gegenprobe.
@@ -39,6 +45,6 @@ Für [Labordatenkommunikation](https://update.kbv.de/ita-update/Labor/Labordaten
 | Prüfpunkt und Stand | Zeitpunkt | Zuständig | Beleg |
 | --- | --- | --- | --- |
 | [F1 · ◐ Teilweise](/germany/#f1) | Vor Druckfreigabe | Druckprüfung | Maßblatt je Muster, Gerät, Treiber und Konfiguration |
-| [F2 · ○ Offen](/germany/#f2) | Je digitalem Muster | Formularteam | Validierungsbericht, Signatur, Rückmeldung und Ersatzverfahren |
+| [F2 · ◐ Teilweise](/germany/#f2) | Je digitalem Muster | Formularteam | Validierungsbericht, Signatur, Rückmeldung und Ersatzverfahren |
 | [F3 · ◐ Teilweise](/germany/#f3) | Vor KIM-Betrieb | Kommunikationsteam | Gesendeter und empfangener Testbrief samt Fehlerfällen |
 | [F4 · ◐ Teilweise](/germany/#f4) | Vor Laboranbindung | Laborpartner | LDT-Prüflauf, Zuordnung und korrigierter Befund |
