@@ -26,6 +26,45 @@ Die Links führen zum jeweiligen KBV-Verzeichnis mit dem zugehörigen Verfahrens
 | E12 | [Adipositas bei Erwachsenen](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/Adipositas_Erwachsene/) | Erwachsenenprofil und Versionswechsel |
 | E13 | [Adipositas bei Kindern und Jugendlichen](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/Adipositas_KiJu/) | Alterswechsel und gesondertes Kinderprofil |
 
+## Prüflabor in OpenHealth
+
+**Lokaler Stand vom 17.12.2026 · E1 bis E14 teilweise umgesetzt.** Die bestehende Akte und das Prüflabor bleiben getrennt. Nur synthetische Eingaben verwenden. Der Browser übernimmt keine Person aus der geöffneten Akte.
+
+1. Im Projekt mit Node und Python mit lxml `npm run dmp:data` ausführen. Die 14 KBV-Archive werden mit den hinterlegten SHA-256-Werten abgeglichen. Die lokale Datei `output/dmp/Prueflabor.html` funktioniert ohne Netzwerk.
+2. Alternativ in **Module → OpenHealth Studio → DMP & eHKS** die lokale Datei `output/dmp/laborprofile.json` öffnen. Das Labor ist in der Hausarztpraxis neben **DMP-Verlauf** und bei bestehender Betreuung neben **Programmverlauf** aufrufbar.
+3. Programm und Dokumentart wählen. **Beispiel einsetzen** füllt den ausgewählten Bogen. Unvollständige Angaben über **Entwurf sichern** lokal behalten. Vor Schließen des Labors alle benötigten Entwürfe sichern.
+4. Über **Übersicht & XML** den Bogen prüfen. Für den Schematest die Datei mit unverändertem Namen speichern. Beispiel für die Prüfung im Projektordner mit `npm run dmp:check -- ./SCHEMATEST-EDMP_DIABETES1_EE.xml`. Das Prüfskript arbeitet mit den bereits geladenen Archiven.
+5. Mit `npm run test:dmp` die Referenzen, Änderungen und Negativkontrollen wiederholen. Der [Anforderungskatalog](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/KBV_ITA_VGEX_Anforderungskatalog_eDMP.pdf) und die [indikationsübergreifenden Regeln](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/EXT_ITA_VGEX_Plausi_eDMP_Uebergreifend.pdf) bleiben für die weitere Abnahme maßgeblich.
+
+**Grenzen der Probe.** Der Testkopf einschließlich Softwarekennungen und Datum stammt aus der jeweiligen Beispieldatei. Manche Beispiele haben historische oder künftige Daten. Es gibt keine automatische Feststellung der Abgabefähigkeit im Zielquartal. Bestimmte Mehrfachantworten und unklare Zuordnungen bleiben fest. Die Prüfung deckt ausgewählte Wertebereiche und Abhängigkeiten ab. Vollständige Plausibilitätsregeln, Versichertendaten, dauerhafte Archivierung, der offizielle Prüflauf mit XPM und die externe Annahme stehen aus. Keine Labor-XML versenden.
+
+## Ergebnisse und offene Prüffälle
+
+Je Dokumentart wurden der neu erzeugte Befund mit der Referenz verglichen, eine Änderung geprüft und ein zwingendes XML-Element zur Negativkontrolle entfernt. Alle 30 Referenzen und alle 30 Änderungen bestanden den jeweiligen Schematest. Alle 30 beschädigten Dateien wurden abgewiesen. Die 566 bearbeitbaren Angaben zählen wiederkehrende Felder pro Bogen mit. Für E7 verlangt das Schema 1.04. Die beiden Beispielköpfe nennen für XSD_EHI noch 1.03. Die Korrektur betrifft nur die lokalen Prüfkopien.
+
+Die **94 nummerierten Prüffälle aus Kapitel 2** sind als offene Prüfaufträge erfasst. Der Fall ist nur zusammen mit Verfahren und Paketversion eindeutig. Bedingte Fälle sind im Register markiert. Testdatenvalidierung, Anhänge, Ersatzverfahren und weitere Anweisungen im jeweiligen Original separat bearbeiten. Die Schematests zählen nicht als bestandene KBV-Prüffälle.
+
+<a href="/downloads/germany-dmp-nachweis.md" download="germany-dmp-nachweis.md">Schemaprüfung mit SHA-256 je Dokumentart</a>
+
+<a href="/downloads/germany-dmp-faelle.csv" download="germany-dmp-faelle.csv">Prüfprotokoll mit 94 Fällen, PDF-Seiten und Feldern für die Gegenprüfung</a>
+
+| ID | Schnittstelle | Prüfpaket | Fälle in Kapitel 2 | Befund |
+| --- | --- | --- | --- | --- |
+| [E1](/germany/#e1) | 5.08 | [1.26](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/Diabetes_m1_m2/KBV_ITA_AHEX_Pruefpaket_eDMP_DM1.pdf) | 7 | HbA1c, eGFR, Fußstatus und die Teilnahme an Schulungen werden in eigenen Feldern erfasst. |
+| [E2](/germany/#e2) | 6.08 | [1.25](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/Diabetes_m1_m2/KBV_ITA_AHEX_Pruefpaket_eDMP_DM2.pdf) | 7 | Der getrennte DM2-Bogen erfasst unter anderem Insulin oder Insulinanaloga und bildet die dokumentierten Schulungen ab. |
+| [E3](/germany/#e3) | 4.47 | [1.25](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/Asthma/KBV_ITA_AHEX_Pruefpaket_eDMP_Asthma.pdf) | 7 | Die beiden Asthmabögen bilden Symptome und Bedarfsmedikation ab. Die ärztlichen Notfallbehandlungen werden im Verlauf gezählt. |
+| [E4](/germany/#e4) | 4.07 | [1.29](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/COPD/KBV_ITA_AHEX_Pruefpaket_eDMP_COPD.pdf) | 7 | Der eigene COPD-Bogen enthält FEV1 in Prozent des Sollwerts und erfasst Exazerbationen im Verlauf. |
+| [E5](/germany/#e5) | 4.25 | [4.29](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/Brustkrebs/KBV_ITA_AHEX_Pruefpaket_DMP_Brustkrebs.pdf) | 10 | Erst- und Folgedokumentation verwenden getrennte Schemata. Datumsfelder prüfen Kalender und zeitliche Reihenfolge zum Beispieldatum. |
+| [E6](/germany/#e6) | 4.17 | [1.23](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/KHK/KBV_ITA_AHEX_Pruefpaket_eDMP_KHK.pdf) | 6 | Angina pectoris, LDL-Cholesterin in mg/dl und Ereignisse stehen im eigenen KHK-Bogen. |
+| [E7](/germany/#e7) | 1.04 | [1.07](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/Herzinsuffizienz/KBV_ITA_AHEX_Pruefpaket_eDMP_HI.pdf) | 7 | Symptomatik und Medikation liegen strukturiert vor. Für beide Tests wurde ausschließlich die XSD-Versionsangabe der Prüfkopie von 1.03 auf 1.04 berichtigt. |
+| [E8](/germany/#e8) | 1.03 | [1.06](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/Depression/KBV_ITA_AHEX_Pruefpaket_eDMP_Depression.pdf) | 6 | Der PHQ-9-Summenwert wird im Erst- und Verlaufsbogen auf ganze Werte von 0 bis 27 geprüft. |
+| [E9](/germany/#e9) | 1.02 | [1.09](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/Osteoporose/KBV_ITA_AHEX_Pruefpaket_eDMP_Osteoporose.pdf) | 8 | Der Bogen bildet Frakturen und die Anzahl der Stürze mit unterschiedlichen Zeitbezügen ab. |
+| [E10](/germany/#e10) | 1.01 | [1.06](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/Rheumatoide-Arthritis/KBV_ITA_AHEX_Pruefpaket_eDMP_rheumatoide_Arthritis.pdf) | 6 | Die Aktivität der Erkrankung wird über den DAS-28-Wert mit einer Nachkommastelle abgebildet. |
+| [E11](/germany/#e11) | 1.02 | [1.05](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/Rueckenschmerz/KBV_ITA_AHEX_Pruefpaket_eDMP_Rueckenschmerz.pdf) | 6 | Die beiden im Beispiel enthaltenen CPG-Skalen akzeptieren ganze Werte von 0 bis 10. |
+| [E12](/germany/#e12) | 1.00 | [1.01](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/Adipositas_Erwachsene/KBV_ITA_AHEX_Pruefpaket_eDMP_Adipositas_Erwachsene.pdf) | 5 | Ein eigenes Erwachsenenprofil enthält Ziele zu Bewegung und Ernährung. Erst- und Folgebogen haben getrennte Entwürfe. |
+| [E13](/germany/#e13) | 1.00 | [1.02](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/Adipositas_KiJu/KBV_ITA_AHEX_Pruefpaket_eDMP_Adipositas_KiJu.pdf) | 5 | Ein getrenntes Profil für Kinder und Jugendliche prüft den BMI-SDS von −3,00 bis 6,00 und verarbeitet negative Werte. |
+| [E14](/germany/#e14) | 2.33 | [3.04](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/eHKS/KBV_ITA_AHEX_Pruefpaket_eHKS.pdf) | 7 | Vier Varianten trennen Dermatologie, Nicht-Dermatologie und ergänzende Verträge. Befundteile aus 8001–8004 und 8007, einzelne Fehler aus 8005 und die Wiederaufnahme eines Entwurfs aus 8006 wurden lokal geprüft. |
+
 ## Ablauf je Indikation
 
 1. Den [übergreifenden Anforderungskatalog](https://update.kbv.de/ita-update/Medizinische-Dokumentationen/KBV_ITA_VGEX_Anforderungskatalog_eDMP.pdf), Teilnahme- und Einwilligungsunterlagen, Plausibilitätsregeln und FAQs mit dem individuellen Prüfpaket verbinden. Antrag, Dokumentationsversion, Datenannahmestelle und Zielquartal festhalten.
@@ -47,18 +86,18 @@ Eine vorhandene Schnittstelle kann für ein anderes Fachgebiet oder einen frühe
 
 | Prüfpunkt und Stand | Zeitpunkt | Zuständig | Beleg |
 | --- | --- | --- | --- |
-| [E1 · ○ Offen](/germany/#e1) | Vor Freischaltung | DMP-Team | Diabetes mellitus Typ 1 – Antrag, Prüfbericht, Annahme und Entscheidung |
-| [E2 · ○ Offen](/germany/#e2) | Vor Freischaltung | DMP-Team | Diabetes mellitus Typ 2 – Antrag, Prüfbericht, Annahme und Entscheidung |
-| [E3 · ○ Offen](/germany/#e3) | Vor Freischaltung | DMP-Team | Asthma bronchiale – Antrag, Prüfbericht, Annahme und Entscheidung |
-| [E4 · ○ Offen](/germany/#e4) | Vor Freischaltung | DMP-Team | COPD – Antrag, Prüfbericht, Annahme und Entscheidung |
-| [E5 · ○ Offen](/germany/#e5) | Vor Freischaltung | DMP-Team | Brustkrebs – Antrag, Prüfbericht, Annahme und Entscheidung |
-| [E6 · ○ Offen](/germany/#e6) | Vor Freischaltung | DMP-Team | Koronare Herzkrankheit – Antrag, Prüfbericht, Annahme und Entscheidung |
-| [E7 · ○ Offen](/germany/#e7) | Vor Freischaltung | DMP-Team | Chronische Herzinsuffizienz – Antrag, Prüfbericht, Annahme und Entscheidung |
-| [E8 · ○ Offen](/germany/#e8) | Vor Freischaltung | DMP-Team | Depression – Antrag, Prüfbericht, Annahme und Entscheidung |
-| [E9 · ○ Offen](/germany/#e9) | Vor Freischaltung | DMP-Team | Osteoporose – Antrag, Prüfbericht, Annahme und Entscheidung |
-| [E10 · ○ Offen](/germany/#e10) | Vor Freischaltung | DMP-Team | Rheumatoide Arthritis – Antrag, Prüfbericht, Annahme und Entscheidung |
-| [E11 · ○ Offen](/germany/#e11) | Vor Freischaltung | DMP-Team | Chronischer Rückenschmerz – Antrag, Prüfbericht, Annahme und Entscheidung |
-| [E12 · ○ Offen](/germany/#e12) | Vor Freischaltung | DMP-Team | Adipositas bei Erwachsenen – Antrag, Prüfbericht, Annahme und Entscheidung |
-| [E13 · ○ Offen](/germany/#e13) | Vor Freischaltung | DMP-Team | Adipositas bei Kindern und Jugendlichen – Antrag, Prüfbericht, Annahme und Entscheidung |
-| [E14 · ○ Offen](/germany/#e14) | Vor eHKS-Abgabe | Fachprüfung | eHKS-Prüfmodul, Dokumentationsart und Rückmeldung |
+| [E1 · ◐ Teilweise](/germany/#e1) | Vor Freischaltung | DMP-Team | Diabetes mellitus Typ 1 – Antrag, Prüfbericht, Annahme und Entscheidung |
+| [E2 · ◐ Teilweise](/germany/#e2) | Vor Freischaltung | DMP-Team | Diabetes mellitus Typ 2 – Antrag, Prüfbericht, Annahme und Entscheidung |
+| [E3 · ◐ Teilweise](/germany/#e3) | Vor Freischaltung | DMP-Team | Asthma bronchiale – Antrag, Prüfbericht, Annahme und Entscheidung |
+| [E4 · ◐ Teilweise](/germany/#e4) | Vor Freischaltung | DMP-Team | COPD – Antrag, Prüfbericht, Annahme und Entscheidung |
+| [E5 · ◐ Teilweise](/germany/#e5) | Vor Freischaltung | DMP-Team | Brustkrebs – Antrag, Prüfbericht, Annahme und Entscheidung |
+| [E6 · ◐ Teilweise](/germany/#e6) | Vor Freischaltung | DMP-Team | Koronare Herzkrankheit – Antrag, Prüfbericht, Annahme und Entscheidung |
+| [E7 · ◐ Teilweise](/germany/#e7) | Vor Freischaltung | DMP-Team | Chronische Herzinsuffizienz – Antrag, Prüfbericht, Annahme und Entscheidung |
+| [E8 · ◐ Teilweise](/germany/#e8) | Vor Freischaltung | DMP-Team | Depression – Antrag, Prüfbericht, Annahme und Entscheidung |
+| [E9 · ◐ Teilweise](/germany/#e9) | Vor Freischaltung | DMP-Team | Osteoporose – Antrag, Prüfbericht, Annahme und Entscheidung |
+| [E10 · ◐ Teilweise](/germany/#e10) | Vor Freischaltung | DMP-Team | Rheumatoide Arthritis – Antrag, Prüfbericht, Annahme und Entscheidung |
+| [E11 · ◐ Teilweise](/germany/#e11) | Vor Freischaltung | DMP-Team | Chronischer Rückenschmerz – Antrag, Prüfbericht, Annahme und Entscheidung |
+| [E12 · ◐ Teilweise](/germany/#e12) | Vor Freischaltung | DMP-Team | Adipositas bei Erwachsenen – Antrag, Prüfbericht, Annahme und Entscheidung |
+| [E13 · ◐ Teilweise](/germany/#e13) | Vor Freischaltung | DMP-Team | Adipositas bei Kindern und Jugendlichen – Antrag, Prüfbericht, Annahme und Entscheidung |
+| [E14 · ◐ Teilweise](/germany/#e14) | Vor eHKS-Abgabe | Fachprüfung | eHKS-Prüfmodul, Dokumentationsart und Rückmeldung |
 | [E15 · ◐ Teilweise](/germany/#e15) | Je Fachgebiet | Qualitätssicherung | Fachliche Grundlage, Teilnahme und Beleg je Verfahren |

@@ -1,4 +1,4 @@
-import {useMemo,useState} from 'react'
+import {lazy,Suspense,useMemo,useState} from 'react'
 import {Blocks,CheckCircle,Download,FileUp,Plus,Trash2} from 'lucide-react'
 import {ZodError} from 'zod'
 import type {ModuleInfo,ModuleManifest} from '../../shared/modules'
@@ -12,7 +12,8 @@ import './studio.css'
 
 type Props={modules:ModuleInfo[],accept:(manifest:ModuleManifest)=>Promise<void>,done:(message:string)=>void}
 type Checked=ReturnType<typeof checkStudio>
-const pages=['Entwurf','Rollenvorschau','Academy','Connect & Research','Prüfen & übergeben'] as const
+const DmpLab=lazy(()=>import('./DmpLab'))
+const pages=['Entwurf','Rollenvorschau','Academy','Connect & Research','DMP & eHKS','Prüfen & übergeben'] as const
 const review='Prüfen & übergeben'
 
 function diagnosis(e:unknown) {
@@ -65,10 +66,13 @@ export function Studio({modules,accept,done}:Props) {
         {pages.map(name=><button type="button" className="btn" key={name} disabled={action.busy} aria-pressed={name===page}
           onClick={()=>{go(name);preview(undefined);action.clear()}}>{name}</button>)}
       </div>
-      <div className="studio-banner">
+      <div hidden={page!=='DMP & eHKS'}>
+        <Suspense fallback={<p>Lade Prüflabor …</p>}><DmpLab/></Suspense>
+      </div>
+      {page!=='DMP & eHKS' && <div className="studio-banner">
         <strong>{s.name} · {s.version}</strong>
         <small>Labor · Nur erfundene Angaben. Entwurf vor Verlassen des Modulkatalogs als studio.json sichern.</small>
-      </div>
+      </div>}
       {page==='Entwurf' && <>
         <div className="studio-row">
           <h3 className="grow">Gruppenangebot</h3>

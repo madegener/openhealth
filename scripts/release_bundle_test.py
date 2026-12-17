@@ -28,7 +28,7 @@ class ReleaseBundle(unittest.TestCase):
     def test_signed_handoff_round_trip_and_exact_contents(self):
         marker = secrets.token_bytes(32)
         for name in ('.env','.env.demo','scripts/private.key','docs/roster.json.age','docs/roster.json',
-                     'scripts/backup.json','server/patients.json','web/.env.local'):
+                     'scripts/backup.json','server/patients.json','web/.env.local','shared/laborprofile.json'):
             (self.root/name).write_bytes(marker)
         result = bundle.build_source(self.root,self.out,self.key)
         self.assertEqual(result,bundle.inspect_source(self.out,self.pub))
@@ -42,6 +42,7 @@ class ReleaseBundle(unittest.TestCase):
         self.assertTrue(any(not c['direct'] for c in report['npm']))
         with zipfile.ZipFile(self.out/'source.zip') as archive:
             files = archive.namelist()
+            self.assertTrue(bundle.LAB_FILES <= set(files))
             self.assertTrue({'docs/wiederanlauf.md','CONTRIBUTING.md','scripts/ops.py','scripts/setup.sh',
                              'server/index.ts','.env.example','web/index.html','LICENSE',
                              'compose.hmv.yaml','docs/heilmittelverordnung.sha256'}<=set(files))
@@ -51,6 +52,12 @@ class ReleaseBundle(unittest.TestCase):
         self.assertEqual(result,bundle.build_source(self.root,copy,self.key))
         with self.assertRaises(RuntimeError):
             bundle.build_source(self.root,self.out,self.key)
+
+    def test_lab_needs_manifests_and_test_sources(self):
+        sources = dict(bundle.source_files(self.root))
+        for missing in bundle.LAB_FILES | {'scripts/dmp_data.py', 'scripts/dmp-roundtrip.mjs'}:
+            with self.subTest(missing=missing), self.assertRaisesRegex(RuntimeError, 'DMP-Labor'):
+                bundle.validate_sources({k: v for k, v in sources.items() if k != missing})
 
     def test_hmv_module_needs_import_and_integrity_files(self):
         sources = dict(bundle.source_files(self.root))

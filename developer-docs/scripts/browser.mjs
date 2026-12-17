@@ -2,12 +2,24 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
+import { createServer } from 'node:http'
 
-const site = 'http://127.0.0.1'
 const output = resolve('out')
 const release = JSON.parse(readFileSync('.generated/release.json', 'utf8'))
 
 test('Static docs · search, API access, mobile download and offline text', { timeout: 60000 }, async t => {
+  // Chromium hands off downloads outside page.route. Serve just the two
+  // exported laboratory files on an ephemeral loopback port.
+  const downloads = ['germany-dmp-nachweis.md', 'germany-dmp-faelle.csv']
+  const server = createServer((req, res) => {
+    const file = downloads.find(name => req.url === '/downloads/' + name)
+    if (!file) return res.writeHead(404).end()
+    res.writeHead(200, { 'Content-Disposition': 'attachment; filename="' + file + '"' })
+    res.end(readFileSync(resolve(output, 'downloads', file)))
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+  const site = 'http://127.0.0.1:' + server.address().port
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL, headless: true })
   t.after(() => browser.close())
@@ -24,6 +36,7 @@ test('Static docs · search, API access, mobile download and offline text', { ti
         errors.push('Unexpected request outside the local export')
         return route.abort()
       }
+      if (downloads.some(name => url.pathname === '/downloads/' + name)) return route.continue()
       return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 })
     })
     return page
@@ -146,9 +159,9 @@ test('Static docs · search, API access, mobile download and offline text', { ti
   await article.locator('details[open] #e13').waitFor()
   assert.equal(await filter.inputValue(), '')
   await filter.selectOption('○ Offen')
-  assert.equal(await article.locator('[data-review]:not([hidden])').count(), 30)
+  assert.equal(await article.locator('[data-review]:not([hidden])').count(), 16)
   await filter.selectOption('◐ Teilweise')
-  assert.equal(await article.locator('[data-review]:not([hidden])').count(), 50)
+  assert.equal(await article.locator('[data-review]:not([hidden])').count(), 64)
   await filter.selectOption('')
   await page.keyboard.press('Control+k')
   await search.locator('input').fill('Hautkrebsscreening')
@@ -183,7 +196,17 @@ test('Static docs · search, API access, mobile download and offline text', { ti
   assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 
   await plain.goto(site + '/germany/')
-  assert.equal(await plain.locator('article a[download]').count(), 3)
+  assert.equal(await plain.locator('article a[download]').count(), 5)
+  await plain.locator('summary').filter({ hasText: 'DMP, Hautkrebsscreening und Qualitätssicherung' }).click()
+  for (const file of downloads) {
+    const link = plain.locator('article a[download="' + file + '"]')
+    assert.equal(await link.getAttribute('href'), '/downloads/' + file)
+    const [download] = await Promise.all([plain.waitForEvent('download'), link.click()])
+    assert.equal(download.suggestedFilename(), file)
+    const body = readFileSync(await download.path(), 'utf8')
+    if (file.endsWith('csv')) assert.equal(body.match(/^"E\d+";/gm)?.length, 94)
+    else assert.equal(body.match(/^### .*\.xsd ·/gm)?.length, 30)
+  }
   assert.equal(await plain.locator('[data-review]').count(), 81)
   const handbook = plain.locator('article a[download="germany-certification.md"]')
   assert.equal(await handbook.getAttribute('href'), '/downloads/germany-certification.md')

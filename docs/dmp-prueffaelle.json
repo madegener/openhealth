@@ -1,0 +1,208 @@
+[
+  {
+    "id": "E1",
+    "version": "1.26",
+    "pdf": "Medizinische-Dokumentationen/Diabetes_m1_m2/KBV_ITA_AHEX_Pruefpaket_eDMP_DM1.pdf",
+    "sha256": "b834d9f9a0fb63cc7dd0bbb7db7bea4cbe0bbd9368dabeffcf4407a197af318b",
+    "cases": [
+      {"no": "5512", "section": "2.1.1", "page": 12, "conditional": false},
+      {"no": "5517", "section": "2.1.2", "page": 15, "conditional": false},
+      {"no": "6520", "section": "2.1.3", "page": 18, "conditional": false},
+      {"no": "5514", "section": "2.2.1", "page": 23, "conditional": false},
+      {"no": "5515", "section": "2.2.2", "page": 28, "conditional": false},
+      {"no": "5530", "section": "2.3.1", "page": 29, "conditional": false},
+      {"no": "5540", "section": "2.3.2", "page": 31, "conditional": false}
+    ]
+  },
+  {
+    "id": "E2",
+    "version": "1.25",
+    "pdf": "Medizinische-Dokumentationen/Diabetes_m1_m2/KBV_ITA_AHEX_Pruefpaket_eDMP_DM2.pdf",
+    "sha256": "b01964107e5dac0de2f16911e7181e797edb7d6bad9d34562a2a1685123ed390",
+    "cases": [
+      {"no": "6512", "section": "2.1.1", "page": 12, "conditional": false},
+      {"no": "6517", "section": "2.1.2", "page": 15, "conditional": false},
+      {"no": "6513", "section": "2.1.3", "page": 18, "conditional": false},
+      {"no": "6514", "section": "2.2.1", "page": 23, "conditional": false},
+      {"no": "6515", "section": "2.2.2", "page": 28, "conditional": true},
+      {"no": "6530", "section": "2.3.1", "page": 29, "conditional": false},
+      {"no": "6540", "section": "2.3.2", "page": 31, "conditional": false}
+    ]
+  },
+  {
+    "id": "E3",
+    "version": "1.25",
+    "pdf": "Medizinische-Dokumentationen/Asthma/KBV_ITA_AHEX_Pruefpaket_eDMP_Asthma.pdf",
+    "sha256": "8ca437d69a5c5ba21100278c9ef5581cac33ed1c04c12e053db27774e35694d0",
+    "cases": [
+      {"no": "9511", "section": "2.1.1", "page": 13, "conditional": false},
+      {"no": "9512", "section": "2.1.2", "page": 15, "conditional": false},
+      {"no": "6513", "section": "2.1.3", "page": 17, "conditional": false},
+      {"no": "9514", "section": "2.2.1", "page": 22, "conditional": false},
+      {"no": "9515", "section": "2.2.2", "page": 26, "conditional": false},
+      {"no": "9530", "section": "2.3.1", "page": 28, "conditional": false},
+      {"no": "9540", "section": "2.3.2", "page": 29, "conditional": false}
+    ]
+  },
+  {
+    "id": "E4",
+    "version": "1.29",
+    "pdf": "Medizinische-Dokumentationen/COPD/KBV_ITA_AHEX_Pruefpaket_eDMP_COPD.pdf",
+    "sha256": "a619c5e28461b3706adb75beab43d0f2c8ae4538ed4ff4410dfa1fc398c48277",
+    "cases": [
+      {"no": "8511", "section": "2.1.1", "page": 12, "conditional": false},
+      {"no": "8512", "section": "2.1.2", "page": 14, "conditional": false},
+      {"no": "6520", "section": "2.1.3", "page": 16, "conditional": false},
+      {"no": "8514", "section": "2.2.1", "page": 21, "conditional": false},
+      {"no": "8515", "section": "2.2.2", "page": 24, "conditional": false},
+      {"no": "8530", "section": "2.3.1", "page": 25, "conditional": false},
+      {"no": "8540", "section": "2.3.2", "page": 26, "conditional": false}
+    ]
+  },
+  {
+    "id": "E5",
+    "version": "4.29",
+    "pdf": "Medizinische-Dokumentationen/Brustkrebs/KBV_ITA_AHEX_Pruefpaket_DMP_Brustkrebs.pdf",
+    "sha256": "404ad7cad711fbddaab02689cdad511d5a39cbedb6701eb559c50ebfe66278bb",
+    "cases": [
+      {"no": "2612", "section": "2.1.1", "page": 11, "conditional": false},
+      {"no": "2613", "section": "2.1.2", "page": 14, "conditional": false},
+      {"no": "2614", "section": "2.1.3", "page": 18, "conditional": false},
+      {"no": "2615", "section": "2.1.4", "page": 21, "conditional": false},
+      {"no": "2616", "section": "2.1.5", "page": 24, "conditional": false},
+      {"no": "2617", "section": "2.1.6", "page": 27, "conditional": false},
+      {"no": "2618", "section": "2.2.1", "page": 30, "conditional": false},
+      {"no": "2619", "section": "2.2.2", "page": 32, "conditional": false},
+      {"no": "2621", "section": "2.3.1", "page": 36, "conditional": false},
+      {"no": "2640", "section": "2.3.2", "page": 37, "conditional": false}
+    ]
+  },
+  {
+    "id": "E6",
+    "version": "1.23",
+    "pdf": "Medizinische-Dokumentationen/KHK/KBV_ITA_AHEX_Pruefpaket_eDMP_KHK.pdf",
+    "sha256": "bd6109b0a35e46a677f7902f885292ea0b9044c8ad8fc406c61acc06932265c0",
+    "cases": [
+      {"no": "7511", "section": "2.1.1", "page": 13, "conditional": false},
+      {"no": "7512", "section": "2.1.2", "page": 15, "conditional": false},
+      {"no": "6513", "section": "2.1.3", "page": 17, "conditional": false},
+      {"no": "7514", "section": "2.2.1", "page": 22, "conditional": false},
+      {"no": "7530", "section": "2.3.1", "page": 25, "conditional": false},
+      {"no": "7540", "section": "2.3.2", "page": 26, "conditional": false}
+    ]
+  },
+  {
+    "id": "E7",
+    "version": "1.07",
+    "pdf": "Medizinische-Dokumentationen/Herzinsuffizienz/KBV_ITA_AHEX_Pruefpaket_eDMP_HI.pdf",
+    "sha256": "db9033257ab042f18e56a2e31f25d386788efa9ae485f31d2d338cc9946e1003",
+    "cases": [
+      {"no": "4511", "section": "2.1.1", "page": 12, "conditional": false},
+      {"no": "4512", "section": "2.1.2", "page": 14, "conditional": false},
+      {"no": "4520", "section": "2.1.3", "page": 16, "conditional": false},
+      {"no": "4514", "section": "2.2.1", "page": 19, "conditional": false},
+      {"no": "4515", "section": "2.2.2", "page": 22, "conditional": true},
+      {"no": "4530", "section": "2.3.1", "page": 23, "conditional": false},
+      {"no": "4540", "section": "2.3.2", "page": 24, "conditional": false}
+    ]
+  },
+  {
+    "id": "E8",
+    "version": "1.06",
+    "pdf": "Medizinische-Dokumentationen/Depression/KBV_ITA_AHEX_Pruefpaket_eDMP_Depression.pdf",
+    "sha256": "cfdf8b14e16beef72f636fd0da6041529c03b613d25806107f52618d4c25deef",
+    "cases": [
+      {"no": "6211", "section": "2.1.1", "page": 12, "conditional": false},
+      {"no": "6212", "section": "2.1.2", "page": 15, "conditional": false},
+      {"no": "6220", "section": "2.1.3", "page": 18, "conditional": false},
+      {"no": "6214", "section": "2.2.1", "page": 22, "conditional": false},
+      {"no": "6230", "section": "2.3.1", "page": 26, "conditional": false},
+      {"no": "6240", "section": "2.3.2", "page": 27, "conditional": false}
+    ]
+  },
+  {
+    "id": "E9",
+    "version": "1.09",
+    "pdf": "Medizinische-Dokumentationen/Osteoporose/KBV_ITA_AHEX_Pruefpaket_eDMP_Osteoporose.pdf",
+    "sha256": "3ac0ab05e310d1a092433c8966655a1497beb29a48c9fa0195430e7b96bd5989",
+    "cases": [
+      {"no": "3911", "section": "2.1.1", "page": 12, "conditional": false},
+      {"no": "3912", "section": "2.1.2", "page": 14, "conditional": false},
+      {"no": "3920", "section": "2.1.3", "page": 16, "conditional": false},
+      {"no": "3914", "section": "2.2.1", "page": 19, "conditional": false},
+      {"no": "3915", "section": "2.2.2", "page": 23, "conditional": false},
+      {"no": "3916", "section": "2.2.3", "page": 24, "conditional": false},
+      {"no": "3930", "section": "2.3.1", "page": 25, "conditional": false},
+      {"no": "3940", "section": "2.3.2", "page": 26, "conditional": false}
+    ]
+  },
+  {
+    "id": "E10",
+    "version": "1.06",
+    "pdf": "Medizinische-Dokumentationen/Rheumatoide-Arthritis/KBV_ITA_AHEX_Pruefpaket_eDMP_rheumatoide_Arthritis.pdf",
+    "sha256": "66acea38d6fb687e07a0ac986246908601175d8cb875c1c102889608cc2e9fcc",
+    "cases": [
+      {"no": "7211", "section": "2.1.1", "page": 10, "conditional": false},
+      {"no": "7212", "section": "2.1.2", "page": 13, "conditional": false},
+      {"no": "7220", "section": "2.1.3", "page": 16, "conditional": false},
+      {"no": "7214", "section": "2.2.1", "page": 20, "conditional": false},
+      {"no": "7230", "section": "2.3.1", "page": 24, "conditional": false},
+      {"no": "7240", "section": "2.3.2", "page": 26, "conditional": false}
+    ]
+  },
+  {
+    "id": "E11",
+    "version": "1.05",
+    "pdf": "Medizinische-Dokumentationen/Rueckenschmerz/KBV_ITA_AHEX_Pruefpaket_eDMP_Rueckenschmerz.pdf",
+    "sha256": "1063230f76232f8768d271a12585c57d501d027bc4b6a215ac8765c2c7543432",
+    "cases": [
+      {"no": "3511", "section": "2.1.1", "page": 11, "conditional": false},
+      {"no": "3512", "section": "2.1.2", "page": 14, "conditional": false},
+      {"no": "3520", "section": "2.1.3", "page": 16, "conditional": false},
+      {"no": "3514", "section": "2.2.1", "page": 19, "conditional": false},
+      {"no": "3530", "section": "2.3.1", "page": 23, "conditional": false},
+      {"no": "3540", "section": "2.3.2", "page": 25, "conditional": false}
+    ]
+  },
+  {
+    "id": "E12",
+    "version": "1.01",
+    "pdf": "Medizinische-Dokumentationen/Adipositas_Erwachsene/KBV_ITA_AHEX_Pruefpaket_eDMP_Adipositas_Erwachsene.pdf",
+    "sha256": "10e44c6f085f4282c709c16628a4b644b79f8eb8591ef6c9a5a0c3b69e589e25",
+    "cases": [
+      {"no": "1111", "section": "2.1.1", "page": 10, "conditional": false},
+      {"no": "1112", "section": "2.1.2", "page": 12, "conditional": false},
+      {"no": "1114", "section": "2.2.1", "page": 14, "conditional": false},
+      {"no": "1130", "section": "2.3.1", "page": 18, "conditional": false},
+      {"no": "1140", "section": "2.3.2", "page": 19, "conditional": false}
+    ]
+  },
+  {
+    "id": "E13",
+    "version": "1.02",
+    "pdf": "Medizinische-Dokumentationen/Adipositas_KiJu/KBV_ITA_AHEX_Pruefpaket_eDMP_Adipositas_KiJu.pdf",
+    "sha256": "208624c0e17f597165d60d719ee3c083c7c801d23ba254ad0fdfd1267bdf9c99",
+    "cases": [
+      {"no": "2211", "section": "2.1.1", "page": 10, "conditional": false},
+      {"no": "2212", "section": "2.1.2", "page": 13, "conditional": false},
+      {"no": "2214", "section": "2.2.1", "page": 15, "conditional": false},
+      {"no": "2230", "section": "2.3.1", "page": 20, "conditional": false},
+      {"no": "2240", "section": "2.3.2", "page": 23, "conditional": false}
+    ]
+  },
+  {
+    "id": "E14",
+    "version": "3.04",
+    "pdf": "Medizinische-Dokumentationen/eHKS/KBV_ITA_AHEX_Pruefpaket_eHKS.pdf",
+    "sha256": "f56dcac27dd66d37df166967923734c249642cc7367e4dafb9688adc0785f370",
+    "cases": [
+      {"no": "8001", "section": "2.1", "page": 10, "conditional": false},
+      {"no": "8002", "section": "2.2", "page": 11, "conditional": false},
+      {"no": "8003", "section": "2.3", "page": 12, "conditional": false},
+      {"no": "8004", "section": "2.4", "page": 14, "conditional": false},
+      {"no": "8005", "section": "2.5", "page": 16, "conditional": false},
+      {"no": "8006", "section": "2.6", "page": 20, "conditional": false},
+      {"no": "8007", "section": "2.7", "page": 21, "conditional": true}
+    ]
+  }
+]

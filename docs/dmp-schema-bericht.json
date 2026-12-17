@@ -1,0 +1,549 @@
+{
+  "kind": "OpenHealth SCHEMATEST",
+  "profileHash": "704567611e8524d439c39329905ea8679bf963e8899d8c05ac3c6ba423703542",
+  "editable": 566,
+  "scenarios": [
+    {
+      "source": {
+        "id": "E1",
+        "name": "Diabetes mellitus Typ 1",
+        "version": "5.08",
+        "path": "Diabetes_m1_m2/Schnittstelle_Diabetes1_V5.08.zip",
+        "sha256": "246cd1dd72201c8dca188b36d52f4b8a74d405945bdaed60da2193634fd135e9"
+      },
+      "code": "EDMP_DIABETES1_EE",
+      "schema": "DMP_DiabetesMellitus1.xsd",
+      "date": "2026-10-12",
+      "correctedXsdVersion": false,
+      "xmlSha256": "cab2e3533af6137533e9100ea8d50f7cedb1efb07d1c769e7a5f0debbcd2bc35",
+      "editSha256": "16d19c575aed0daa6b2c29e1608f5e63f7da40321a33b418a9c7ea960a54267c",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E1",
+        "name": "Diabetes mellitus Typ 1",
+        "version": "5.08",
+        "path": "Diabetes_m1_m2/Schnittstelle_Diabetes1_V5.08.zip",
+        "sha256": "246cd1dd72201c8dca188b36d52f4b8a74d405945bdaed60da2193634fd135e9"
+      },
+      "code": "EDMP_DIABETES1_EV",
+      "schema": "DMP_DiabetesMellitus1.xsd",
+      "date": "2027-02-12",
+      "correctedXsdVersion": false,
+      "xmlSha256": "2d36aef9513883e3aeb7caa37a93417929de13d5c7a3ba47bead22bdd60a3237",
+      "editSha256": "d446bdba3411ae3aea4a3624002ab761a46c9ce26ce4782aaaeb56a9ff993a08",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E2",
+        "name": "Diabetes mellitus Typ 2",
+        "version": "6.08",
+        "path": "Diabetes_m1_m2/Schnittstelle_Diabetes2_V6.08.zip",
+        "sha256": "e856fc16365a0163afc60057caddfe690c0e20b76c34e66b814a8b478b650cf7"
+      },
+      "code": "EDMP_DIABETES2_EE",
+      "schema": "DMP_DiabetesMellitus2.xsd",
+      "date": "2026-10-12",
+      "correctedXsdVersion": false,
+      "xmlSha256": "9f272520319fc6f90dd2a263c7fa4c23294d817e9480cecde38a3e1140669b69",
+      "editSha256": "0d2df3a496dfed596c936b2392478ffcc5171fb6878682dc14222a0b01202d55",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E2",
+        "name": "Diabetes mellitus Typ 2",
+        "version": "6.08",
+        "path": "Diabetes_m1_m2/Schnittstelle_Diabetes2_V6.08.zip",
+        "sha256": "e856fc16365a0163afc60057caddfe690c0e20b76c34e66b814a8b478b650cf7"
+      },
+      "code": "EDMP_DIABETES2_EV",
+      "schema": "DMP_DiabetesMellitus2.xsd",
+      "date": "2027-02-12",
+      "correctedXsdVersion": false,
+      "xmlSha256": "c2072b840b988e44129ad3f2aa7fcd2db62395ede1b22ff371f07427eae87174",
+      "editSha256": "805297d67664930d292a09867c86c2dc683c09351db6a5f73002c58320018d2f",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E3",
+        "name": "Asthma bronchiale",
+        "version": "4.47",
+        "path": "Asthma/Schnittstelle_Asthma_V4.47.zip",
+        "sha256": "1a76e314190f4653f8e08d6f583917a6d2cb757e1c29312c1567f4461d7d52b2"
+      },
+      "code": "EDMP_ASTHMA_EE",
+      "schema": "DMP_Asthma_bronchiale.xsd",
+      "date": "2026-10-01",
+      "correctedXsdVersion": false,
+      "xmlSha256": "27021eaa39c8df394edf1dac2385599aa45fbbc6457d6f0c5c10320978b914e1",
+      "editSha256": "201239f1d3f6bea4f687795060ee6f62ee3bb4c47175306ccb374a7b1dd11a4a",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E3",
+        "name": "Asthma bronchiale",
+        "version": "4.47",
+        "path": "Asthma/Schnittstelle_Asthma_V4.47.zip",
+        "sha256": "1a76e314190f4653f8e08d6f583917a6d2cb757e1c29312c1567f4461d7d52b2"
+      },
+      "code": "EDMP_ASTHMA_EV",
+      "schema": "DMP_Asthma_bronchiale.xsd",
+      "date": "2027-01-01",
+      "correctedXsdVersion": false,
+      "xmlSha256": "c22f270e371fcc989e82e8bbc6b4596b0315b9b8f531e62bda0b1f1babb5ad6b",
+      "editSha256": "d1989395006d1223f91c916633c9671870f47b1f53c96dc2883a372b10f61ee1",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E4",
+        "name": "COPD",
+        "version": "4.07",
+        "path": "COPD/Schnittstelle_COPD_V4.07.zip",
+        "sha256": "53ad85ef5e67cd1e535f82be822ea476fc32325500da38f532b663e8dcc8773e"
+      },
+      "code": "EDMP_COPD_EE",
+      "schema": "DMP_COPD.xsd",
+      "date": "2026-07-02",
+      "correctedXsdVersion": false,
+      "xmlSha256": "b28b383d0480add49a366d4f26f07c9d2012a9a3c05778d7ba15fc9b731b388c",
+      "editSha256": "4a3aeb8dca4159ea84dce37b784ba311d13d7846854d8ea5c17b1fe27cdf136c",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E4",
+        "name": "COPD",
+        "version": "4.07",
+        "path": "COPD/Schnittstelle_COPD_V4.07.zip",
+        "sha256": "53ad85ef5e67cd1e535f82be822ea476fc32325500da38f532b663e8dcc8773e"
+      },
+      "code": "EDMP_COPD_EV",
+      "schema": "DMP_COPD.xsd",
+      "date": "2026-12-02",
+      "correctedXsdVersion": false,
+      "xmlSha256": "c6ec01ac98d90a731d8d102c0f35f52516a748a2d54c46bba7062ef4cfc86733",
+      "editSha256": "ae2eefa9bc125e72b46ef7b0b96254e42a04566b8b2ce06a9fb0657f619d9727",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E5",
+        "name": "Brustkrebs",
+        "version": "4.25",
+        "path": "Brustkrebs/Schnittstelle_Brustkrebs_V4.25.zip",
+        "sha256": "027f4d2db446176238d0340ab5b615f543caf2a2146d933e00c7e7dfb1cb2df0"
+      },
+      "code": "DMP_BRK_EE",
+      "schema": "DMP_Brustkrebs_ED.xsd",
+      "date": "2024-10-12",
+      "correctedXsdVersion": false,
+      "xmlSha256": "fdb20dd89c3e3fc70221b1894bd2c77e37e5fa503582ad06134ffa3f895c3d1f",
+      "editSha256": "c261653b6233a24254e06db072bac2df5a2626ab115222a8107cdb04f2514f8f",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E5",
+        "name": "Brustkrebs",
+        "version": "4.25",
+        "path": "Brustkrebs/Schnittstelle_Brustkrebs_V4.25.zip",
+        "sha256": "027f4d2db446176238d0340ab5b615f543caf2a2146d933e00c7e7dfb1cb2df0"
+      },
+      "code": "DMP_BRK_EF",
+      "schema": "DMP_Brustkrebs_FD.xsd",
+      "date": "2025-03-12",
+      "correctedXsdVersion": false,
+      "xmlSha256": "6a78d2303f3dbfc55165aefe5b5d3948fc385f54972bc68e769fb33e4fe13262",
+      "editSha256": "cc28631631cf985fda2ba3f1dea15938894399c5d0eb1b80001760ce554c78ac",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E6",
+        "name": "Koronare Herzkrankheit",
+        "version": "4.17",
+        "path": "KHK/Schnittstelle_KHK_V4.17.zip",
+        "sha256": "7514ea05abf57ae6ea68a09d02d25048359a23a7ec19a9e1eb2f4acf0fd8d52d"
+      },
+      "code": "EDMP_KHK_EE",
+      "schema": "DMP_KoronareHerzkrankheit.xsd",
+      "date": "2026-10-12",
+      "correctedXsdVersion": false,
+      "xmlSha256": "e5b26cf92ec5907c76e16039a45459387d1b32cda673e7f77477031d7b92fe82",
+      "editSha256": "d014461e4d032949b98e6ecf03beff9465d49dc2cd1b0e0b7a1b05d0ce325c71",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E6",
+        "name": "Koronare Herzkrankheit",
+        "version": "4.17",
+        "path": "KHK/Schnittstelle_KHK_V4.17.zip",
+        "sha256": "7514ea05abf57ae6ea68a09d02d25048359a23a7ec19a9e1eb2f4acf0fd8d52d"
+      },
+      "code": "EDMP_KHK_EV",
+      "schema": "DMP_KoronareHerzkrankheit.xsd",
+      "date": "2027-02-12",
+      "correctedXsdVersion": false,
+      "xmlSha256": "ed6afd87fbdd363f8c80568d7df805c56db9d662fec4973a622ca72671492599",
+      "editSha256": "0f9a842093febcf9e73964cc7315fda69581bff0207ec05628dc690fcf11cdce",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E7",
+        "name": "Chronische Herzinsuffizienz",
+        "version": "1.04",
+        "path": "Herzinsuffizienz/Schnittstelle_HI_V1.04.zip",
+        "sha256": "d4e94049c293b1ba86bc3d3f54e4d9863b21e11f889bdff6f00fd5e636a56cbf"
+      },
+      "code": "EDMP_HI_EE",
+      "schema": "DMP_ChronischeHerzinsuffizienz.xsd",
+      "date": "2025-01-12",
+      "correctedXsdVersion": true,
+      "xmlSha256": "745ecd3fe3db4db0e737e73cdefe59502c0af87a8b536e4d7a9288f8c529183a",
+      "editSha256": "4137f235f481b215c39a6d88ed0b3bb45c6a6f283d1a1003c1148721fbc7f03c",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E7",
+        "name": "Chronische Herzinsuffizienz",
+        "version": "1.04",
+        "path": "Herzinsuffizienz/Schnittstelle_HI_V1.04.zip",
+        "sha256": "d4e94049c293b1ba86bc3d3f54e4d9863b21e11f889bdff6f00fd5e636a56cbf"
+      },
+      "code": "EDMP_HI_EV",
+      "schema": "DMP_ChronischeHerzinsuffizienz.xsd",
+      "date": "2025-06-12",
+      "correctedXsdVersion": true,
+      "xmlSha256": "e057d36d1f2613db99296cd61f17e01ff1a9b6b05dcd4b5c469c16a2fbda983d",
+      "editSha256": "f3e1eda96af6f905a830160d9b80f3e73b02adefde9d52cc59a6c99c823fb4e1",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E8",
+        "name": "Depression",
+        "version": "1.03",
+        "path": "Depression/Schnittstelle_Depression_V1.03.zip",
+        "sha256": "f39d19a6fdbe8bd7fc18b2f3b7b02c05f5993514698465f011935ab2afe5afd3"
+      },
+      "code": "EDMP_DEPRESSION_EE",
+      "schema": "DMP_Depression.xsd",
+      "date": "2026-07-20",
+      "correctedXsdVersion": false,
+      "xmlSha256": "1f4170c9107e47fc73aaa5f270d8a7d264530270ba2afb4ebc43f05475b06922",
+      "editSha256": "bb62f79094ae5b6d799107d9ddb7efe21dc25d217cacec9251794161a591a4fe",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E8",
+        "name": "Depression",
+        "version": "1.03",
+        "path": "Depression/Schnittstelle_Depression_V1.03.zip",
+        "sha256": "f39d19a6fdbe8bd7fc18b2f3b7b02c05f5993514698465f011935ab2afe5afd3"
+      },
+      "code": "EDMP_DEPRESSION_EV",
+      "schema": "DMP_Depression.xsd",
+      "date": "2026-10-20",
+      "correctedXsdVersion": false,
+      "xmlSha256": "5b1c996882cf9e7d6a34f929678f809c007c9512d4e4cd23425e34ead855300e",
+      "editSha256": "c747afbb64facc1c6a83fe48fd281fd572c68690d8d046367abd2ac950668bff",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E9",
+        "name": "Osteoporose",
+        "version": "1.02",
+        "path": "Osteoporose/Schnittstelle_OST_V1.02.zip",
+        "sha256": "d53beda43e8d62e2c2ce9fe526f318a388bbcbd9fc0c4f3fdd15e2cf3cf20fb2"
+      },
+      "code": "EDMP_OST_EE",
+      "schema": "DMP_Osteoporose.xsd",
+      "date": "2026-10-15",
+      "correctedXsdVersion": false,
+      "xmlSha256": "4de1e2c116785ee0aa644bfef16b398ee8124d252e8859e0c3ab01df26b6ea72",
+      "editSha256": "d3ac50cb2f07c72e25c9738c3f35a359435b16fbf5c6dace923661b355991096",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E9",
+        "name": "Osteoporose",
+        "version": "1.02",
+        "path": "Osteoporose/Schnittstelle_OST_V1.02.zip",
+        "sha256": "d53beda43e8d62e2c2ce9fe526f318a388bbcbd9fc0c4f3fdd15e2cf3cf20fb2"
+      },
+      "code": "EDMP_OST_EV",
+      "schema": "DMP_Osteoporose.xsd",
+      "date": "2027-02-15",
+      "correctedXsdVersion": false,
+      "xmlSha256": "2218d77ec55c783aa980a1f1b41f0aae1171ac633c6f1ed0f1e3366c094287c2",
+      "editSha256": "08992c5b82cfd72ab91eddd9f3c9989735de533f5d6275b71739623787673c27",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E10",
+        "name": "Rheumatoide Arthritis",
+        "version": "1.01",
+        "path": "Rheumatoide-Arthritis/Schnittstelle_RA_V1.01.zip",
+        "sha256": "be18c78e55c5ced6c61bfbc12759fc9cd09a64b7a7352a913d8c8a7136a13df9"
+      },
+      "code": "EDMP_RHEUMATOIDE_ARTHRITIS_EE",
+      "schema": "DMP_Rheumatoide_Arthritis.xsd",
+      "date": "2026-07-20",
+      "correctedXsdVersion": false,
+      "xmlSha256": "6086eb6dd61e0ee19da24d6784c05035496626439beb5033f683b9ab6c8c2f2f",
+      "editSha256": "31fc3a8c1f32b37c14fd120f8e0bfa5791d0cb0d999d09c4e4c02cdb401bb5c2",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E10",
+        "name": "Rheumatoide Arthritis",
+        "version": "1.01",
+        "path": "Rheumatoide-Arthritis/Schnittstelle_RA_V1.01.zip",
+        "sha256": "be18c78e55c5ced6c61bfbc12759fc9cd09a64b7a7352a913d8c8a7136a13df9"
+      },
+      "code": "EDMP_RHEUMATOIDE_ARTHRITIS_EV",
+      "schema": "DMP_Rheumatoide_Arthritis.xsd",
+      "date": "2026-10-20",
+      "correctedXsdVersion": false,
+      "xmlSha256": "debc91dbf1697fe863e2fd8092606c4d79eb48f5faee64cbcfb110962f377cb5",
+      "editSha256": "f8190bcc7efb60e91bce16f2bba99dd87fcc66b6162245e926df573b86b22105",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E11",
+        "name": "Chronischer Rückenschmerz",
+        "version": "1.02",
+        "path": "Rueckenschmerz/Schnittstelle_CR_V1.02.zip",
+        "sha256": "8f94c4e0cbba204d1ce30e36cdf93d38b7f53487a1b131479327a63773d56d93"
+      },
+      "code": "EDMP_CR_EE",
+      "schema": "DMP_ChronischerRueckenschmerz.xsd",
+      "date": "2026-10-20",
+      "correctedXsdVersion": false,
+      "xmlSha256": "ac9f93baf08868a280b4776535ed6a8b13ca290805765aaf9c709d030168f675",
+      "editSha256": "b03b22bd99701fbe9e1200883771785ece4e8f8a9d4136ab2724eb8b58b984a8",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E11",
+        "name": "Chronischer Rückenschmerz",
+        "version": "1.02",
+        "path": "Rueckenschmerz/Schnittstelle_CR_V1.02.zip",
+        "sha256": "8f94c4e0cbba204d1ce30e36cdf93d38b7f53487a1b131479327a63773d56d93"
+      },
+      "code": "EDMP_CR_EV",
+      "schema": "DMP_ChronischerRueckenschmerz.xsd",
+      "date": "2027-01-20",
+      "correctedXsdVersion": false,
+      "xmlSha256": "ee52115dda0947228c8f23846f78f91d058f2e2e3f755463c14ae6f3b2b3cfba",
+      "editSha256": "86a2372192f8f8aa9997d5577edeffc95c5dd8a423cdf8237bd9627c2ad26a4e",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E12",
+        "name": "Adipositas bei Erwachsenen",
+        "version": "1.00",
+        "path": "Adipositas_Erwachsene/Schnittstelle_ADERW_V1.00.zip",
+        "sha256": "82d0d30f3057f159ee23aa94caa00913330c0f1bf64490d65e165daa59884db8"
+      },
+      "code": "EDMP_ADERW_EE",
+      "schema": "DMP_AdipositasErwachsene.xsd",
+      "date": "2026-10-15",
+      "correctedXsdVersion": false,
+      "xmlSha256": "adcea5e8c075efe1d16da90241501d9a33633fd4b0939b8dccbca03a252b3735",
+      "editSha256": "b855f33c7da48772409050a32830ab9c82f5a43367c8cc100b6a1e6b63a5a2f3",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E12",
+        "name": "Adipositas bei Erwachsenen",
+        "version": "1.00",
+        "path": "Adipositas_Erwachsene/Schnittstelle_ADERW_V1.00.zip",
+        "sha256": "82d0d30f3057f159ee23aa94caa00913330c0f1bf64490d65e165daa59884db8"
+      },
+      "code": "EDMP_ADERW_EV",
+      "schema": "DMP_AdipositasErwachsene.xsd",
+      "date": "2027-01-15",
+      "correctedXsdVersion": false,
+      "xmlSha256": "5b9be88e4610f111f317bf796319f2ba7f4f4fa02c050763bc08be001b18d825",
+      "editSha256": "faa0cbbbd02f51c8c77df8a88db1eabddba06e761ca06f99b7be8f38897cb05b",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E13",
+        "name": "Adipositas bei Kindern und Jugendlichen",
+        "version": "1.00",
+        "path": "Adipositas_KiJu/Schnittstelle_ADKJ_V1.00.zip",
+        "sha256": "1b984a3965f0af5b2eac71a20281b6f73d400ce2bfaf7ef4c5ae0f449f024354"
+      },
+      "code": "EDMP_ADKJ_EE",
+      "schema": "DMP_AdipositasKinder.xsd",
+      "date": "2026-10-15",
+      "correctedXsdVersion": false,
+      "xmlSha256": "ffe3d3dae623395984ec97c31ba3c5396e38fc320f49dde4833bf21d3d79c344",
+      "editSha256": "4eed7ffab88004c72982de08f7c6de2362890b56e97a426cebe6fd3819240c39",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E13",
+        "name": "Adipositas bei Kindern und Jugendlichen",
+        "version": "1.00",
+        "path": "Adipositas_KiJu/Schnittstelle_ADKJ_V1.00.zip",
+        "sha256": "1b984a3965f0af5b2eac71a20281b6f73d400ce2bfaf7ef4c5ae0f449f024354"
+      },
+      "code": "EDMP_ADKJ_EV",
+      "schema": "DMP_AdipositasKinder.xsd",
+      "date": "2027-04-15",
+      "correctedXsdVersion": false,
+      "xmlSha256": "1996a21f5d5fe7f0effeb204c2362bf691b691cb3617137de85484a77e4c6a46",
+      "editSha256": "37b621856d6bfc226f375e19636442494cc37d7b013227efbb2c932cd7143310",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E14",
+        "name": "Hautkrebsscreening",
+        "version": "2.33",
+        "path": "eHKS/Schnittstelle_eHKS_V.2.33.zip",
+        "sha256": "46daaf654c7d281fd876d095c978922faa7b5686bf5d280c49626649f29a0938"
+      },
+      "code": "EHKS_ND",
+      "schema": "eHKS_ND.xsd",
+      "date": "2019-10-12",
+      "correctedXsdVersion": false,
+      "xmlSha256": "ce2106fd8b729f049d6490023c2d0172be46ce45cd7c98086737fbf3a218ea1c",
+      "editSha256": "aa2a3e61452b67cc9d7b29b54e2877f5e92b990c2547b9d804285d35fd4eef23",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E14",
+        "name": "Hautkrebsscreening",
+        "version": "2.33",
+        "path": "eHKS/Schnittstelle_eHKS_V.2.33.zip",
+        "sha256": "46daaf654c7d281fd876d095c978922faa7b5686bf5d280c49626649f29a0938"
+      },
+      "code": "EHKS_ND_EV",
+      "schema": "eHKS_ND.xsd",
+      "date": "2019-11-07",
+      "correctedXsdVersion": false,
+      "xmlSha256": "82a0856f184bd1656341947b11bb948150d7ee3cc665f071782b4245ce6463c2",
+      "editSha256": "6ad2a0cbac74f9aeaf8b99fc08359c99545bace9cde71e6982e4cae518efa88b",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E14",
+        "name": "Hautkrebsscreening",
+        "version": "2.33",
+        "path": "eHKS/Schnittstelle_eHKS_V.2.33.zip",
+        "sha256": "46daaf654c7d281fd876d095c978922faa7b5686bf5d280c49626649f29a0938"
+      },
+      "code": "EHKS_D",
+      "schema": "eHKS_D.xsd",
+      "date": "2019-10-17",
+      "correctedXsdVersion": false,
+      "xmlSha256": "7e10fffae93342bea39d6ba0c61e5fea6b3ce42c8d170e0d968c415efa610662",
+      "editSha256": "a2e34fe15aefb5f8081008c76a357c54b4c2b483788831e0d0402f19fb94e7a9",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    },
+    {
+      "source": {
+        "id": "E14",
+        "name": "Hautkrebsscreening",
+        "version": "2.33",
+        "path": "eHKS/Schnittstelle_eHKS_V.2.33.zip",
+        "sha256": "46daaf654c7d281fd876d095c978922faa7b5686bf5d280c49626649f29a0938"
+      },
+      "code": "EHKS_D_EV",
+      "schema": "eHKS_D.xsd",
+      "date": "2019-10-07",
+      "correctedXsdVersion": false,
+      "xmlSha256": "9ced4d437f6de779dff3229dec76ba1f004d870b8a021136b8703dcbe6167c2c",
+      "editSha256": "e0391f2cc3eb01fccf5e393328c771437d9bdf9cf09d65c11f9866ececd5eea8",
+      "matchesReference": true,
+      "editValid": true,
+      "missingParameterRejected": true
+    }
+  ],
+  "xpm": false,
+  "submitted": false
+}

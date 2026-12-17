@@ -34,7 +34,12 @@ HEADINGS = ('Umfang','Änderungen','Migration','Rückweg','Bekannte Grenzen','Wa
 LIMIT = 64*MIB
 
 
+LAB_FILES = {'docs/dmp-prueffaelle.json', 'docs/dmp-schema-bericht.json', 'shared/dmp-sources.json'}
+
+
 def allowed(name):
+    if name in LAB_FILES:
+        return True
     if name in ROOT_FILES or name in ('scripts/backup.example.json','docs/heilmittelverordnung.sha256'):
         return True
     path = Path(name)
@@ -80,6 +85,10 @@ def validate_sources(sources):
         check({'compose.hmv.yaml','docs/heilmittelverordnung.sha256','scripts/hmv-data.py',
                'scripts/hmv_update.py','scripts/hmv_xml.py'} <= sources.keys(),
               'Heilmittelprofil, Import oder Prüfsummen fehlen.')
+    if 'shared/dmp.ts' in sources:
+        check(LAB_FILES | {'scripts/dmp_data.py', 'scripts/dmp-kit.mjs', 'scripts/dmp-roundtrip.mjs',
+                           'scripts/dmp-browser.mjs', 'web/dmp.test.ts', 'web/src/DmpLab.tsx'} <= sources.keys(),
+              'DMP-Labor oder geprüfte Nachweisdateien fehlen.')
     for content in sources.values():
         check(not re.search(rb'-----BEGIN [A-Z ]*PRIVATE KEY-----|AGE-SECRET-KEY-1[A-Z0-9]{50}',content),
               'Privates Schlüsselmaterial in den Quelldateien.')

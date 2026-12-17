@@ -16,6 +16,7 @@ import { RecordHistory, useAmendments } from './RecordHistory'
 import type { Patient, User } from '../../shared/types'
 import { Actions, api, Avatar, Empty, ErrorBox, saveFile, formatTimestamp, fullName, Loading, Modal, padDate, useAction, useQuery } from './common'
 import './module.css'
+const DmpLab=lazy(()=>import('./DmpLab'))
 
 const Hmv=lazy(()=>import('./hmv/Hmv'))
 const Remedies=lazy(()=>import('./Remedies').then(m=>({default:m.Remedies})))
@@ -91,6 +92,7 @@ function ModuleRecord({module, patient, me, archive, goalId}: Props & {archive?:
     saveFile(new Blob([text],{type:entry?'message/rfc822':'text/csv;charset=utf-8'}),formId+(entry?'.eml':'.csv'))
   })
   const [form, setForm] = useState<ModuleForm>()
+  const [lab,showLab] = useState(false)
   const [selectedGoal,selectGoal]=useState(goalId)
   const [goalInput,setGoalInput]=useState<GoalInput>()
   const [revision, setRevision] = useState(0)
@@ -140,6 +142,9 @@ function ModuleRecord({module, patient, me, archive, goalId}: Props & {archive?:
     <div className="section-head">
       <h2>{module.name}</h2>
       <div className="module-buttons">
+        {!archive && available.some(f=>(module.id==='general-practice' && f.id==='dmp') ||
+          (module.id==='family-care' && f.id==='programme')) &&
+          <button type="button" className="btn" onClick={()=>showLab(true)}>DMP &amp; eHKS · Prüflabor</button>}
         {allowExport && module.forms.filter(f=>f.output?.kind==='csv' && entries.some(e=>e.formId===f.id)).map(f=>
           <button type="button" className="btn" key={f.id} onClick={()=>exportForm(f.id)} disabled={output.busy}><Download/>CSV mit Summe</button>)}
         {available.map((item, index) => <button key={item.id} className={index === available.length - 1 ? 'btn primary' : 'btn'}
@@ -147,6 +152,9 @@ function ModuleRecord({module, patient, me, archive, goalId}: Props & {archive?:
       </div>
     </div>
     <ErrorBox message={output.error}/>
+    {lab && <Modal title="Übungsbereich" className="dmp-dialog" onClose={()=>showLab(false)}>
+      <Suspense fallback={<Loading/>}><DmpLab/></Suspense>
+    </Modal>}
     {module.reservations && !archive && can(me,formPermission(module.id,'booking','read')) &&
       <Reservations me={me} module={module} patient={patient} entries={entries} saved={()=>setRevision(n=>n+1)}/>}
     {speech && !archive && speechRead('goal') && speechRead('plan') &&

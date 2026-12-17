@@ -52,6 +52,8 @@ Im Deutschland-Index je Kennung einen Abschnitt der dritten Ebene mit Projektsta
 
 Die Downloads umfassen das bearbeitbare Prüfregister `germany-pruefregister.csv` (UTF-8 mit BOM, Semikolon), die Vorlage `germany-einreichung.md` und das Handbuch. Der [Generator](scripts/germany.mjs) erzeugt aus der [Prüfmatrix für Muster 13](../docs/heilmittelverordnung-pruefmatrix.md) die Seite `hmv-cases.mdx` und aus allen Kapiteln das Handbuch `downloads/germany-certification.md`. Die erzeugten Dateien nicht von Hand bearbeiten. Nach jeder Änderung an der Matrix oder den Kapiteln `npm run prepare:docs` ausführen und den Export erneut prüfen.
 
+E1 bis E14 verweisen direkt auf zwei mitgelieferte Nachweise. Der Generator verbindet die [Fallnummern und Originalseiten](../docs/dmp-prueffaelle.json) mit dem [geprüften Laufbericht](../docs/dmp-schema-bericht.json) und den Prüfsummen der Schnittstellen. Bei einem Paketwechsel die [Laborprüfung](../docs/dmp.md) wiederholen, Originalseiten und bedingte Fälle neu prüfen und die Nachweise abgleichen. Nur das leere Protokoll und technische Prüfsummen veröffentlichen.
+
 Vor Veröffentlichung Rechtsstand, Verfahrensversionen, Fristen, Gebühren und Originalquellen fachlich gegenprüfen. Die automatisierten Tests prüfen Zuordnung, Links, Suche und Bedienung. Ausgefüllte Nachweise und Daten einzelner Standorte bleiben außerhalb des öffentlichen Repositorys und des Downloads.
 
 ## Reference maintenance

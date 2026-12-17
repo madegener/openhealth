@@ -1,0 +1,37 @@
+.modal.dmp-dialog { width:min(940px,96vw) }
+.dmp-lab,.dmp-fields,.dmp-review { display:grid; gap:16px; grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere }
+.dmp-lab :is(h3,p,dl,dd) { margin:0 }
+.dmp-lab :is(p,small) { color:#52617a }
+.dmp-lab small { font-size:12px }
+.dmp-lab summary { cursor:pointer; font-weight:550; color:var(--dark-blue) }
+.dmp-lab details p { padding:10px 0 }
+.dmp-banner { display:flex; gap:12px; align-items:flex-start; background:#edf5ff; padding:16px; border-radius:12px }
+.dmp-banner svg { flex:none; color:var(--dark-blue) }
+.dmp-banner h3 { margin-bottom:4px }
+.dmp-row,.dmp-fixed,.dmp-ok { display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+.dmp-row progress { min-width:90px; flex:auto; accent-color:var(--primary) }
+.dmp-pair { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.dmp-lab label { display:block }
+.dmp-lab :is(select,input:not([hidden]),.dmp-fixed) { margin-top:5px }
+.dmp-main { display:grid; grid-template-columns:minmax(200px,30%) minmax(0,1fr); align-items:start; gap:22px; border-top:1px solid var(--line); padding-top:16px }
+.dmp-main nav { display:grid; gap:4px; margin:0 }
+.dmp-main nav button { height:auto; min-width:0; min-height:40px }
+.dmp-main nav button,.dmp-review section button { display:flex; text-align:left; justify-content:space-between; align-items:center; gap:8px; padding:10px; font-size:13px; font-weight:560; border-radius:8px }
+.dmp-main nav small { white-space:nowrap; font-variant-numeric:tabular-nums }
+.dmp-main nav button:hover,.dmp-fixed { background:var(--subtle) }
+.dmp-main nav [aria-pressed=true],.dmp-review section button { background:var(--tint); color:var(--dark-blue) }
+.dmp-fields>div { min-width:0 }
+.dmp-fixed { justify-content:space-between; border-radius:8px; padding:8px 11px }
+.dmp-review dl div { padding:9px 0; border-bottom:1px solid var(--line) }
+.dmp-review dt { color:#52617a; font-size:13px }
+.dmp-review dd { font-weight:550 }
+.dmp-ok { color:#14654d }
+.dmp-error { color:#ac3220; font-size:13px }
+.dmp-lab [aria-invalid=true] { border-color:#bc432c }
+.dmp-confirm { background:#fff6e3; padding:10px; border-radius:8px }
+@media(max-width:680px) {
+  .dmp-main,.dmp-pair { grid-template-columns:minmax(0,1fr) }
+  .dmp-main nav { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .dmp-main nav button { flex-direction:column; align-items:flex-start; font-size:12px; padding:8px }
+  .dmp-row .btn { flex:auto; min-height:40px; white-space:normal; height:auto }
+}

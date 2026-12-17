@@ -13,7 +13,7 @@ export const formatDay = (day: string, format: Intl.DateTimeFormatOptions = { da
 export const formatTimestamp = (ts: string) => new Date(ts).toLocaleString('de-DE', {
   timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short',
 })
-export const padDate = (day: string) => day.split('-').reverse().join('.')
+export {padDate,saveFile} from './local-file'
 export const err = (error: unknown) => error instanceof Error ? error.message : 'Unbekannter Fehler'
 
 // A public binding to the workspace loaded by /me. The credential stays in an HttpOnly cookie.
@@ -80,14 +80,6 @@ export async function downloadFile(url:string, payload?:object) {
   const blob = await (await fileApi(url,undefined,payload)).blob()
   if (!id || id !== sessionId) throw new Error('Die Sitzung wurde gewechselt.')
   return blob
-}
-
-export function saveFile(blob:Blob, filename:string) {
-  const link = document.createElement('a')
-  link.download = filename
-  link.href = URL.createObjectURL(blob)
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 5000)
 }
 
 // Never display results from an old query while navigating between patient records.

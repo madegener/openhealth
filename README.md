@@ -44,6 +44,14 @@ Die [Kurzanleitung](docs/heilmittelverordnung-praxis.md) erklärt auch den
 Start mit festen KBV-Prüfdaten. Die [Docker-Prüfung](docs/heilmittelverordnung-docker.md)
 dokumentiert den Betrieb mit automatischen Aktualisierungen und die Testgrenzen.
 
+## DMP und Hautkrebsscreening im Prüflabor
+
+Mit Python und lxml die [Laborprofile vorbereiten](docs/dmp.md) und
+`npm run dmp:data` ausführen. Die Datei `output/dmp/Prueflabor.html`
+öffnet alle 30 Varianten offline. Im Studio unter **DMP & eHKS** lässt sich
+die Datei `laborprofile.json` aus demselben Ordner öffnen. Nur synthetische
+Testdaten verwenden. Die XML-Ausgabe enthält den Beispielkopf der KBV.
+
 ## Neue Abläufe für Psychotherapiepraxen
 
 Der aktuelle Quellstand ergänzt die Basis 10.0 Alpha um drei getrennte Laborfunktionen. Beim Start migriert die Anwendung die Testdatenbank auf **Schema 18**. Die Versionsnummern in der Tabelle beziehen sich auf die [Roadmap](ROADMAP.md).

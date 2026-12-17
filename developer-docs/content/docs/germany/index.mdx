@@ -6,7 +6,7 @@ icon: ClipboardCheck
 
 **OpenHealth 10.0.0-alpha.1 · Stand 17.12.2026**
 
-**1 im Test belegt · 50 teilweise · 30 offen** · Keine Freigabe für echte Patientendaten oder Abrechnung.
+**1 im Test belegt · 64 teilweise · 16 offen** · Keine Freigabe für echte Patientendaten oder Abrechnung.
 
 Die 81 internen Prüfpunkte umfassen mehrere Verfahren. [H2](/germany/#h2) bündelt die [39 KBV-Pflichtfunktionen für Heilmittel](/germany/hmv-cases/).
 
@@ -274,145 +274,149 @@ Das lokale ZIP enthält acht PDFs und acht MP4-Dateien. Die Seitenliste, Prüfsu
 
 [Prüfpakete für jede Indikation](/germany/dmp/). Nur die tatsächlich angebotenen Programme zur Freigabe vorlegen.
 
+<a href="/downloads/germany-dmp-nachweis.md" download="germany-dmp-nachweis.md">Schemaprüfung für E1 bis E14 mit Prüfsummen</a>
+
+<a href="/downloads/germany-dmp-faelle.csv" download="germany-dmp-faelle.csv">94 DMP- und eHKS-Prüffälle mit Seiten und offenen Entscheidungen</a>
+
 ### E1
 
-**○ Offen** · DMP Diabetes mellitus Typ 1 separat prüfen und den Geltungsbereich festhalten.
+**◐ Teilweise** · DMP Diabetes mellitus Typ 1 separat prüfen und den Geltungsbereich festhalten.
 
-Ein Freitextverlauf kann DM1 benennen. Strukturierte Insulinangaben und ein DM1-Datensatz fehlen.
+HbA1c, eGFR, Fußstatus und die Teilnahme an Schulungen werden in eigenen Feldern erfasst. Erst- und Folgebogen wurden lokal gegen das jeweilige XML-Schema geprüft.
 
-**Nächster Schritt** · Insulinangaben mit Pflicht- und Fehlerfällen im DM1-Paket prüfen. Eigene Annahme dokumentieren.
+**Nächster Schritt** · Altersabhängige Pflichtfelder, Insulinangaben, Mehrfachteilnahme und Systemreaktionen mit dem DM1-Prüfpaket nachweisen.
 
-**Fundstellen** · [DMP-Verlauf](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/general-practice/manifest.json#L145-L173) · [Hausarztformular](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/family-care/manifest.json#L258-L302) · [Prüfziel E1](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/dmp.mdx#L15)
+**Fundstellen** · [Schematest E1](/downloads/germany-dmp-nachweis.md) · [Prüffälle E1](/downloads/germany-dmp-faelle.csv)
 
 ### E2
 
-**○ Offen** · DMP Diabetes mellitus Typ 2 separat prüfen und den Geltungsbereich festhalten.
+**◐ Teilweise** · DMP Diabetes mellitus Typ 2 separat prüfen und den Geltungsbereich festhalten.
 
-Der Programmname ist frei wählbar. Es gibt keinen getrennten DM2-Export.
+Der getrennte DM2-Bogen erfasst unter anderem Insulin oder Insulinanaloga und bildet die dokumentierten Schulungen ab. Erst- und Folgebogen wurden lokal gegen das jeweilige XML-Schema geprüft.
 
-**Nächster Schritt** · DM2-Felder für Erst- und Folgedokumentation umsetzen und den eigenen Prüflauf samt Antragsbezug ablegen.
+**Nächster Schritt** · Alle Therapieoptionen einschließlich Metformin freischalten, fachlich abgleichen und die bedingte Prüfung 6515 klären.
 
-**Fundstellen** · [DMP-Verlauf](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/general-practice/manifest.json#L145-L173) · [Hausarztformular](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/family-care/manifest.json#L258-L302) · [Prüfziel E2](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/dmp.mdx#L16)
+**Fundstellen** · [Schematest E2](/downloads/germany-dmp-nachweis.md) · [Prüffälle E2](/downloads/germany-dmp-faelle.csv)
 
 ### E3
 
-**○ Offen** · DMP Asthma bronchiale separat prüfen und den Geltungsbereich festhalten.
+**◐ Teilweise** · DMP Asthma bronchiale separat prüfen und den Geltungsbereich festhalten.
 
-Das Verlaufsformular prüft keine asthmaspezifischen Altersgruppen.
+Die beiden Asthmabögen bilden Symptome und Bedarfsmedikation ab. Die ärztlichen Notfallbehandlungen werden im Verlauf gezählt. Erst- und Folgebogen wurden lokal gegen das jeweilige XML-Schema geprüft.
 
-**Nächster Schritt** · Altersgrenzen und abhängige Pflichtfelder im Asthma-Datensatz testen und Prüfprotokoll sichern.
+**Nächster Schritt** · Alterswechsel, Indikationskombinationen und die Abhängigkeiten der Lungenfunktionswerte prüfen.
 
-**Fundstellen** · [DMP-Verlauf](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/general-practice/manifest.json#L145-L173) · [Hausarztformular](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/family-care/manifest.json#L258-L302) · [Prüfziel E3](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/dmp.mdx#L17)
+**Fundstellen** · [Schematest E3](/downloads/germany-dmp-nachweis.md) · [Prüffälle E3](/downloads/germany-dmp-faelle.csv)
 
 ### E4
 
-**○ Offen** · DMP COPD separat prüfen und den Geltungsbereich festhalten.
+**◐ Teilweise** · DMP COPD separat prüfen und den Geltungsbereich festhalten.
 
-Ein COPD-Verlauf ist als Text möglich. Eine Abgrenzung zum Asthma-Datensatz fehlt.
+Der eigene COPD-Bogen enthält FEV1 in Prozent des Sollwerts und erfasst Exazerbationen im Verlauf. Erst- und Folgebogen wurden lokal gegen das jeweilige XML-Schema geprüft.
 
-**Nächster Schritt** · Verwechslungen mit Asthma als Negativfall prüfen und einen eigenständigen COPD-Export abnehmen.
+**Nächster Schritt** · COPD von Asthma bei Mehrfachteilnahme abgrenzen und die dynamischen Pflichtfelder und Systemreaktionen belegen.
 
-**Fundstellen** · [DMP-Verlauf](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/general-practice/manifest.json#L145-L173) · [Hausarztformular](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/family-care/manifest.json#L258-L302) · [Prüfziel E4](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/dmp.mdx#L18)
+**Fundstellen** · [Schematest E4](/downloads/germany-dmp-nachweis.md) · [Prüffälle E4](/downloads/germany-dmp-faelle.csv)
 
 ### E5
 
-**○ Offen** · DMP Brustkrebs separat prüfen und den Geltungsbereich festhalten.
+**◐ Teilweise** · DMP Brustkrebs separat prüfen und den Geltungsbereich festhalten.
 
-Das allgemeine Verlaufsfeld bildet die Statuswechsel des Brustkrebsprogramms nicht strukturiert ab.
+Erst- und Folgedokumentation verwenden getrennte Schemata. Datumsfelder prüfen Kalender und zeitliche Reihenfolge zum Beispieldatum. Erst- und Folgebogen wurden lokal gegen das jeweilige XML-Schema geprüft.
 
-**Nächster Schritt** · Programmbezogene Verlaufswechsel prüfen und die exportierten Folgewerte mit dem Prüfpaket abgleichen.
+**Nächster Schritt** · Krankheitsverlauf, Rezidive, Spezialfälle, elektronische Teilnahme und Testdatenvalidierung getrennt nachweisen.
 
-**Fundstellen** · [DMP-Verlauf](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/general-practice/manifest.json#L145-L173) · [Hausarztformular](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/family-care/manifest.json#L258-L302) · [Prüfziel E5](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/dmp.mdx#L19)
+**Fundstellen** · [Schematest E5](/downloads/germany-dmp-nachweis.md) · [Prüffälle E5](/downloads/germany-dmp-faelle.csv)
 
 ### E6
 
-**○ Offen** · DMP Koronare Herzkrankheit separat prüfen und den Geltungsbereich festhalten.
+**◐ Teilweise** · DMP Koronare Herzkrankheit separat prüfen und den Geltungsbereich festhalten.
 
-Für die koronare Herzkrankheit fehlen indikationsgebundene Teilnahme- und Exportregeln.
+Angina pectoris, LDL-Cholesterin in mg/dl und Ereignisse stehen im eigenen KHK-Bogen. Erst- und Folgebogen wurden lokal gegen das jeweilige XML-Schema geprüft.
 
-**Nächster Schritt** · Mehrfachteilnahme ohne Vermischung von KHK und anderen Programmen testen und KHK-Prüfdatei einreichen.
+**Nächster Schritt** · Weitere Einheiten und Mehrfachteilnahme mit Diabetes oder Asthma prüfen und den getrennten Export abnehmen.
 
-**Fundstellen** · [DMP-Verlauf](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/general-practice/manifest.json#L145-L173) · [Hausarztformular](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/family-care/manifest.json#L258-L302) · [Prüfziel E6](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/dmp.mdx#L20)
+**Fundstellen** · [Schematest E6](/downloads/germany-dmp-nachweis.md) · [Prüffälle E6](/downloads/germany-dmp-faelle.csv)
 
 ### E7
 
-**○ Offen** · DMP Chronische Herzinsuffizienz separat prüfen und den Geltungsbereich festhalten.
+**◐ Teilweise** · DMP Chronische Herzinsuffizienz separat prüfen und den Geltungsbereich festhalten.
 
-Eine eigene Herzinsuffizienz-Dokumentation ist im Programmformular nicht ausgewiesen.
+Symptomatik und Medikation liegen strukturiert vor. Für beide Tests wurde ausschließlich die XSD-Versionsangabe der Prüfkopie von 1.03 auf 1.04 berichtigt. Erst- und Folgebogen wurden lokal gegen das jeweilige XML-Schema geprüft.
 
-**Nächster Schritt** · DMP und Telemonitoring abgrenzen und den Datensatz zur chronischen Herzinsuffizienz separat prüfen.
+**Nächster Schritt** · Versionsabweichung mit der KBV klären, bedingten Fall 4515 bewerten und Telemonitoring getrennt prüfen.
 
-**Fundstellen** · [DMP-Verlauf](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/general-practice/manifest.json#L145-L173) · [Hausarztformular](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/family-care/manifest.json#L258-L302) · [Prüfziel E7](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/dmp.mdx#L21)
+**Fundstellen** · [Schematest E7](/downloads/germany-dmp-nachweis.md) · [Prüffälle E7](/downloads/germany-dmp-faelle.csv)
 
 ### E8
 
-**○ Offen** · DMP Depression separat prüfen und den Geltungsbereich festhalten.
+**◐ Teilweise** · DMP Depression separat prüfen und den Geltungsbereich festhalten.
 
-Freitext und Wiedervorlage erzwingen keine vollständige Depressionserhebung.
+Der PHQ-9-Summenwert wird im Erst- und Verlaufsbogen auf ganze Werte von 0 bis 27 geprüft. Erst- und Folgebogen wurden lokal gegen das jeweilige XML-Schema geprüft.
 
-**Nächster Schritt** · Fehlende Verlaufsangaben als Fehlerfälle abdecken und die Annahme des Depressionsdatensatzes belegen.
+**Nächster Schritt** · Schweregrade, Abhängigkeiten und Fehlerreaktionen belegen und das indikationsbezogene Prüfmodul einsetzen.
 
-**Fundstellen** · [DMP-Verlauf](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/general-practice/manifest.json#L145-L173) · [Hausarztformular](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/family-care/manifest.json#L258-L302) · [Prüfziel E8](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/dmp.mdx#L22)
+**Fundstellen** · [Schematest E8](/downloads/germany-dmp-nachweis.md) · [Prüffälle E8](/downloads/germany-dmp-faelle.csv)
 
 ### E9
 
-**○ Offen** · DMP Osteoporose separat prüfen und den Geltungsbereich festhalten.
+**◐ Teilweise** · DMP Osteoporose separat prüfen und den Geltungsbereich festhalten.
 
-Der allgemeine Bericht hat keine strukturierten Osteoporosewerte mit Einheitenprüfung.
+Der Bogen bildet Frakturen und die Anzahl der Stürze mit unterschiedlichen Zeitbezügen ab. Erst- und Folgebogen wurden lokal gegen das jeweilige XML-Schema geprüft.
 
-**Nächster Schritt** · Einheiten, Wertebereiche und Übertragung ins Osteoporoseprofil mit Beispieldateien prüfen.
+**Nächster Schritt** · Die altersabhängigen Angaben zur Sturzprophylaxe und die drei Systemreaktionen des Prüfpakets prüfen.
 
-**Fundstellen** · [DMP-Verlauf](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/general-practice/manifest.json#L145-L173) · [Hausarztformular](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/family-care/manifest.json#L258-L302) · [Prüfziel E9](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/dmp.mdx#L23)
+**Fundstellen** · [Schematest E9](/downloads/germany-dmp-nachweis.md) · [Prüffälle E9](/downloads/germany-dmp-faelle.csv)
 
 ### E10
 
-**○ Offen** · DMP Rheumatoide Arthritis separat prüfen und den Geltungsbereich festhalten.
+**◐ Teilweise** · DMP Rheumatoide Arthritis separat prüfen und den Geltungsbereich festhalten.
 
-Für rheumatoide Arthritis gibt es keine getrennten Bögen für Erst- und Folgedokumentation.
+Die Aktivität der Erkrankung wird über den DAS-28-Wert mit einer Nachkommastelle abgebildet. Erst- und Folgebogen wurden lokal gegen das jeweilige XML-Schema geprüft.
 
-**Nächster Schritt** · Beide Dokumentationsarten und ihre Übergänge prüfen und mit dem jeweiligen Export abgleichen.
+**Nächster Schritt** · Zusammenspiel von Krankheitsaktivität, Therapie und Wechsel der Dokumentationsart prüfen.
 
-**Fundstellen** · [DMP-Verlauf](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/general-practice/manifest.json#L145-L173) · [Hausarztformular](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/family-care/manifest.json#L258-L302) · [Prüfziel E10](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/dmp.mdx#L24)
+**Fundstellen** · [Schematest E10](/downloads/germany-dmp-nachweis.md) · [Prüffälle E10](/downloads/germany-dmp-faelle.csv)
 
 ### E11
 
-**○ Offen** · DMP Chronischer Rückenschmerz separat prüfen und den Geltungsbereich festhalten.
+**◐ Teilweise** · DMP Chronischer Rückenschmerz separat prüfen und den Geltungsbereich festhalten.
 
-Das Textfeld für den Verlauf validiert keine Schmerzskala für chronischen Rückenschmerz.
+Die beiden im Beispiel enthaltenen CPG-Skalen akzeptieren ganze Werte von 0 bis 10. Erst- und Folgebogen wurden lokal gegen das jeweilige XML-Schema geprüft.
 
-**Nächster Schritt** · Skalen, Grenzwerte und fehlende Messungen im programmspezifischen Export testen.
+**Nächster Schritt** · Auslassungen, zeitliche Abhängigkeiten und den Übergang zum Folgefall mit dem Prüfpaket abgleichen.
 
-**Fundstellen** · [DMP-Verlauf](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/general-practice/manifest.json#L145-L173) · [Hausarztformular](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/family-care/manifest.json#L258-L302) · [Prüfziel E11](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/dmp.mdx#L25)
+**Fundstellen** · [Schematest E11](/downloads/germany-dmp-nachweis.md) · [Prüffälle E11](/downloads/germany-dmp-faelle.csv)
 
 ### E12
 
-**○ Offen** · DMP Adipositas bei Erwachsenen separat prüfen und den Geltungsbereich festhalten.
+**◐ Teilweise** · DMP Adipositas bei Erwachsenen separat prüfen und den Geltungsbereich festhalten.
 
-Ein versioniertes Adipositasprofil für Erwachsene fehlt.
+Ein eigenes Erwachsenenprofil enthält Ziele zu Bewegung und Ernährung. Erst- und Folgebogen haben getrennte Entwürfe. Erst- und Folgebogen wurden lokal gegen das jeweilige XML-Schema geprüft.
 
-**Nächster Schritt** · Wechsel der Datensatzversion für Erwachsene mit Alt- und Neufall testen und Annahme belegen.
+**Nächster Schritt** · Die Abgrenzung zum Kinderprogramm, zeitliche Gültigkeit und bedingte Angaben am echten Prüfauftrag nachweisen.
 
-**Fundstellen** · [DMP-Verlauf](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/general-practice/manifest.json#L145-L173) · [Hausarztformular](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/family-care/manifest.json#L258-L302) · [Prüfziel E12](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/dmp.mdx#L26)
+**Fundstellen** · [Schematest E12](/downloads/germany-dmp-nachweis.md) · [Prüffälle E12](/downloads/germany-dmp-faelle.csv)
 
 ### E13
 
-**○ Offen** · DMP Adipositas bei Kindern und Jugendlichen separat prüfen und den Geltungsbereich festhalten.
+**◐ Teilweise** · DMP Adipositas bei Kindern und Jugendlichen separat prüfen und den Geltungsbereich festhalten.
 
-Das Programmformular trennt Kinder- und Erwachsenenprofil nicht altersabhängig.
+Ein getrenntes Profil für Kinder und Jugendliche prüft den BMI-SDS von −3,00 bis 6,00 und verarbeitet negative Werte. Erst- und Folgebogen wurden lokal gegen das jeweilige XML-Schema geprüft.
 
-**Nächster Schritt** · Altersübergang und getrennte Übertragung für Kinder und Jugendliche mit dem eigenen Paket nachweisen.
+**Nächster Schritt** · Altersgrenzen, Übergang ins Erwachsenenprogramm und abhängige Angaben im eigenen Prüfverfahren belegen.
 
-**Fundstellen** · [DMP-Verlauf](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/general-practice/manifest.json#L145-L173) · [Hausarztformular](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/modules/family-care/manifest.json#L258-L302) · [Prüfziel E13](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/dmp.mdx#L27)
+**Fundstellen** · [Schematest E13](/downloads/germany-dmp-nachweis.md) · [Prüffälle E13](/downloads/germany-dmp-faelle.csv)
 
 ### E14
 
-**○ Offen** · Hautkrebsscreening mit dem einschlägigen eHKS-Paket prüfen.
+**◐ Teilweise** · Hautkrebsscreening mit dem einschlägigen eHKS-Paket prüfen.
 
-Der Leitfaden verweist auf das eHKS-Paket. Ein eigener Befundbogen mit eHKS-Ausgabe fehlt.
+Vier Varianten trennen Dermatologie, Nicht-Dermatologie und ergänzende Verträge. Befundteile aus 8001–8004 und 8007, einzelne Fehler aus 8005 und die Wiederaufnahme eines Entwurfs aus 8006 wurden lokal geprüft. Die vier Varianten bestehen den Schematest.
 
-**Nächster Schritt** · Bogen, Plausibilitätsregeln, Prüfmodul, Übermittlung und Rückmeldung für das Screening umsetzen.
+**Nächster Schritt** · Versichertendaten, Untersuchungsdatum, Nummerndubletten, Archiv und alle Fehlerkonstellationen ergänzen. Vertragsumfang, Prüfmodul und Annahme separat nachweisen.
 
-**Fundstellen** · [Prüfziel E14](https://github.com/whatifthisworks/openhealth/blob/b440f9a885acf4c04bf85913914278caa1d2025f/developer-docs/content/docs/germany/dmp.mdx)
+**Fundstellen** · [Schematest E14](/downloads/germany-dmp-nachweis.md) · [Prüffälle E14](/downloads/germany-dmp-faelle.csv)
 
 ### E15
 

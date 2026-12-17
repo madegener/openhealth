@@ -1,0 +1,100 @@
+[
+  {
+    "id": "E1",
+    "name": "Diabetes mellitus Typ 1",
+    "version": "5.08",
+    "path": "Diabetes_m1_m2/Schnittstelle_Diabetes1_V5.08.zip",
+    "sha256": "246cd1dd72201c8dca188b36d52f4b8a74d405945bdaed60da2193634fd135e9"
+  },
+  {
+    "id": "E2",
+    "name": "Diabetes mellitus Typ 2",
+    "version": "6.08",
+    "path": "Diabetes_m1_m2/Schnittstelle_Diabetes2_V6.08.zip",
+    "sha256": "e856fc16365a0163afc60057caddfe690c0e20b76c34e66b814a8b478b650cf7"
+  },
+  {
+    "id": "E3",
+    "name": "Asthma bronchiale",
+    "version": "4.47",
+    "path": "Asthma/Schnittstelle_Asthma_V4.47.zip",
+    "sha256": "1a76e314190f4653f8e08d6f583917a6d2cb757e1c29312c1567f4461d7d52b2"
+  },
+  {
+    "id": "E4",
+    "name": "COPD",
+    "version": "4.07",
+    "path": "COPD/Schnittstelle_COPD_V4.07.zip",
+    "sha256": "53ad85ef5e67cd1e535f82be822ea476fc32325500da38f532b663e8dcc8773e"
+  },
+  {
+    "id": "E5",
+    "name": "Brustkrebs",
+    "version": "4.25",
+    "path": "Brustkrebs/Schnittstelle_Brustkrebs_V4.25.zip",
+    "sha256": "027f4d2db446176238d0340ab5b615f543caf2a2146d933e00c7e7dfb1cb2df0"
+  },
+  {
+    "id": "E6",
+    "name": "Koronare Herzkrankheit",
+    "version": "4.17",
+    "path": "KHK/Schnittstelle_KHK_V4.17.zip",
+    "sha256": "7514ea05abf57ae6ea68a09d02d25048359a23a7ec19a9e1eb2f4acf0fd8d52d"
+  },
+  {
+    "id": "E7",
+    "name": "Chronische Herzinsuffizienz",
+    "version": "1.04",
+    "path": "Herzinsuffizienz/Schnittstelle_HI_V1.04.zip",
+    "sha256": "d4e94049c293b1ba86bc3d3f54e4d9863b21e11f889bdff6f00fd5e636a56cbf"
+  },
+  {
+    "id": "E8",
+    "name": "Depression",
+    "version": "1.03",
+    "path": "Depression/Schnittstelle_Depression_V1.03.zip",
+    "sha256": "f39d19a6fdbe8bd7fc18b2f3b7b02c05f5993514698465f011935ab2afe5afd3"
+  },
+  {
+    "id": "E9",
+    "name": "Osteoporose",
+    "version": "1.02",
+    "path": "Osteoporose/Schnittstelle_OST_V1.02.zip",
+    "sha256": "d53beda43e8d62e2c2ce9fe526f318a388bbcbd9fc0c4f3fdd15e2cf3cf20fb2"
+  },
+  {
+    "id": "E10",
+    "name": "Rheumatoide Arthritis",
+    "version": "1.01",
+    "path": "Rheumatoide-Arthritis/Schnittstelle_RA_V1.01.zip",
+    "sha256": "be18c78e55c5ced6c61bfbc12759fc9cd09a64b7a7352a913d8c8a7136a13df9"
+  },
+  {
+    "id": "E11",
+    "name": "Chronischer Rückenschmerz",
+    "version": "1.02",
+    "path": "Rueckenschmerz/Schnittstelle_CR_V1.02.zip",
+    "sha256": "8f94c4e0cbba204d1ce30e36cdf93d38b7f53487a1b131479327a63773d56d93"
+  },
+  {
+    "id": "E12",
+    "name": "Adipositas bei Erwachsenen",
+    "version": "1.00",
+    "path": "Adipositas_Erwachsene/Schnittstelle_ADERW_V1.00.zip",
+    "sha256": "82d0d30f3057f159ee23aa94caa00913330c0f1bf64490d65e165daa59884db8"
+  },
+  {
+    "id": "E13",
+    "name": "Adipositas bei Kindern und Jugendlichen",
+    "version": "1.00",
+    "path": "Adipositas_KiJu/Schnittstelle_ADKJ_V1.00.zip",
+    "sha256": "1b984a3965f0af5b2eac71a20281b6f73d400ce2bfaf7ef4c5ae0f449f024354"
+  },
+  {
+    "id": "E14",
+    "name": "Hautkrebsscreening",
+    "version": "2.33",
+    "path": "eHKS/Schnittstelle_eHKS_V.2.33.zip",
+    "sha256": "46daaf654c7d281fd876d095c978922faa7b5686bf5d280c49626649f29a0938"
+  }
+]

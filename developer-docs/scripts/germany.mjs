@@ -60,6 +60,76 @@ export function prescriptionCases() {
   return sections.join('\n') + '\n'
 }
 
+// Pin evidence to the exact input archives and output bytes. A new run must
+// match docs/dmp-schema-bericht.json before its results become public.
+function dmpEvidence(quote) {
+  const data = file => JSON.parse(readFileSync('../' + file, 'utf8'))
+  const sources = data('shared/dmp-sources.json')
+  const report = data('docs/dmp-schema-bericht.json')
+  const packets = data('docs/dmp-prueffaelle.json')
+  assert.equal(report.xpm, false)
+  assert.equal(report.submitted, false)
+  assert.equal(report.scenarios.length, 30)
+  assert.equal(new Set(report.scenarios.map(row => row.code)).size, 30)
+  assert.equal(packets.length, 14)
+  assert.equal(sources.length, 14)
+  const proof = [
+    '# OpenHealth · E1 bis E14 · Schematest vom 17.12.2026',
+    'Interner Abgleich mit synthetischen Testköpfen. Keine Freigabe. Kein XPM-Lauf und keine Übertragung.',
+    'SHA-256 der lokalen laborprofile.json · ' + report.profileHash,
+    'Pro Dokumentart erzeugt OpenHealth den Befund neu und vergleicht ihn mit dem Beispiel. Ein zweiter Lauf ändert einen Wert. Eine dritte Fassung ohne das erste Parameterelement muss scheitern.',
+    'Für E7 wurde der Versionsverweis XSD_EHI in beiden Laborbeispielen von 1.03 auf 1.04 berichtigt. Das Originalarchiv bleibt unverändert.',
+    'Reproduktion im Projekt nach Installation von Node und Python mit lxml · npm run dmp:data und npm run test:dmp. Versionsabweichungen vor einer neuen Prüfung klären.',
+  ]
+  const cases = [['Prüfpunkt', 'Programm', 'Schnittstelle', 'Prüfpaket', 'Kapitel', 'Fall', 'Seite', 'Bedingung laut Inhaltsverzeichnis',
+    'Quelle', 'SHA-256 des Prüfpakets', 'Laborstand', 'Anwendbarkeit', 'Prüfschritt', 'Soll', 'Ist', 'Nachweis und SHA-256',
+    'Gegenprüfung', 'Datum', 'Entscheidung']]
+  const keys = new Set()
+  for (const [i, packet] of packets.entries()) {
+    const source = sources[i]
+    const id = 'E' + (i + 1)
+    assert.equal(packet.id, id)
+    assert.equal(source.id, id)
+    const group = report.scenarios.filter(row => row.source.id === id)
+    assert.equal(group.length, id === 'E14' ? 4 : 2)
+    assert.match(packet.sha256, /^[a-f0-9]{64}$/)
+    const pdf = 'https://update.kbv.de/ita-update/' + packet.pdf
+    const zip = 'https://update.kbv.de/ita-update/Medizinische-Dokumentationen/' + source.path
+    proof.push('## ' + id + ' · ' + source.name,
+      '[Schnittstelle ' + source.version + '](' + zip + ') · SHA-256 ' + source.sha256,
+      '[Prüfpaket ' + packet.version + '](' + pdf + ') · SHA-256 ' + packet.sha256)
+    for (const row of group) {
+      assert.deepEqual(row.source, source)
+      assert.ok(row.matchesReference && row.editValid && row.missingParameterRejected)
+      assert.equal(row.correctedXsdVersion, id === 'E7')
+      for (const hash of [row.xmlSha256, row.editSha256]) assert.match(hash, /^[a-f0-9]{64}$/)
+      assert.notEqual(row.xmlSha256, row.editSha256)
+      proof.push('### ' + row.code + ' · ' + row.schema + ' · Beispieldatum ' + row.date,
+        'Referenz und Änderung gültig. Fehlender Parameter abgewiesen.',
+        'XML SHA-256 · ' + row.xmlSha256, 'Änderung SHA-256 · ' + row.editSha256)
+    }
+    for (const item of packet.cases) {
+      const key = id + '/' + item.no
+      assert.ok(!keys.has(key) && item.page > 0 && /^2\.\d+(\.\d+)?$/.test(item.section), key)
+      keys.add(key)
+      const state = id !== 'E14' ? 'Einzelprüfung offen' :
+        item.no === '8005' ? 'Teilprobe zu Fehlern 3–7' : item.no === '8006' ? 'Entwurf erneut bearbeitet' :
+          'Nur Befundwerte mit abweichendem Testkopf'
+      cases.push([id, source.name, source.version, packet.version, item.section, item.no, String(item.page),
+        item.conditional ? 'Konditional' : 'Im Original prüfen', pdf + '#page=' + item.page, packet.sha256, state,
+        '', '', '', '', '', '', '', 'Ausstehend'])
+    }
+  }
+  assert.equal(keys.size, 94)
+  return {
+    'germany-dmp-nachweis.md': proof.join('\n\n') + '\n',
+    'germany-dmp-faelle.csv': '\ufeff' + cases.map(row => {
+      assert.equal(row.length, cases[0].length)
+      return row.map(quote).join(';')
+    }).join('\r\n') + '\r\n',
+  }
+}
+
 // Read the human-reviewed findings and match them with the evidence tables.
 // A project finding never populates the independent decision field.
 export function germanyFiles(version) {
@@ -74,6 +144,7 @@ export function germanyFiles(version) {
       .replace(/^<a href="\/downloads\/germany-[\w-]+\.(?:md|csv)".*<\/a>\n*/gm, '')
       .replace(/\]\(\/germany\/(?:([\w-]+)\/)?\)/g, (_, key) => '](#' + (key || 'index') + ')')
       .replaceAll('](/germany/#', '](#')
+      .replaceAll('](/downloads/germany-dmp-', '](https://docs.openhealth.whatifthis.works/downloads/germany-dmp-')
       .replaceAll('](/api/', '](https://docs.openhealth.whatifthis.works/api/')
       .replace(/^### ([A-Z]\d+)$/gm, (_, id) => '<a id="' + id.toLowerCase() + '"></a>\n\n#### ' + id)
       .replace(/^## /gm, '### ').trim()
@@ -92,7 +163,9 @@ export function germanyFiles(version) {
   const rows = [...checklist.matchAll(pattern)].map(([, id, status, question, finding, next, links]) => {
     const expected = evidence.get(id)
     assert.equal(status, expected?.status, 'Review status in both places for ' + id)
-    const sources = [...links.matchAll(/\]\((https:\/\/github\.com\/whatifthisworks\/openhealth\/blob\/[a-f0-9]{40}\/[^)]+)\)/g)].map(m => m[1])
+    const lab = /^E([1-9]|1[0-4])$/.test(id)
+    const sources = lab ? [...links.matchAll(/\]\((https:\/\/docs\.openhealth\.whatifthis\.works\/downloads\/germany-dmp-(?:nachweis\.md|faelle\.csv))\)/g)].map(m=>m[1]) :
+      [...links.matchAll(/\]\((https:\/\/github\.com\/whatifthisworks\/openhealth\/blob\/[a-f0-9]{40}\/[^)]+)\)/g)].map(m => m[1])
     assert.ok(sources.length && sources.length === links.split(' · [').length, id)
     return { ...expected, id, question, finding, next, sources }
   })
@@ -165,5 +238,5 @@ export function germanyFiles(version) {
       '- [ ] ' + name + ' · Umfang ________  Entscheidung und Beleg ________  Sperren ________  Verantwortliche Person ________'),
     'Fehlende Pflichtbelege sperren die betroffene Nutzung. Aktuelle Formulare und Einreichungswege der jeweiligen Stelle verwenden.',
   ].join('\n\n') + '\n'
-  return { 'germany-certification.md': handbook, 'germany-pruefregister.csv': csv, 'germany-einreichung.md': dossier }
+  return { ...dmpEvidence(quote), 'germany-certification.md': handbook, 'germany-pruefregister.csv': csv, 'germany-einreichung.md': dossier }
 }
