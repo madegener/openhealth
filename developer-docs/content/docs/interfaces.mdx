@@ -1,0 +1,51 @@
+---
+title: Medical interface packages
+description: Download and test a single OpenHealth interface in a Node.js project. Each package includes TypeScript declarations, sources, examples and a version history.
+icon: Package
+---
+
+import { InterfacePackages } from '@/components/interfaces'
+
+The packages run locally without a practice server, database or credentials. Select a package name to read its German guide and inspect the synthetic fixture, test cases and changelog. Select its version to download the npm archive. All packages use AGPL-3.0-only.
+
+## Downloads and test results
+
+<InterfacePackages />
+
+The results apply to the exact archives in the [JSON report with SHA-256 checksums](/downloads/interfaces.json). Each check installs one package in a clean directory, runs the example and its synthetic tests, then checks the TypeScript import. See [CI runs by package and commit](https://github.com/whatifthisworks/openhealth/actions/workflows/interfaces.yml) for later changes and failures.
+
+**These are internal tests of limited profiles.** Product certification, independent review and approval for clinical use remain separate. Use the [German certification handbook](/germany/) to plan further checks.
+
+## Try a prescription rule
+
+Download the `@openhealth/heilmittel` archive into a new project with Node.js 24. Install it and rerun the included tests.
+
+```sh
+npm install ./openhealth-heilmittel-0.1.0.tgz
+npm --prefix node_modules/@openhealth/heilmittel test
+```
+
+Save the following as `check.mjs` and run `node check.mjs`. The synthetic catalog sets a limit of six. Raising the quantity to seven triggers P3-11. The original order remains unchanged.
+
+```js
+import { checkOrder } from '@openhealth/heilmittel'
+import sample from '@openhealth/heilmittel/example.json' with { type: 'json' }
+
+const { order, catalog, state } = sample
+const changed = { ...order, primary: [{ ...order.primary[0], qty: 7 }] }
+const result = checkOrder(changed, catalog, state)
+console.log(result.blocked, result.messages.map(m => m.rule))
+```
+
+Expected output is `true [ 'P3-11' ]`. The package expects a trusted catalog and history. It ships a miniature fixture. The [Muster 13 test matrix](/germany/hmv-cases/) also covers application behavior beyond this module.
+
+## Choose a profile
+
+- `@openhealth/bmp` writes one XML medication element with a PZN. It omits the plan envelope and barcode.
+- `@openhealth/gdt` reads one ASCII result of type 6310. `@openhealth/ldt` reads a fixed laboratory field group without a file envelope.
+- `@openhealth/kvdt` reads and writes a limited ADT fragment with service dates and fee codes. It cannot produce a bill for submission.
+- `@openhealth/fhir` links one patient to one final observation in a collection. `@openhealth/dicom` checks study metadata and the patient ID issuer. Neither retrieves remote data or images.
+
+## Add a test case
+
+In a checkout, run `npm ci` and `npm run test:interfaces -- gdt` at the repository root. Add a synthetic case in `packages/gdt/test.mjs` and describe the profile boundary it exercises. Run `npm run test:interfaces` to rebuild all seven archives and the report in `output/interfaces/`. Follow the [contribution guide](/contributing/) for review.

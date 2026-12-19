@@ -38,6 +38,7 @@ COPY developer-docs/package*.json developer-docs/
 RUN npm ci --no-audit --no-fund && npm ci --prefix developer-docs --no-audit --no-fund
 COPY LICENSE tsconfig.json ./
 COPY scripts/ scripts/
+COPY packages/ packages/
 COPY docs/ docs/
 COPY modules/ modules/
 COPY server/ server/

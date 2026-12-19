@@ -1,0 +1,11 @@
+{
+  "synthetic": true,
+  "medication": {
+    "pzn": "00000001",
+    "dosage": {
+      "morning": 1,
+      "evening": 2,
+      "unit": "Test"
+    }
+  }
+}

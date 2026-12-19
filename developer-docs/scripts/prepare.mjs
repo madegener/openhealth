@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { germanyFiles, prescriptionCases } from './germany.mjs'
@@ -118,6 +118,20 @@ console.log(groups.length, 'contracts,', operations.length, 'operations')
 
 const downloads = resolve('public/downloads')
 mkdirSync(downloads, { recursive: true })
+
+// Publish only the archives from this successful run, never the entire output directory.
+execFileSync(process.execPath, ['scripts/interfaces.mjs'], { cwd: '..', stdio: 'inherit' })
+const interfaces = resolve('../output/interfaces')
+const report = json(join(interfaces, 'status.json'))
+for (const name of readdirSync(downloads)) {
+  if (/^openhealth-[a-z]+-[\d.]+\.tgz$/.test(name)) rmSync(join(downloads, name))
+}
+for (const { archive, sha256 } of report.packages) {
+  assert.match(archive, /^openhealth-[a-z]+-[\d.]+\.tgz$/)
+  assert.equal(digest(readFileSync(join(interfaces, archive))), sha256)
+  copyFileSync(join(interfaces, archive), join(downloads, archive))
+}
+copyFileSync(join(interfaces, 'status.json'), join(downloads, 'interfaces.json'))
 
 writeFileSync('content/docs/germany/hmv-cases.mdx', prescriptionCases())
 for (const [file, contents] of Object.entries(germanyFiles(version))) writeFileSync(join(downloads, file), contents)

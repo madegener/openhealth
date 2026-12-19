@@ -1,0 +1,40 @@
+{
+  "name": "@openhealth/bmp",
+  "version": "0.1.0",
+  "description": "BMP 2.8 · XML für einen PZN-Eintrag mit Dosierung",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/whatifthisworks/openhealth.git",
+    "directory": "packages/bmp"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "example.json",
+    "test.mjs",
+    "CHANGELOG.md"
+  ],
+  "main": "./dist/interfaces/bmp.js",
+  "types": "./dist/interfaces/bmp.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/interfaces/bmp.d.ts",
+      "import": "./dist/interfaces/bmp.js"
+    },
+    "./example.json": "./example.json"
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/build-interface.mjs",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "zod": "^4.1.5"
+  }
+}

@@ -14,6 +14,7 @@
     "build": "npm run typecheck && vite build && tsc -p tsconfig.server.json",
     "start": "node --env-file-if-exists=.env dist/server/index.js",
     "test": "tsx --test server/*.test.ts server/modules/*.test.ts web/*.test.ts",
+    "test:interfaces": "node scripts/interfaces.mjs",
     "demo:hmv": "node scripts/demo.mjs hmv",
     "hmv:update": "python3 -B scripts/hmv_update.py",
     "hmv:watch": "python3 -B scripts/hmv_update.py --watch",

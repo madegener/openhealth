@@ -1,0 +1,41 @@
+{
+  "name": "@openhealth/dicom",
+  "version": "0.1.0",
+  "description": "DICOM JSON · Metadaten einer Studie mit Ausstellerprüfung",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/whatifthisworks/openhealth.git",
+    "directory": "packages/dicom"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "example.json",
+    "test.mjs",
+    "CHANGELOG.md"
+  ],
+  "main": "./dist/interfaces/dicom.js",
+  "types": "./dist/interfaces/dicom.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/interfaces/dicom.d.ts",
+      "import": "./dist/interfaces/dicom.js"
+    },
+    "./example.json": "./example.json"
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/build-interface.mjs",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "zod": "^4.1.5",
+    "yaml": "^2.9.1"
+  }
+}

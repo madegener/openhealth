@@ -160,6 +160,12 @@ zuerst an einer getrennten Kopie.
 
 ## Entwicklung
 
+Die [Bibliothek für medizinische Schnittstellen](packages/README.md) stellt
+BMP, GDT, LDT, KVDT, Heilmittel, FHIR und DICOM als einzeln installierbare
+Pakete bereit. `npm run test:interfaces` erstellt die npm-Archive und einen
+Prüfbericht in `output/interfaces/`. Die [Paketprüfungen](https://github.com/whatifthisworks/openhealth/actions/workflows/interfaces.yml)
+decken synthetische Teilprofile ab. Produktspezifische Zertifizierungen bleiben offen.
+
 Die [Weboberfläche](web/src) nutzt React und TypeScript. Die
 [REST-API v1](server/README.md) läuft mit Express. Eigene Formulare und
 Fachmodule lassen sich mit dem [Modul-SDK](docs/sdk.md) als JSON oder YAML beschreiben.

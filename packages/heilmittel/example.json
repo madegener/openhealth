@@ -1,0 +1,129 @@
+{
+  "synthetic": true,
+  "order": {
+    "date": "2026-03-04",
+    "area": 0,
+    "codes": [
+      "X00",
+      ""
+    ],
+    "diagnosis": "Testdiagnose",
+    "group": "TEST",
+    "symptoms": [
+      "a"
+    ],
+    "description": "",
+    "blank": false,
+    "primary": [
+      {
+        "name": "Testmittel",
+        "qty": 6,
+        "note": ""
+      }
+    ],
+    "extra": null,
+    "combo": null,
+    "parts": [],
+    "frequency": {
+      "unit": "einheiten_pro_woche",
+      "low": 1,
+      "high": null
+    },
+    "acute": [
+      "",
+      ""
+    ],
+    "visit": false,
+    "report": false,
+    "urgent": false,
+    "goal": "",
+    "prices": {}
+  },
+  "catalog": {
+    "profile": "Synthetischer Miniaturkatalog",
+    "versions": {
+      "test": "1"
+    },
+    "validFrom": "2026-01-01",
+    "validUntil": "2026-12-31",
+    "groups": [
+      {
+        "id": "TEST",
+        "name": "Testgruppe",
+        "area": 0,
+        "symptoms": {
+          "a": "Testmerkmal"
+        },
+        "individual": false,
+        "codes": [
+          "X00"
+        ],
+        "notes": [],
+        "primary": [
+          {
+            "name": "Testmittel",
+            "order": 1,
+            "massage": false,
+            "symptom": "",
+            "codes": [],
+            "positions": [
+              "X0001"
+            ],
+            "min": null,
+            "max": null
+          }
+        ],
+        "extra": [],
+        "combo": [],
+        "frequencies": [
+          {
+            "unit": "einheiten_pro_woche",
+            "low": 1,
+            "high": null
+          }
+        ],
+        "limit": 6,
+        "orient": 18,
+        "age": null,
+        "young": null,
+        "exceptions": [],
+        "special": null,
+        "massage": null,
+        "standard": null
+      }
+    ],
+    "icd": {
+      "X00": "Testdiagnose"
+    },
+    "blank": [],
+    "needs": [],
+    "prices": {
+      "X0001": 100
+    }
+  },
+  "state": {
+    "person": {
+      "id": "TEST-01",
+      "proof": "2026-03-01",
+      "birth": "2000-01-01",
+      "first": "Mara",
+      "last": "Testarchiv",
+      "card": {
+        "Versicherten_ID": "TEST",
+        "Kostentraegerkennung": "000000000",
+        "Versichertenart": "1",
+        "WOP": "00",
+        "Strasse": "Testweg",
+        "Ort": "Testort",
+        "Postleitzahl": "00000"
+      },
+      "region": "00",
+      "lanr": "000000000",
+      "bsnr": "000000000"
+    },
+    "revision": "1",
+    "history": [],
+    "approvals": [],
+    "version": "1"
+  }
+}

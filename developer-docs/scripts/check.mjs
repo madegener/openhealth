@@ -38,6 +38,33 @@ for (const path of paths) {
 }
 const guides = readdirSync('content/docs', { recursive: true }).filter(file => file.endsWith('.mdx'))
 assert.equal(paths.length, guides.length + operations.length)
+const interfaces = JSON.parse(read('out/downloads/interfaces.json'))
+const ids = ['bmp', 'gdt', 'ldt', 'kvdt', 'heilmittel', 'fhir', 'dicom']
+const packagePage = pages.get('/interfaces/')
+assert.ok(packagePage && pages.get('/').includes('href="/interfaces/"'))
+assert.ok(packagePage.includes('href="/downloads/interfaces.json"'))
+assert.equal(interfaces.format, 'openhealth-interfaces/1')
+assert.equal(interfaces.synthetic, true)
+assert.deepEqual(interfaces.packages.map(p => p.name), ids.map(id => '@openhealth/' + id))
+const interfaceFiles = ['interfaces.json']
+const interfaceLinks = new Set(['https://github.com/whatifthisworks/openhealth/actions/workflows/interfaces.yml'])
+for (const [index, pkg] of interfaces.packages.entries()) {
+  const id = ids[index]
+  const manifest = JSON.parse(read('../packages/' + id + '/package.json'))
+  assert.ok(search.includes(pkg.name), 'Missing from search ' + pkg.name)
+  assert.equal(pkg.version, manifest.version)
+  assert.equal(pkg.archive, 'openhealth-' + id + '-' + manifest.version + '.tgz')
+  assert.equal(pkg.status, 'passed')
+  assert.equal(pkg.certification, 'not-assessed')
+  assert.ok(pkg.tests >= 2 && packagePage.includes(pkg.profile))
+  assert.equal(pkg.cases.length, pkg.tests)
+  assert.equal(createHash('sha256').update(readFileSync('out/downloads/' + pkg.archive)).digest('hex'), pkg.sha256)
+  assert.ok(packagePage.includes('href="/downloads/' + pkg.archive + '"'))
+  const guide = 'https://github.com/whatifthisworks/openhealth/tree/main/packages/' + id
+  assert.ok(packagePage.includes('href="' + guide + '"'))
+  interfaceLinks.add(guide)
+  interfaceFiles.push(pkg.archive)
+}
 // Syntax highlighting splits shell commands across spans.
 const country = pages.get('/modules/country-profiles/').match(/<article\b[^>]*>([\s\S]*?)<\/article>/)[1].replace(/<[^>]*>/g, '')
 assert.ok(search.includes('"page_id":"/modules/country-profiles"'))
@@ -240,6 +267,7 @@ for (const [path, html] of pages) {
   for (const [,tag,value] of html.matchAll(/<(a|img|script|link)\b[^>]*?\s(?:href|src)="([^"]*)"/g)) {
     const url = new URL(value, base + path)
     if (url.origin !== base) {
+      if (path === '/interfaces/' && tag === 'a' && interfaceLinks.has(url.href)) continue
       if (tag === 'a' && url.href === designSystem) continue
       if (tag === 'a' && url.origin === 'https://openhealth.whatifthis.works') {
         if (path === '/modules/reservations/' && url.pathname === '/beispiele/studio.json') continue
@@ -269,11 +297,12 @@ for (const [path, html] of pages) {
 for (const entry of readdirSync('out', { recursive: true, withFileTypes: true })) {
   if (entry.isDirectory()) continue
   const path = join(entry.parentPath, entry.name)
+  if (entry.isFile() && interfaceFiles.some(file => path === 'out/downloads/' + file)) continue
   assert.ok(entry.isFile() && (Object.keys(filesDE).some(file => path === 'out/downloads/' + file) || /\.(html|txt|css|js|woff2|svg|json|xml|zip)$/.test(path)), path)
   assert.doesNotMatch(path, /(?:^|\/)(?:\.|backups\/|node_modules\/|output\/)/)
   if (path.endsWith('.json')) assert.equal(path, 'out/search.json')
 }
-assert.deepEqual(readdirSync('out/downloads').sort(), [release.archive, ...Object.keys(filesDE)].sort())
+assert.deepEqual(readdirSync('out/downloads').sort(), [release.archive, ...Object.keys(filesDE), ...interfaceFiles].sort())
 console.log(checks.length, 'German certification checks with matching evidence rows')
 console.log(pages.size, 'static articles,', links, 'local links and assets,', operations.length, 'indexed operations')
 

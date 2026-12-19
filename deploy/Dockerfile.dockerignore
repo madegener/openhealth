@@ -15,6 +15,15 @@
 !modules/**
 !scripts/
 !scripts/sdk-*.mjs
+!scripts/build-interface.mjs
+!scripts/interfaces.mjs
+!packages/
+!packages/*/
+!packages/*/package.json
+!packages/*/README.md
+!packages/*/CHANGELOG.md
+!packages/*/example.json
+!packages/*/test.mjs
 !website/
 !website/**
 !developer-docs/

@@ -49,6 +49,7 @@ export function Home() {
       </div>
       <div>
         <h2>Go deeper</h2>
+        <Link href="/interfaces/"><Blocks />Download medical interface packages<ArrowRight /></Link>
         <Link href="/germany/" lang="de"><FlaskConical />Zertifizierung in Deutschland<ArrowRight /></Link>
         <Link href="/modules/country-profiles/"><Globe />Compare two country profiles<ArrowRight /></Link>
         <Link href="/modules/discharge/"><Hospital />Rehearse a discharge handover<ArrowRight /></Link>

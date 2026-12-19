@@ -1,0 +1,40 @@
+{
+  "name": "@openhealth/heilmittel",
+  "version": "0.1.0",
+  "description": "Muster 13 · Verordnungen mit eigenem Katalog und Verlauf prüfen",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/whatifthisworks/openhealth.git",
+    "directory": "packages/heilmittel"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "example.json",
+    "test.mjs",
+    "CHANGELOG.md"
+  ],
+  "main": "./dist/interfaces/heilmittel.js",
+  "types": "./dist/interfaces/heilmittel.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/interfaces/heilmittel.d.ts",
+      "import": "./dist/interfaces/heilmittel.js"
+    },
+    "./example.json": "./example.json"
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/build-interface.mjs",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "zod": "^4.1.5"
+  }
+}

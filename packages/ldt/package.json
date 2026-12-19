@@ -1,0 +1,40 @@
+{
+  "name": "@openhealth/ldt",
+  "version": "0.1.0",
+  "description": "LDT 3.2.18 · Zehn Felder eines Laborergebnisses",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/whatifthisworks/openhealth.git",
+    "directory": "packages/ldt"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "example.json",
+    "test.mjs",
+    "CHANGELOG.md"
+  ],
+  "main": "./dist/interfaces/ldt.js",
+  "types": "./dist/interfaces/ldt.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/interfaces/ldt.d.ts",
+      "import": "./dist/interfaces/ldt.js"
+    },
+    "./example.json": "./example.json"
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/build-interface.mjs",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "zod": "^4.1.5"
+  }
+}

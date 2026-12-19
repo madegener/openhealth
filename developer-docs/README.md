@@ -17,6 +17,8 @@ Open [127.0.0.1:3101](http://127.0.0.1:3101/). Guides in `content/docs/` are liv
 
 ## Export and verify
 
+The [medical interface guide](content/docs/interfaces.mdx) lists seven npm archives. During preparation, `../scripts/interfaces.mjs` builds and tests each package in isolation using the root installation. Only verified archives and their test report enter `public/downloads/`. Keep the package list in the export check and CI matrix in sync with [the library](../packages/README.md). These checks do not publish to the npm registry.
+
 Run inside `developer-docs/`. The build runs `prepare:docs` first. For type checking without a previous build, run `npm run prepare:docs` once.
 
 ```sh

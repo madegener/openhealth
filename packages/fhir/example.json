@@ -1,0 +1,7 @@
+{
+  "synthetic": true,
+  "source": "Praxis",
+  "profile": "FHIR-R4-observation/1",
+  "payload": "{\"resourceType\":\"Bundle\",\"type\":\"collection\",\"entry\":[{\"fullUrl\":\"https://example.invalid/Praxis/Patient/P1873\",\"resource\":{\"resourceType\":\"Patient\",\"id\":\"P1873\",\"name\":[{\"family\":\"Testarchiv\",\"given\":[\"Mara\"]}],\"birthDate\":\"1980-08-14\"}},{\"fullUrl\":\"https://example.invalid/Praxis/Observation/F428\",\"resource\":{\"resourceType\":\"Observation\",\"id\":\"F428\",\"subject\":{\"reference\":\"https://example.invalid/Praxis/Patient/P1873\"},\"status\":\"final\",\"effectiveDateTime\":\"2026-03-06\",\"code\":{\"text\":\"Testaufzeichnung\"},\"valueString\":\"Im Beispiel eingegangen.\"}}]}",
+  "base": "https://example.invalid/Praxis/"
+}

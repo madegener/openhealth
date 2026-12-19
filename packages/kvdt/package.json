@@ -1,0 +1,40 @@
+{
+  "name": "@openhealth/kvdt",
+  "version": "0.1.0",
+  "description": "KVDT 6.10 · ADT-Feldausschnitt mit Leistungstagen und Gebührennummern",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/whatifthisworks/openhealth.git",
+    "directory": "packages/kvdt"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "example.json",
+    "test.mjs",
+    "CHANGELOG.md"
+  ],
+  "main": "./dist/interfaces/kvdt.js",
+  "types": "./dist/interfaces/kvdt.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/interfaces/kvdt.d.ts",
+      "import": "./dist/interfaces/kvdt.js"
+    },
+    "./example.json": "./example.json"
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/build-interface.mjs",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "zod": "^4.1.5"
+  }
+}
