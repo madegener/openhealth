@@ -1,0 +1,52 @@
+---
+title: Product requirements
+description: What a practice needs from OpenHealth, how to check KBV alignment and which workflows to compare with other products.
+icon: ClipboardList
+---
+
+Start with a role and a task. A physician **issues** a prescription, a physiotherapist **receives** it and a billing team **submits** a claim. Each step needs different checks.
+
+OpenHealth is a self-hosted alpha for synthetic cases. The [German evidence register](/germany/) records internal results and outstanding reviews. OpenHealth has no clearance for live patient records or billing.
+
+## Core workflows
+
+| Requirement | How to test it |
+| --- | --- |
+| Run locally | Start the [practice demo](/start/demo/) with its local identity service and database. Book a visit and reopen the record with external network access disabled after setup. |
+| Keep the calendar consistent | Have two staff members edit the same appointment. The [second save](/api/writes/) must report a conflict and preserve the first change. |
+| Limit access by role and record | Give a user access to one [module form](/modules/lifecycle/) and try to read a second one via the API. Then give a writer access to both forms and try to link an entry from another record. Both attempts must fail. |
+| Keep changes traceable | Add a correction, deactivate the module and [inspect its archive](/modules/lifecycle/#deactivate-and-check-the-archive). Check the original entry, author, amendment and access log. |
+| Let a practice leave | Export a synthetic record with attachments, import it into a separate test system and account for missing fields, files and permissions. [Independent verification is pending](/germany/#a4). |
+
+## KBV alignment
+
+The Kassenärztliche Bundesvereinigung (KBV) defines [certification procedures](https://www.kbv.de/infothek/ita/zertifizierung) for specific software functions. Match the offered product and module versions to the [KBV guideline](https://update.kbv.de/ita-update/Allgemein/KBV_ITA_RLEX_Zert.pdf) and the [15 topics in the German handbook](/germany/kbv/). Record which topics apply and why others are excluded.
+
+| Scope | Evidence and next check |
+| --- | --- |
+| Physician billing through a regional association (KV) | The [quarterly billing lab](/germany/#a2) detects duplicates and tracks corrections. Check the quarter's diagnoses and fee codes, produce the [KVDT billing file](/germany/kvdt/) and retain the official validation report. |
+| Prescribing therapy on Muster 13 | The [prescribing lab](/germany/hmv/) covers [eight synthetic cases](/germany/hmv-cases/). For [P3-38](/germany/#h2), measure the printed positions on the physical form and obtain a second review. A PDF preview leaves this check open. |
+| Disease management programmes (DMP) | The lab checks XML schemas for initial and follow-up [type 1 diabetes reports](/germany/#e1). Run the [programme-specific cases](/germany/dmp/), including conditional fields and invalid inputs. |
+
+**Receiving a prescription follows a separate path.** The [physiotherapy lab](/germany/#b1) checks treatment series, deadlines and co-payments. Test the [§ 302 billing route](/germany/billing/) with the chosen recipient through rejection, correction, receipt and payment reconciliation.
+
+For each applicable requirement, record the source and effective date, build, test case, expected and actual outcome, evidence, owner and remaining gap. Use the <a href="/downloads/germany-einreichung.md" download="germany-einreichung.md">submission worksheet (Markdown, German)</a> and track the [formal decision](/germany/#h4) separately.
+
+Review [gematik interoperability](/germany/telematics/), [telematics infrastructure (TI) services](/germany/ti-services/) and [privacy and operational safeguards](/germany/safeguards/) for the chosen configuration.
+
+## Competition
+
+The [psychotherapy comparison](https://openhealth.whatifthis.works/vergleich/) from 16 December 2026 and the [physician and therapy comparison](/germany/market-access/#funktionsvergleich-mit-praxissoftware) from 17 December 2026 use vendor descriptions. Features depend on the edition and add-ons. The proposed tests below help check how much of each workflow OpenHealth covers.
+
+| Reference workflow | OpenHealth coverage and proposed test |
+| --- | --- |
+| **RED medical** · approval from a PTV 2 form | Staff track applications and remaining sessions manually. Transfer one approval, record a session and cancel a second booking. Only the completed session should consume a unit. |
+| **Elefant** · private invoices and payments | The lab records drafts, partial payments and cancellations. Reconcile a partial payment and the remaining balance before preparing a reminder. |
+| **EPIKUR e-therapie** · KV billing checks | Local billing uses simulated cases. Correct a rejected item and verify one accepted claim for the quarter. |
+| **psyprax** · KIM mailbox | [Test systems exchange letters and receipts](/germany/#f3) locally. Verify delivery, signature and reply with an independent KIM test partner. |
+| **tomedo** · KV and selective contracts | [Cross-contract rules are incomplete](/germany/#r3). Switch contracts mid-quarter and check that a service cannot be billed twice. |
+| **THEORG** · prescription intake and co-payments | [Local calculations](/germany/#b1) cover prices and co-payments. Change the payer, apply an exemption and check the corrected receipt. |
+
+Run the same synthetic case with the same role in each system. Record completion time, repeated inputs, errors, help needed and the final record or receipt. Mark any step you could not verify as **untested**.
+
+Once you have a reproducible case, use the [tech stack](/tech-stack/) to choose between a manifest, a core change and an interface package.

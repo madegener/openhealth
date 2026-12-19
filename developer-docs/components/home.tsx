@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Blocks, Braces, Download, FlaskConical, GitPullRequest, Globe, Hospital, House, MonitorPlay, Network, PanelsTopLeft, Terminal } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Blocks, Braces, ClipboardList, Download, FlaskConical, GitPullRequest, Globe, Hospital, House, Layers, MonitorPlay, Network, PanelsTopLeft, Terminal } from 'lucide-react'
 import { CodeBlock, Pre } from 'fumadocs-ui/components/codeblock'
 import release from '@/.generated/release.json'
 
@@ -49,6 +49,8 @@ export function Home() {
       </div>
       <div>
         <h2>Go deeper</h2>
+        <Link href="/requirements/"><ClipboardList />Review product requirements<ArrowRight /></Link>
+        <Link href="/tech-stack/"><Layers />Explore the tech stack<ArrowRight /></Link>
         <Link href="/interfaces/"><Blocks />Download medical interface packages<ArrowRight /></Link>
         <Link href="/germany/" lang="de"><FlaskConical />Zertifizierung in Deutschland<ArrowRight /></Link>
         <Link href="/modules/country-profiles/"><Globe />Compare two country profiles<ArrowRight /></Link>

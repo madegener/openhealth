@@ -1,4 +1,4 @@
 {
   "title": "OpenHealth",
-  "pages": ["index", "start", "architecture", "interfaces", "germany", "modules", "api", "contributing"]
+  "pages": ["index", "start", "requirements", "tech-stack", "architecture", "interfaces", "germany", "modules", "api", "contributing"]
 }

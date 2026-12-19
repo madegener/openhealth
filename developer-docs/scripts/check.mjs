@@ -38,6 +38,19 @@ for (const path of paths) {
 }
 const guides = readdirSync('content/docs', { recursive: true }).filter(file => file.endsWith('.mdx'))
 assert.equal(paths.length, guides.length + operations.length)
+const overviewSources = new Set([
+  'https://www.kbv.de/infothek/ita/zertifizierung',
+  'https://update.kbv.de/ita-update/Allgemein/KBV_ITA_RLEX_Zert.pdf',
+  'https://openhealth.whatifthis.works/vergleich/',
+])
+for (const [path, sections] of [
+  ['/requirements/', ['kbv-alignment', 'competition']],
+  ['/tech-stack/', ['frontend', 'backend', 'module-structure', 'react-forms']],
+]) {
+  assert.ok(pages.get('/').includes('href="' + path + '"'), 'Missing home link ' + path)
+  assert.ok(search.includes('"page_id":' + JSON.stringify(path.slice(0, -1))), 'Missing search page ' + path)
+  for (const id of sections) assert.ok(pages.get(path)?.includes('id="' + id + '"'), path + '#' + id)
+}
 const interfaces = JSON.parse(read('out/downloads/interfaces.json'))
 const ids = ['bmp', 'gdt', 'ldt', 'kvdt', 'heilmittel', 'fhir', 'dicom']
 const packagePage = pages.get('/interfaces/')
@@ -268,6 +281,7 @@ for (const [path, html] of pages) {
     const url = new URL(value, base + path)
     if (url.origin !== base) {
       if (path === '/interfaces/' && tag === 'a' && interfaceLinks.has(url.href)) continue
+      if (path === '/requirements/' && tag === 'a' && overviewSources.has(url.href)) continue
       if (tag === 'a' && url.href === designSystem) continue
       if (tag === 'a' && url.origin === 'https://openhealth.whatifthis.works') {
         if (path === '/modules/reservations/' && url.pathname === '/beispiele/studio.json') continue

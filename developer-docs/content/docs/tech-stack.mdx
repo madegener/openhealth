@@ -1,0 +1,116 @@
+---
+title: Tech stack
+description: Choose a module or core change, follow the React and Express code, and reuse the project's form and validation libraries.
+icon: Layers
+---
+
+OpenHealth runs as a TypeScript modular monolith. The React app calls a same-origin REST API. Express handles access and persistence, PostgreSQL stores the data and Keycloak handles sign-in. [Run the app locally](/start/development/) with Node.js 24 and npm.
+
+## Where to start
+
+- **A new record form** fits a [declarative module](#module-structure) when the existing field types, references and permissions cover the workflow.
+- **A new interaction or business rule** belongs in the core when it needs a custom editor, a transaction across records or a new operation. Start with the [product requirements](/requirements/) and [trace a request](/architecture/).
+- **A file or message format** may already have a [standalone interface package](/interfaces/). Check its supported profile and synthetic tests before writing a parser.
+
+## Frontend
+
+| Task | Recommended tools in `web/src/` |
+| --- | --- |
+| Build a view | React 19, React DOM and TypeScript. Vite 7 runs the dev server, proxies `/api` and builds the client. |
+| Add controls | Reuse the [design system](https://designsystem.openhealth.whatifthis.works/) in `components/ui/`. It uses the shadcn `aria-nova` style, React Aria Components and Lucide icons. |
+| Style a component | Use tokens from `styles.css` and Tailwind CSS 4 utilities with the `tw:` prefix. See `tailwind.css` and the variants in `components/ui/button.tsx`. |
+| Edit data | Use React Hook Form 7, Zod 4 and `zodResolver` from `@hookform/resolvers/zod`. See the [dialog example](#react-forms). |
+| Call the API | Reuse the session and action helpers in `common.tsx` and the request logic in `retry.ts`. Check [conflicts and retries](/api/writes/) for each operation. |
+
+Run `npm run design-system` at the repository root to inspect the controls locally. This documentation site has its own Next.js and Fumadocs build in `developer-docs/`. The practice app uses the root `package.json` and `package-lock.json`.
+
+## Backend
+
+| Responsibility | Implementation |
+| --- | --- |
+| HTTP and contracts | Express 5 mounts routers in `server/app.ts` under `/api/v1`. Keep the corresponding `server/openapi-*.json` contract and [REST reference](/api/reference/) in sync. |
+| Identity and access | `server/keycloak.ts` uses OpenID Connect through `openid-client` and `jose`. For [staff requests](/api/sessions/), `server/auth.ts` checks the session cookie and workspace binding. Routes enforce permissions and record access. |
+| Input validation | Share types and reusable Zod schemas in `shared/`. Parse incoming data again on the server and resolve references against the current record. |
+| Storage | `server/index.ts` creates a PostgreSQL pool with `pg` and runs `server/migrate.ts` before listening. Use parameterized SQL and the transaction and audit helpers in `server/helpers.ts`. |
+
+## Module structure
+
+The [offline SDK](/modules/quickstart/) generates an `equipment/` directory. Only the manifest goes into the app. A module distributed with the core lives under `modules/<id>/`.
+
+```text
+equipment/
+  manifest.json   identity, version, permissions, forms and fields
+  probe.json      synthetic cases to accept and reject offline
+```
+
+Use one JSON or YAML [manifest](/modules/manifest/) with `kind: "declarative"` and `apiVersion: 1`. The SDK starter declares its author, publication history, dependencies, `entries:read`, `entries:write` and `explicitAccess: true`. The core renders the fields. A manifest cannot run custom JavaScript or SQL.
+
+Here is the count field from the starter's `set` form.
+
+```json
+{
+  "id": "teile",
+  "label": "Anzahl der Teile",
+  "type": "number",
+  "min": 1,
+  "max": 100,
+  "required": true
+}
+```
+
+1. **Check the definition.** `modules/manifest.schema.json` describes the contract. `shared/modules.ts` validates the structure. Run `node sdk.cjs check equipment` and `node sdk.cjs probe equipment` inside the extracted SDK. The probe accepts 12 pieces and rejects zero.
+2. **Install and grant access.** [Preview](/api/reference/pilot/previewManifest/) the manifest, install it, then activate it separately. [Verify permissions](/modules/lifecycle/) with a second account. A return references an existing set, so its author also needs `equipment.set.read`.
+3. **Render the field.** `web/src/ModuleEntryEditor.tsx` uses `module-entry-form.ts` and `shared/module-fields.ts`. The editor converts the text input to a number and sends the value under the manifest ID `teile`.
+4. **Save the entry.** For [entry creation](/api/reference/pilot/createModuleEntry/), `server/modules/index.ts` checks rights and references. `server/modules/entries.ts` checks the active manifest, parses the values, stores the entry and records `module.entry.created`.
+
+## React forms
+
+Use this pattern for a custom input dialog in `web/src/`. Migrate existing forms when changing their input or validation logic. Keep reusable rules in `shared/`, as in `shared/billing-schema.ts`.
+
+```tsx
+import { z } from 'zod'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Form } from '@/components/ui/field'
+import { FormField } from '@/components/form-field'
+import { useFormDialog } from '@/components/use-form-dialog'
+import { Actions, ErrorBox, Modal, useAction } from '@/common'
+
+const schema = z.object({
+  title: z.string().trim().min(1, 'Bitte einen Titel eingeben.'),
+})
+
+export function TitleDialog({ save, close }: {
+  save: (values: z.output<typeof schema>) => Promise<void>
+  close: () => void
+}) {
+  const action = useAction()
+  const { register, handleSubmit, formState: { errors, isDirty } } = useForm({
+    defaultValues: { title: '' },
+    resolver: zodResolver(schema),
+  })
+  const { cancel, edited, warning } = useFormDialog(action, isDirty, close)
+
+  return <Modal title="Titel ändern" onClose={cancel}>
+    <Form layout="grid" autoComplete="off" noValidate inert={action.busy}
+      onChange={edited} onSubmit={handleSubmit(values => action.run(() => save(values)))}>
+      <FormField wide label="Titel" required {...register('title')}
+        error={errors.title?.message} />
+      <ErrorBox message={warning} />
+      <Actions action={action} onClose={cancel} />
+    </Form>
+  </Modal>
+}
+```
+
+`FormField` connects the label and error to the control. Route every dismissal through `cancel` so Escape and the close buttons protect unsaved edits. For repeated groups, use `useFieldArray` with `field.id` as the React key, as in `web/src/BillingLines.tsx`. Reset the defaults when switching records.
+
+## Verify the change
+
+Run the focused checks from the repository root after `npm ci`.
+
+```sh
+node --import tsx --test web/forms.test.ts server/modules/manifest.test.ts
+```
+
+Test a blank value, a boundary value and a denied write. In a dialog, check keyboard focus and the discard warning. Follow the [contribution guide](/contributing/) for the full build, database tests and documentation checks.
