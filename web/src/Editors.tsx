@@ -56,8 +56,7 @@ export function PatientEditor({patient:initial, close, saved,open}: Close & {pat
     <Form layout="grid" inert={action.busy} onChange={e=>{
       edited()
       if (e.target.name) identity.reset()
-    }} onSubmit={handleSubmit(values => action.run(async () => {
-      edited()
+    }} onInvalidCapture={edited} onSubmitCapture={edited} onSubmit={handleSubmit(values => action.run(async () => {
       const url = '/patients' + (base ? '/' + base.id : '')
       const input = {...values,duplicateToken:identity.review?.token}
       try {
@@ -206,7 +205,7 @@ function BookingForm({draft:initial, users, me, practice, close, saved, openPati
   // Preserve a separate draft note for each person when switching patients.
   const notes=useRef(new Map<string,string>())
   const action = useAction()
-  const {cancel,edited,warning}=useFormDialog(action,isDirty,close)
+  const {cancel,navigate,edited,warning}=useFormDialog(action,isDirty,close)
   const url = '/appointments' + (base.id ? '/' + base.id : '')
   function change(name:'date'|'start'|'end'|'patientId'|'notes',value:string) {
     edited()
@@ -244,7 +243,6 @@ function BookingForm({draft:initial, users, me, practice, close, saved, openPati
     }
   }
   async function save(fields:BookingValues) {
-    edited()
     if (!patient) throw new Error('Bitte wählen Sie einen Patienten aus der Liste aus.')
     if (end <= start) throw new Error('Die Endzeit muss nach dem Beginn liegen.')
     const data={patientId:patient.id,date,start,end,type:fields.type,
@@ -275,12 +273,13 @@ function BookingForm({draft:initial, users, me, practice, close, saved, openPati
   const permitRemoval=base.id && !!patient && patient.id===base.patientId
   return <>
     <Modal title={title} onClose={cancel} guardEscape={isDirty || action.busy} className="booking-modal">
-      <Form layout="grid" onKeyDown={move} inert={action.busy} onChange={edited} onSubmit={handleSubmit(values=>action.run(()=>save(values)))}>
+      <Form layout="grid" onKeyDown={move} inert={action.busy} onChange={edited} onInvalidCapture={edited}
+        onSubmitCapture={edited} onSubmit={handleSubmit(values=>action.run(()=>save(values)))}>
         {!chosen && patientId && !reference.data ? <Loading error={reference.error}/> :
         patient ? <div className="selected-patient wide">
           <Avatar name={fullName(patient)} size={40}/>
           <div className="grow"><b>{fullName(patient)}</b><small>{padDate(patient.birthDate)}{base.seriesId && ' · Serie '+base.seriesId.slice(0,8)}</small></div>
-          {openPatient && <Button type="button" variant="link" onPress={() => openPatient(patient.id)}>Zur Akte<ArrowUpRight size={14}/></Button>}
+          {openPatient && <Button type="button" variant="link" onPress={() => navigate(()=>openPatient(patient.id))}>Zur Akte<ArrowUpRight size={14}/></Button>}
           {!fixed && <Button type="button" variant="ghost" size="icon-xs" aria-label="Patienten wechseln" onPress={()=>selectPatient()}><X/></Button>}
         </div> : <PatientChoice select={selectPatient} add={me && can(me,'core.patients.write') ? () => setNewPatient(true) : undefined}/>}
         <Label>Terminart<NativeSelect {...register('type')} disabled={fixed}>{appointmentTypes.map(t => <option key={t}>{t}</option>)}</NativeSelect></Label>
