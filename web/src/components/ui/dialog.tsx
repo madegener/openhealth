@@ -20,8 +20,8 @@ export function containTab(event:KeyboardEvent<HTMLElement>) {
   }
 }
 
-export function DialogSurface({labelledBy, onClose, children, className, dismissOnBackdrop = false}: {
-  labelledBy: string, onClose: () => void, children: ReactNode, className?: string, dismissOnBackdrop?: boolean,
+export function DialogSurface({labelledBy, onClose, children, className, dismissOnBackdrop = false, guardEscape = false}: {
+  labelledBy: string, onClose: () => void, children: ReactNode, className?: string, dismissOnBackdrop?: boolean, guardEscape?: boolean,
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
@@ -43,18 +43,25 @@ export function DialogSurface({labelledBy, onClose, children, className, dismiss
     }
   }, [])
   return <DialogPrimitive ref={ref} aria-labelledby={labelledBy} data-slot="dialog" className={className}
-    render={({ref, ...props}) => <dialog {...props} ref={ref as Ref<HTMLDialogElement>} onKeyDown={containTab}
+    render={({ref, ...props}) => <dialog {...props} ref={ref as Ref<HTMLDialogElement>} onKeyDown={event => {
+        containTab(event)
+        // Repeated native cancel events can be non-cancelable even after an edit.
+        if (guardEscape && event.key === 'Escape' && !event.defaultPrevented && !event.nativeEvent.isComposing) {
+          event.preventDefault()
+          if (!event.repeat) onClose()
+        }
+      }}
       onCancel={event => {event.preventDefault(); onClose()}}
       onClick={event => {if (dismissOnBackdrop && event.target === event.currentTarget) onClose()}}/>}>
     {children}
   </DialogPrimitive>
 }
 
-export function Dialog({title, onClose, children, className, closeLabel = 'Schließen'}: {
-  title: string, onClose: () => void, children: ReactNode, className?: string, closeLabel?: string,
+export function Dialog({title, onClose, children, className, closeLabel = 'Schließen', guardEscape}: {
+  title: string, onClose: () => void, children: ReactNode, className?: string, closeLabel?: string, guardEscape?: boolean,
 }) {
   const heading = useId()
-  return <DialogSurface labelledBy={heading} onClose={onClose} dismissOnBackdrop
+  return <DialogSurface labelledBy={heading} onClose={onClose} dismissOnBackdrop guardEscape={guardEscape}
     className={cn('modal tw:w-[min(550px,96vw)] tw:max-h-[94dvh] tw:rounded-[16px] tw:border-none tw:p-0 tw:text-inherit tw:[box-shadow:0_25px_85px_#0e233436]', className)}>
     <div data-slot="dialog-content" className="modal-body tw:p-[24px]">
       <div className="modal-head"><h2 id={heading}>{title}</h2><Button variant="ghost" aria-label={closeLabel} onPress={onClose}><X/></Button></div>
